@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -23,7 +22,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.LocalContentColor
@@ -58,6 +56,7 @@ import com.leclaude.tableurplus.resources.home_resume
 import com.leclaude.tableurplus.resources.ic_add
 import com.leclaude.tableurplus.resources.players_count
 import com.leclaude.tableurplus.resources.rounds_count
+import com.leclaude.tableurplus.ui.components.ActionButton
 import com.leclaude.tableurplus.ui.components.MainButton
 import com.leclaude.tableurplus.ui.components.PlayerAvatar
 import com.leclaude.tableurplus.ui.components.playerColor
@@ -177,13 +176,7 @@ private fun CurrentGameCard(game: CurrentGameUi, now: Long, onOpen: () -> Unit) 
                 text = relativeDate(game.savedAt, now) + " · " + stringResource(Res.string.game_target, game.target),
                 style = MaterialTheme.typography.bodyMedium,
             )
-            Button(
-                onClick = onOpen,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp),
-                shape = RoundedCornerShape(14.dp),
-            ) { Text(stringResource(Res.string.home_resume), style = MaterialTheme.typography.labelLarge) }
+            ActionButton(stringResource(Res.string.home_resume), onOpen, Modifier.fillMaxWidth())
         }
     }
 }

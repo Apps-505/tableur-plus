@@ -25,6 +25,7 @@ Le module `web` viendra à l'étape 5. D'ici là, la CI vérifie que `shared` co
 - `feature/home` et `feature/newgame` : communs à tous les jeux. `PlayableGame` liste les jeux jouables.
 - `feature/papayoo` : `setup` (réglages, partagés avec « Nouvelle partie »), `game`, `round`, `editgame`.
 - Le contenu de chaque volet est séparé de sa fenêtre, pour être capturé par les tests d'écran.
+- Boutons : toujours ceux de `ui/components/Buttons.kt` ([ADR 0003](adr/0003-boutons-communs.md)).
 
 ## Base de données
 

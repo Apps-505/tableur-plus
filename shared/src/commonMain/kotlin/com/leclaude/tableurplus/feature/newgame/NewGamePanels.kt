@@ -4,15 +4,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,6 +27,7 @@ import com.leclaude.tableurplus.resources.action_done
 import com.leclaude.tableurplus.resources.new_game_dealer_button
 import com.leclaude.tableurplus.resources.new_game_players_hint
 import com.leclaude.tableurplus.resources.new_game_players_title
+import com.leclaude.tableurplus.ui.components.ActionButton
 import com.leclaude.tableurplus.ui.components.FormSheet
 import com.leclaude.tableurplus.ui.components.SectionTitle
 import org.jetbrains.compose.resources.stringResource
@@ -54,14 +52,13 @@ fun NewGamePanelContent(state: NewGameUiState, panel: NewGamePanel, actions: New
                     .padding(horizontal = 20.dp),
             ) { SettingPanel(state, panel, actions) }
         }
-        Button(
+        ActionButton(
+            label = stringResource(Res.string.action_done),
             onClick = actions.onClosePanel,
             modifier = Modifier
                 .padding(start = 20.dp, end = 20.dp, top = 16.dp)
-                .fillMaxWidth()
-                .heightIn(min = 52.dp),
-            shape = RoundedCornerShape(16.dp),
-        ) { Text(stringResource(Res.string.action_done), style = MaterialTheme.typography.labelLarge) }
+                .fillMaxWidth(),
+        )
     }
 }
 

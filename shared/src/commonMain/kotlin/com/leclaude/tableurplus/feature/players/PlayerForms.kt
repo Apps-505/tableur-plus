@@ -21,7 +21,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -57,8 +56,11 @@ import com.leclaude.tableurplus.resources.players_name
 import com.leclaude.tableurplus.resources.players_name_blank
 import com.leclaude.tableurplus.resources.players_name_taken
 import com.leclaude.tableurplus.resources.players_new
+import com.leclaude.tableurplus.ui.components.ActionButton
+import com.leclaude.tableurplus.ui.components.DestructiveTextButton
 import com.leclaude.tableurplus.ui.components.FormSheet
 import com.leclaude.tableurplus.ui.components.PlayerAvatar
+import com.leclaude.tableurplus.ui.components.SecondaryButton
 import com.leclaude.tableurplus.ui.icons.LocalPlayerIcons
 import com.leclaude.tableurplus.ui.icons.PlayerIconCategory
 import com.leclaude.tableurplus.ui.icons.PlayerIconGrid
@@ -192,9 +194,7 @@ fun EditPlayerForm(
         )
         FormButtons(stringResource(Res.string.action_save), onSave, onDismiss)
         if (player.canBeDeleted) {
-            TextButton(onClick = onDelete, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(Res.string.players_delete), color = MaterialTheme.colorScheme.error)
-            }
+            DestructiveTextButton(stringResource(Res.string.players_delete), onDelete, Modifier.fillMaxWidth())
         }
     }
 }
@@ -205,11 +205,7 @@ private fun DeletePlayerDialog(name: String, onConfirm: () -> Unit, onDismiss: (
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.players_delete_title, name)) },
         text = { Text(stringResource(Res.string.players_delete_text)) },
-        confirmButton = {
-            TextButton(onClick = onConfirm) {
-                Text(stringResource(Res.string.action_delete), color = MaterialTheme.colorScheme.error)
-            }
-        },
+        confirmButton = { DestructiveTextButton(stringResource(Res.string.action_delete), onClick = onConfirm) },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) } },
     )
 }
@@ -309,15 +305,9 @@ private fun CategoryChips(selected: PlayerIconCategory, onSelect: (PlayerIconCat
 
 @Composable
 private fun FormButtons(confirm: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
-    val shape = RoundedCornerShape(14.dp)
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        val size = Modifier
-            .weight(1f)
-            .heightIn(min = 48.dp)
-        OutlinedButton(onClick = onDismiss, modifier = size, shape = shape) {
-            Text(stringResource(Res.string.action_cancel))
-        }
-        Button(onClick = onConfirm, modifier = size, shape = shape) { Text(confirm) }
+        SecondaryButton(stringResource(Res.string.action_cancel), onDismiss, Modifier.weight(1f))
+        ActionButton(confirm, onConfirm, Modifier.weight(1f))
     }
 }
 

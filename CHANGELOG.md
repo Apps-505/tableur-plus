@@ -12,6 +12,14 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 - « Nouvelle partie » : à partir de la dernière partie ou de réglages vierges.
 - Papayoo : manches, paris, saisie rapide ou détaillée, graphe, modification en cours de partie, reprise et copie. Seule la dernière manche peut être corrigée.
 
+### Modifié
+
+- Boutons identiques sur tous les écrans, suppressions en rouge (repris de papayo-reloaded, ADR 0003).
+
+### Corrigé
+
+- Papayoo : en fin de partie, l'écran remonte pour montrer le gagnant (repris de papayo-reloaded).
+
 ### Projet
 
 - Socle technique : modules `domain`, `shared` et `app`, CI, thème provisoire, textes français et anglais (ADR 0001).

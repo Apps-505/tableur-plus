@@ -14,7 +14,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -45,6 +44,7 @@ import com.leclaude.tableurplus.resources.players_new
 import com.leclaude.tableurplus.ui.components.DealerButton
 import com.leclaude.tableurplus.ui.components.PlayerAvatar
 import com.leclaude.tableurplus.ui.components.SeatName
+import com.leclaude.tableurplus.ui.components.SecondaryButton
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -165,6 +165,6 @@ internal fun AvailablePlayers(players: List<Player>, onSeat: (PlayerId) -> Unit,
                 modifier = Modifier.semantics { contentDescription = description },
             )
         }
-        OutlinedButton(onClick = onNewPlayer) { Text(stringResource(Res.string.players_new)) }
+        SecondaryButton(stringResource(Res.string.players_new), onClick = onNewPlayer)
     }
 }

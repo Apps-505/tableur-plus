@@ -19,7 +19,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -58,6 +57,7 @@ import com.leclaude.tableurplus.ui.components.DealerLine
 import com.leclaude.tableurplus.ui.components.MainButton
 import com.leclaude.tableurplus.ui.components.PlayerAvatar
 import com.leclaude.tableurplus.ui.components.ScreenHeader
+import com.leclaude.tableurplus.ui.components.SecondaryButton
 import com.leclaude.tableurplus.ui.components.SectionTitle
 import com.leclaude.tableurplus.ui.components.digitsOnly
 import com.leclaude.tableurplus.ui.components.numberKeyboard
@@ -169,7 +169,7 @@ private fun PapayooCard(suit: Suit?, onSuit: (Suit) -> Unit, onRollDie: () -> Un
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 SectionTitle(stringResource(Res.string.start_papayoo), modifier = Modifier.weight(1f))
-                OutlinedButton(onClick = onRollDie) { Text(stringResource(Res.string.start_roll)) }
+                SecondaryButton(stringResource(Res.string.start_roll), onClick = onRollDie)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Suit.entries.forEach { option ->
@@ -236,7 +236,7 @@ private fun BetRow(seat: SeatUi, bet: Int?, onBet: (PlayerId, Int?) -> Unit) {
         PlayerAvatar(seat.name, seat.colorIndex, size = 36.dp)
         Text(seat.name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
         if (bet == null) {
-            OutlinedButton(onClick = { onBet(seat.id, 0) }) { Text(stringResource(Res.string.start_bet_place)) }
+            SecondaryButton(stringResource(Res.string.start_bet_place), onClick = { onBet(seat.id, 0) })
         } else {
             var text by rememberSaveable(seat.id.value) { mutableStateOf(bet.toString()) }
             OutlinedTextField(
