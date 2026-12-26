@@ -36,7 +36,7 @@ import kotlin.Unit
 
 /** Joueurs présents ensuite, réordonnables par glisser-déposer. */
 internal fun LazyListScope.seatItems(
-    edit: EditGameUi,
+    edit: PapayooEditGameUi,
     reorderState: ReorderableLazyListState,
     actions: PapayooEditGameActions,
 ) {
@@ -57,7 +57,7 @@ internal fun LazyListScope.seatItems(
 }
 
 @Composable
-internal fun PlayersFooter(edit: EditGameUi, actions: PapayooEditGameActions) {
+internal fun PlayersFooter(edit: PapayooEditGameUi, actions: PapayooEditGameActions) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         PapayooSeatingInfo(edit.seats.size)
         AvailablePlayers(edit.available, actions.onSeat, onNewPlayer = { actions.onShowNewPlayerDialog(true) })
@@ -66,7 +66,7 @@ internal fun PlayersFooter(edit: EditGameUi, actions: PapayooEditGameActions) {
 
 /** Donneur de la prochaine manche et sens de rotation. */
 @Composable
-internal fun DealingCard(edit: EditGameUi, actions: PapayooEditGameActions) {
+internal fun DealingCard(edit: PapayooEditGameUi, actions: PapayooEditGameActions) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionTitle(stringResource(Res.string.new_game_dealer_title))
         val dealer = edit.dealer
@@ -84,7 +84,7 @@ internal fun DealingCard(edit: EditGameUi, actions: PapayooEditGameActions) {
 }
 
 @Composable
-internal fun TargetCard(edit: EditGameUi, onTarget: (String) -> Unit) {
+internal fun TargetCard(edit: PapayooEditGameUi, onTarget: (String) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionTitle(stringResource(Res.string.new_game_target))
         OutlinedTextField(

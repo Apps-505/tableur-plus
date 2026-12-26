@@ -1,11 +1,11 @@
 package com.leclaude.tableurplus.feature.skyjo.editgame
 
 import androidx.lifecycle.SavedStateHandle
-import com.leclaude.tableurplus.domain.skyjo.model.GameEnd
-import com.leclaude.tableurplus.domain.skyjo.model.GameMode
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameEnd
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoRoundDraft
-import com.leclaude.tableurplus.domain.skyjo.rules.EditError
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoEditError
 import com.leclaude.tableurplus.feature.players.NameError
 import com.leclaude.tableurplus.feature.skyjo.game.SkyjoGameViewModel
 import com.leclaude.tableurplus.testing.FakePlayerRepository
@@ -34,7 +34,7 @@ class SkyjoEditGameTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
-    private val game = SkyjoGames.game(GameMode.CLASSIC.settings, round(10, 20, 60), playerCount = 3)
+    private val game = SkyjoGames.game(SkyjoGameMode.CLASSIC.settings, round(10, 20, 60), playerCount = 3)
     private val repository = FakeSkyjoRepository(initialGames = listOf(game))
 
     // Créé à la première utilisation, une fois le dispatcher de test installé par la règle.
@@ -61,7 +61,7 @@ class SkyjoEditGameTest {
     @Test
     fun `a player who joins starts with the average unless another score is typed`() {
         viewModel.seat(ids[3])
-        assertEquals(ArrivalUi("30", valid = true), edit.seats.last().arrival)
+        assertEquals(SkyjoArrivalUi("30", valid = true), edit.seats.last().arrival)
         viewModel.setArrival(ids[3], "")
         assertFalse(edit.canSave)
         viewModel.setArrival(ids[3], "-5")
@@ -78,7 +78,7 @@ class SkyjoEditGameTest {
         assertEquals(listOf("Paul", "Camille", "Julie"), edit.seats.map { it.player.name })
         viewModel.unseat(ids[1])
         viewModel.unseat(ids[2])
-        assertEquals(listOf<EditError>(EditError.PlayerCount), edit.errors)
+        assertEquals(listOf<SkyjoEditError>(SkyjoEditError.PlayerCount), edit.errors)
         viewModel.seat(ids[2])
         assertNull(edit.seats.last().arrival)
         viewModel.save()
@@ -87,12 +87,12 @@ class SkyjoEditGameTest {
 
     @Test
     fun `an end already reached is refused with the minimum`() {
-        viewModel.setSettings(SkyjoGameSettings(GameEnd.PointLimit(60)))
-        assertEquals(listOf<EditError>(EditError.LimitTooLow(70)), edit.errors)
+        viewModel.setSettings(SkyjoGameSettings(SkyjoGameEnd.PointLimit(60)))
+        assertEquals(listOf<SkyjoEditError>(SkyjoEditError.LimitTooLow(70)), edit.errors)
         viewModel.save()
         assertTrue(saved.changes.isEmpty())
-        viewModel.setSettings(SkyjoGameSettings(GameEnd.RoundCount(1)))
-        assertEquals(listOf<EditError>(EditError.TooFewRounds(2)), edit.errors)
+        viewModel.setSettings(SkyjoGameSettings(SkyjoGameEnd.RoundCount(1)))
+        assertEquals(listOf<SkyjoEditError>(SkyjoEditError.TooFewRounds(2)), edit.errors)
     }
 
     @Test
@@ -108,7 +108,7 @@ class SkyjoEditGameTest {
     @Test
     fun `eliminated players are shown with their round`() {
         val survival = SkyjoGames.survival()
-        val ui = EditGameLogic.map(EditGameLogic.initialForm(survival), survival, SampleGames.players)
+        val ui = SkyjoEditGameLogic.map(SkyjoEditGameLogic.initialForm(survival), survival, SampleGames.players)
         assertEquals(listOf(null, 2, null, null), ui.seats.map { it.eliminatedAt })
     }
 

@@ -4,8 +4,8 @@ import com.leclaude.tableurplus.domain.model.Player
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooDealerRotation
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariantChoice
-import com.leclaude.tableurplus.domain.papayoo.rules.GameSetup
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooDealRules
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameSetup
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooNewGameSettings
 import com.leclaude.tableurplus.feature.newgame.SettingsSource
 import com.leclaude.tableurplus.feature.players.NameError
@@ -16,7 +16,7 @@ import kotlin.Long
 import kotlin.collections.List
 
 /** Réglage ouvert dans un volet. */
-enum class NewGamePanel { PLAYERS, DEALING, TARGET, VARIANTS }
+enum class PapayooNewGamePanel { PLAYERS, DEALING, TARGET, VARIANTS }
 
 /**
  * Réglages d'une partie de Papayoo en préparation.
@@ -24,7 +24,7 @@ enum class NewGamePanel { PLAYERS, DEALING, TARGET, VARIANTS }
  * @property players joueurs dans l'ordre autour de la table (sens des aiguilles d'une montre).
  * @property firstDealer joueur qui distribue la première manche ; à choisir à chaque partie.
  */
-data class NewGameForm(
+data class PapayooNewGameForm(
     val players: List<PlayerId>,
     val target: Int,
     val variants: PapayooVariantChoice,
@@ -32,13 +32,14 @@ data class NewGameForm(
     val firstDealer: PlayerId? = null,
 ) {
     /** Partie à créer, ou null tant qu'il manque des joueurs ou le donneur. */
-    val setup: GameSetup? get() = firstDealer?.takeIf { PapayooDealRules.isValidPlayerCount(players.size) }?.let {
-        GameSetup(players, variants.effective, firstDealer = it, dealerRotation = rotation)
-    }
+    val setup: PapayooGameSetup?
+        get() = firstDealer?.takeIf { PapayooDealRules.isValidPlayerCount(players.size) }?.let {
+            PapayooGameSetup(players, variants.effective, firstDealer = it, dealerRotation = rotation)
+        }
 
     companion object {
         fun of(settings: PapayooNewGameSettings) =
-            NewGameForm(settings.players, settings.target, settings.variants, settings.dealerRotation)
+            PapayooNewGameForm(settings.players, settings.target, settings.variants, settings.dealerRotation)
 
         val BLANK = of(PapayooNewGameSettings.BLANK)
     }
@@ -53,10 +54,10 @@ data class NewGameForm(
 data class PapayooNewGameUiState(
     val loading: Boolean = true,
     val source: SettingsSource? = null,
-    val form: NewGameForm = NewGameForm.BLANK,
+    val form: PapayooNewGameForm = PapayooNewGameForm.BLANK,
     val seats: List<SeatedPlayer> = emptyList(),
     val available: List<Player> = emptyList(),
-    val panel: NewGamePanel? = null,
+    val panel: PapayooNewGamePanel? = null,
     val newPlayerDialog: Boolean = false,
     val nameError: NameError? = null,
     val creating: Boolean = false,

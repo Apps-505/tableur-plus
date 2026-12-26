@@ -42,7 +42,7 @@ import kotlin.Unit
 
 /** Classement ; le détenteur d'un kit de secours y note qu'il l'a utilisé. */
 @Composable
-internal fun SkyjoRankingCard(game: GameUi, onKitUsed: (PlayerId, Boolean) -> Unit) {
+internal fun SkyjoRankingCard(game: SkyjoGameUi, onKitUsed: (PlayerId, Boolean) -> Unit) {
     Card(shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)) {
             game.ranking.forEachIndexed { index, row ->
@@ -63,7 +63,7 @@ internal fun SkyjoRankingCard(game: GameUi, onKitUsed: (PlayerId, Boolean) -> Un
 
 /** Manche de sortie (Survie), ou barre vers la limite de points ; rien dans une partie sans limite. */
 @Composable
-private fun Status(row: GameRankingRow) {
+private fun Status(row: SkyjoGameRankingRow) {
     if (row.eliminatedAt != null) {
         Text(
             text = stringResource(Res.string.game_eliminated, row.eliminatedAt),

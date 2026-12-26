@@ -4,11 +4,11 @@ import com.leclaude.tableurplus.domain.model.Player
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooRoundInput
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
-import com.leclaude.tableurplus.domain.papayoo.rules.FinishState
-import com.leclaude.tableurplus.domain.papayoo.rules.GameSetup
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooFinishState
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameSetup
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooRoundRecord
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSavedGame
-import com.leclaude.tableurplus.domain.papayoo.rules.RoundRecord
-import com.leclaude.tableurplus.domain.skyjo.model.GameEnd
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameEnd
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
 import com.leclaude.tableurplus.feature.gamelist.GameSettingsUi
 import com.leclaude.tableurplus.feature.gamelist.LeaderUi
@@ -41,14 +41,14 @@ class HomeUiMapperTest {
         finished: Boolean = false,
     ): PapayooSavedGame {
         val ids = players.take(points.size).map { it.id }
-        val round = RoundRecord(PapayooRoundInput(ids.zip(points.toList()).toMap()), TARGET)
+        val round = PapayooRoundRecord(PapayooRoundInput(ids.zip(points.toList()).toMap()), TARGET)
         return PapayooSavedGame(
             id = id,
             createdAt = id,
-            setup = GameSetup(ids, PapayooVariants.NONE),
+            setup = PapayooGameSetup(ids, PapayooVariants.NONE),
             records = if (played) listOf(round) else emptyList(),
             target = TARGET,
-            finish = if (finished) FinishState(at = id, manual = true) else null,
+            finish = if (finished) PapayooFinishState(at = id, manual = true) else null,
         )
     }
 
@@ -122,7 +122,7 @@ class HomeUiMapperTest {
         assertEquals(camille.total / 100f, camille.progress)
         assertEquals(listOf(PlayableGame.PAPAYOO), state.recentGames.map { it.game })
 
-        val rounds = SkyjoGames.game(SkyjoGameSettings(GameEnd.RoundCount(5)), SkyjoGames.round(4, 30, 30, -2))
+        val rounds = SkyjoGames.game(SkyjoGameSettings(SkyjoGameEnd.RoundCount(5)), SkyjoGames.round(4, 30, 30, -2))
         val withoutLimit = HomeUiMapper.map(emptyList(), listOf(rounds), SampleGames.players, now = 99)
         assertTrue(withoutLimit.currentGame!!.players.all { it.progress == null })
     }

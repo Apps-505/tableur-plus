@@ -63,7 +63,7 @@ fun PapayooRoundEntryRoute(
 /** Fin de manche : saisie rapide (totaux) ou détaillée (cartes), résultat et validation. */
 @Composable
 fun PapayooRoundEntryScreen(
-    state: RoundEntryUiState,
+    state: PapayooRoundEntryUiState,
     actions: PapayooRoundEntryActions,
     modifier: Modifier = Modifier,
 ) {
@@ -87,12 +87,12 @@ fun PapayooRoundEntryScreen(
             }
             stickyHeader(key = "remaining") { RemainingLine(entry) }
             when (entry.form.mode) {
-                EntryMode.TOTAL -> {
+                PapayooEntryMode.TOTAL -> {
                     item(key = "totals") { TotalsCard(entry, actions.onTotal) }
                     item(key = "holders") { HoldersCard(entry, actions) }
                 }
 
-                EntryMode.DETAIL -> {
+                PapayooEntryMode.DETAIL -> {
                     item(key = "detail") { DetailCard(entry, actions) }
                     item(key = "results") { ResultsCard(entry) }
                 }
@@ -110,7 +110,7 @@ fun PapayooRoundEntryScreen(
 }
 
 @Composable
-private fun EntryHeader(entry: RoundEntryUi, onBack: () -> Unit) {
+private fun EntryHeader(entry: PapayooRoundEntryUi, onBack: () -> Unit) {
     ScreenHeader(
         title = stringResource(
             if (entry.editing) Res.string.entry_edit_title else Res.string.entry_title,
@@ -121,11 +121,11 @@ private fun EntryHeader(entry: RoundEntryUi, onBack: () -> Unit) {
 }
 
 @Composable
-private fun ModeRow(mode: EntryMode, onMode: (EntryMode) -> Unit) {
+private fun ModeRow(mode: PapayooEntryMode, onMode: (PapayooEntryMode) -> Unit) {
     ChoiceRow(
         options = listOf(
-            EntryMode.TOTAL to stringResource(Res.string.entry_mode_total),
-            EntryMode.DETAIL to stringResource(Res.string.entry_mode_detail),
+            PapayooEntryMode.TOTAL to stringResource(Res.string.entry_mode_total),
+            PapayooEntryMode.DETAIL to stringResource(Res.string.entry_mode_detail),
         ),
         selected = mode,
         onSelect = onMode,
@@ -134,7 +134,7 @@ private fun ModeRow(mode: EntryMode, onMode: (EntryMode) -> Unit) {
 
 /** Points restant à attribuer, de 250 à 0 ; reste visible au-dessus des cases quand l'écran défile. */
 @Composable
-private fun RemainingLine(entry: RoundEntryUi) {
+private fun RemainingLine(entry: PapayooRoundEntryUi) {
     val remaining = entry.evaluation.remaining
     val ok = entry.evaluation.score != null
     val colors = MaterialTheme.colorScheme
@@ -159,7 +159,7 @@ private fun RemainingLine(entry: RoundEntryUi) {
 
 /** Première erreur à corriger, s'il y en a une. */
 @Composable
-private fun ErrorLine(entry: RoundEntryUi) {
+private fun ErrorLine(entry: PapayooRoundEntryUi) {
     val names = entry.seats.associate { it.id to it.name }
     val message = entry.evaluation.errors.firstNotNullOfOrNull { errorMessage(it, names) } ?: return
     Text(text = message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)

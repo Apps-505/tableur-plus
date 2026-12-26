@@ -10,7 +10,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollToKey
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.leclaude.tableurplus.domain.papayoo.rules.FinishState
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooFinishState
 import com.leclaude.tableurplus.testing.SampleGames
 import com.leclaude.tableurplus.testing.SampleGames.round
 import org.junit.Rule
@@ -26,14 +26,15 @@ class PapayooGameFinishScrollTest {
     val composeRule = createComposeRule()
 
     private val inProgress = SampleGames.game(List(3) { round(45, 45, 60, 75, 25, payooOne = 0) })
-    private val finished = inProgress.copy(finish = FinishState(at = 3, manual = true))
+    private val finished = inProgress.copy(finish = PapayooFinishState(at = 3, manual = true))
 
     @Test
     fun `finishing a game from the bottom of the screen shows the winner`() {
         var game by mutableStateOf(inProgress)
         composeRule.setContent {
             MaterialTheme {
-                val state = PapayooGameUiState(loading = false, game = GameUiMapper.map(game, SampleGames.players))
+                val state =
+                    PapayooGameUiState(loading = false, game = PapayooGameUiMapper.map(game, SampleGames.players))
                 PapayooGameScreen(state, PapayooGameActions())
             }
         }

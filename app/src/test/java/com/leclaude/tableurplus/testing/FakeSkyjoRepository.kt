@@ -2,14 +2,14 @@ package com.leclaude.tableurplus.testing
 
 import com.leclaude.tableurplus.data.repository.SkyjoRepository
 import com.leclaude.tableurplus.domain.model.PlayerId
-import com.leclaude.tableurplus.domain.skyjo.model.GameEnd
-import com.leclaude.tableurplus.domain.skyjo.model.RoundInput
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameEnd
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoRoundDraft
-import com.leclaude.tableurplus.domain.skyjo.rules.FinishState
-import com.leclaude.tableurplus.domain.skyjo.rules.GameEdit
-import com.leclaude.tableurplus.domain.skyjo.rules.GameSetup
-import com.leclaude.tableurplus.domain.skyjo.rules.RoundRecord
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoRoundInput
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoFinishState
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoGameEdit
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoGameEditing
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoGameSetup
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoRoundRecord
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoSavedGame
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,7 +24,7 @@ import kotlin.collections.List
 @Suppress("TooManyFunctions") // Une fonction par opération de l'interface.
 class FakeSkyjoRepository(initialGames: List<SkyjoSavedGame> = emptyList()) : SkyjoRepository {
     val games = MutableStateFlow(initialGames)
-    val created = mutableListOf<GameSetup>()
+    val created = mutableListOf<SkyjoGameSetup>()
 
     override fun observeGames(): Flow<List<SkyjoSavedGame>> = games
 
@@ -32,18 +32,18 @@ class FakeSkyjoRepository(initialGames: List<SkyjoSavedGame> = emptyList()) : Sk
         list.firstOrNull { it.id == gameId }
     }
 
-    override suspend fun createGame(setup: GameSetup): Long {
+    override suspend fun createGame(setup: SkyjoGameSetup): Long {
         created += setup
         return created.size.toLong()
     }
 
     override suspend fun saveDraft(gameId: Long, draft: SkyjoRoundDraft) = update(gameId) { it.copy(draft = draft) }
 
-    override suspend fun addRound(gameId: Long, input: RoundInput) = update(gameId) {
-        it.copy(records = it.records + RoundRecord(input), draft = SkyjoRoundDraft.EMPTY, usedKits = emptySet())
+    override suspend fun addRound(gameId: Long, input: SkyjoRoundInput) = update(gameId) {
+        it.copy(records = it.records + SkyjoRoundRecord(input), draft = SkyjoRoundDraft.EMPTY, usedKits = emptySet())
     }
 
-    override suspend fun replaceLastRound(gameId: Long, input: RoundInput) = update(gameId) {
+    override suspend fun replaceLastRound(gameId: Long, input: SkyjoRoundInput) = update(gameId) {
         it.copy(records = it.records.dropLast(1) + it.records.last().copy(input = input))
     }
 
@@ -53,26 +53,27 @@ class FakeSkyjoRepository(initialGames: List<SkyjoSavedGame> = emptyList()) : Sk
         it.copy(usedKits = if (used) it.usedKits + player else it.usedKits - player)
     }
 
-    override suspend fun editGame(gameId: Long, edit: GameEdit) = update(gameId) { it.edited(edit) }
+    override suspend fun editGame(gameId: Long, edit: SkyjoGameEdit) = update(gameId) { it.edited(edit) }
 
-    override suspend fun finishGame(gameId: Long) = update(gameId) { it.copy(finish = FinishState(1, manual = true)) }
+    override suspend fun finishGame(gameId: Long) =
+        update(gameId) { it.copy(finish = SkyjoFinishState(1, manual = true)) }
 
-    override suspend fun resumeGame(gameId: Long, newEnd: GameEnd?) = update(gameId) { it.reopened(newEnd) }
+    override suspend fun resumeGame(gameId: Long, newEnd: SkyjoGameEnd?) = update(gameId) { it.reopened(newEnd) }
 
     override suspend fun touchGame(gameId: Long) = throw UnsupportedOperationException("Non utilisé dans ces tests")
 
-    override suspend fun duplicateGame(gameId: Long, newEnd: GameEnd?): Long {
+    override suspend fun duplicateGame(gameId: Long, newEnd: SkyjoGameEnd?): Long {
         val copyId = games.value.maxOf { it.id } + 1
         games.value += games.value.first { it.id == gameId }.reopened(newEnd).copy(id = copyId, sourceGameId = gameId)
         return copyId
     }
 
-    private fun SkyjoSavedGame.edited(edit: GameEdit) = copy(
+    private fun SkyjoSavedGame.edited(edit: SkyjoGameEdit) = copy(
         changes = changes.filter { it.beforeRound <= records.size } +
             listOfNotNull(SkyjoGameEditing.change(edit, this)),
     )
 
-    private fun SkyjoSavedGame.reopened(newEnd: GameEnd?) =
+    private fun SkyjoSavedGame.reopened(newEnd: SkyjoGameEnd?) =
         (newEnd?.let { edited(SkyjoGameEditing.withEnd(this, it)) } ?: this).copy(finish = null)
 
     private fun update(gameId: Long, change: (SkyjoSavedGame) -> SkyjoSavedGame) {

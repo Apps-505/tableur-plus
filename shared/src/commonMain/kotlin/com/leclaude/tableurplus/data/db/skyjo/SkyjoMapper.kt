@@ -2,14 +2,14 @@ package com.leclaude.tableurplus.data.db.skyjo
 
 import com.leclaude.tableurplus.data.db.SetupChangePlayerEntity
 import com.leclaude.tableurplus.domain.model.PlayerId
-import com.leclaude.tableurplus.domain.skyjo.model.RoundInput
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoRoundDraft
-import com.leclaude.tableurplus.domain.skyjo.rules.FinishState
-import com.leclaude.tableurplus.domain.skyjo.rules.GameSetup
-import com.leclaude.tableurplus.domain.skyjo.rules.RoundRecord
-import com.leclaude.tableurplus.domain.skyjo.rules.SetupChange
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoRoundInput
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoFinishState
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoGameSetup
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoRoundRecord
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoSavedGame
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoSetupChange
 
 /** Conversion entre les lignes de la base et les parties du domaine. */
 object SkyjoMapper {
@@ -19,12 +19,12 @@ object SkyjoMapper {
         return SkyjoSavedGame(
             id = game.id,
             createdAt = game.createdAt,
-            setup = GameSetup(
+            setup = SkyjoGameSetup(
                 players = row.players.sortedBy { it.seat }.map { PlayerId(it.playerId) },
                 settings = SkyjoSettingsMapper.toDomain(row.details.settings),
             ),
             records = row.rounds.sortedBy { it.round.number }.map(::toRecord),
-            finish = game.finishedAt?.let { FinishState(at = it, manual = game.finishedManually) },
+            finish = game.finishedAt?.let { SkyjoFinishState(at = it, manual = game.finishedManually) },
             sourceGameId = game.sourceGameId,
             usedKits = row.usedKits.map { PlayerId(it.playerId) }.toSet(),
             lastActivityAt = game.lastActivityAt,
@@ -39,36 +39,36 @@ object SkyjoMapper {
     fun toGameEntity(gameId: Long, settings: SkyjoGameSettings): SkyjoGameEntity =
         SkyjoGameEntity(gameId, SkyjoSettingsMapper.toColumns(settings))
 
-    fun toRecord(row: SkyjoRoundWithScores): RoundRecord = RoundRecord(
-        input = RoundInput(
+    fun toRecord(row: SkyjoRoundWithScores): SkyjoRoundRecord = SkyjoRoundRecord(
+        input = SkyjoRoundInput(
             scores = row.scores.associate { PlayerId(it.playerId) to it.cards },
             closer = PlayerId(row.details.closerId),
         ),
         inherited = row.round.inherited,
     )
 
-    fun toRoundEntity(roundId: Long, input: RoundInput): SkyjoRoundEntity =
+    fun toRoundEntity(roundId: Long, input: SkyjoRoundInput): SkyjoRoundEntity =
         SkyjoRoundEntity(roundId, closerId = input.closer.value)
 
-    fun toScoreEntities(roundId: Long, input: RoundInput): List<SkyjoScoreEntity> =
+    fun toScoreEntities(roundId: Long, input: SkyjoRoundInput): List<SkyjoScoreEntity> =
         input.scores.map { (player, cards) -> SkyjoScoreEntity(roundId, player.value, cards) }
 
     fun toDraftScores(gameId: Long, draft: SkyjoRoundDraft): List<SkyjoDraftScoreEntity> =
         draft.scores.map { (player, cards) -> SkyjoDraftScoreEntity(gameId, player.value, cards) }
 
-    fun toChangeEntity(changeId: Long, change: SetupChange): SkyjoSetupChangeEntity =
+    fun toChangeEntity(changeId: Long, change: SkyjoSetupChange): SkyjoSetupChangeEntity =
         SkyjoSetupChangeEntity(changeId, SkyjoSettingsMapper.toColumns(change.setup.settings))
 
-    fun toChangePlayerEntities(changeId: Long, change: SetupChange): List<SetupChangePlayerEntity> =
+    fun toChangePlayerEntities(changeId: Long, change: SkyjoSetupChange): List<SetupChangePlayerEntity> =
         change.setup.players.mapIndexed { seat, player ->
             SetupChangePlayerEntity(changeId, seat, player.value, change.arrivals[player])
         }
 
-    fun toChange(row: SkyjoChangeWithPlayers): SetupChange {
+    fun toChange(row: SkyjoChangeWithPlayers): SkyjoSetupChange {
         val players = row.players.sortedBy { it.seat }
-        return SetupChange(
+        return SkyjoSetupChange(
             beforeRound = row.change.beforeRound,
-            setup = GameSetup(
+            setup = SkyjoGameSetup(
                 players = players.map { PlayerId(it.playerId) },
                 settings = SkyjoSettingsMapper.toDomain(row.details.settings),
             ),

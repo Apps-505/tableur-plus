@@ -1,11 +1,11 @@
 package com.leclaude.tableurplus.feature.skyjo.round
 
 import com.leclaude.tableurplus.domain.model.PlayerId
-import com.leclaude.tableurplus.domain.skyjo.model.PlayerRound
-import com.leclaude.tableurplus.domain.skyjo.model.RoundInput
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameLimits
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoPlayerRound
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoRoundDraft
-import com.leclaude.tableurplus.domain.skyjo.rules.RoundRules
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoRoundInput
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoRoundRules
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoRoundScorer
 import kotlin.Boolean
 import kotlin.Int
@@ -14,7 +14,7 @@ import kotlin.collections.Map
 import kotlin.collections.Set
 
 /** Saisie en cours : texte de chaque champ et joueur qui a fermé. */
-data class RoundEntryForm(val scores: Map<PlayerId, String> = emptyMap(), val closer: PlayerId? = null) {
+data class SkyjoRoundEntryForm(val scores: Map<PlayerId, String> = emptyMap(), val closer: PlayerId? = null) {
     /** Saisie à enregistrer ; un champ vide ou réduit au signe moins n'y figure pas. */
     fun toDraft() = SkyjoRoundDraft(
         scores = scores.mapNotNull { (player, text) -> text.toIntOrNull()?.let { player to it } }.toMap(),
@@ -22,16 +22,16 @@ data class RoundEntryForm(val scores: Map<PlayerId, String> = emptyMap(), val cl
     )
 
     companion object {
-        fun from(input: RoundInput) = RoundEntryForm(texts(input.scores), input.closer)
+        fun from(input: SkyjoRoundInput) = SkyjoRoundEntryForm(texts(input.scores), input.closer)
 
-        fun from(draft: SkyjoRoundDraft) = RoundEntryForm(texts(draft.scores), draft.closer)
+        fun from(draft: SkyjoRoundDraft) = SkyjoRoundEntryForm(texts(draft.scores), draft.closer)
 
         private fun texts(scores: Map<PlayerId, Int>) = scores.mapValues { it.value.toString() }
     }
 }
 
 /** Résultat d'un joueur, avec le kit de secours qu'il gagne éventuellement. */
-data class PlayerPreview(val result: PlayerRound, val getsKit: Boolean)
+data class SkyjoPlayerPreview(val result: SkyjoPlayerRound, val getsKit: Boolean)
 
 /**
  * Lecture d'une saisie.
@@ -40,10 +40,10 @@ data class PlayerPreview(val result: PlayerRound, val getsKit: Boolean)
  * @property input saisie valable, null tant qu'elle est incomplète ou fausse.
  * @property previews résultat de chaque joueur si la saisie est valable.
  */
-data class RoundEvaluation(
+data class SkyjoRoundEvaluation(
     val impossible: Set<PlayerId> = emptySet(),
-    val input: RoundInput? = null,
-    val previews: Map<PlayerId, PlayerPreview> = emptyMap(),
+    val input: SkyjoRoundInput? = null,
+    val previews: Map<PlayerId, SkyjoPlayerPreview> = emptyMap(),
 )
 
 object SkyjoRoundEntryLogic {
@@ -60,20 +60,20 @@ object SkyjoRoundEntryLogic {
     fun toggleSign(text: String): String = if (text.startsWith('-')) text.drop(1) else "-$text"
 
     /** [totals] : totaux avant la manche des joueurs en jeu. */
-    fun evaluate(form: RoundEntryForm, rules: RoundRules, totals: Map<PlayerId, Int>): RoundEvaluation {
+    fun evaluate(form: SkyjoRoundEntryForm, rules: SkyjoRoundRules, totals: Map<PlayerId, Int>): SkyjoRoundEvaluation {
         val scores = rules.players.mapNotNull { player ->
             form.scores[player]?.toIntOrNull()?.let { player to it }
         }.toMap()
         val impossible = scores.filterValues { !SkyjoGameLimits.isPossibleScore(it) }.keys
-        val input = form.closer?.let { RoundInput(scores, it) }
+        val input = form.closer?.let { SkyjoRoundInput(scores, it) }
             ?.takeIf { SkyjoRoundScorer.validate(it, rules.players).isEmpty() }
-            ?: return RoundEvaluation(impossible)
+            ?: return SkyjoRoundEvaluation(impossible)
         val scorer = SkyjoRoundScorer(rules.settings)
         val results = scorer.score(totals, input)
         val kits = scorer.kitHolders(results)
-        return RoundEvaluation(
+        return SkyjoRoundEvaluation(
             input = input,
-            previews = results.mapValues { (player, result) -> PlayerPreview(result, getsKit = player in kits) },
+            previews = results.mapValues { (player, result) -> SkyjoPlayerPreview(result, getsKit = player in kits) },
         )
     }
 }

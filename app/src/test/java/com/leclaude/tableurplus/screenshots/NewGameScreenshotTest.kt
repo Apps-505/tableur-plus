@@ -8,17 +8,17 @@ import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.leclaude.tableurplus.domain.model.Player
 import com.leclaude.tableurplus.domain.model.PlayerId
-import com.leclaude.tableurplus.domain.papayoo.model.BetPenalty
-import com.leclaude.tableurplus.domain.papayoo.model.BetVariant
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooBetPenalty
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooBetVariant
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooDealerRotation
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooPassRotation
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariantChoice
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
-import com.leclaude.tableurplus.domain.papayoo.model.PassRotation
 import com.leclaude.tableurplus.feature.newgame.SettingsSource
-import com.leclaude.tableurplus.feature.papayoo.newgame.NewGameForm
-import com.leclaude.tableurplus.feature.papayoo.newgame.NewGamePanel
 import com.leclaude.tableurplus.feature.papayoo.newgame.NewGamePanelContent
 import com.leclaude.tableurplus.feature.papayoo.newgame.PapayooNewGameActions
+import com.leclaude.tableurplus.feature.papayoo.newgame.PapayooNewGameForm
+import com.leclaude.tableurplus.feature.papayoo.newgame.PapayooNewGamePanel
 import com.leclaude.tableurplus.feature.papayoo.newgame.PapayooNewGameScreen
 import com.leclaude.tableurplus.feature.papayoo.newgame.PapayooNewGameUiState
 import com.leclaude.tableurplus.feature.setup.SeatedPlayer
@@ -39,7 +39,7 @@ class NewGameScreenshotTest : ScreenshotTest() {
         PapayooNewGameUiState(
             loading = false,
             source = source,
-            form = NewGameForm(
+            form = PapayooNewGameForm(
                 players = everyone.take(count).map { it.id },
                 target = 500,
                 variants = PapayooVariantChoice(enabled = true, SampleGames.variants),
@@ -53,7 +53,7 @@ class NewGameScreenshotTest : ScreenshotTest() {
         )
 
     @Composable
-    private fun Panel(state: PapayooNewGameUiState, panel: NewGamePanel) = Box(Modifier.padding(top = 20.dp)) {
+    private fun Panel(state: PapayooNewGameUiState, panel: PapayooNewGamePanel) = Box(Modifier.padding(top = 20.dp)) {
         NewGamePanelContent(state, panel, PapayooNewGameActions())
     }
 
@@ -80,28 +80,28 @@ class NewGameScreenshotTest : ScreenshotTest() {
     }
 
     @Test
-    fun players() = capture("new_game_panel_players") { Panel(state(5, dealer = 2), NewGamePanel.PLAYERS) }
+    fun players() = capture("new_game_panel_players") { Panel(state(5, dealer = 2), PapayooNewGamePanel.PLAYERS) }
 
     @Test
-    fun dealing() = capture("new_game_panel_dealing") { Panel(state(5, dealer = 2), NewGamePanel.DEALING) }
+    fun dealing() = capture("new_game_panel_dealing") { Panel(state(5, dealer = 2), PapayooNewGamePanel.DEALING) }
 
     @Test
-    fun target() = capture("new_game_panel_target") { Panel(state(5), NewGamePanel.TARGET) }
+    fun target() = capture("new_game_panel_target") { Panel(state(5), PapayooNewGamePanel.TARGET) }
 
     @Test
-    fun variants() = capture("new_game_panel_variants") { Panel(state(5), NewGamePanel.VARIANTS) }
+    fun variants() = capture("new_game_panel_variants") { Panel(state(5), PapayooNewGamePanel.VARIANTS) }
 
     @Test
     fun otherVariantsDark() = capture("new_game_panel_variants_dark", darkTheme = true) {
         val other = PapayooVariants(
-            bet = BetVariant(BetPenalty.EqualToBet),
-            passRotation = PassRotation.LeftRight(withNoPassRound = true),
+            bet = PapayooBetVariant(PapayooBetPenalty.EqualToBet),
+            passRotation = PapayooPassRotation.LeftRight(withNoPassRound = true),
             exactScore = true,
         )
         val base = state(4)
         Panel(
             base.copy(form = base.form.copy(variants = PapayooVariantChoice(enabled = true, other))),
-            NewGamePanel.VARIANTS,
+            PapayooNewGamePanel.VARIANTS,
         )
     }
 }

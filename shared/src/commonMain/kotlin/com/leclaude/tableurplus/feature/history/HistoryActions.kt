@@ -1,6 +1,6 @@
 package com.leclaude.tableurplus.feature.history
 
-import com.leclaude.tableurplus.domain.skyjo.model.GameEnd
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameEnd
 import com.leclaude.tableurplus.ui.games.PlayableGame
 import kotlin.Int
 import kotlin.Long
@@ -15,6 +15,6 @@ data class HistoryActions(
     val onOpen: (PlayableGame, Long) -> Unit = { _, _ -> },
     val onDuplicate: (PlayableGame, Long) -> Unit = { _, _ -> },
     val onConfirmTarget: (Int) -> Unit = {},
-    val onConfirmEnd: (GameEnd) -> Unit = {},
+    val onConfirmEnd: (SkyjoGameEnd) -> Unit = {},
     val onDismissCopy: () -> Unit = {},
 )

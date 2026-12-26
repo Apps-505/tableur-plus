@@ -11,10 +11,11 @@ import com.leclaude.tableurplus.data.repository.DefaultPlayerRepository
 import com.leclaude.tableurplus.data.repository.DefaultSkyjoRepository
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooRoundInput
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
-import com.leclaude.tableurplus.domain.skyjo.model.GameEnd
-import com.leclaude.tableurplus.domain.skyjo.model.GameMode
-import com.leclaude.tableurplus.domain.skyjo.model.RoundInput
-import com.leclaude.tableurplus.domain.skyjo.rules.GameSetup
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameSetup
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameEnd
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoRoundInput
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoGameSetup
 import com.leclaude.tableurplus.ui.icons.PlayerIcons
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -25,7 +26,6 @@ import org.junit.runner.RunWith
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
-import com.leclaude.tableurplus.domain.papayoo.rules.GameSetup as PapayooSetup
 
 /** Export puis import dans une autre base : fusion (doublons ignorés, joueurs rapprochés par nom) et remplacement. */
 @RunWith(AndroidJUnit4::class)
@@ -42,12 +42,12 @@ class BackupRepositoryTest {
         /** Une partie de Papayoo d'une manche, une de Skyjo et sa copie. */
         suspend fun seed(vararg names: String): App {
             val seats = names.map { players.addPlayer(it, "fox").getOrThrow().id }
-            val papayooId = papayoo.createGame(PapayooSetup(seats, PapayooVariants.NONE), target = 350)
+            val papayooId = papayoo.createGame(PapayooGameSetup(seats, PapayooVariants.NONE), target = 350)
             papayoo.addRound(papayooId, PapayooRoundInput(seats.zip(listOf(100, 150, 0)).toMap()))
-            val skyjoId = skyjo.createGame(GameSetup(seats, GameMode.SKYJOBAR.settings))
-            skyjo.addRound(skyjoId, RoundInput(seats.zip(listOf(5, 30, 12)).toMap(), closer = seats[0]))
+            val skyjoId = skyjo.createGame(SkyjoGameSetup(seats, SkyjoGameMode.SKYJOBAR.settings))
+            skyjo.addRound(skyjoId, SkyjoRoundInput(seats.zip(listOf(5, 30, 12)).toMap(), closer = seats[0]))
             skyjo.setKitUsed(skyjoId, seats[1], used = true)
-            skyjo.duplicateGame(skyjoId, GameEnd.RoundCount(4))
+            skyjo.duplicateGame(skyjoId, SkyjoGameEnd.RoundCount(4))
             return this
         }
     }
@@ -88,7 +88,7 @@ class BackupRepositoryTest {
         val (copies, originals) = target.skyjo.observeGames().first().partition { it.sourceGameId != null }
         assertEquals(originals.single().id, copies.single().sourceGameId)
         assertEquals(listOf(true), copies.single().records.map { it.inherited })
-        assertEquals(GameEnd.RoundCount(4), copies.single().progress.setup.settings.end)
+        assertEquals(SkyjoGameEnd.RoundCount(4), copies.single().progress.setup.settings.end)
         assertEquals(listOf("élodie"), originals.single().usedKits.map { names[it] })
 
         assertEquals(ImportResult(0, 3, 0), target.backup.import(file, ImportMode.MERGE))

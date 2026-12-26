@@ -3,17 +3,17 @@ package com.leclaude.tableurplus.domain.papayoo.rules
 import com.leclaude.tableurplus.domain.model.PlayerId
 
 /** Issue d'un pari. */
-sealed interface BetOutcome {
+sealed interface PapayooBetOutcome {
     val announced: Int
 
     /** Points ajoutés au score de la manche (négatifs si le pari est réussi). */
     val adjustment: Int
 
-    data class Won(override val announced: Int) : BetOutcome {
+    data class Won(override val announced: Int) : PapayooBetOutcome {
         override val adjustment: Int get() = -announced
     }
 
-    data class Lost(override val announced: Int, val penalty: Int) : BetOutcome {
+    data class Lost(override val announced: Int, val penalty: Int) : PapayooBetOutcome {
         override val adjustment: Int get() = penalty
     }
 }
@@ -25,11 +25,16 @@ sealed interface BetOutcome {
  * @property basePoints points comptés après un éventuel Grand Chelem (0 pour son auteur, 250 pour les autres).
  * @property payooOneBonus −10 avec la variante « Payoo 1 bonus » pour qui a ramassé le 1, sinon 0.
  */
-data class PlayerRoundScore(val trickPoints: Int, val basePoints: Int, val payooOneBonus: Int, val bet: BetOutcome?) {
+data class PapayooPlayerRoundScore(
+    val trickPoints: Int,
+    val basePoints: Int,
+    val payooOneBonus: Int,
+    val bet: PapayooBetOutcome?,
+) {
     val total: Int get() = basePoints + payooOneBonus + (bet?.adjustment ?: 0)
 }
 
 /** Résultat d'une manche. [grandSlam] désigne l'auteur d'un Grand Chelem, s'il y en a un. */
-data class PapayooRoundScore(val players: Map<PlayerId, PlayerRoundScore>, val grandSlam: PlayerId?) {
+data class PapayooRoundScore(val players: Map<PlayerId, PapayooPlayerRoundScore>, val grandSlam: PlayerId?) {
     fun totalOf(player: PlayerId): Int = players.getValue(player).total
 }

@@ -12,7 +12,7 @@ class PapayooNewGameSettingsTest {
 
     private val slam = PapayooVariants(grandSlam = true)
 
-    private fun game(id: Long, usedAt: Long, setup: GameSetup, changes: List<PapayooSetupChange> = emptyList()) =
+    private fun game(id: Long, usedAt: Long, setup: PapayooGameSetup, changes: List<PapayooSetupChange> = emptyList()) =
         PapayooSavedGame(
             id = id,
             createdAt = id,
@@ -33,8 +33,8 @@ class PapayooNewGameSettingsTest {
 
     @Test
     fun the_game_used_last_is_repeated() {
-        val used = game(1, usedAt = 90, setup = GameSetup(FIVE_PLAYERS, slam, FIVE_PLAYERS[2]))
-        val newer = game(2, usedAt = 20, setup = GameSetup(FIVE_PLAYERS.take(3), PapayooVariants.NONE))
+        val used = game(1, usedAt = 90, setup = PapayooGameSetup(FIVE_PLAYERS, slam, FIVE_PLAYERS[2]))
+        val newer = game(2, usedAt = 20, setup = PapayooGameSetup(FIVE_PLAYERS.take(3), PapayooVariants.NONE))
         val expected =
             PapayooNewGameSettings(FIVE_PLAYERS, 500, PapayooVariantChoice(true, slam), PapayooDealerRotation.CLOCKWISE)
         assertEquals(expected, PapayooNewGameSettings.fromLast(listOf(newer, used)))
@@ -42,12 +42,13 @@ class PapayooNewGameSettingsTest {
 
     @Test
     fun changes_made_during_the_game_are_kept() {
-        val after = GameSetup(
+        val after = PapayooGameSetup(
             FIVE_PLAYERS.take(4).reversed(),
             slam,
             dealerRotation = PapayooDealerRotation.COUNTERCLOCKWISE,
         )
-        val changed = game(1, 1, GameSetup(FIVE_PLAYERS, PapayooVariants.NONE), listOf(PapayooSetupChange(1, after)))
+        val changed =
+            game(1, 1, PapayooGameSetup(FIVE_PLAYERS, PapayooVariants.NONE), listOf(PapayooSetupChange(1, after)))
         val settings = PapayooNewGameSettings.fromLast(listOf(changed))
         assertEquals(after.players, settings?.players)
         assertEquals(PapayooVariantChoice(true, slam), settings?.variants)
@@ -56,8 +57,8 @@ class PapayooNewGameSettingsTest {
 
     @Test
     fun variants_of_an_older_game_stay_in_reserve() {
-        val older = game(1, usedAt = 1, setup = GameSetup(FIVE_PLAYERS, slam))
-        val last = game(2, usedAt = 2, setup = GameSetup(FIVE_PLAYERS, PapayooVariants.NONE))
+        val older = game(1, usedAt = 1, setup = PapayooGameSetup(FIVE_PLAYERS, slam))
+        val last = game(2, usedAt = 2, setup = PapayooGameSetup(FIVE_PLAYERS, PapayooVariants.NONE))
         assertEquals(PapayooVariantChoice(false, slam), PapayooNewGameSettings.fromLast(listOf(older, last))?.variants)
     }
 }

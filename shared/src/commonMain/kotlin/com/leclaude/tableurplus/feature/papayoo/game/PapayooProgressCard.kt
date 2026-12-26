@@ -12,7 +12,7 @@ import kotlin.Unit
 
 /** Progression des scores vers la cible. */
 @Composable
-fun PapayooProgressCard(game: GameUi, selected: Int?, onSelect: (Int?) -> Unit) {
+fun PapayooProgressCard(game: PapayooGameUi, selected: Int?, onSelect: (Int?) -> Unit) {
     ScoreProgressCard(
         gameId = game.gameId,
         allSeries = game.series,

@@ -7,7 +7,7 @@ import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooEntryDraft
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooSuit
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
-import com.leclaude.tableurplus.domain.papayoo.rules.FinishState
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooFinishState
 import org.junit.Test
 import kotlin.test.assertEquals
 
@@ -55,7 +55,7 @@ class PapayooMapperTest {
         val saved = PapayooMapper.toDomain(details)
         assertEquals(listOf(PlayerId(10), PlayerId(11), PlayerId(12)), saved.setup.players)
         assertEquals(listOf(true, false), saved.records.map { it.inherited })
-        assertEquals(FinishState(at = 200, manual = true), saved.finish)
+        assertEquals(PapayooFinishState(at = 200, manual = true), saved.finish)
         assertEquals(PlayerId(11), saved.setup.firstDealer)
         assertEquals(3L, saved.sourceGameId)
         val first = saved.records.first().input

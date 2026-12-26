@@ -1,14 +1,14 @@
 package com.leclaude.tableurplus.domain.skyjo.rules
 
 import com.leclaude.tableurplus.domain.model.PlayerId
-import com.leclaude.tableurplus.domain.skyjo.model.Adjustment
-import com.leclaude.tableurplus.domain.skyjo.model.Closing
-import com.leclaude.tableurplus.domain.skyjo.model.GameEnd
-import com.leclaude.tableurplus.domain.skyjo.model.GameMode
-import com.leclaude.tableurplus.domain.skyjo.model.PlayerRound
-import com.leclaude.tableurplus.domain.skyjo.model.RoundInput
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoAdjustment
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoClosing
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameEnd
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
-import com.leclaude.tableurplus.domain.skyjo.model.Variants
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoPlayerRound
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoRoundInput
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoVariants
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -20,7 +20,7 @@ private val CLEO = PlayerId(3)
 
 class SkyjoRoundScorerTest {
 
-    private val survival = GameMode.SURVIVAL.settings
+    private val survival = SkyjoGameMode.SURVIVAL.settings
 
     /** Résultat d'Alice, partie de [before], face à Bob qui fait [other]. */
     private fun alice(
@@ -29,8 +29,8 @@ class SkyjoRoundScorerTest {
         other: Int,
         closes: Boolean,
         settings: SkyjoGameSettings = survival,
-    ): PlayerRound {
-        val input = RoundInput(mapOf(ALICE to cards, BOB to other), closer = if (closes) ALICE else BOB)
+    ): SkyjoPlayerRound {
+        val input = SkyjoRoundInput(mapOf(ALICE to cards, BOB to other), closer = if (closes) ALICE else BOB)
         return SkyjoRoundScorer(settings).score(mapOf(ALICE to before, BOB to 0), input).getValue(ALICE)
     }
 
@@ -39,16 +39,16 @@ class SkyjoRoundScorerTest {
     @Test
     fun failedClosingReachingTheLimitIsRescued() {
         val result = alice(before = 60, cards = 20, other = 5, closes = true)
-        assertEquals(Closing.FAILURE, result.closing)
+        assertEquals(SkyjoClosing.FAILURE, result.closing)
         assertEquals(40, result.score)
-        assertEquals(Adjustment.RESCUE, result.adjustment)
+        assertEquals(SkyjoAdjustment.RESCUE, result.adjustment)
         assertEquals(50, result.totalAfter)
     }
 
     @Test
     fun successfulClosingGetsTheBonus() {
         val result = alice(before = 30, cards = 5, other = 6, closes = true)
-        assertEquals(Closing.SUCCESS, result.closing)
+        assertEquals(SkyjoClosing.SUCCESS, result.closing)
         assertEquals(0, result.score)
         assertEquals(30, result.totalAfter)
     }
@@ -63,7 +63,7 @@ class SkyjoRoundScorerTest {
     @Test
     fun negativeScoreIsNeverDoubled() {
         val result = alice(before = 40, cards = -2, other = -3, closes = true)
-        assertEquals(Closing.FAILURE, result.closing)
+        assertEquals(SkyjoClosing.FAILURE, result.closing)
         assertEquals(-2, result.score)
         assertEquals(38, result.totalAfter)
     }
@@ -71,7 +71,7 @@ class SkyjoRoundScorerTest {
     @Test
     fun milestoneGivesTheBonus() {
         val result = alice(before = 63, cards = 12, other = 0, closes = false)
-        assertEquals(Adjustment.MILESTONE, result.adjustment)
+        assertEquals(SkyjoAdjustment.MILESTONE, result.adjustment)
         assertEquals(65, result.totalAfter)
     }
 
@@ -91,7 +91,7 @@ class SkyjoRoundScorerTest {
 
     @Test
     fun withoutVariantsOnlyTheDoublingApplies() {
-        val classic = GameMode.CLASSIC.settings
+        val classic = SkyjoGameMode.CLASSIC.settings
         assertEquals(5, alice(before = 0, cards = 5, other = 6, closes = true, settings = classic).score)
         assertEquals(14, alice(before = 0, cards = 7, other = 6, closes = true, settings = classic).score)
         assertEquals(75, alice(before = 63, cards = 12, other = 0, closes = false, settings = classic).totalAfter)
@@ -103,14 +103,14 @@ class SkyjoRoundScorerTest {
     fun correctionsAreNotChained() {
         // 50 obtenu par Sauvetage : pas de palier. 75 − 25 = 50 : pas de second palier.
         assertEquals(50, alice(before = 80, cards = 20, other = 0, closes = false).totalAfter)
-        val settings = SkyjoGameSettings(variants = Variants(milestoneBonus = -25))
+        val settings = SkyjoGameSettings(variants = SkyjoVariants(milestoneBonus = -25))
         assertEquals(50, alice(before = 70, cards = 5, other = 0, closes = false, settings = settings).totalAfter)
     }
 
     @Test
     fun unchangedTotalDoesNotTriggerAMilestone() {
         val result = alice(before = 50, cards = 0, other = 3, closes = false)
-        assertEquals(Adjustment.NONE, result.adjustment)
+        assertEquals(SkyjoAdjustment.NONE, result.adjustment)
         assertEquals(50, result.totalAfter)
     }
 
@@ -127,7 +127,7 @@ class SkyjoRoundScorerTest {
 
     @Test
     fun rulesFollowTheLimit() {
-        val settings = SkyjoGameSettings(GameEnd.PointLimit(150), survival.variants)
+        val settings = SkyjoGameSettings(SkyjoGameEnd.PointLimit(150), survival.variants)
         assertEquals(75, alice(before = 140, cards = 10, other = 0, closes = false, settings = settings).totalAfter)
         assertEquals(90, alice(before = 90, cards = 10, other = 0, closes = false, settings = settings).totalAfter)
         assertEquals(115, alice(before = 115, cards = 10, other = 0, closes = false, settings = settings).totalAfter)
@@ -137,7 +137,7 @@ class SkyjoRoundScorerTest {
 
     @Test
     fun roundCountKeepsOnlyMilestones() {
-        val settings = SkyjoGameSettings(GameEnd.RoundCount(10), survival.variants)
+        val settings = SkyjoGameSettings(SkyjoGameEnd.RoundCount(10), survival.variants)
         assertEquals(90, alice(before = 90, cards = 10, other = 0, closes = false, settings = settings).totalAfter)
         assertEquals(140, alice(before = 140, cards = 10, other = 0, closes = false, settings = settings).totalAfter)
         assertFalse(alice(before = 140, cards = 20, other = 0, closes = false, settings = settings).eliminated)
@@ -145,7 +145,7 @@ class SkyjoRoundScorerTest {
 
     @Test
     fun exactLimitWithoutRescueIsNotEliminated() {
-        val settings = SkyjoGameSettings(variants = Variants(survival = true, milestoneBonus = -10))
+        val settings = SkyjoGameSettings(variants = SkyjoVariants(survival = true, milestoneBonus = -10))
         val result = alice(before = 90, cards = 10, other = 0, closes = false, settings = settings)
         assertEquals(100, result.totalAfter)
         assertFalse(result.eliminated)
@@ -153,7 +153,7 @@ class SkyjoRoundScorerTest {
 
     private fun kits(totals: Map<PlayerId, Int>, scores: Map<PlayerId, Int>, closer: PlayerId): Set<PlayerId> {
         val scorer = SkyjoRoundScorer(survival)
-        return scorer.kitHolders(scorer.score(totals, RoundInput(scores, closer)))
+        return scorer.kitHolders(scorer.score(totals, SkyjoRoundInput(scores, closer)))
     }
 
     private val start = mapOf(ALICE to 0, BOB to 0, CLEO to 0)
@@ -176,8 +176,8 @@ class SkyjoRoundScorerTest {
 
     @Test
     fun noKitWithoutTheVariant() {
-        val scorer = SkyjoRoundScorer(GameMode.CLASSIC.settings)
-        val round = scorer.score(start, RoundInput(mapOf(ALICE to 1, BOB to 2, CLEO to 3), ALICE))
+        val scorer = SkyjoRoundScorer(SkyjoGameMode.CLASSIC.settings)
+        val round = scorer.score(start, SkyjoRoundInput(mapOf(ALICE to 1, BOB to 2, CLEO to 3), ALICE))
         assertEquals(emptySet(), scorer.kitHolders(round))
     }
 }

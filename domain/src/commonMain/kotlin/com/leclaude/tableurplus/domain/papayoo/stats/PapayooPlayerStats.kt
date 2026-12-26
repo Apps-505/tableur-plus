@@ -1,7 +1,7 @@
 package com.leclaude.tableurplus.domain.papayoo.stats
 
 import com.leclaude.tableurplus.domain.model.PlayerId
-import com.leclaude.tableurplus.domain.papayoo.rules.BetOutcome
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooBetOutcome
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSavedGame
 import com.leclaude.tableurplus.domain.stats.DatedScore
 import com.leclaude.tableurplus.domain.stats.GameResult
@@ -52,7 +52,7 @@ data class PapayooPlayerStats(
                 papayooTaken = papayooHolders.count { it == player },
                 papayooKnownRounds = papayooHolders.size,
                 betsPlaced = scores.count { it.bet != null },
-                betsWon = scores.count { it.bet is BetOutcome.Won },
+                betsWon = scores.count { it.bet is PapayooBetOutcome.Won },
                 grandSlams = rounds.count { (_, round) -> round.score.grandSlam == player },
             )
         }

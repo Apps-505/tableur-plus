@@ -3,8 +3,8 @@ package com.leclaude.tableurplus.feature.papayoo.game
 import com.leclaude.tableurplus.domain.model.Player
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooDealerRotation
-import com.leclaude.tableurplus.domain.papayoo.rules.GameLifecycle
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameEngine
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameLifecycle
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSavedGame
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSetupChange
 import com.leclaude.tableurplus.feature.game.DepartedRow
@@ -23,7 +23,7 @@ import kotlin.collections.MutableList
 /** État de l'écran d'une partie ; [targetRequest] : choix de la cible pour reprendre ou dupliquer. */
 data class PapayooGameUiState(
     val loading: Boolean = true,
-    val game: GameUi? = null,
+    val game: PapayooGameUi? = null,
     val targetRequest: PapayooTargetRequest? = null,
 )
 
@@ -39,7 +39,7 @@ data class PapayooGameUiState(
  * @property changes changements de paramètres, affichés dans le tableau avant leur manche.
  * @property departed joueurs partis en cours de partie, hors classement.
  */
-data class GameUi(
+data class PapayooGameUi(
     val gameId: Long,
     val createdAt: Long,
     val target: Int,
@@ -47,17 +47,17 @@ data class GameUi(
     val minimumTarget: Int,
     val finished: Boolean,
     val players: List<String>,
-    val ranking: List<GameRankingRow>,
+    val ranking: List<PapayooGameRankingRow>,
     val series: List<ScoreSeries>,
-    val rounds: List<RoundRow>,
+    val rounds: List<PapayooRoundRow>,
     val winners: List<String>,
     val nextRound: Int,
     val nextDealer: String,
-    val changes: List<ChangeRow> = emptyList(),
+    val changes: List<PapayooChangeRow> = emptyList(),
     val departed: List<DepartedRow> = emptyList(),
 )
 
-data class GameRankingRow(
+data class PapayooGameRankingRow(
     val playerId: PlayerId,
     val name: String,
     val colorIndex: Int,
@@ -68,48 +68,48 @@ data class GameRankingRow(
 )
 
 /** [results] : résultat de chaque joueur, null s'il n'a pas joué cette manche. */
-data class RoundRow(val number: Int, val results: List<Int?>, val inherited: Boolean)
+data class PapayooRoundRow(val number: Int, val results: List<Int?>, val inherited: Boolean)
 
 /** Changement de paramètres décidé avant la manche [beforeRound]. */
-data class ChangeRow(val beforeRound: Int, val items: List<ChangeItem>)
+data class PapayooChangeRow(val beforeRound: Int, val items: List<PapayooChangeItem>)
 
 /** Un élément d'un changement de paramètres, dans l'ordre d'affichage. */
-sealed interface ChangeItem {
-    data class Target(val from: Int, val to: Int) : ChangeItem
+sealed interface PapayooChangeItem {
+    data class Target(val from: Int, val to: Int) : PapayooChangeItem
 
-    data class Arrival(val name: String, val score: Int) : ChangeItem
+    data class Arrival(val name: String, val score: Int) : PapayooChangeItem
 
-    data class Departure(val name: String) : ChangeItem
+    data class Departure(val name: String) : PapayooChangeItem
 
     /** Ordre autour de la table modifié (mêmes joueurs ou non). */
-    data object Seating : ChangeItem
+    data object Seating : PapayooChangeItem
 
     /** Nouvelles variantes : [tags] vide si plus aucune. */
-    data class Variants(val tags: List<PapayooVariantTag>) : ChangeItem
+    data class Variants(val tags: List<PapayooVariantTag>) : PapayooChangeItem
 
-    data class Dealer(val name: String) : ChangeItem
+    data class Dealer(val name: String) : PapayooChangeItem
 
-    data class Rotation(val rotation: PapayooDealerRotation) : ChangeItem
+    data class Rotation(val rotation: PapayooDealerRotation) : PapayooChangeItem
 }
 
 /** Construit l'état de l'écran d'une partie à partir de la partie enregistrée. */
-object GameUiMapper {
+object PapayooGameUiMapper {
 
-    fun map(game: PapayooSavedGame, players: List<Player>): GameUi {
+    fun map(game: PapayooSavedGame, players: List<Player>): PapayooGameUi {
         val names: Map<PlayerId, String> = players.associate { it.id to it.name }
         val progress = game.progress
         val everyone = progress.allPlayers
         val lastRound = progress.rounds.lastOrNull()
-        return GameUi(
+        return PapayooGameUi(
             gameId = game.id,
             createdAt = game.createdAt,
             target = game.target,
             targetReached = progress.isTargetReached,
-            minimumTarget = GameLifecycle.minimumTarget(progress),
+            minimumTarget = PapayooGameLifecycle.minimumTarget(progress),
             finished = game.isFinished,
             players = everyone.map { names[it].orEmpty() },
             ranking = progress.ranking.map { ranked ->
-                GameRankingRow(
+                PapayooGameRankingRow(
                     playerId = ranked.player,
                     name = names[ranked.player].orEmpty(),
                     colorIndex = everyone.indexOf(ranked.player),
@@ -121,7 +121,7 @@ object GameUiMapper {
             },
             series = everyone.mapIndexed { index, player -> series(game, player, index, names) },
             rounds = progress.rounds.map { round ->
-                RoundRow(
+                PapayooRoundRow(
                     number = round.number,
                     results = everyone.map { round.score.players[it]?.total },
                     inherited = round.record.inherited,
@@ -161,7 +161,11 @@ object GameUiMapper {
     }
 
     /** Ce qui change avant la manche, par rapport à la partie telle qu'elle aurait continué sans ce changement. */
-    private fun change(game: PapayooSavedGame, change: PapayooSetupChange, names: Map<PlayerId, String>): ChangeRow {
+    private fun change(
+        game: PapayooSavedGame,
+        change: PapayooSetupChange,
+        names: Map<PlayerId, String>,
+    ): PapayooChangeRow {
         val before = PapayooGameEngine.progress(
             game.setup,
             game.records.take(change.beforeRound - 1),
@@ -173,15 +177,23 @@ object GameUiMapper {
         val items = buildList {
             val from = change.previousTarget
             val to = change.target
-            if (from != null && to != null) add(ChangeItem.Target(from, to))
-            old.players.filterNot { it in new.players }.forEach { add(ChangeItem.Departure(names[it].orEmpty())) }
-            change.arrivals.forEach { (player, score) -> add(ChangeItem.Arrival(names[player].orEmpty(), score)) }
+            if (from != null && to != null) add(PapayooChangeItem.Target(from, to))
+            old.players.filterNot { it in new.players }.forEach {
+                add(PapayooChangeItem.Departure(names[it].orEmpty()))
+            }
+            change.arrivals.forEach { (player, score) ->
+                add(PapayooChangeItem.Arrival(names[player].orEmpty(), score))
+            }
             val kept = new.players.filter { it in old.players }
-            if (kept != old.players.filter { it in new.players }) add(ChangeItem.Seating)
-            if (new.variants != old.variants) add(ChangeItem.Variants(PapayooVariantTag.of(new.variants)))
-            if (new.firstDealer != before.nextRound.dealer) add(ChangeItem.Dealer(names[new.firstDealer].orEmpty()))
-            if (new.dealerRotation != old.dealerRotation) add(ChangeItem.Rotation(new.dealerRotation))
+            if (kept != old.players.filter { it in new.players }) add(PapayooChangeItem.Seating)
+            if (new.variants != old.variants) add(PapayooChangeItem.Variants(PapayooVariantTag.of(new.variants)))
+            if (new.firstDealer !=
+                before.nextRound.dealer
+            ) {
+                add(PapayooChangeItem.Dealer(names[new.firstDealer].orEmpty()))
+            }
+            if (new.dealerRotation != old.dealerRotation) add(PapayooChangeItem.Rotation(new.dealerRotation))
         }
-        return ChangeRow(change.beforeRound, items)
+        return PapayooChangeRow(change.beforeRound, items)
     }
 }

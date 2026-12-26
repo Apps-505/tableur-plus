@@ -15,8 +15,9 @@ import com.leclaude.tableurplus.data.settings.DefaultSettingsRepository
 import com.leclaude.tableurplus.data.settings.ThemeMode
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
-import com.leclaude.tableurplus.domain.skyjo.model.GameMode
-import com.leclaude.tableurplus.domain.skyjo.rules.GameSetup
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameSetup
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoGameSetup
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
@@ -24,7 +25,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import kotlin.test.assertEquals
-import com.leclaude.tableurplus.domain.papayoo.rules.GameSetup as PapayooSetup
 
 /** Migrations du schéma, vérifiées à partir des schémas exportés dans `shared/schemas/`. */
 @RunWith(AndroidJUnit4::class)
@@ -66,7 +66,7 @@ class MigrationTest {
         assertEquals(listOf("fox", "cat", "dog"), players.map { it.icon })
 
         val games = DefaultPapayooRepository(database, FakeTimeSource())
-        games.createGame(PapayooSetup(players.map { it.id }, PapayooVariants.NONE), target = 350)
+        games.createGame(PapayooGameSetup(players.map { it.id }, PapayooVariants.NONE), target = 350)
         assertEquals(players.map { it.id }, games.observeGames().first().single().setup.players)
         database.close()
     }
@@ -101,11 +101,14 @@ class MigrationTest {
 
         val database = openDatabase()
         val papayoo = DefaultPapayooRepository(database, FakeTimeSource()).observeGames().first().single()
-        assertEquals(PapayooSetup(papayoo.setup.players, PapayooVariants(grandSlam = true), PlayerId(2)), papayoo.setup)
+        assertEquals(
+            PapayooGameSetup(papayoo.setup.players, PapayooVariants(grandSlam = true), PlayerId(2)),
+            papayoo.setup,
+        )
         assertEquals(listOf(100, 150, 0), papayoo.setup.players.map { papayoo.progress.totals[it] })
 
         val skyjo = DefaultSkyjoRepository(database, FakeTimeSource())
-        val setup = GameSetup(papayoo.setup.players, GameMode.SURVIVAL.settings)
+        val setup = SkyjoGameSetup(papayoo.setup.players, SkyjoGameMode.SURVIVAL.settings)
         skyjo.createGame(setup)
         assertEquals(setup, skyjo.observeGames().first().single().setup)
         database.close()

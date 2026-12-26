@@ -8,16 +8,16 @@ import com.leclaude.tableurplus.domain.papayoo.model.PapayooRoundInput
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooSuit
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariantChoice
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
-import com.leclaude.tableurplus.domain.papayoo.rules.GameSetup
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameSetup
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooRoundRecord
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSetupChange
-import com.leclaude.tableurplus.domain.papayoo.rules.RoundRecord
-import com.leclaude.tableurplus.feature.papayoo.editgame.EditGameLogic
 import com.leclaude.tableurplus.feature.papayoo.editgame.PapayooEditGameActions
+import com.leclaude.tableurplus.feature.papayoo.editgame.PapayooEditGameLogic
 import com.leclaude.tableurplus.feature.papayoo.editgame.PapayooEditGameScreen
 import com.leclaude.tableurplus.feature.papayoo.editgame.PapayooEditGameUiState
-import com.leclaude.tableurplus.feature.papayoo.game.GameUiMapper
 import com.leclaude.tableurplus.feature.papayoo.game.PapayooGameActions
 import com.leclaude.tableurplus.feature.papayoo.game.PapayooGameScreen
+import com.leclaude.tableurplus.feature.papayoo.game.PapayooGameUiMapper
 import com.leclaude.tableurplus.feature.papayoo.game.PapayooGameUiState
 import com.leclaude.tableurplus.feature.papayoo.game.PapayooProgressCard
 import com.leclaude.tableurplus.testing.SampleGames
@@ -45,26 +45,26 @@ class PapayooEditScreenshotTest : ScreenshotTest() {
         val seating = listOf(ids[0], ids[1], max.id, ids[2], ids[3])
         val change = PapayooSetupChange(
             beforeRound = 3,
-            setup = GameSetup(seating, PapayooVariants.NONE, firstDealer = ids[3]),
+            setup = PapayooGameSetup(seating, PapayooVariants.NONE, firstDealer = ids[3]),
             arrivals = mapOf(max.id to 108),
             previousTarget = 350,
             target = 500,
         )
         val next = PapayooRoundInput(trickPoints = seating.zip(listOf(50, 40, 60, 70, 30)).toMap())
         val base = SampleGames.game(records)
-        base.copy(target = 500, changes = listOf(change), records = base.records + RoundRecord(next, 500))
+        base.copy(target = 500, changes = listOf(change), records = base.records + PapayooRoundRecord(next, 500))
     }
 
     @Test
     fun editScreen() = capture("papayoo_edit") {
-        val form = EditGameLogic.initialForm(game).let {
+        val form = PapayooEditGameLogic.initialForm(game).let {
             it.copy(
                 seated = it.seated - ids[4] + max.id,
                 variantChoice = PapayooVariantChoice(enabled = false, PapayooVariants.NONE),
             )
         }
         PapayooEditGameScreen(
-            PapayooEditGameUiState(loading = false, edit = EditGameLogic.map(form, game, players)),
+            PapayooEditGameUiState(loading = false, edit = PapayooEditGameLogic.map(form, game, players)),
             PapayooEditGameActions(),
         )
     }
@@ -72,13 +72,13 @@ class PapayooEditScreenshotTest : ScreenshotTest() {
     @Test
     fun gameWithChanges() = capture("papayoo_game_with_changes") {
         PapayooGameScreen(
-            PapayooGameUiState(loading = false, game = GameUiMapper.map(changed, players)),
+            PapayooGameUiState(loading = false, game = PapayooGameUiMapper.map(changed, players)),
             PapayooGameActions(),
         )
     }
 
     @Test
     fun progressOfAnArrivingPlayer() = capture("papayoo_game_progress_arrival") {
-        PapayooProgressCard(GameUiMapper.map(changed, players), selected = 5, onSelect = {})
+        PapayooProgressCard(PapayooGameUiMapper.map(changed, players), selected = 5, onSelect = {})
     }
 }

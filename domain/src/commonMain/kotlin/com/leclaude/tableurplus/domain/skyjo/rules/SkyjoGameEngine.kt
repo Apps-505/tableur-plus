@@ -1,13 +1,13 @@
 package com.leclaude.tableurplus.domain.skyjo.rules
 
 import com.leclaude.tableurplus.domain.model.PlayerId
-import com.leclaude.tableurplus.domain.skyjo.model.PlayerRound
-import com.leclaude.tableurplus.domain.skyjo.model.RoundInput
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameLimits
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoPlayerRound
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoRoundInput
 
 /** Joueurs, dans l'ordre autour de la table (éliminés compris), et réglages d'une partie. */
-data class GameSetup(val players: List<PlayerId>, val settings: SkyjoGameSettings) {
+data class SkyjoGameSetup(val players: List<PlayerId>, val settings: SkyjoGameSettings) {
     init {
         require(players.size in SkyjoGameLimits.PLAYERS) { "Nombre de joueurs invalide : ${players.size}" }
         require(players.distinct().size == players.size) { "Un joueur figure deux fois" }
@@ -20,7 +20,11 @@ data class GameSetup(val players: List<PlayerId>, val settings: SkyjoGameSetting
  *
  * @property arrivals score de départ de chaque joueur qui arrive ou revient dans la partie.
  */
-data class SetupChange(val beforeRound: Int, val setup: GameSetup, val arrivals: Map<PlayerId, Int> = emptyMap()) {
+data class SkyjoSetupChange(
+    val beforeRound: Int,
+    val setup: SkyjoGameSetup,
+    val arrivals: Map<PlayerId, Int> = emptyMap(),
+) {
     init {
         require(beforeRound >= 1) { "Les manches sont numérotées à partir de 1 : $beforeRound" }
     }
@@ -32,10 +36,10 @@ data class SetupChange(val beforeRound: Int, val setup: GameSetup, val arrivals:
  * @property inherited vrai pour une manche copiée depuis une autre partie (partie dupliquée) :
  * elle compte dans les scores mais pas dans les statistiques.
  */
-data class RoundRecord(val input: RoundInput, val inherited: Boolean = false)
+data class SkyjoRoundRecord(val input: SkyjoRoundInput, val inherited: Boolean = false)
 
 /** Règles d'une manche : joueurs en jeu (éliminés exclus) et réglages. */
-data class RoundRules(val number: Int, val players: List<PlayerId>, val settings: SkyjoGameSettings)
+data class SkyjoRoundRules(val number: Int, val players: List<PlayerId>, val settings: SkyjoGameSettings)
 
 /**
  * Une manche calculée.
@@ -43,10 +47,10 @@ data class RoundRules(val number: Int, val players: List<PlayerId>, val settings
  * @property results résultat de chaque joueur en jeu.
  * @property totalsAfter totaux des joueurs présents après la manche, éliminés compris.
  */
-data class ProgressRound(
-    val record: RoundRecord,
-    val rules: RoundRules,
-    val results: Map<PlayerId, PlayerRound>,
+data class SkyjoProgressRound(
+    val record: SkyjoRoundRecord,
+    val rules: SkyjoRoundRules,
+    val results: Map<PlayerId, SkyjoPlayerRound>,
     val totalsAfter: Map<PlayerId, Int>,
 ) {
     val number: Int get() = rules.number
@@ -63,19 +67,19 @@ data class ProgressRound(
  * @property departed total au moment de leur départ des joueurs qui ont quitté la partie (hors classement).
  * @property kitHolders joueurs qui ont un kit de secours pour la prochaine manche.
  */
-data class GameProgress(
-    val setup: GameSetup,
-    val rounds: List<ProgressRound>,
+data class SkyjoGameProgress(
+    val setup: SkyjoGameSetup,
+    val rounds: List<SkyjoProgressRound>,
     val totals: Map<PlayerId, Int>,
     val eliminations: Map<PlayerId, Int>,
-    val changes: List<SetupChange>,
+    val changes: List<SkyjoSetupChange>,
     val allPlayers: List<PlayerId>,
     val departed: Map<PlayerId, Int>,
     val kitHolders: Set<PlayerId>,
 ) {
     /** Règles de la prochaine manche. */
-    val nextRound: RoundRules
-        get() = RoundRules(rounds.size + 1, setup.players.filterNot { it in eliminations }, setup.settings)
+    val nextRound: SkyjoRoundRules
+        get() = SkyjoRoundRules(rounds.size + 1, setup.players.filterNot { it in eliminations }, setup.settings)
 
     /** Vrai si une règle de fin est remplie (limite, dernier survivant ou nombre de manches). */
     val isOver: Boolean
@@ -90,12 +94,12 @@ data class GameProgress(
             }
         }
 
-    val ranking: List<RankedPlayer> get() = SkyjoRanking.of(totals, eliminations)
+    val ranking: List<SkyjoRankedPlayer> get() = SkyjoRanking.of(totals, eliminations)
 
     val winners: Set<PlayerId> get() = ranking.filter { it.place == 1 }.map { it.player }.toSet()
 
     /** Changement décidé avant la manche [roundNumber], s'il y en a un. */
-    fun changeBefore(roundNumber: Int): SetupChange? = changes.firstOrNull { it.beforeRound == roundNumber }
+    fun changeBefore(roundNumber: Int): SkyjoSetupChange? = changes.firstOrNull { it.beforeRound == roundNumber }
 }
 
 /** Rejoue les manches d'une partie : totaux, éliminations, kits et fin de partie. Sans état. */
@@ -106,10 +110,10 @@ object SkyjoGameEngine {
      * placé après la dernière manche enregistrée vaut pour la prochaine.
      */
     fun progress(
-        setup: GameSetup,
-        records: List<RoundRecord>,
-        changes: List<SetupChange> = emptyList(),
-    ): GameProgress {
+        setup: SkyjoGameSetup,
+        records: List<SkyjoRoundRecord>,
+        changes: List<SkyjoSetupChange> = emptyList(),
+    ): SkyjoGameProgress {
         val byRound = changes.associateBy { it.beforeRound }
         require(byRound.size == changes.size) { "Deux changements avant la même manche" }
         require(byRound.keys.all { it <= records.size + 1 }) { "Changement placé après la prochaine manche" }
@@ -119,7 +123,7 @@ object SkyjoGameEngine {
             replay.play(index + 1, record)
         }
         byRound[records.size + 1]?.let(replay::apply)
-        val progress = GameProgress(
+        val progress = SkyjoGameProgress(
             setup = replay.setup,
             rounds = rounds,
             totals = replay.totals.toMap(),
@@ -134,14 +138,14 @@ object SkyjoGameEngine {
     }
 
     /** État pendant le rejeu des manches. */
-    private class Replay(var setup: GameSetup) {
+    private class Replay(var setup: SkyjoGameSetup) {
         val totals = LinkedHashMap(setup.players.associateWith { 0 })
         val eliminations = LinkedHashMap<PlayerId, Int>()
         val everyone = LinkedHashSet(setup.players)
         val departed = LinkedHashMap<PlayerId, Int>()
         var kits = emptySet<PlayerId>()
 
-        fun apply(change: SetupChange) {
+        fun apply(change: SkyjoSetupChange) {
             val before = setup.players
             val after = change.setup.players
             require(change.arrivals.keys == after.filterNot { it in before }.toSet()) {
@@ -164,8 +168,8 @@ object SkyjoGameEngine {
             kits = if (setup.settings.variants.rescueKit) kits.filter { it in after }.toSet() else emptySet()
         }
 
-        fun play(number: Int, record: RoundRecord): ProgressRound {
-            val rules = RoundRules(number, setup.players.filterNot { it in eliminations }, setup.settings)
+        fun play(number: Int, record: SkyjoRoundRecord): SkyjoProgressRound {
+            val rules = SkyjoRoundRules(number, setup.players.filterNot { it in eliminations }, setup.settings)
             val scorer = SkyjoRoundScorer(rules.settings)
             val results = scorer.score(rules.players.associateWith(totals::getValue), record.input)
             results.forEach { (player, result) ->
@@ -173,7 +177,7 @@ object SkyjoGameEngine {
                 if (result.eliminated) eliminations[player] = number
             }
             kits = scorer.kitHolders(results)
-            return ProgressRound(record, rules, results, totals.toMap())
+            return SkyjoProgressRound(record, rules, results, totals.toMap())
         }
     }
 }

@@ -5,13 +5,13 @@ import com.leclaude.tableurplus.domain.papayoo.fixtures.CAMILLE
 import com.leclaude.tableurplus.domain.papayoo.fixtures.FIVE_PLAYERS
 import com.leclaude.tableurplus.domain.papayoo.fixtures.SAM
 import com.leclaude.tableurplus.domain.papayoo.fixtures.round5
-import com.leclaude.tableurplus.domain.papayoo.model.BetPenalty
-import com.leclaude.tableurplus.domain.papayoo.model.BetVariant
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooBetPenalty
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooBetVariant
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
-import com.leclaude.tableurplus.domain.papayoo.rules.FinishState
-import com.leclaude.tableurplus.domain.papayoo.rules.GameSetup
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooFinishState
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameSetup
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooRoundRecord
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSavedGame
-import com.leclaude.tableurplus.domain.papayoo.rules.RoundRecord
 import com.leclaude.tableurplus.domain.stats.DatedScore
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -19,22 +19,26 @@ import kotlin.test.assertNull
 
 class PapayooPlayerStatsTest {
 
-    private val setup = GameSetup(FIVE_PLAYERS, PapayooVariants(grandSlam = true, bet = BetVariant(BetPenalty.Fixed())))
+    private val setup =
+        PapayooGameSetup(
+            FIVE_PLAYERS,
+            PapayooVariants(grandSlam = true, bet = PapayooBetVariant(PapayooBetPenalty.Fixed())),
+        )
 
     private val original = listOf(
-        RoundRecord(round5(0, 50, 50, 100, 50, papayooHolder = SAM, bets = mapOf(CAMILLE to 0)), target = 300),
-        RoundRecord(round5(250, 0, 0, 0, 0, papayooHolder = CAMILLE), target = 300),
+        PapayooRoundRecord(round5(0, 50, 50, 100, 50, papayooHolder = SAM, bets = mapOf(CAMILLE to 0)), target = 300),
+        PapayooRoundRecord(round5(250, 0, 0, 0, 0, papayooHolder = CAMILLE), target = 300),
     )
 
-    private fun game(records: List<RoundRecord>, at: Long, target: Int = 300, finished: Boolean = true) =
-        PapayooSavedGame(at, at, setup, records, target, FinishState(at, manual = false).takeIf { finished })
+    private fun game(records: List<PapayooRoundRecord>, at: Long, target: Int = 300, finished: Boolean = true) =
+        PapayooSavedGame(at, at, setup, records, target, PapayooFinishState(at, manual = false).takeIf { finished })
 
     private val finished = game(original, at = 100)
 
     /** Copie de la partie terminée, cible relevée, avec une manche de plus. */
     private val copy = game(
         original.map { it.copy(inherited = true) } +
-            RoundRecord(round5(40, 50, 60, 50, 50, bets = mapOf(CAMILLE to 10)), target = 500),
+            PapayooRoundRecord(round5(40, 50, 60, 50, 50, bets = mapOf(CAMILLE to 10)), target = 500),
         at = 200,
         target = 500,
         finished = false,
@@ -68,7 +72,7 @@ class PapayooPlayerStatsTest {
 
     @Test
     fun winsAndPlacesComeFromFinishedGamesInOrder() {
-        val lost = game(listOf(RoundRecord(round5(100, 50, 50, 50, 0), target = 100)), at = 50, target = 100)
+        val lost = game(listOf(PapayooRoundRecord(round5(100, 50, 50, 50, 0), target = 100)), at = 50, target = 100)
         val stats = PapayooPlayerStats.of(CAMILLE, listOf(finished, copy, lost)).common
         assertEquals(3, stats.gamesPlayed)
         assertEquals(listOf(5, 1), stats.results.map { it.place })

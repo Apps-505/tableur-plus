@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.leclaude.tableurplus.domain.skyjo.model.GameEnd
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameEnd
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameLimits
 import com.leclaude.tableurplus.feature.setup.VariantSwitch
 import com.leclaude.tableurplus.resources.Res
@@ -28,7 +28,7 @@ import kotlin.collections.List
 
 /** Fin de partie : limite de points (avec un nombre maximum de manches facultatif) ou nombre de manches. */
 @Composable
-fun SkyjoEndSection(end: GameEnd, onEnd: (GameEnd) -> Unit, modifier: Modifier = Modifier) {
+fun SkyjoEndSection(end: SkyjoGameEnd, onEnd: (SkyjoGameEnd) -> Unit, modifier: Modifier = Modifier) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         SectionTitle(stringResource(Res.string.new_game_end))
         ChoiceRow(
@@ -36,19 +36,25 @@ fun SkyjoEndSection(end: GameEnd, onEnd: (GameEnd) -> Unit, modifier: Modifier =
                 false to stringResource(Res.string.new_game_end_limit),
                 true to stringResource(Res.string.new_game_end_rounds),
             ),
-            selected = end is GameEnd.RoundCount,
+            selected = end is SkyjoGameEnd.RoundCount,
             onSelect = { byRounds ->
-                if (byRounds != end is GameEnd.RoundCount) {
+                if (byRounds != end is SkyjoGameEnd.RoundCount) {
                     onEnd(
-                        if (byRounds) GameEnd.RoundCount(SkyjoGameLimits.DEFAULT_ROUND_COUNT) else GameEnd.PointLimit(),
+                        if (byRounds) {
+                            SkyjoGameEnd.RoundCount(SkyjoGameLimits.DEFAULT_ROUND_COUNT)
+                        } else {
+                            SkyjoGameEnd.PointLimit()
+                        },
                     )
                 }
             },
         )
         when (end) {
-            is GameEnd.RoundCount -> RoundOptions(SkyjoEndChoices.ROUNDS, end.rounds) { onEnd(GameEnd.RoundCount(it)) }
+            is SkyjoGameEnd.RoundCount -> RoundOptions(SkyjoEndChoices.ROUNDS, end.rounds) {
+                onEnd(SkyjoGameEnd.RoundCount(it))
+            }
 
-            is GameEnd.PointLimit -> {
+            is SkyjoGameEnd.PointLimit -> {
                 NumberOptions(
                     presets = SkyjoEndChoices.LIMITS,
                     value = end.limit,

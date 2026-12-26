@@ -2,6 +2,8 @@ package com.leclaude.tableurplus.feature.backup
 
 import com.leclaude.tableurplus.data.backup.BackupExporter
 import com.leclaude.tableurplus.data.settings.BackupSettings
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooFinishState
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoFinishState
 import com.leclaude.tableurplus.testing.FakeBackupFileStore
 import com.leclaude.tableurplus.testing.FakeBackupRepository
 import com.leclaude.tableurplus.testing.FakePapayooRepository
@@ -18,8 +20,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import com.leclaude.tableurplus.domain.papayoo.rules.FinishState as PapayooFinish
-import com.leclaude.tableurplus.domain.skyjo.rules.FinishState as SkyjoFinish
 
 class EndOfGameBackupViewModelTest {
 
@@ -38,7 +38,7 @@ class EndOfGameBackupViewModelTest {
     )
 
     private fun finishPapayoo() = papayoo.games.update { games ->
-        games.map { it.copy(finish = PapayooFinish(1, manual = false)) }
+        games.map { it.copy(finish = PapayooFinishState(1, manual = false)) }
     }
 
     private suspend fun finishSkyjo() = skyjo.finishGame(2)
@@ -89,7 +89,7 @@ class EndOfGameBackupViewModelTest {
     @Test
     fun `an imported finished game or another change is not an end of game`() = runTest {
         viewModel(FakeSettingsRepository(BackupSettings(autoBackupUri = "auto")))
-        skyjo.games.update { it + it.single().copy(id = 3, finish = SkyjoFinish(1, manual = true)) }
+        skyjo.games.update { it + it.single().copy(id = 3, finish = SkyjoFinishState(1, manual = true)) }
         papayoo.games.update { games -> games.map { it.copy(lastActivityAt = it.createdAt + 1) } }
         assertTrue(files.written.isEmpty())
     }

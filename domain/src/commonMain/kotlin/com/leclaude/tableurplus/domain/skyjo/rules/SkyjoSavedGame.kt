@@ -4,7 +4,7 @@ import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoRoundDraft
 
 /** Fin d'une partie : date (en millisecondes) et arrêt manuel ou règle de fin remplie. */
-data class FinishState(val at: Long, val manual: Boolean)
+data class SkyjoFinishState(val at: Long, val manual: Boolean)
 
 /**
  * Une partie enregistrée, telle que la couche données la fournit.
@@ -19,16 +19,16 @@ data class FinishState(val at: Long, val manual: Boolean)
 data class SkyjoSavedGame(
     val id: Long,
     val createdAt: Long,
-    val setup: GameSetup,
-    val records: List<RoundRecord>,
-    val finish: FinishState?,
+    val setup: SkyjoGameSetup,
+    val records: List<SkyjoRoundRecord>,
+    val finish: SkyjoFinishState?,
     val sourceGameId: Long? = null,
     val usedKits: Set<PlayerId> = emptySet(),
     val lastActivityAt: Long = createdAt,
-    val changes: List<SetupChange> = emptyList(),
+    val changes: List<SkyjoSetupChange> = emptyList(),
     val draft: SkyjoRoundDraft = SkyjoRoundDraft.EMPTY,
 ) {
-    val progress: GameProgress by lazy { SkyjoGameEngine.progress(setup, records, changes) }
+    val progress: SkyjoGameProgress by lazy { SkyjoGameEngine.progress(setup, records, changes) }
 
     val isFinished: Boolean get() = finish != null
 
@@ -38,7 +38,7 @@ data class SkyjoSavedGame(
 }
 
 /** Partie en cours et fin de partie. */
-object GameLifecycle {
+object SkyjoGameLifecycle {
 
     /**
      * Partie en cours : parmi les parties non terminées,
@@ -52,9 +52,10 @@ object GameLifecycle {
      * État de fin après l'ajout, la correction ou la suppression d'une manche.
      * Un arrêt manuel est conservé ; sinon la partie est terminée tant qu'une règle de fin est remplie.
      */
-    fun finishAfterChange(progress: GameProgress, current: FinishState?, now: Long): FinishState? = when {
-        current?.manual == true -> current
-        progress.isOver -> current ?: FinishState(at = now, manual = false)
-        else -> null
-    }
+    fun finishAfterChange(progress: SkyjoGameProgress, current: SkyjoFinishState?, now: Long): SkyjoFinishState? =
+        when {
+            current?.manual == true -> current
+            progress.isOver -> current ?: SkyjoFinishState(at = now, manual = false)
+            else -> null
+        }
 }

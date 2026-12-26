@@ -8,18 +8,18 @@ import androidx.compose.runtime.setValue
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooRoundDraft
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooSuit
-import com.leclaude.tableurplus.feature.papayoo.round.EntryMode
+import com.leclaude.tableurplus.feature.papayoo.round.PapayooEntryMode
 import com.leclaude.tableurplus.feature.papayoo.round.PapayooRoundEntryActions
+import com.leclaude.tableurplus.feature.papayoo.round.PapayooRoundEntryForm
 import com.leclaude.tableurplus.feature.papayoo.round.PapayooRoundEntryLogic
 import com.leclaude.tableurplus.feature.papayoo.round.PapayooRoundEntryScreen
+import com.leclaude.tableurplus.feature.papayoo.round.PapayooRoundEntryUi
+import com.leclaude.tableurplus.feature.papayoo.round.PapayooRoundEntryUiState
 import com.leclaude.tableurplus.feature.papayoo.round.PapayooRoundStartActions
 import com.leclaude.tableurplus.feature.papayoo.round.PapayooRoundStartScreen
+import com.leclaude.tableurplus.feature.papayoo.round.PapayooRoundStartUiMapper
 import com.leclaude.tableurplus.feature.papayoo.round.PapayooRoundStartUiState
-import com.leclaude.tableurplus.feature.papayoo.round.RoundEntryForm
-import com.leclaude.tableurplus.feature.papayoo.round.RoundEntryUi
-import com.leclaude.tableurplus.feature.papayoo.round.RoundEntryUiState
-import com.leclaude.tableurplus.feature.papayoo.round.RoundStartUiMapper
-import com.leclaude.tableurplus.feature.papayoo.round.SeatUi
+import com.leclaude.tableurplus.feature.papayoo.round.PapayooSeatUi
 import com.leclaude.tableurplus.testing.SampleGames
 import com.leclaude.tableurplus.testing.SampleGames.ids
 import com.leclaude.tableurplus.testing.SampleGames.round
@@ -32,9 +32,9 @@ import org.robolectric.annotation.Config
 class PapayooRoundScreenshotTest : ScreenshotTest() {
 
     private val bets = mapOf(ids[0] to 15, ids[2] to 0, ids[4] to 8)
-    private val seats = SampleGames.players.mapIndexed { index, player -> SeatUi(player.id, player.name, index) }
+    private val seats = SampleGames.players.mapIndexed { index, player -> PapayooSeatUi(player.id, player.name, index) }
 
-    private fun entry(form: RoundEntryForm) = RoundEntryUi(
+    private fun entry(form: PapayooRoundEntryForm) = PapayooRoundEntryUi(
         roundNumber = 2,
         editing = false,
         seats = seats,
@@ -49,48 +49,60 @@ class PapayooRoundScreenshotTest : ScreenshotTest() {
         val game = SampleGames.game(listOf(round(50, 50, 50, 50, 50)))
             .copy(draft = PapayooRoundDraft(papayooSuit = PapayooSuit.HEARTS, bets = bets))
         PapayooRoundStartScreen(
-            PapayooRoundStartUiState(loading = false, round = RoundStartUiMapper.map(game, SampleGames.players)),
+            PapayooRoundStartUiState(loading = false, round = PapayooRoundStartUiMapper.map(game, SampleGames.players)),
             PapayooRoundStartActions(),
         )
     }
 
     @Test
     fun totalEntryValid() = capture("papayoo_round_entry_total") {
-        val form = RoundEntryForm(
+        val form = PapayooRoundEntryForm(
             totals = ids.zip(listOf("15", "52", "6", "169", "8")).toMap(),
             papayooHolder = ids[3],
             payooOneHolder = ids[4],
         )
-        PapayooRoundEntryScreen(RoundEntryUiState(loading = false, entry = entry(form)), PapayooRoundEntryActions())
+        PapayooRoundEntryScreen(
+            PapayooRoundEntryUiState(loading = false, entry = entry(form)),
+            PapayooRoundEntryActions(),
+        )
     }
 
     @Test
     fun totalEntryIncomplete() = capture("papayoo_round_entry_incomplete") {
-        val form = RoundEntryForm(totals = ids.take(3).zip(listOf("15", "52", "6")).toMap())
-        PapayooRoundEntryScreen(RoundEntryUiState(loading = false, entry = entry(form)), PapayooRoundEntryActions())
+        val form = PapayooRoundEntryForm(totals = ids.take(3).zip(listOf("15", "52", "6")).toMap())
+        PapayooRoundEntryScreen(
+            PapayooRoundEntryUiState(loading = false, entry = entry(form)),
+            PapayooRoundEntryActions(),
+        )
     }
 
     @Test
     fun totalEntrySuggestion() = capture("papayoo_round_entry_suggestion") {
         // La proposition apparaît en cours de saisie, comme sur un téléphone, et non dès l'ouverture de l'écran.
-        var form by remember { mutableStateOf(RoundEntryForm()) }
+        var form by remember { mutableStateOf(PapayooRoundEntryForm()) }
         LaunchedEffect(Unit) {
-            form = RoundEntryForm(totals = ids.take(4).zip(listOf("15", "52", "6", "169")).toMap())
+            form = PapayooRoundEntryForm(totals = ids.take(4).zip(listOf("15", "52", "6", "169")).toMap())
         }
-        PapayooRoundEntryScreen(RoundEntryUiState(loading = false, entry = entry(form)), PapayooRoundEntryActions())
+        PapayooRoundEntryScreen(
+            PapayooRoundEntryUiState(loading = false, entry = entry(form)),
+            PapayooRoundEntryActions(),
+        )
     }
 
     @Test
     fun totalEntryExcess() = capture("papayoo_round_entry_excess_dark", darkTheme = true) {
-        val form = RoundEntryForm(totals = ids.take(4).zip(listOf("15", "52", "26", "169")).toMap())
-        PapayooRoundEntryScreen(RoundEntryUiState(loading = false, entry = entry(form)), PapayooRoundEntryActions())
+        val form = PapayooRoundEntryForm(totals = ids.take(4).zip(listOf("15", "52", "26", "169")).toMap())
+        PapayooRoundEntryScreen(
+            PapayooRoundEntryUiState(loading = false, entry = entry(form)),
+            PapayooRoundEntryActions(),
+        )
     }
 
     @Test
     @Config(sdk = [35], qualifiers = "en-w411dp-h891dp-xxhdpi")
     fun detailEntry() = capture("papayoo_round_entry_detail_en") {
-        val form = RoundEntryForm(
-            mode = EntryMode.DETAIL,
+        val form = PapayooRoundEntryForm(
+            mode = PapayooEntryMode.DETAIL,
             payoos = mapOf(
                 ids[0] to setOf(15),
                 ids[3] to setOf(2, 3, 5, 9, 11, 12, 14, 16, 18, 19, 20),
@@ -99,19 +111,22 @@ class PapayooRoundScreenshotTest : ScreenshotTest() {
             detailPapayooHolder = ids[3],
             detailPlayer = ids[3],
         )
-        PapayooRoundEntryScreen(RoundEntryUiState(loading = false, entry = entry(form)), PapayooRoundEntryActions())
+        PapayooRoundEntryScreen(
+            PapayooRoundEntryUiState(loading = false, entry = entry(form)),
+            PapayooRoundEntryActions(),
+        )
     }
 
     @Test
     fun correctionWithBets() = capture("papayoo_round_entry_correction") {
-        val form = RoundEntryForm(
+        val form = PapayooRoundEntryForm(
             totals = ids.zip(listOf("15", "52", "6", "169", "8")).toMap(),
             papayooHolder = ids[3],
             payooOneHolder = ids[4],
             bets = mapOf(ids[0] to "15", ids[2] to "10"),
         )
         PapayooRoundEntryScreen(
-            RoundEntryUiState(loading = false, entry = entry(form).copy(editing = true)),
+            PapayooRoundEntryUiState(loading = false, entry = entry(form).copy(editing = true)),
             PapayooRoundEntryActions(),
         )
     }

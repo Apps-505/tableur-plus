@@ -2,10 +2,10 @@ package com.leclaude.tableurplus.feature.papayoo.game
 
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooRoundInput
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
-import com.leclaude.tableurplus.domain.papayoo.rules.FinishState
-import com.leclaude.tableurplus.domain.papayoo.rules.GameSetup
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooFinishState
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameSetup
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooRoundRecord
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSetupChange
-import com.leclaude.tableurplus.domain.papayoo.rules.RoundRecord
 import com.leclaude.tableurplus.feature.game.DepartedRow
 import com.leclaude.tableurplus.testing.SampleGames
 import com.leclaude.tableurplus.testing.SampleGames.round
@@ -20,7 +20,7 @@ class PapayooGameUiMapperTest {
 
     @Test
     fun `series are cumulative in seating order`() {
-        val ui = GameUiMapper.map(SampleGames.game(records), SampleGames.players)
+        val ui = PapayooGameUiMapper.map(SampleGames.game(records), SampleGames.players)
         assertEquals(listOf("Camille", "Paul", "Julie", "Sam", "Léa"), ui.players)
         // Camille a le Payoo 1 à la première manche : 20 − 10.
         assertEquals(listOf(0, 10, 22), ui.series[0].points)
@@ -31,7 +31,7 @@ class PapayooGameUiMapperTest {
 
     @Test
     fun `ranking shows last round and remaining points`() {
-        val ui = GameUiMapper.map(SampleGames.game(records), SampleGames.players)
+        val ui = PapayooGameUiMapper.map(SampleGames.game(records), SampleGames.players)
         val first = ui.ranking.first()
         assertEquals("Camille", first.name)
         assertEquals(22, first.total)
@@ -42,15 +42,15 @@ class PapayooGameUiMapperTest {
 
     @Test
     fun `next round and dealer follow the game`() {
-        val ui = GameUiMapper.map(SampleGames.game(records), SampleGames.players)
+        val ui = PapayooGameUiMapper.map(SampleGames.game(records), SampleGames.players)
         assertEquals(3, ui.nextRound)
         assertEquals("Léa", ui.nextDealer)
     }
 
     @Test
     fun `a finished game shows its winners`() {
-        val game = SampleGames.game(records).copy(finish = FinishState(at = 1, manual = true))
-        val ui = GameUiMapper.map(game, SampleGames.players)
+        val game = SampleGames.game(records).copy(finish = PapayooFinishState(at = 1, manual = true))
+        val ui = PapayooGameUiMapper.map(game, SampleGames.players)
         assertTrue(ui.finished)
         assertEquals(listOf("Camille"), ui.winners)
     }
@@ -60,21 +60,21 @@ class PapayooGameUiMapperTest {
         val ids = SampleGames.ids
         val change = PapayooSetupChange(
             beforeRound = 3,
-            setup = GameSetup(ids.take(4), PapayooVariants.NONE, firstDealer = ids[0]),
+            setup = PapayooGameSetup(ids.take(4), PapayooVariants.NONE, firstDealer = ids[0]),
             previousTarget = 350,
             target = 400,
         )
         val next = PapayooRoundInput(trickPoints = ids.take(4).zip(listOf(50, 50, 50, 100)).toMap())
         val game = SampleGames.game(records).let {
-            it.copy(target = 400, changes = listOf(change), records = it.records + RoundRecord(next, 400))
+            it.copy(target = 400, changes = listOf(change), records = it.records + PapayooRoundRecord(next, 400))
         }
-        val ui = GameUiMapper.map(game, SampleGames.players)
+        val ui = PapayooGameUiMapper.map(game, SampleGames.players)
         assertEquals(
             listOf(
-                ChangeItem.Target(350, 400),
-                ChangeItem.Departure("Léa"),
-                ChangeItem.Variants(emptyList()),
-                ChangeItem.Dealer("Camille"),
+                PapayooChangeItem.Target(350, 400),
+                PapayooChangeItem.Departure("Léa"),
+                PapayooChangeItem.Variants(emptyList()),
+                PapayooChangeItem.Dealer("Camille"),
             ),
             ui.changes.single().items,
         )

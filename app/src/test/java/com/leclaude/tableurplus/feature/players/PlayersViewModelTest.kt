@@ -2,7 +2,7 @@ package com.leclaude.tableurplus.feature.players
 
 import com.leclaude.tableurplus.domain.model.Player
 import com.leclaude.tableurplus.domain.model.PlayerId
-import com.leclaude.tableurplus.domain.papayoo.rules.FinishState
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooFinishState
 import com.leclaude.tableurplus.testing.FakePapayooRepository
 import com.leclaude.tableurplus.testing.FakePlayerRepository
 import com.leclaude.tableurplus.testing.FakeSkyjoRepository
@@ -31,7 +31,7 @@ class PlayersViewModelTest {
 
     /** Une partie terminée, gagnée par Paul, et une en cours. */
     private val papayoo = SampleGames.game(listOf(SampleGames.round(100, 0, 50, 50, 50))).let { game ->
-        FakePapayooRepository(initialGames = listOf(game.copy(finish = FinishState(1, manual = true)), game))
+        FakePapayooRepository(initialGames = listOf(game.copy(finish = PapayooFinishState(1, manual = true)), game))
     }
     private val viewModel by lazy { PlayersViewModel(repository, papayoo, FakeSkyjoRepository()) }
     private val state get() = viewModel.uiState.value

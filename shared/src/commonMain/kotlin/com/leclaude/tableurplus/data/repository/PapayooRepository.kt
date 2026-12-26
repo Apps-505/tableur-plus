@@ -4,9 +4,9 @@ import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooEntryDraft
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooRoundDraft
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooRoundInput
-import com.leclaude.tableurplus.domain.papayoo.rules.GameEdit
-import com.leclaude.tableurplus.domain.papayoo.rules.GameEditing
-import com.leclaude.tableurplus.domain.papayoo.rules.GameSetup
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameEdit
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameEditing
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameSetup
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSavedGame
 import kotlinx.coroutines.flow.Flow
 
@@ -22,7 +22,7 @@ interface PapayooRepository {
     fun observeGame(gameId: Long): Flow<PapayooSavedGame?>
 
     /** Crée une partie et renvoie son identifiant. */
-    suspend fun createGame(setup: GameSetup, target: Int): Long
+    suspend fun createGame(setup: PapayooGameSetup, target: Int): Long
 
     /** Enregistre la saisie du début de la manche en cours (couleur du Papayoo, paris). */
     suspend fun saveDraft(gameId: Long, draft: PapayooRoundDraft)
@@ -46,11 +46,11 @@ interface PapayooRepository {
     suspend fun deleteLastRound(gameId: Long)
 
     /**
-     * Modifie les paramètres d'une partie en cours à partir de la prochaine manche (voir [GameEditing]) :
+     * Modifie les paramètres d'une partie en cours à partir de la prochaine manche (voir [PapayooGameEditing]) :
      * joueurs, variantes, donneur, sens, cible. Une manche commencée est gardée si seules les variantes ou la cible
      * changent, effacée sinon.
      */
-    suspend fun editGame(gameId: Long, edit: GameEdit)
+    suspend fun editGame(gameId: Long, edit: PapayooGameEdit)
 
     /** Termine la partie sans attendre la cible ; le classement est celui du moment. */
     suspend fun finishGame(gameId: Long)

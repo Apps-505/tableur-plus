@@ -2,8 +2,10 @@ package com.leclaude.tableurplus.screenshots
 
 import androidx.compose.runtime.Composable
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooFinishState
 import com.leclaude.tableurplus.domain.papayoo.stats.PapayooPlayerStats
-import com.leclaude.tableurplus.domain.skyjo.model.GameMode
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoFinishState
 import com.leclaude.tableurplus.domain.skyjo.stats.SkyjoPlayerStats
 import com.leclaude.tableurplus.feature.players.playerRows
 import com.leclaude.tableurplus.feature.stats.GameStatsUi
@@ -18,8 +20,6 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import java.time.LocalDateTime
 import java.time.ZoneId
-import com.leclaude.tableurplus.domain.papayoo.rules.FinishState as PapayooFinish
-import com.leclaude.tableurplus.domain.skyjo.rules.FinishState as SkyjoFinish
 
 /** Statistiques d'un joueur : tous les jeux, un seul, ou aucune partie. */
 @RunWith(AndroidJUnit4::class)
@@ -40,13 +40,20 @@ class PlayerStatsScreenshotTest : ScreenshotTest() {
     ).mapIndexed { index, rounds ->
         val date = at("2026-11-1${index}T21:00")
         SampleGames.game(rounds, id = index + 1L)
-            .copy(lastActivityAt = date, finish = PapayooFinish(date, manual = true))
+            .copy(lastActivityAt = date, finish = PapayooFinishState(date, manual = true))
     }
 
     private val skyjo = listOf(
-        SkyjoGames.skyjobar().copy(lastActivityAt = at("2026-11-28T22:00"), finish = SkyjoFinish(1, manual = true)),
-        SkyjoGames.game(GameMode.CLASSIC.settings, SkyjoGames.round(-3, 12, 15, 9), SkyjoGames.round(44, 12, 8, 21))
-            .copy(id = 2, lastActivityAt = at("2026-12-25T22:40"), finish = SkyjoFinish(1, manual = true)),
+        SkyjoGames.skyjobar().copy(
+            lastActivityAt = at("2026-11-28T22:00"),
+            finish = SkyjoFinishState(1, manual = true),
+        ),
+        SkyjoGames.game(
+            SkyjoGameMode.CLASSIC.settings,
+            SkyjoGames.round(-3, 12, 15, 9),
+            SkyjoGames.round(44, 12, 8, 21),
+        )
+            .copy(id = 2, lastActivityAt = at("2026-12-25T22:40"), finish = SkyjoFinishState(1, manual = true)),
         SkyjoGames.survival().copy(id = 3, lastActivityAt = now),
     )
 

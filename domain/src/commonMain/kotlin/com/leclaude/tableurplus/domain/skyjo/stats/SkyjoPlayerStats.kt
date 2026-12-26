@@ -1,10 +1,10 @@
 package com.leclaude.tableurplus.domain.skyjo.stats
 
 import com.leclaude.tableurplus.domain.model.PlayerId
-import com.leclaude.tableurplus.domain.skyjo.model.Adjustment
-import com.leclaude.tableurplus.domain.skyjo.model.Closing
-import com.leclaude.tableurplus.domain.skyjo.model.PlayerRound
-import com.leclaude.tableurplus.domain.skyjo.rules.ProgressRound
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoAdjustment
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoClosing
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoPlayerRound
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoProgressRound
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoRoundScorer
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoSavedGame
 import com.leclaude.tableurplus.domain.stats.DatedScore
@@ -33,7 +33,7 @@ data class SkyjoPlayerStats(
     val kitsReceived: Int,
 ) {
     /** Une manche jouée par le joueur : son résultat, la date de sa partie et le kit reçu ou non. */
-    private data class Played(val result: PlayerRound, val playedAt: Long, val kit: Boolean)
+    private data class Played(val result: SkyjoPlayerRound, val playedAt: Long, val kit: Boolean)
 
     companion object {
         /** Tranches : ≤ 0, 1–10, 11–20, 21–30, 31–40, 41–60, 61 et plus. */
@@ -49,10 +49,10 @@ data class SkyjoPlayerStats(
                     bins = BINS,
                     results = mine.filter { it.isFinished }.mapNotNull { result(player, it) },
                 ),
-                closings = rounds.count { it.result.closing != Closing.NONE },
-                successfulClosings = rounds.count { it.result.closing == Closing.SUCCESS },
-                rescues = rounds.count { it.result.adjustment == Adjustment.RESCUE },
-                milestones = rounds.count { it.result.adjustment == Adjustment.MILESTONE },
+                closings = rounds.count { it.result.closing != SkyjoClosing.NONE },
+                successfulClosings = rounds.count { it.result.closing == SkyjoClosing.SUCCESS },
+                rescues = rounds.count { it.result.adjustment == SkyjoAdjustment.RESCUE },
+                milestones = rounds.count { it.result.adjustment == SkyjoAdjustment.MILESTONE },
                 eliminations = rounds.count { it.result.eliminated },
                 kitsReceived = rounds.count { it.kit },
             )
@@ -65,7 +65,7 @@ data class SkyjoPlayerStats(
             }
 
         /** Pas de kit à la dernière manche d'une partie terminée : il ne reste rien à jouer. */
-        private fun getsKit(player: PlayerId, round: ProgressRound, game: SkyjoSavedGame): Boolean {
+        private fun getsKit(player: PlayerId, round: SkyjoProgressRound, game: SkyjoSavedGame): Boolean {
             val over = game.isFinished || game.progress.isOver
             return !(over && round.number == game.progress.rounds.size) &&
                 player in SkyjoRoundScorer(round.rules.settings).kitHolders(round.results)

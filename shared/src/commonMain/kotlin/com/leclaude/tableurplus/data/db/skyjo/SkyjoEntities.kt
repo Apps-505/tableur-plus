@@ -14,7 +14,7 @@ import com.leclaude.tableurplus.data.db.SetupChangeEntity
 // Tables propres au Skyjo ; elles complètent les tables communes (docs/adr/0002-base-commune.md).
 
 /** Réglages d'une partie, intégrés dans une partie et dans un changement (voir `SkyjoSettingsMapper`). */
-data class SettingsColumns(
+data class SkyjoSettingsColumns(
     /** Limite de points ; null pour une partie en nombre de manches. */
     @ColumnInfo(name = "point_limit") val pointLimit: Int?,
     /** Nombre de manches, facultatif avec une limite de points. */
@@ -53,7 +53,7 @@ data class SettingsColumns(
 )
 data class SkyjoGameEntity(
     @PrimaryKey @ColumnInfo(name = "game_id") val gameId: Long,
-    @Embedded(prefix = "setting_") val settings: SettingsColumns,
+    @Embedded(prefix = "setting_") val settings: SkyjoSettingsColumns,
     @ColumnInfo(name = "draft_closer_id") val draftCloserId: Long? = null,
 )
 
@@ -121,7 +121,7 @@ data class SkyjoScoreEntity(
 )
 data class SkyjoSetupChangeEntity(
     @PrimaryKey @ColumnInfo(name = "change_id") val changeId: Long,
-    @Embedded(prefix = "setting_") val settings: SettingsColumns,
+    @Embedded(prefix = "setting_") val settings: SkyjoSettingsColumns,
 )
 
 /** Kit de secours utilisé pendant la manche en cours. */

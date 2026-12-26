@@ -42,15 +42,15 @@ class PapayooNewGameViewModel(
     private data class State(
         val loading: Boolean = true,
         val source: SettingsSource? = null,
-        val forms: Map<SettingsSource, NewGameForm> = mapOf(SettingsSource.BLANK to NewGameForm.BLANK),
-        val panel: NewGamePanel? = null,
+        val forms: Map<SettingsSource, PapayooNewGameForm> = mapOf(SettingsSource.BLANK to PapayooNewGameForm.BLANK),
+        val panel: PapayooNewGamePanel? = null,
         val newPlayerDialog: Boolean = false,
         val nameError: NameError? = null,
         val creating: Boolean = false,
         val createdGameId: Long? = null,
     ) {
         val current: SettingsSource get() = source ?: SettingsSource.BLANK
-        val form: NewGameForm get() = forms.getValue(current)
+        val form: PapayooNewGameForm get() = forms.getValue(current)
     }
 
     private val state = MutableStateFlow(State())
@@ -61,7 +61,9 @@ class PapayooNewGameViewModel(
 
     init {
         viewModelScope.launch {
-            val last = PapayooNewGameSettings.fromLast(papayooRepository.observeGames().first())?.let(NewGameForm::of)
+            val last = PapayooNewGameSettings.fromLast(papayooRepository.observeGames().first())?.let(
+                PapayooNewGameForm::of,
+            )
             state.update { current ->
                 if (last == null) {
                     current.copy(loading = false)
@@ -97,7 +99,7 @@ class PapayooNewGameViewModel(
     fun selectSource(source: SettingsSource) =
         state.update { if (it.source != null && source in it.forms) it.copy(source = source) else it }
 
-    fun openPanel(panel: NewGamePanel) = state.update { it.copy(panel = panel) }
+    fun openPanel(panel: PapayooNewGamePanel) = state.update { it.copy(panel = panel) }
 
     fun closePanel() = state.update { it.copy(panel = null) }
 
@@ -154,6 +156,6 @@ class PapayooNewGameViewModel(
         }
     }
 
-    private fun updateForm(change: (NewGameForm) -> NewGameForm) =
+    private fun updateForm(change: (PapayooNewGameForm) -> PapayooNewGameForm) =
         state.update { it.copy(forms = it.forms + (it.current to change(it.form))) }
 }

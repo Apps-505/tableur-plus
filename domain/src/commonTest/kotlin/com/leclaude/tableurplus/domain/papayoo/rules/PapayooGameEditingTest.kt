@@ -9,15 +9,15 @@ import com.leclaude.tableurplus.domain.papayoo.fixtures.LEA
 import com.leclaude.tableurplus.domain.papayoo.fixtures.PAUL
 import com.leclaude.tableurplus.domain.papayoo.fixtures.SAM
 import com.leclaude.tableurplus.domain.papayoo.fixtures.round5
-import com.leclaude.tableurplus.domain.papayoo.model.BetPenalty
-import com.leclaude.tableurplus.domain.papayoo.model.BetVariant
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooBetPenalty
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooBetVariant
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooDealerRotation
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooEntryDraft
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooPassRotation
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooRoundDraft
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooRoundInput
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooSuit
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
-import com.leclaude.tableurplus.domain.papayoo.model.PassRotation
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -27,8 +27,8 @@ import kotlin.test.assertTrue
 
 class PapayooGameEditingTest {
 
-    private val bets = PapayooVariants(bet = BetVariant(BetPenalty.Fixed()))
-    private val setup = GameSetup(FIVE_PLAYERS, PapayooVariants.NONE, firstDealer = CAMILLE)
+    private val bets = PapayooVariants(bet = PapayooBetVariant(PapayooBetPenalty.Fixed()))
+    private val setup = PapayooGameSetup(FIVE_PLAYERS, PapayooVariants.NONE, firstDealer = CAMILLE)
 
     /** Deux manches à 5 joueurs : Camille 30, Paul 60, Julie 90, Sam 120, Léa 200. */
     private val game = PapayooSavedGame(
@@ -36,8 +36,8 @@ class PapayooGameEditingTest {
         createdAt = 0,
         setup = setup,
         records = listOf(
-            RoundRecord(round5(10, 30, 40, 60, 110), target = 350),
-            RoundRecord(round5(20, 30, 50, 60, 90), target = 350),
+            PapayooRoundRecord(round5(10, 30, 40, 60, 110), target = 350),
+            PapayooRoundRecord(round5(20, 30, 50, 60, 90), target = 350),
         ),
         target = 350,
         finish = null,
@@ -50,11 +50,13 @@ class PapayooGameEditingTest {
         rotation: PapayooDealerRotation = PapayooDealerRotation.CLOCKWISE,
         target: Int = 350,
         arrivals: Map<PlayerId, Int> = emptyMap(),
-    ) = GameEdit(players, variants, dealer, rotation, target, arrivals)
+    ) = PapayooGameEdit(players, variants, dealer, rotation, target, arrivals)
 
     /** Ce que fait le dépôt : remplace le changement prévu pour la prochaine manche et enregistre la cible. */
-    private fun PapayooSavedGame.edited(edit: GameEdit) = copy(
-        changes = changes.filter { it.beforeRound != records.size + 1 } + listOfNotNull(GameEditing.change(edit, this)),
+    private fun PapayooSavedGame.edited(edit: PapayooGameEdit) = copy(
+        changes =
+            changes.filter { it.beforeRound != records.size + 1 } +
+                listOfNotNull(PapayooGameEditing.change(edit, this)),
         target = edit.target,
     )
 
@@ -63,13 +65,13 @@ class PapayooGameEditingTest {
 
     @Test
     fun nothing_changed_records_no_change() {
-        assertNull(GameEditing.change(edit(), game))
+        assertNull(PapayooGameEditing.change(edit(), game))
     }
 
     @Test
     fun new_variants_apply_from_the_next_round_and_past_rounds_keep_their_rules() {
         val edited = game.edited(edit(variants = bets))
-        val next = RoundRecord(round5(10, 20, 30, 40, 150, bets = mapOf(CAMILLE to 10)), target = 350)
+        val next = PapayooRoundRecord(round5(10, 20, 30, 40, 150, bets = mapOf(CAMILLE to 10)), target = 350)
         val progress = edited.copy(records = edited.records + next).progress
         assertEquals(PapayooVariants.NONE, progress.rounds[1].rules.variants)
         assertEquals(bets, progress.rounds[2].rules.variants)
@@ -84,21 +86,24 @@ class PapayooGameEditingTest {
 
     @Test
     fun an_arriving_player_starts_with_the_given_score_proposed_as_the_rounded_average() {
-        assertEquals(100, GameEditing.defaultArrivalScore(game.progress))
+        assertEquals(100, PapayooGameEditing.defaultArrivalScore(game.progress))
         val players = FIVE_PLAYERS + PlayerId(6)
         val edited = game.edited(edit(players = players, arrivals = mapOf(PlayerId(6) to 100)))
         assertEquals(100, edited.progress.totals.getValue(PlayerId(6)))
         assertEquals(players, edited.progress.nextRound.players)
         assertEquals(players, edited.progress.allPlayers)
         // Score d'arrivée obligatoire pour un nouveau joueur, interdit pour un joueur déjà présent.
-        assertEquals(listOf(EditError.Arrivals), GameEditing.validate(edit(players = players), game))
-        assertEquals(listOf(EditError.Arrivals), GameEditing.validate(edit(arrivals = mapOf(CAMILLE to 0)), game))
+        assertEquals(listOf(PapayooEditError.Arrivals), PapayooGameEditing.validate(edit(players = players), game))
+        assertEquals(
+            listOf(PapayooEditError.Arrivals),
+            PapayooGameEditing.validate(edit(arrivals = mapOf(CAMILLE to 0)), game),
+        )
     }
 
     @Test
     fun a_player_who_leaves_keeps_his_rounds_but_leaves_the_ranking() {
         val edited = game.edited(edit(players = FOUR_PLAYERS))
-        val progress = edited.copy(records = edited.records + RoundRecord(round4(50, 50, 50, 100), 350)).progress
+        val progress = edited.copy(records = edited.records + PapayooRoundRecord(round4(50, 50, 50, 100), 350)).progress
         assertEquals(FOUR_PLAYERS.toSet(), progress.totals.keys)
         assertEquals(mapOf(LEA to 200), progress.departed)
         assertEquals(FIVE_PLAYERS, progress.allPlayers)
@@ -109,8 +114,8 @@ class PapayooGameEditingTest {
     @Test
     fun a_player_who_comes_back_gets_a_new_arrival_score() {
         val left = game.edited(edit(players = FOUR_PLAYERS))
-        val played = left.copy(records = left.records + RoundRecord(round4(50, 50, 50, 100), 350))
-        assertEquals(listOf(EditError.Arrivals), GameEditing.validate(edit(dealer = SAM), played))
+        val played = left.copy(records = left.records + PapayooRoundRecord(round4(50, 50, 50, 100), 350))
+        assertEquals(listOf(PapayooEditError.Arrivals), PapayooGameEditing.validate(edit(dealer = SAM), played))
         val back = played.edited(edit(dealer = SAM, arrivals = mapOf(LEA to 120)))
         assertEquals(120, back.progress.totals.getValue(LEA))
         assertTrue(back.progress.departed.isEmpty())
@@ -121,7 +126,7 @@ class PapayooGameEditingTest {
         assertEquals(JULIE, game.progress.nextRound.dealer)
         val edited = game.edited(edit(dealer = LEA, rotation = PapayooDealerRotation.COUNTERCLOCKWISE))
         assertEquals(LEA, edited.progress.nextRound.dealer)
-        val after = edited.copy(records = edited.records + RoundRecord(round5(50, 50, 50, 50, 50), 350)).progress
+        val after = edited.copy(records = edited.records + PapayooRoundRecord(round5(50, 50, 50, 50, 50), 350)).progress
         assertEquals(SAM, after.nextRound.dealer)
         // Les donneurs des manches jouées ne changent pas.
         assertEquals(listOf(CAMILLE, PAUL, LEA), after.rounds.map { it.rules.dealer })
@@ -130,9 +135,9 @@ class PapayooGameEditingTest {
     @Test
     fun changing_only_the_target_keeps_dealers_and_the_pass_cycle() {
         val progressive =
-            game.copy(setup = setup.copy(variants = PapayooVariants(passRotation = PassRotation.Progressive)))
+            game.copy(setup = setup.copy(variants = PapayooVariants(passRotation = PapayooPassRotation.Progressive)))
         val edited = progressive.edited(
-            edit(variants = PapayooVariants(passRotation = PassRotation.Progressive), target = 500),
+            edit(variants = PapayooVariants(passRotation = PapayooPassRotation.Progressive), target = 500),
         )
         assertEquals(progressive.progress.nextRound, edited.progress.nextRound)
         assertEquals(500, edited.target)
@@ -144,7 +149,7 @@ class PapayooGameEditingTest {
     @Test
     fun the_pass_cycle_restarts_when_the_rotation_or_the_number_of_players_changes() {
         assertEquals(3, game.progress.nextRound.passRound)
-        val rotation = game.edited(edit(variants = PapayooVariants(passRotation = PassRotation.Progressive)))
+        val rotation = game.edited(edit(variants = PapayooVariants(passRotation = PapayooPassRotation.Progressive)))
         assertEquals(1, rotation.progress.nextRound.passRound)
         val players = game.edited(edit(players = FOUR_PLAYERS))
         assertEquals(1, players.progress.nextRound.passRound)
@@ -152,26 +157,31 @@ class PapayooGameEditingTest {
 
     @Test
     fun the_target_must_stay_above_the_highest_score_of_the_players_present() {
-        assertEquals(listOf(EditError.TargetTooLow(201)), GameEditing.validate(edit(target = 200), game))
+        assertEquals(listOf(PapayooEditError.TargetTooLow(201)), PapayooGameEditing.validate(edit(target = 200), game))
         // Léa partie : son score ne compte plus.
-        assertEquals(emptyList(), GameEditing.validate(edit(players = FOUR_PLAYERS, target = 121), game))
+        assertEquals(emptyList(), PapayooGameEditing.validate(edit(players = FOUR_PLAYERS, target = 121), game))
         val arrival = edit(players = FIVE_PLAYERS + PlayerId(6), arrivals = mapOf(PlayerId(6) to 300), target = 300)
-        assertEquals(listOf(EditError.TargetTooLow(301)), GameEditing.validate(arrival, game))
+        assertEquals(listOf(PapayooEditError.TargetTooLow(301)), PapayooGameEditing.validate(arrival, game))
     }
 
     @Test
     fun player_count_dealer_and_finished_games_are_checked() {
-        assertTrue(EditError.PlayerCount in GameEditing.validate(edit(players = listOf(CAMILLE, PAUL)), game))
-        assertTrue(EditError.DealerAbsent in GameEditing.validate(edit(players = FOUR_PLAYERS, dealer = LEA), game))
-        val finished = game.copy(finish = FinishState(1, manual = true))
-        assertEquals(listOf(EditError.Finished), GameEditing.validate(edit(target = 400), finished))
-        assertFailsWith<IllegalArgumentException> { GameEditing.change(edit(target = 10), game) }
+        assertTrue(
+            PapayooEditError.PlayerCount in PapayooGameEditing.validate(edit(players = listOf(CAMILLE, PAUL)), game),
+        )
+        assertTrue(
+            PapayooEditError.DealerAbsent in
+                PapayooGameEditing.validate(edit(players = FOUR_PLAYERS, dealer = LEA), game),
+        )
+        val finished = game.copy(finish = PapayooFinishState(1, manual = true))
+        assertEquals(listOf(PapayooEditError.Finished), PapayooGameEditing.validate(edit(target = 400), finished))
+        assertFailsWith<IllegalArgumentException> { PapayooGameEditing.change(edit(target = 10), game) }
     }
 
     @Test
     fun a_second_edit_before_the_same_round_replaces_the_first_one() {
         val first = game.edited(edit(players = FIVE_PLAYERS + PlayerId(6), arrivals = mapOf(PlayerId(6) to 100)))
-        assertEquals(game, GameEditing.base(first).copy(changes = emptyList()))
+        assertEquals(game, PapayooGameEditing.base(first).copy(changes = emptyList()))
         val second = first.edited(edit(variants = bets))
         assertEquals(FIVE_PLAYERS, second.progress.setup.players)
         assertEquals(bets, second.progress.setup.variants)
@@ -183,20 +193,20 @@ class PapayooGameEditingTest {
     @Test
     fun a_started_round_keeps_its_draft_when_only_variants_or_target_change() {
         val started = game.copy(draft = PapayooRoundDraft(PapayooSuit.HEARTS, mapOf(CAMILLE to 20)))
-        assertEquals(started.draft, GameEditing.draftAfter(edit(variants = bets), started))
+        assertEquals(started.draft, PapayooGameEditing.draftAfter(edit(variants = bets), started))
         assertEquals(
             PapayooRoundDraft(PapayooSuit.HEARTS),
-            GameEditing.draftAfter(edit(variants = PapayooVariants(grandSlam = true)), started),
+            PapayooGameEditing.draftAfter(edit(variants = PapayooVariants(grandSlam = true)), started),
         )
         // La cible ne touche pas au début de manche.
-        assertEquals(started.draft, GameEditing.draftAfter(edit(variants = bets, target = 400), started))
-        assertEquals(PapayooRoundDraft.EMPTY, GameEditing.draftAfter(edit(players = FOUR_PLAYERS), started))
+        assertEquals(started.draft, PapayooGameEditing.draftAfter(edit(variants = bets, target = 400), started))
+        assertEquals(PapayooRoundDraft.EMPTY, PapayooGameEditing.draftAfter(edit(players = FOUR_PLAYERS), started))
         val entered = game.copy(entry = PapayooEntryDraft(trickPoints = mapOf(CAMILLE to 20)))
         assertTrue(entered.isRoundStarted)
-        assertEquals(entered.entry, GameEditing.entryAfter(edit(variants = bets, target = 400), entered))
-        assertEquals(PapayooEntryDraft.EMPTY, GameEditing.entryAfter(edit(players = FOUR_PLAYERS), entered))
-        assertFalse(GameEditing.keepsDraft(edit(dealer = SAM), started))
-        assertFalse(GameEditing.keepsDraft(edit(rotation = PapayooDealerRotation.COUNTERCLOCKWISE), started))
+        assertEquals(entered.entry, PapayooGameEditing.entryAfter(edit(variants = bets, target = 400), entered))
+        assertEquals(PapayooEntryDraft.EMPTY, PapayooGameEditing.entryAfter(edit(players = FOUR_PLAYERS), entered))
+        assertFalse(PapayooGameEditing.keepsDraft(edit(dealer = SAM), started))
+        assertFalse(PapayooGameEditing.keepsDraft(edit(rotation = PapayooDealerRotation.COUNTERCLOCKWISE), started))
     }
 
     @Test

@@ -5,13 +5,13 @@ import com.leclaude.tableurplus.data.db.GamePlayerEntity
 import com.leclaude.tableurplus.data.db.RoundEntity
 import com.leclaude.tableurplus.data.db.SetupChangeEntity
 import com.leclaude.tableurplus.domain.model.PlayerId
-import com.leclaude.tableurplus.domain.skyjo.model.GameEnd
-import com.leclaude.tableurplus.domain.skyjo.model.GameMode
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameEnd
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoRoundDraft
-import com.leclaude.tableurplus.domain.skyjo.rules.FinishState
-import com.leclaude.tableurplus.domain.skyjo.rules.GameSetup
-import com.leclaude.tableurplus.domain.skyjo.rules.SetupChange
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoFinishState
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoGameSetup
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoSetupChange
 import org.junit.Test
 import kotlin.test.assertEquals
 
@@ -38,7 +38,7 @@ class SkyjoMapperTest {
         val saved = SkyjoMapper.toDomain(
             SkyjoGameWithDetails(
                 game = game,
-                details = SkyjoMapper.toGameEntity(9, GameMode.SKYJOBAR.settings).copy(draftCloserId = 10),
+                details = SkyjoMapper.toGameEntity(9, SkyjoGameMode.SKYJOBAR.settings).copy(draftCloserId = 10),
                 players = listOf(GamePlayerEntity(9, 2, 12), GamePlayerEntity(9, 0, 10), GamePlayerEntity(9, 1, 11)),
                 rounds = listOf(round(2, closer = 11, 5, 6, 7), round(1, closer = 12, 1, -2, 3)),
                 usedKits = listOf(SkyjoUsedKitEntity(9, 12)),
@@ -46,14 +46,14 @@ class SkyjoMapperTest {
             ),
         )
         assertEquals(listOf(PlayerId(10), PlayerId(11), PlayerId(12)), saved.setup.players)
-        assertEquals(GameMode.SKYJOBAR.settings, saved.setup.settings)
+        assertEquals(SkyjoGameMode.SKYJOBAR.settings, saved.setup.settings)
         assertEquals(listOf(true, false), saved.records.map { it.inherited })
         assertEquals(PlayerId(12), saved.records.first().input.closer)
         assertEquals(
             mapOf(PlayerId(10) to 1, PlayerId(11) to -2, PlayerId(12) to 3),
             saved.records.first().input.scores,
         )
-        assertEquals(FinishState(at = 200, manual = true), saved.finish)
+        assertEquals(SkyjoFinishState(at = 200, manual = true), saved.finish)
         assertEquals(3L, saved.sourceGameId)
         assertEquals(setOf(PlayerId(12)), saved.usedKits)
         assertEquals(150, saved.lastActivityAt)
@@ -70,8 +70,9 @@ class SkyjoMapperTest {
 
     @Test
     fun `a change survives a round trip`() {
-        val settings = SkyjoGameSettings(GameEnd.RoundCount(8))
-        val change = SetupChange(3, GameSetup(listOf(PlayerId(12), PlayerId(10)), settings), mapOf(PlayerId(12) to 40))
+        val settings = SkyjoGameSettings(SkyjoGameEnd.RoundCount(8))
+        val change =
+            SkyjoSetupChange(3, SkyjoGameSetup(listOf(PlayerId(12), PlayerId(10)), settings), mapOf(PlayerId(12) to 40))
         val stored = SkyjoChangeWithPlayers(
             SetupChangeEntity(id = 7, gameId = 9, beforeRound = 3),
             SkyjoMapper.toChangeEntity(changeId = 7, change),

@@ -11,7 +11,7 @@ import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
  * @property firstDealer joueur qui distribue la première manche.
  * @property dealerRotation sens dans lequel la distribution tourne ensuite.
  */
-data class GameSetup(
+data class PapayooGameSetup(
     val players: List<PlayerId>,
     val variants: PapayooVariants,
     val firstDealer: PlayerId = players.first(),
@@ -44,7 +44,7 @@ data class GameSetup(
  * @property inherited vrai pour une manche copiée depuis une autre partie (partie dupliquée) :
  * elle compte dans les scores mais pas dans les statistiques.
  */
-data class RoundRecord(val input: PapayooRoundInput, val target: Int, val inherited: Boolean = false)
+data class PapayooRoundRecord(val input: PapayooRoundInput, val target: Int, val inherited: Boolean = false)
 
 /**
  * Règles d'une manche : joueurs présents dans l'ordre autour de la table, variantes, donneur.
@@ -52,7 +52,7 @@ data class RoundRecord(val input: PapayooRoundInput, val target: Int, val inheri
  * @property passRound rang de la manche dans le cycle d'écart (repart à 1 quand la rotation de l'écart
  *   ou le nombre de joueurs change en cours de partie).
  */
-data class RoundRules(
+data class PapayooRoundRules(
     val number: Int,
     val players: List<PlayerId>,
     val variants: PapayooVariants,
@@ -60,7 +60,7 @@ data class RoundRules(
     val passRound: Int,
 ) {
     /** Dons d'écart de la manche, vide pour une manche sans écart. */
-    val passes: List<Pass> get() = PapayooPassPlanner.passes(passRound, players, variants.passRotation)
+    val passes: List<PapayooPass> get() = PapayooPassPlanner.passes(passRound, players, variants.passRotation)
 }
 
 /**
@@ -70,10 +70,10 @@ data class RoundRules(
  * @property halved joueurs dont le score a été divisé par deux (variante « Score exact »).
  * @property totalsAfter scores cumulés des joueurs présents après cette manche.
  */
-data class ProgressRound(
+data class PapayooProgressRound(
     val number: Int,
-    val record: RoundRecord,
-    val rules: RoundRules,
+    val record: PapayooRoundRecord,
+    val rules: PapayooRoundRules,
     val score: PapayooRoundScore,
     val halved: Set<PlayerId>,
     val totalsAfter: Map<PlayerId, Int>,
@@ -89,20 +89,21 @@ data class ProgressRound(
  * @property allPlayers tous les joueurs ayant pris part à la partie, dans l'ordre de leur arrivée.
  * @property departed score au moment de leur départ des joueurs qui ont quitté la partie (hors classement).
  */
-data class GameProgress(
-    val setup: GameSetup,
-    val rounds: List<ProgressRound>,
+data class PapayooGameProgress(
+    val setup: PapayooGameSetup,
+    val rounds: List<PapayooProgressRound>,
     val totals: Map<PlayerId, Int>,
     val target: Int,
     val changes: List<PapayooSetupChange> = emptyList(),
-    val nextRound: RoundRules = RoundRules(rounds.size + 1, setup.players, setup.variants, setup.firstDealer, 1),
+    val nextRound: PapayooRoundRules =
+        PapayooRoundRules(rounds.size + 1, setup.players, setup.variants, setup.firstDealer, 1),
     val allPlayers: List<PlayerId> = setup.players,
     val departed: Map<PlayerId, Int> = emptyMap(),
 ) {
     /** Vrai dès qu'un joueur atteint ou dépasse la cible : la partie est alors terminée. */
     val isTargetReached: Boolean get() = totals.values.any { it >= target }
 
-    val ranking: List<RankedPlayer> get() = PapayooRanking.of(totals)
+    val ranking: List<PapayooRankedPlayer> get() = PapayooRanking.of(totals)
 
     val winners: Set<PlayerId> get() = PapayooRanking.winners(totals)
 
@@ -126,11 +127,11 @@ object PapayooGameEngine {
      * placé après la dernière manche enregistrée vaut pour la prochaine.
      */
     fun progress(
-        setup: GameSetup,
-        records: List<RoundRecord>,
+        setup: PapayooGameSetup,
+        records: List<PapayooRoundRecord>,
         currentTarget: Int,
         changes: List<PapayooSetupChange> = emptyList(),
-    ): GameProgress {
+    ): PapayooGameProgress {
         require(currentTarget > 0) { "La cible doit être positive : $currentTarget" }
         val sorted = changes.sortedBy { it.beforeRound }
         require(
@@ -146,7 +147,7 @@ object PapayooGameEngine {
             state.play(number, record)
         }
         sorted.firstOrNull { it.beforeRound == records.size + 1 }?.let { state.apply(it) }
-        return GameProgress(
+        return PapayooGameProgress(
             setup = state.setup,
             rounds = rounds,
             totals = state.totals.toMap(),
@@ -159,7 +160,7 @@ object PapayooGameEngine {
     }
 
     /** État pendant le rejeu des manches. */
-    private class Replay(var setup: GameSetup) {
+    private class Replay(var setup: PapayooGameSetup) {
         val totals = LinkedHashMap(setup.players.associateWith { 0 })
         val everyone = LinkedHashSet(setup.players)
         val departed = LinkedHashMap<PlayerId, Int>()
@@ -189,7 +190,7 @@ object PapayooGameEngine {
             setup = change.setup
         }
 
-        fun rules(number: Int) = RoundRules(
+        fun rules(number: Int) = PapayooRoundRules(
             number = number,
             players = setup.players,
             variants = setup.variants,
@@ -197,12 +198,12 @@ object PapayooGameEngine {
             passRound = number - passStart + 1,
         )
 
-        fun play(number: Int, record: RoundRecord): ProgressRound {
+        fun play(number: Int, record: PapayooRoundRecord): PapayooProgressRound {
             val rules = rules(number)
             val score = PapayooRoundScorer.score(record.input, rules.players, rules.variants)
             rules.players.forEach { totals[it] = totals.getValue(it) + score.totalOf(it) }
             val halved = applyExactScore(totals, record.target, rules.variants)
-            return ProgressRound(number, record, rules, score, halved, totals.toMap())
+            return PapayooProgressRound(number, record, rules, score, halved, totals.toMap())
         }
     }
 

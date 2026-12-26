@@ -1,7 +1,7 @@
 package com.leclaude.tableurplus.feature.skyjo.newgame
 
-import com.leclaude.tableurplus.domain.skyjo.model.GameMode
-import com.leclaude.tableurplus.domain.skyjo.rules.GameSetup
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoGameSetup
 import com.leclaude.tableurplus.feature.newgame.SettingsSource
 import com.leclaude.tableurplus.feature.players.NameError
 import com.leclaude.tableurplus.feature.skyjo.setup.SkyjoEndChoices
@@ -26,7 +26,7 @@ class SkyjoNewGameViewModelTest {
 
     private val players = FakePlayerRepository(SampleGames.players)
     private val noGame = FakeSkyjoRepository()
-    private val oneGame = FakeSkyjoRepository(listOf(SkyjoGames.game(GameMode.SURVIVAL.settings)))
+    private val oneGame = FakeSkyjoRepository(listOf(SkyjoGames.game(SkyjoGameMode.SURVIVAL.settings)))
 
     private fun viewModel(games: FakeSkyjoRepository = noGame) = SkyjoNewGameViewModel(players, games)
 
@@ -36,7 +36,7 @@ class SkyjoNewGameViewModelTest {
     fun `without a previous game the settings are blank, in Classic mode`() {
         val state = viewModel().state
         assertNull(state.source)
-        assertEquals(GameMode.CLASSIC.settings, state.form.settings)
+        assertEquals(SkyjoGameMode.CLASSIC.settings, state.form.settings)
         assertFalse(state.canStart)
     }
 
@@ -44,10 +44,10 @@ class SkyjoNewGameViewModelTest {
     fun `the last game can start again at once`() {
         val viewModel = viewModel(oneGame)
         assertEquals(SettingsSource.LAST_GAME, viewModel.state.source)
-        assertEquals(GameMode.SURVIVAL.settings, viewModel.state.form.settings)
+        assertEquals(SkyjoGameMode.SURVIVAL.settings, viewModel.state.form.settings)
         assertTrue(viewModel.state.canStart)
         viewModel.selectSource(SettingsSource.BLANK)
-        assertEquals(NewGameForm.BLANK, viewModel.state.form)
+        assertEquals(SkyjoNewGameForm.BLANK, viewModel.state.form)
     }
 
     @Test
@@ -68,10 +68,10 @@ class SkyjoNewGameViewModelTest {
         viewModel.start()
         assertTrue(noGame.created.isEmpty())
         viewModel.seat(ids[1])
-        viewModel.setSettings(GameMode.SKYJOBAR.settings)
+        viewModel.setSettings(SkyjoGameMode.SKYJOBAR.settings)
         viewModel.start()
         viewModel.start()
-        assertEquals(listOf(GameSetup(ids.take(2), GameMode.SKYJOBAR.settings)), noGame.created)
+        assertEquals(listOf(SkyjoGameSetup(ids.take(2), SkyjoGameMode.SKYJOBAR.settings)), noGame.created)
         assertEquals(1L, viewModel.state.createdGameId)
     }
 

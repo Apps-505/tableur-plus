@@ -15,7 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
-import com.leclaude.tableurplus.domain.skyjo.rules.EditError
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoEditError
 import com.leclaude.tableurplus.feature.editgame.EditGameFrame
 import com.leclaude.tableurplus.feature.editgame.StartedRound
 import com.leclaude.tableurplus.feature.players.NewPlayerDialog
@@ -112,7 +112,7 @@ fun SkyjoEditGameScreen(state: SkyjoEditGameUiState, actions: SkyjoEditGameActio
 
 /** Manche commencée : la saisie est gardée, sauf si un de ses joueurs s'en va. */
 @Composable
-private fun startedRound(edit: EditGameUi) = StartedRound(
+private fun startedRound(edit: SkyjoEditGameUi) = StartedRound(
     text = stringResource(
         if (edit.erasesDraft) Res.string.skyjo_erases_draft else Res.string.skyjo_round_started,
         edit.nextRound,
@@ -121,7 +121,7 @@ private fun startedRound(edit: EditGameUi) = StartedRound(
 )
 
 private fun LazyListScope.seatItems(
-    edit: EditGameUi,
+    edit: SkyjoEditGameUi,
     reorderState: ReorderableLazyListState,
     actions: SkyjoEditGameActions,
 ) {
@@ -150,7 +150,7 @@ private fun LazyListScope.seatItems(
 }
 
 @Composable
-private fun EndSettings(edit: EditGameUi, onSettings: (SkyjoGameSettings) -> Unit) {
+private fun EndSettings(edit: SkyjoEditGameUi, onSettings: (SkyjoGameSettings) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SkyjoEndSection(edit.settings.end, onEnd = { onSettings(edit.settings.copy(end = it)) })
         edit.errors.forEach { error -> EndError(error) }
@@ -166,14 +166,14 @@ private fun EndSettings(edit: EditGameUi, onSettings: (SkyjoGameSettings) -> Uni
 
 /** Fin de partie déjà atteinte : ce qu'il faut au minimum. */
 @Composable
-private fun EndError(error: EditError) {
+private fun EndError(error: SkyjoEditError) {
     val text = when (error) {
-        is EditError.LimitTooLow -> stringResource(Res.string.edit_game_limit_min, error.minimum)
+        is SkyjoEditError.LimitTooLow -> stringResource(Res.string.edit_game_limit_min, error.minimum)
 
-        is EditError.TooFewRounds ->
+        is SkyjoEditError.TooFewRounds ->
             pluralStringResource(Res.plurals.edit_game_rounds_min, error.minimum, error.minimum)
 
-        EditError.PlayerCount, EditError.Arrivals -> return
+        SkyjoEditError.PlayerCount, SkyjoEditError.Arrivals -> return
     }
     Text(text = text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
 }

@@ -118,7 +118,7 @@ fun PapayooRoundStartScreen(
 }
 
 @Composable
-private fun StartHeader(round: RoundStartUi, onBack: () -> Unit) {
+private fun StartHeader(round: PapayooRoundStartUi, onBack: () -> Unit) {
     ScreenHeader(
         title = stringResource(Res.string.start_title, round.roundNumber),
         onBack = onBack,
@@ -127,12 +127,12 @@ private fun StartHeader(round: RoundStartUi, onBack: () -> Unit) {
 }
 
 @Composable
-private fun PassCard(round: RoundStartUi) {
+private fun PassCard(round: PapayooRoundStartUi) {
     Card(shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 SectionTitle(stringResource(Res.string.start_pass), modifier = Modifier.weight(1f))
-                if (round.direction != PassDirection.None) {
+                if (round.direction != PapayooPassDirection.None) {
                     Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.primaryContainer) {
                         Text(
                             text = directionLabel(round.direction) + " · " +
@@ -216,7 +216,7 @@ private fun SuitButton(suit: PapayooSuit, selected: Boolean, onClick: () -> Unit
 }
 
 @Composable
-private fun BetsCard(round: RoundStartUi, onBet: (PlayerId, Int?) -> Unit) {
+private fun BetsCard(round: PapayooRoundStartUi, onBet: (PlayerId, Int?) -> Unit) {
     Card(shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SectionTitle(stringResource(Res.string.start_bets))
@@ -231,7 +231,7 @@ private fun BetsCard(round: RoundStartUi, onBet: (PlayerId, Int?) -> Unit) {
 }
 
 @Composable
-private fun BetRow(seat: SeatUi, bet: Int?, onBet: (PlayerId, Int?) -> Unit) {
+private fun BetRow(seat: PapayooSeatUi, bet: Int?, onBet: (PlayerId, Int?) -> Unit) {
     Row(
         modifier = Modifier.heightIn(min = 56.dp),
         verticalAlignment = Alignment.CenterVertically,

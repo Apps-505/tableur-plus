@@ -1,6 +1,6 @@
 package com.leclaude.tableurplus.feature.skyjo.game
 
-import com.leclaude.tableurplus.domain.skyjo.model.GameEnd
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameEnd
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoGameEditing
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoSavedGame
 import kotlinx.coroutines.flow.map
@@ -9,7 +9,7 @@ import kotlin.Int
 import kotlin.Long
 import kotlin.collections.List
 
-enum class EndAction { RESUME, DUPLICATE }
+enum class SkyjoEndAction { RESUME, DUPLICATE }
 
 /**
  * Fin de partie à repousser avant de reprendre ou de dupliquer une partie dont une règle de fin est remplie.
@@ -20,18 +20,18 @@ enum class EndAction { RESUME, DUPLICATE }
  */
 data class SkyjoEndRequest(
     val gameId: Long,
-    val action: EndAction,
-    val end: GameEnd,
-    val limits: StepChoices?,
-    val rounds: StepChoices?,
+    val action: SkyjoEndAction,
+    val end: SkyjoGameEnd,
+    val limits: SkyjoStepChoices?,
+    val rounds: SkyjoStepChoices?,
 ) {
     /** Fin de partie choisie ; null tant qu'une valeur nécessaire manque. */
-    fun newEnd(limit: Int?, maxRounds: Int?): GameEnd? {
+    fun newEnd(limit: Int?, maxRounds: Int?): SkyjoGameEnd? {
         val missing = (limits != null && limit == null) || (rounds != null && maxRounds == null)
         return when {
             missing -> null
-            end is GameEnd.PointLimit -> GameEnd.PointLimit(limit ?: end.limit, maxRounds ?: end.maxRounds)
-            else -> maxRounds?.let { GameEnd.RoundCount(it) }
+            end is SkyjoGameEnd.PointLimit -> SkyjoGameEnd.PointLimit(limit ?: end.limit, maxRounds ?: end.maxRounds)
+            else -> maxRounds?.let { SkyjoGameEnd.RoundCount(it) }
         }
     }
 
@@ -40,10 +40,10 @@ data class SkyjoEndRequest(
         private val ROUND_STEPS = listOf(1, 3, 5)
 
         /** Choix à demander pour rouvrir [game], ou null si elle peut continuer telle quelle. */
-        fun of(game: SkyjoSavedGame, action: EndAction): SkyjoEndRequest? {
+        fun of(game: SkyjoSavedGame, action: SkyjoEndAction): SkyjoEndRequest? {
             val end = game.progress.setup.settings.end
             val played = game.records.size
-            val pointLimit = end as? GameEnd.PointLimit
+            val pointLimit = end as? SkyjoGameEnd.PointLimit
             val minimumLimit = pointLimit?.let {
                 SkyjoGameEditing.minimumLimit(SkyjoGameEditing.withEnd(game, end), game).takeIf { minimum ->
                     minimum > it.limit
@@ -54,15 +54,15 @@ data class SkyjoEndRequest(
                 gameId = game.id,
                 action = action,
                 end = end,
-                limits = minimumLimit?.let { StepChoices(pointLimit.limit, LIMIT_STEPS, it) },
-                rounds = if (roundsReached) StepChoices(played, ROUND_STEPS, played + 1) else null,
+                limits = minimumLimit?.let { SkyjoStepChoices(pointLimit.limit, LIMIT_STEPS, it) },
+                rounds = if (roundsReached) SkyjoStepChoices(played, ROUND_STEPS, played + 1) else null,
             ).takeIf { it.limits != null || it.rounds != null }
         }
     }
 }
 
 /** Valeurs proposées : [current] augmentée de chaque pas ; les valeurs sous [minimum] ne sont pas acceptées. */
-data class StepChoices(val current: Int, val steps: List<Int>, val minimum: Int) {
+data class SkyjoStepChoices(val current: Int, val steps: List<Int>, val minimum: Int) {
     data class Choice(val value: Int, val step: Int, val valid: Boolean)
 
     val choices: List<Choice> get() = steps.map { Choice(current + it, it, current + it >= minimum) }

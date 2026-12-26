@@ -7,8 +7,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.leclaude.tableurplus.domain.papayoo.rules.FinishState
-import com.leclaude.tableurplus.domain.skyjo.model.GameMode
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooFinishState
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoFinishState
 import com.leclaude.tableurplus.feature.game.DeleteGameButton
 import com.leclaude.tableurplus.feature.gamelist.GameSummaries
 import com.leclaude.tableurplus.feature.history.HistoryActions
@@ -30,7 +31,6 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 import kotlin.Long
 import kotlin.String
-import com.leclaude.tableurplus.domain.skyjo.rules.FinishState as SkyjoFinish
 
 /** Historique : liste, partie dépliée, filtres et suppression d'une partie. */
 @RunWith(AndroidJUnit4::class)
@@ -46,15 +46,19 @@ class HistoryScreenshotTest : ScreenshotTest() {
         papayoo = listOf(
             SampleGames.game(rounds, id = 1).copy(
                 lastActivityAt = at("2026-12-25T22:40"),
-                finish = FinishState(at = 1, manual = true),
+                finish = PapayooFinishState(at = 1, manual = true),
             ),
             SampleGames.game(rounds.take(1), id = 3).copy(lastActivityAt = at("2026-12-12T21:15")),
             SampleGames.game(emptyList(), id = 5).copy(lastActivityAt = at("2025-11-08T20:00")),
         ),
         skyjo = listOf(
             SkyjoGames.skyjobar().copy(id = 2, lastActivityAt = at("2026-12-26T14:05")),
-            SkyjoGames.game(GameMode.CLASSIC.settings, SkyjoGames.round(4, 4, 31, 18))
-                .copy(id = 4, lastActivityAt = at("2026-11-21T20:00"), finish = SkyjoFinish(at = 1, manual = true)),
+            SkyjoGames.game(SkyjoGameMode.CLASSIC.settings, SkyjoGames.round(4, 4, 31, 18))
+                .copy(
+                    id = 4,
+                    lastActivityAt = at("2026-11-21T20:00"),
+                    finish = SkyjoFinishState(at = 1, manual = true),
+                ),
         ),
     )
 

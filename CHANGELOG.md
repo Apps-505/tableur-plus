@@ -38,5 +38,5 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 - Skyjo : règles de calcul et enregistrement des parties, schéma version 3.
 - Réglages de la sauvegarde, schéma version 4.
 - Morceaux d'écran communs aux deux jeux (graphe, classement, tableau, joueurs à table).
-- Fichiers propres à un jeu : nom du jeu dans le nom du fichier et de sa classe principale, plus d'homonymes.
+- Fichiers propres à un jeu : nom du jeu dans le nom du fichier et de ses classes publiques, plus d'homonymes.
 - Fonctions Compose limitées à moins de 100 lignes, vérifié par detekt (`detektCompose`).

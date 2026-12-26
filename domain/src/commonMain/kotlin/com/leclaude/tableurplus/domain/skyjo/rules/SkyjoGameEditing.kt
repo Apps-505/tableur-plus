@@ -1,7 +1,7 @@
 package com.leclaude.tableurplus.domain.skyjo.rules
 
 import com.leclaude.tableurplus.domain.model.PlayerId
-import com.leclaude.tableurplus.domain.skyjo.model.GameEnd
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameEnd
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameLimits
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
 import kotlin.math.roundToInt
@@ -12,24 +12,24 @@ import kotlin.math.roundToInt
  * @property players joueurs présents, dans l'ordre autour de la table, éliminés compris.
  * @property arrivals score de départ des joueurs qui arrivent ou reviennent.
  */
-data class GameEdit(
+data class SkyjoGameEdit(
     val players: List<PlayerId>,
     val settings: SkyjoGameSettings,
     val arrivals: Map<PlayerId, Int> = emptyMap(),
 )
 
 /** Erreurs d'une modification de partie. */
-sealed interface EditError {
-    data object PlayerCount : EditError
+sealed interface SkyjoEditError {
+    data object PlayerCount : SkyjoEditError
 
     /** Score d'arrivée manquant, ou donné à un joueur déjà présent. */
-    data object Arrivals : EditError
+    data object Arrivals : SkyjoEditError
 
     /** La partie s'arrêterait aussitôt : la limite doit valoir au moins [minimum]. */
-    data class LimitTooLow(val minimum: Int) : EditError
+    data class LimitTooLow(val minimum: Int) : SkyjoEditError
 
     /** Le nombre de manches est déjà atteint : il doit valoir au moins [minimum]. */
-    data class TooFewRounds(val minimum: Int) : EditError
+    data class TooFewRounds(val minimum: Int) : SkyjoEditError
 }
 
 /**
@@ -45,17 +45,17 @@ object SkyjoGameEditing {
         game.copy(changes = game.changes.filter { it.beforeRound <= game.records.size })
 
     /** Score d'arrivée proposé : moyenne des totaux des joueurs en jeu, arrondie à l'entier le plus proche. */
-    fun defaultArrivalScore(base: GameProgress): Int =
+    fun defaultArrivalScore(base: SkyjoGameProgress): Int =
         base.nextRound.players.map(base.totals::getValue).average().roundToInt()
 
-    fun validate(edit: GameEdit, game: SkyjoSavedGame): List<EditError> {
+    fun validate(edit: SkyjoGameEdit, game: SkyjoSavedGame): List<SkyjoEditError> {
         val base = base(game)
         val present = base.progress.setup.players
         val structural = buildList {
             if (edit.players.size !in SkyjoGameLimits.PLAYERS || edit.players.distinct().size != edit.players.size) {
-                add(EditError.PlayerCount)
+                add(SkyjoEditError.PlayerCount)
             }
-            if (edit.arrivals.keys != edit.players.filterNot { it in present }.toSet()) add(EditError.Arrivals)
+            if (edit.arrivals.keys != edit.players.filterNot { it in present }.toSet()) add(SkyjoEditError.Arrivals)
         }
         return structural.ifEmpty { endErrors(edit, base) }
     }
@@ -64,7 +64,7 @@ object SkyjoGameEditing {
      * Changement à enregistrer pour la prochaine manche, ou null si la modification ne change rien
      * par rapport à la base (le changement prévu est alors supprimé).
      */
-    fun change(edit: GameEdit, game: SkyjoSavedGame): SetupChange? {
+    fun change(edit: SkyjoGameEdit, game: SkyjoSavedGame): SkyjoSetupChange? {
         val errors = validate(edit, game)
         require(errors.isEmpty()) { "Modification invalide : $errors" }
         val change = toChange(edit, game)
@@ -72,37 +72,37 @@ object SkyjoGameEditing {
     }
 
     /** Modification qui ne change que la fin de partie : reprise ou copie d'une partie terminée. */
-    fun withEnd(game: SkyjoSavedGame, end: GameEnd): GameEdit {
+    fun withEnd(game: SkyjoSavedGame, end: SkyjoGameEnd): SkyjoGameEdit {
         val setup = game.progress.setup
         val pending = game.changes.firstOrNull { it.beforeRound == game.records.size + 1 }
-        return GameEdit(setup.players, setup.settings.copy(end = end), pending?.arrivals.orEmpty())
+        return SkyjoGameEdit(setup.players, setup.settings.copy(end = end), pending?.arrivals.orEmpty())
     }
 
     /** Plus petite limite de points qui laisse la partie de [edit] continuer. */
-    fun minimumLimit(edit: GameEdit, game: SkyjoSavedGame): Int = minimumLimitFrom(edit, base(game))
+    fun minimumLimit(edit: SkyjoGameEdit, game: SkyjoSavedGame): Int = minimumLimitFrom(edit, base(game))
 
-    private fun endErrors(edit: GameEdit, base: SkyjoSavedGame): List<EditError> = buildList {
+    private fun endErrors(edit: SkyjoGameEdit, base: SkyjoSavedGame): List<SkyjoEditError> = buildList {
         val maxRounds = edit.settings.end.maxRounds
-        if (maxRounds != null && maxRounds <= base.records.size) add(EditError.TooFewRounds(base.records.size + 1))
+        if (maxRounds != null && maxRounds <= base.records.size) add(SkyjoEditError.TooFewRounds(base.records.size + 1))
         if (edit.settings.pointLimit != null && !limitFits(edit, base)) {
-            add(EditError.LimitTooLow(minimumLimitFrom(edit, base)))
+            add(SkyjoEditError.LimitTooLow(minimumLimitFrom(edit, base)))
         }
     }
 
-    private fun minimumLimitFrom(edit: GameEdit, base: SkyjoSavedGame): Int =
+    private fun minimumLimitFrom(edit: SkyjoGameEdit, base: SkyjoSavedGame): Int =
         generateSequence(SkyjoGameLimits.POINT_LIMIT_STEP) { it + SkyjoGameLimits.POINT_LIMIT_STEP }.first { limit ->
-            limitFits(edit.copy(settings = edit.settings.copy(end = GameEnd.PointLimit(limit))), base)
+            limitFits(edit.copy(settings = edit.settings.copy(end = SkyjoGameEnd.PointLimit(limit))), base)
         }
 
     /** Vrai si la partie continue avec la limite de [edit], sans tenir compte du nombre de manches. */
-    private fun limitFits(edit: GameEdit, base: SkyjoSavedGame): Boolean {
+    private fun limitFits(edit: SkyjoGameEdit, base: SkyjoSavedGame): Boolean {
         val limit = checkNotNull(edit.settings.pointLimit)
-        val unlimited = edit.copy(settings = edit.settings.copy(end = GameEnd.PointLimit(limit)))
+        val unlimited = edit.copy(settings = edit.settings.copy(end = SkyjoGameEnd.PointLimit(limit)))
         val after = SkyjoGameEngine.progress(base.setup, base.records, base.changes + toChange(unlimited, base))
         // Avec Survie, un joueur en jeu peut être à la limite exacte, jamais au-delà.
         return !after.isOver && after.nextRound.players.all { after.totals.getValue(it) <= limit }
     }
 
-    private fun toChange(edit: GameEdit, game: SkyjoSavedGame) =
-        SetupChange(game.records.size + 1, GameSetup(edit.players, edit.settings), edit.arrivals)
+    private fun toChange(edit: SkyjoGameEdit, game: SkyjoSavedGame) =
+        SkyjoSetupChange(game.records.size + 1, SkyjoGameSetup(edit.players, edit.settings), edit.arrivals)
 }

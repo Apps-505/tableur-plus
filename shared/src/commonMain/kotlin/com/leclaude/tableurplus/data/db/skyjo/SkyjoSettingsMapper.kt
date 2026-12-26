@@ -1,15 +1,15 @@
 package com.leclaude.tableurplus.data.db.skyjo
 
-import com.leclaude.tableurplus.domain.skyjo.model.GameEnd
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameEnd
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
-import com.leclaude.tableurplus.domain.skyjo.model.Variants
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoVariants
 
 /** Conversion des réglages d'une partie en colonnes, et inversement. */
 object SkyjoSettingsMapper {
 
-    fun toColumns(settings: SkyjoGameSettings): SettingsColumns {
+    fun toColumns(settings: SkyjoGameSettings): SkyjoSettingsColumns {
         val variants = settings.variants
-        return SettingsColumns(
+        return SkyjoSettingsColumns(
             pointLimit = settings.pointLimit,
             maxRounds = settings.end.maxRounds,
             closingBonus = variants.closingBonus,
@@ -25,10 +25,10 @@ object SkyjoSettingsMapper {
         )
     }
 
-    fun toDomain(columns: SettingsColumns): SkyjoGameSettings = SkyjoGameSettings(
-        end = columns.pointLimit?.let { GameEnd.PointLimit(it, columns.maxRounds) }
-            ?: GameEnd.RoundCount(checkNotNull(columns.maxRounds) { "Ni limite de points ni nombre de manches" }),
-        variants = Variants(
+    fun toDomain(columns: SkyjoSettingsColumns): SkyjoGameSettings = SkyjoGameSettings(
+        end = columns.pointLimit?.let { SkyjoGameEnd.PointLimit(it, columns.maxRounds) }
+            ?: SkyjoGameEnd.RoundCount(checkNotNull(columns.maxRounds) { "Ni limite de points ni nombre de manches" }),
+        variants = SkyjoVariants(
             closingBonus = columns.closingBonus,
             rescue = columns.rescue,
             milestoneBonus = columns.milestoneBonus,

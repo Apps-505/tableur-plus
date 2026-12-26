@@ -4,7 +4,7 @@ import com.leclaude.tableurplus.domain.model.Player
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameLimits
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
-import com.leclaude.tableurplus.domain.skyjo.rules.GameSetup
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoGameSetup
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoNewGameSettings
 import com.leclaude.tableurplus.feature.newgame.SettingsSource
 import com.leclaude.tableurplus.feature.players.NameError
@@ -14,19 +14,25 @@ import kotlin.Long
 import kotlin.collections.List
 
 /** Réglage ouvert dans un volet. */
-enum class NewGamePanel { PLAYERS, END, VARIANTS }
+enum class SkyjoNewGamePanel { PLAYERS, END, VARIANTS }
 
 /**
  * Réglages d'une partie de Skyjo en préparation.
  *
  * @property players joueurs dans l'ordre autour de la table.
  */
-data class NewGameForm(val players: List<PlayerId>, val settings: SkyjoGameSettings) {
+data class SkyjoNewGameForm(val players: List<PlayerId>, val settings: SkyjoGameSettings) {
     /** Partie à créer, ou null tant qu'il manque des joueurs. */
-    val setup: GameSetup? get() = if (players.size in SkyjoGameLimits.PLAYERS) GameSetup(players, settings) else null
+    val setup: SkyjoGameSetup? get() = if (players.size in
+        SkyjoGameLimits.PLAYERS
+    ) {
+        SkyjoGameSetup(players, settings)
+    } else {
+        null
+    }
 
     companion object {
-        fun of(settings: SkyjoNewGameSettings) = NewGameForm(settings.players, settings.settings)
+        fun of(settings: SkyjoNewGameSettings) = SkyjoNewGameForm(settings.players, settings.settings)
 
         val BLANK = of(SkyjoNewGameSettings.BLANK)
     }
@@ -41,10 +47,10 @@ data class NewGameForm(val players: List<PlayerId>, val settings: SkyjoGameSetti
 data class SkyjoNewGameUiState(
     val loading: Boolean = true,
     val source: SettingsSource? = null,
-    val form: NewGameForm = NewGameForm.BLANK,
+    val form: SkyjoNewGameForm = SkyjoNewGameForm.BLANK,
     val seats: List<SeatedPlayer> = emptyList(),
     val available: List<Player> = emptyList(),
-    val panel: NewGamePanel? = null,
+    val panel: SkyjoNewGamePanel? = null,
     val newPlayerDialog: Boolean = false,
     val nameError: NameError? = null,
     val creating: Boolean = false,

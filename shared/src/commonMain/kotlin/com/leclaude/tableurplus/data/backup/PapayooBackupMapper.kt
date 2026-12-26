@@ -1,19 +1,19 @@
 package com.leclaude.tableurplus.data.backup
 
+import com.leclaude.tableurplus.data.db.papayoo.PapayooVariantsColumns
 import com.leclaude.tableurplus.data.db.papayoo.PapayooVariantsMapper
-import com.leclaude.tableurplus.data.db.papayoo.VariantsColumns
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooDealerRotation
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooRoundDraft
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooRoundInput
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooSuit
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
-import com.leclaude.tableurplus.domain.papayoo.rules.FinishState
-import com.leclaude.tableurplus.domain.papayoo.rules.GameSetup
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooFinishState
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameSetup
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooRoundRecord
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooRoundScorer
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSavedGame
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSetupChange
-import com.leclaude.tableurplus.domain.papayoo.rules.RoundRecord
 import com.leclaude.tableurplus.ui.format.score
 import kotlinx.coroutines.flow.map
 
@@ -42,7 +42,7 @@ object PapayooBackupMapper {
         changes = game.changes.map(::toBackup),
     )
 
-    private fun toBackup(record: RoundRecord) = PapayooBackupRound(
+    private fun toBackup(record: PapayooRoundRecord) = PapayooBackupRound(
         target = record.target,
         inherited = record.inherited,
         papayooSuit = record.input.papayooSuit?.name,
@@ -85,7 +85,7 @@ object PapayooBackupMapper {
         val saved = PapayooSavedGame(
             id = game.id,
             createdAt = game.createdAt,
-            setup = GameSetup(
+            setup = PapayooGameSetup(
                 players = game.seats.map(player),
                 variants = toDomain(game.variants),
                 firstDealer = player(game.firstDealer),
@@ -93,7 +93,7 @@ object PapayooBackupMapper {
             ),
             records = game.rounds.map { toDomain(it, player) },
             target = game.target,
-            finish = game.finishedAt?.let { FinishState(it, game.finishedManually) },
+            finish = game.finishedAt?.let { PapayooFinishState(it, game.finishedManually) },
             sourceGameId = game.sourceGameId,
             lastActivityAt = maxOf(game.lastActivityAt, game.createdAt),
             changes = game.changes.map { toDomain(it, player) },
@@ -108,9 +108,9 @@ object PapayooBackupMapper {
         return saved.copy(draft = draft ?: PapayooRoundDraft.EMPTY)
     }
 
-    private fun toDomain(round: PapayooBackupRound, player: (Long) -> PlayerId): RoundRecord {
+    private fun toDomain(round: PapayooBackupRound, player: (Long) -> PlayerId): PapayooRoundRecord {
         requireDistinct(round.scores.map { it.player }) { "Deux scores pour un joueur" }
-        return RoundRecord(
+        return PapayooRoundRecord(
             input = PapayooRoundInput(
                 trickPoints = round.scores.associate { player(it.player) to it.trickPoints },
                 papayooSuit = round.papayooSuit?.let(PapayooSuit::valueOf),
@@ -130,7 +130,7 @@ object PapayooBackupMapper {
 
     private fun toDomain(change: PapayooBackupChange, player: (Long) -> PlayerId) = PapayooSetupChange(
         beforeRound = change.beforeRound,
-        setup = GameSetup(
+        setup = PapayooGameSetup(
             players = change.seats.map(player),
             variants = toDomain(change.variants),
             firstDealer = player(change.nextDealer),
@@ -142,7 +142,7 @@ object PapayooBackupMapper {
     )
 
     private fun toDomain(variants: PapayooBackupVariants): PapayooVariants = PapayooVariantsMapper.toDomain(
-        VariantsColumns(
+        PapayooVariantsColumns(
             grandSlam = variants.grandSlam,
             payooOneBonus = variants.payooOneBonus,
             betPenalty = variants.betPenalty,

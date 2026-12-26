@@ -4,8 +4,8 @@ import com.leclaude.tableurplus.domain.model.Player
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoRoundDraft
-import com.leclaude.tableurplus.domain.skyjo.rules.EditError
-import com.leclaude.tableurplus.domain.skyjo.rules.GameEdit
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoEditError
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoGameEdit
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoGameEditing
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoSavedGame
 import com.leclaude.tableurplus.feature.players.NameError
@@ -21,14 +21,14 @@ import kotlin.collections.Map
  * @property seated joueurs présents à partir de la prochaine manche, dans l'ordre autour de la table.
  * @property arrivals score d'arrivée tapé pour chaque joueur qui arrive ou revient.
  */
-data class EditGameForm(
+data class SkyjoEditGameForm(
     val seated: List<PlayerId>,
     val arrivals: Map<PlayerId, String>,
     val settings: SkyjoGameSettings,
 )
 
 /** Score de départ d'un joueur qui arrive ou revient. */
-data class ArrivalUi(val text: String, val valid: Boolean)
+data class SkyjoArrivalUi(val text: String, val valid: Boolean)
 
 /**
  * Joueur présent, avec sa couleur dans la partie.
@@ -36,7 +36,12 @@ data class ArrivalUi(val text: String, val valid: Boolean)
  * @property arrival renseigné s'il arrive ou revient.
  * @property eliminatedAt manche où il est sorti (Survie), avant la modification.
  */
-data class EditSeatUi(val player: Player, val colorIndex: Int, val arrival: ArrivalUi?, val eliminatedAt: Int?)
+data class SkyjoEditSeatUi(
+    val player: Player,
+    val colorIndex: Int,
+    val arrival: SkyjoArrivalUi?,
+    val eliminatedAt: Int?,
+)
 
 /**
  * État de l'écran.
@@ -46,13 +51,13 @@ data class EditSeatUi(val player: Player, val colorIndex: Int, val arrival: Arri
  * @property roundStarted la prochaine manche est commencée (scores ou joueur qui a fermé déjà saisis).
  * @property erasesDraft la modification effacera cette saisie : un de ses joueurs n'est plus en jeu.
  */
-data class EditGameUi(
+data class SkyjoEditGameUi(
     val nextRound: Int,
-    val seats: List<EditSeatUi>,
+    val seats: List<SkyjoEditSeatUi>,
     val available: List<Player>,
     val settings: SkyjoGameSettings,
     val defaultArrival: Int,
-    val errors: List<EditError>,
+    val errors: List<SkyjoEditError>,
     val roundStarted: Boolean = false,
     val erasesDraft: Boolean = false,
 ) {
@@ -61,7 +66,7 @@ data class EditGameUi(
 
 data class SkyjoEditGameUiState(
     val loading: Boolean = true,
-    val edit: EditGameUi? = null,
+    val edit: SkyjoEditGameUi? = null,
     val newPlayerDialog: Boolean = false,
     val nameError: NameError? = null,
     val saving: Boolean = false,
@@ -69,14 +74,14 @@ data class SkyjoEditGameUiState(
 )
 
 /** Passage de la saisie à la modification du domaine, et état affiché (fonctions pures, testées). */
-object EditGameLogic {
+object SkyjoEditGameLogic {
     const val ARRIVAL_DIGITS = 4
 
     /** Saisie de départ : la partie telle qu'elle est (changement déjà prévu compris). */
-    fun initialForm(game: SkyjoSavedGame): EditGameForm {
+    fun initialForm(game: SkyjoSavedGame): SkyjoEditGameForm {
         val progress = game.progress
         val pending = progress.changeBefore(progress.nextRound.number)
-        return EditGameForm(
+        return SkyjoEditGameForm(
             seated = progress.setup.players,
             arrivals = pending?.arrivals.orEmpty().mapValues { it.value.toString() },
             settings = progress.setup.settings,
@@ -84,7 +89,7 @@ object EditGameLogic {
     }
 
     /** Modification demandée ; un score d'arrivée illisible y manque, ce que [SkyjoGameEditing.validate] signale. */
-    fun toEdit(form: EditGameForm, game: SkyjoSavedGame): GameEdit = GameEdit(
+    fun toEdit(form: SkyjoEditGameForm, game: SkyjoSavedGame): SkyjoGameEdit = SkyjoGameEdit(
         players = form.seated,
         settings = form.settings,
         arrivals = arriving(form, game).mapNotNull { player ->
@@ -92,7 +97,7 @@ object EditGameLogic {
         }.toMap(),
     )
 
-    fun map(form: EditGameForm, game: SkyjoSavedGame, players: List<Player>): EditGameUi {
+    fun map(form: SkyjoEditGameForm, game: SkyjoSavedGame, players: List<Player>): SkyjoEditGameUi {
         val byId = players.associateBy { it.id }
         val base = SkyjoGameEditing.base(game).progress
         val arriving = arriving(form, game)
@@ -101,15 +106,15 @@ object EditGameLogic {
         val edit = toEdit(form, game)
         val errors = SkyjoGameEditing.validate(edit, game)
         val roundStarted = game.validDraft != SkyjoRoundDraft.EMPTY
-        return EditGameUi(
+        return SkyjoEditGameUi(
             nextRound = base.nextRound.number,
             seats = form.seated.mapNotNull { id ->
                 val player = byId[id] ?: return@mapNotNull null
                 val text = arrivalText(form, game, id)
-                EditSeatUi(
+                SkyjoEditSeatUi(
                     player = player,
                     colorIndex = everyone.indexOf(id),
-                    arrival = if (id in arriving) ArrivalUi(text, valid = text.toIntOrNull() != null) else null,
+                    arrival = if (id in arriving) SkyjoArrivalUi(text, valid = text.toIntOrNull() != null) else null,
                     eliminatedAt = base.eliminations[id],
                 )
             },
@@ -123,19 +128,19 @@ object EditGameLogic {
     }
 
     /** Vrai si la saisie en cours reste valable après la modification. */
-    private fun keepsDraft(edit: GameEdit, game: SkyjoSavedGame): Boolean {
+    private fun keepsDraft(edit: SkyjoGameEdit, game: SkyjoSavedGame): Boolean {
         val others = game.changes.filter { it.beforeRound <= game.records.size }
         val after = game.copy(changes = others + listOfNotNull(SkyjoGameEditing.change(edit, game)))
         return after.validDraft == game.draft
     }
 
     /** Joueurs qui arrivent ou reviennent : absents avant la prochaine manche. */
-    private fun arriving(form: EditGameForm, game: SkyjoSavedGame): List<PlayerId> {
+    private fun arriving(form: SkyjoEditGameForm, game: SkyjoSavedGame): List<PlayerId> {
         val present = SkyjoGameEditing.base(game).progress.setup.players
         return form.seated.filterNot { it in present }
     }
 
     /** Score d'arrivée tapé pour [player], ou celui proposé par défaut. */
-    private fun arrivalText(form: EditGameForm, game: SkyjoSavedGame, player: PlayerId): String =
+    private fun arrivalText(form: SkyjoEditGameForm, game: SkyjoSavedGame, player: PlayerId): String =
         form.arrivals[player] ?: SkyjoGameEditing.defaultArrivalScore(SkyjoGameEditing.base(game).progress).toString()
 }

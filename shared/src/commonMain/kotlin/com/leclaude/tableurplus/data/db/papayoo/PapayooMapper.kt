@@ -6,11 +6,11 @@ import com.leclaude.tableurplus.domain.papayoo.model.PapayooDealerRotation
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooRoundDraft
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooRoundInput
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooSuit
-import com.leclaude.tableurplus.domain.papayoo.rules.FinishState
-import com.leclaude.tableurplus.domain.papayoo.rules.GameSetup
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooFinishState
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameSetup
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooRoundRecord
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSavedGame
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSetupChange
-import com.leclaude.tableurplus.domain.papayoo.rules.RoundRecord
 
 /** Conversion entre les lignes de la base et les parties du domaine. */
 object PapayooMapper {
@@ -21,7 +21,7 @@ object PapayooMapper {
         return PapayooSavedGame(
             id = game.id,
             createdAt = game.createdAt,
-            setup = GameSetup(
+            setup = PapayooGameSetup(
                 players = details.players.sortedBy { it.seat }.map { PlayerId(it.playerId) },
                 variants = PapayooVariantsMapper.toDomain(settings.variants),
                 firstDealer = PlayerId(settings.firstDealerId),
@@ -29,7 +29,7 @@ object PapayooMapper {
             ),
             records = details.rounds.sortedBy { it.round.number }.map(::toRecord),
             target = settings.target,
-            finish = game.finishedAt?.let { FinishState(at = it, manual = game.finishedManually) },
+            finish = game.finishedAt?.let { PapayooFinishState(at = it, manual = game.finishedManually) },
             sourceGameId = game.sourceGameId,
             draft = PapayooRoundDraft(
                 papayooSuit = settings.draftPapayooSuit?.let(PapayooSuit::valueOf),
@@ -41,7 +41,7 @@ object PapayooMapper {
         )
     }
 
-    fun toSettingsEntity(gameId: Long, setup: GameSetup, target: Int): PapayooGameEntity = PapayooGameEntity(
+    fun toSettingsEntity(gameId: Long, setup: PapayooGameSetup, target: Int): PapayooGameEntity = PapayooGameEntity(
         gameId = gameId,
         target = target,
         variants = PapayooVariantsMapper.toColumns(setup.variants),
@@ -52,7 +52,7 @@ object PapayooMapper {
     fun toDraftBets(gameId: Long, draft: PapayooRoundDraft): List<PapayooDraftBetEntity> =
         draft.bets.map { (player, bet) -> PapayooDraftBetEntity(gameId, player.value, bet) }
 
-    fun toRecord(round: PapayooRoundWithScores): RoundRecord = RoundRecord(
+    fun toRecord(round: PapayooRoundWithScores): PapayooRoundRecord = PapayooRoundRecord(
         input = PapayooRoundInput(
             trickPoints = round.scores.associate { PlayerId(it.playerId) to it.trickPoints },
             papayooSuit = round.details.papayooSuit?.let(PapayooSuit::valueOf),
@@ -64,7 +64,7 @@ object PapayooMapper {
         inherited = round.round.inherited,
     )
 
-    fun toRoundEntity(roundId: Long, record: RoundRecord): PapayooRoundEntity = PapayooRoundEntity(
+    fun toRoundEntity(roundId: Long, record: PapayooRoundRecord): PapayooRoundEntity = PapayooRoundEntity(
         roundId = roundId,
         target = record.target,
         papayooSuit = record.input.papayooSuit?.name,
@@ -95,7 +95,7 @@ object PapayooMapper {
         val players = row.players.sortedBy { it.seat }
         return PapayooSetupChange(
             beforeRound = row.change.beforeRound,
-            setup = GameSetup(
+            setup = PapayooGameSetup(
                 players = players.map { PlayerId(it.playerId) },
                 variants = PapayooVariantsMapper.toDomain(row.details.variants),
                 firstDealer = PlayerId(row.details.nextDealerId),

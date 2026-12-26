@@ -96,7 +96,7 @@ fun PapayooNewGameScreen(state: PapayooNewGameUiState, actions: PapayooNewGameAc
             PlayersCard(
                 seats = state.seats,
                 missing = stringResource(Res.string.new_game_players_missing),
-                onEdit = { actions.onOpenPanel(NewGamePanel.PLAYERS) },
+                onEdit = { actions.onOpenPanel(PapayooNewGamePanel.PLAYERS) },
                 onDealer = actions.seats.onDealer,
             ) { PapayooSeatingInfo(state.seats.size) }
         }
@@ -105,20 +105,20 @@ fun PapayooNewGameScreen(state: PapayooNewGameUiState, actions: PapayooNewGameAc
 }
 
 @Composable
-private fun SettingsCard(state: PapayooNewGameUiState, onOpenPanel: (NewGamePanel) -> Unit) {
+private fun SettingsCard(state: PapayooNewGameUiState, onOpenPanel: (PapayooNewGamePanel) -> Unit) {
     Card(shape = RoundedCornerShape(16.dp)) {
         SettingRow(
             title = stringResource(Res.string.new_game_dealer_title),
             summary = dealingSummary(state.dealer?.name, state.form.rotation),
             edit = stringResource(Res.string.new_game_dealer_edit),
-            onEdit = { onOpenPanel(NewGamePanel.DEALING) },
+            onEdit = { onOpenPanel(PapayooNewGamePanel.DEALING) },
         )
         HorizontalDivider()
         SettingRow(
             title = stringResource(Res.string.new_game_target),
             summary = state.form.target.let { pluralStringResource(Res.plurals.new_game_target_value, it, it) },
             edit = stringResource(Res.string.new_game_target_edit),
-            onEdit = { onOpenPanel(NewGamePanel.TARGET) },
+            onEdit = { onOpenPanel(PapayooNewGamePanel.TARGET) },
         )
         HorizontalDivider()
         val variants = PapayooVariantTag.of(state.form.variants.effective)
@@ -130,7 +130,7 @@ private fun SettingsCard(state: PapayooNewGameUiState, onOpenPanel: (NewGamePane
                 variants.map { variantLabel(it) }.joinToString(", ")
             },
             edit = stringResource(Res.string.new_game_variants_edit),
-            onEdit = { onOpenPanel(NewGamePanel.VARIANTS) },
+            onEdit = { onOpenPanel(PapayooNewGamePanel.VARIANTS) },
         )
     }
 }

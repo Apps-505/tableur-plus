@@ -37,8 +37,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.leclaude.tableurplus.domain.model.PlayerId
-import com.leclaude.tableurplus.domain.skyjo.model.Adjustment
-import com.leclaude.tableurplus.domain.skyjo.model.Closing
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoAdjustment
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoClosing
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.entry_close_failed
 import com.leclaude.tableurplus.resources.entry_closed
@@ -96,7 +96,11 @@ fun SkyjoRoundEntryRoute(
 
 /** Saisie d'une manche : qui a fermé, le score de chacun, le résultat calculé et la validation. */
 @Composable
-fun SkyjoRoundEntryScreen(state: RoundEntryUiState, actions: SkyjoRoundEntryActions, modifier: Modifier = Modifier) {
+fun SkyjoRoundEntryScreen(
+    state: SkyjoRoundEntryUiState,
+    actions: SkyjoRoundEntryActions,
+    modifier: Modifier = Modifier,
+) {
     val entry = state.entry
     Scaffold(modifier = modifier.fillMaxSize()) { innerPadding ->
         if (entry == null) return@Scaffold
@@ -136,7 +140,7 @@ fun SkyjoRoundEntryScreen(state: RoundEntryUiState, actions: SkyjoRoundEntryActi
 }
 
 @Composable
-private fun CloserCard(entry: RoundEntryUi, onCloser: (PlayerId) -> Unit) {
+private fun CloserCard(entry: SkyjoRoundEntryUi, onCloser: (PlayerId) -> Unit) {
     Card(shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(stringResource(Res.string.entry_closer), style = MaterialTheme.typography.titleSmall)
@@ -154,7 +158,7 @@ private fun CloserCard(entry: RoundEntryUi, onCloser: (PlayerId) -> Unit) {
 }
 
 @Composable
-private fun ScoresCard(entry: RoundEntryUi, actions: SkyjoRoundEntryActions) {
+private fun ScoresCard(entry: SkyjoRoundEntryUi, actions: SkyjoRoundEntryActions) {
     Card(shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
             Text(stringResource(Res.string.entry_scores), style = MaterialTheme.typography.titleSmall)
@@ -169,7 +173,7 @@ private fun ScoresCard(entry: RoundEntryUi, actions: SkyjoRoundEntryActions) {
 }
 
 @Composable
-private fun ScoreLine(entry: RoundEntryUi, seat: SeatUi, actions: SkyjoRoundEntryActions) {
+private fun ScoreLine(entry: SkyjoRoundEntryUi, seat: SkyjoSeatUi, actions: SkyjoRoundEntryActions) {
     val impossible = seat.id in entry.evaluation.impossible
     val preview = entry.evaluation.previews[seat.id]
     val isLast = seat == entry.seats.last()
@@ -235,23 +239,23 @@ private fun ScoreLine(entry: RoundEntryUi, seat: SeatUi, actions: SkyjoRoundEntr
 
 /** Ce qui arrive au joueur, une explication par ligne : fermeture, correction du total, élimination, kit. */
 @Composable
-private fun notes(preview: PlayerPreview): List<String> {
+private fun notes(preview: SkyjoPlayerPreview): List<String> {
     val result = preview.result
     val reached = result.totalBefore + result.score
     val computed = result.score != result.cards
     val cards = score(result.cards)
     return listOfNotNull(
         when (result.closing) {
-            Closing.NONE -> null
+            SkyjoClosing.NONE -> null
 
-            Closing.SUCCESS ->
+            SkyjoClosing.SUCCESS ->
                 if (computed) {
                     stringResource(Res.string.entry_closing_bonus, cards)
                 } else {
                     stringResource(Res.string.entry_closed)
                 }
 
-            Closing.FAILURE ->
+            SkyjoClosing.FAILURE ->
                 if (computed) {
                     stringResource(Res.string.entry_doubled, cards)
                 } else {
@@ -259,11 +263,11 @@ private fun notes(preview: PlayerPreview): List<String> {
                 }
         },
         when (result.adjustment) {
-            Adjustment.NONE -> null
+            SkyjoAdjustment.NONE -> null
 
-            Adjustment.RESCUE -> stringResource(Res.string.entry_rescued, reached, result.totalAfter)
+            SkyjoAdjustment.RESCUE -> stringResource(Res.string.entry_rescued, reached, result.totalAfter)
 
-            Adjustment.MILESTONE ->
+            SkyjoAdjustment.MILESTONE ->
                 stringResource(Res.string.entry_milestone, reached, score(result.totalAfter - reached))
         },
         if (result.eliminated) stringResource(Res.string.entry_eliminated) else null,

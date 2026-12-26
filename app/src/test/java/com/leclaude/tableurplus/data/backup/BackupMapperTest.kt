@@ -4,12 +4,12 @@ import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooRoundDraft
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooSuit
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSetupChange
-import com.leclaude.tableurplus.domain.skyjo.model.GameEnd
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameEnd
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoRoundDraft
-import com.leclaude.tableurplus.domain.skyjo.rules.FinishState
-import com.leclaude.tableurplus.domain.skyjo.rules.GameSetup
-import com.leclaude.tableurplus.domain.skyjo.rules.SetupChange
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoFinishState
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoGameSetup
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoSetupChange
 import com.leclaude.tableurplus.testing.SampleGames
 import com.leclaude.tableurplus.testing.SampleGames.ids
 import com.leclaude.tableurplus.testing.SkyjoGames
@@ -34,13 +34,13 @@ class BackupMapperTest {
     private val skyjo = SkyjoGames.skyjobar().copy(id = 2, lastActivityAt = 1_766_300_000_000, usedKits = setOf(ids[0]))
 
     private val copy = SkyjoGames.skyjobar().let { source ->
-        val setup = GameSetup(listOf(ids[4], ids[0], ids[1]), SkyjoGameSettings(GameEnd.RoundCount(8)))
+        val setup = SkyjoGameSetup(listOf(ids[4], ids[0], ids[1]), SkyjoGameSettings(SkyjoGameEnd.RoundCount(8)))
         source.copy(
             id = 3,
             sourceGameId = 2,
-            finish = FinishState(1_766_300_000_001, manual = true),
+            finish = SkyjoFinishState(1_766_300_000_001, manual = true),
             records = source.records.map { it.copy(inherited = true) },
-            changes = listOf(SetupChange(beforeRound = 5, setup = setup, arrivals = mapOf(ids[4] to 40))),
+            changes = listOf(SkyjoSetupChange(beforeRound = 5, setup = setup, arrivals = mapOf(ids[4] to 40))),
         )
     }
 

@@ -16,7 +16,7 @@ class PapayooRoundEntryLogicTest {
 
     @Test
     fun `total mode needs every total`() {
-        val form = RoundEntryForm(totals = totals(15, 52, 6, 169).toMap())
+        val form = PapayooRoundEntryForm(totals = totals(15, 52, 6, 169).toMap())
         val evaluation = PapayooRoundEntryLogic.evaluate(form, ids, variants, null, emptyMap())
         assertNull(evaluation.input)
         assertEquals(8, evaluation.remaining)
@@ -25,7 +25,8 @@ class PapayooRoundEntryLogicTest {
 
     @Test
     fun `total mode scores the round with bets and payoo one`() {
-        val form = RoundEntryForm(totals = totals(15, 52, 6, 169, 8), payooOneHolder = ids[4], papayooHolder = ids[3])
+        val form =
+            PapayooRoundEntryForm(totals = totals(15, 52, 6, 169, 8), payooOneHolder = ids[4], papayooHolder = ids[3])
         val bets = mapOf(ids[0] to 15, ids[2] to 0, ids[4] to 8)
         val evaluation = PapayooRoundEntryLogic.evaluate(form, ids, variants, null, bets)
         val score = assertNotNull(evaluation.score)
@@ -34,7 +35,7 @@ class PapayooRoundEntryLogicTest {
 
     @Test
     fun `missing payoo one holder is reported`() {
-        val form = RoundEntryForm(totals = totals(50, 50, 50, 50, 50))
+        val form = PapayooRoundEntryForm(totals = totals(50, 50, 50, 50, 50))
         val evaluation = PapayooRoundEntryLogic.evaluate(form, ids, variants, null, emptyMap())
         assertEquals(listOf<PapayooRoundError>(PapayooRoundError.PayooOneHolderMissing), evaluation.errors)
         assertNull(evaluation.score)
@@ -42,7 +43,7 @@ class PapayooRoundEntryLogicTest {
 
     @Test
     fun `detail mode counts ticked payoos and the papayoo`() {
-        var form = RoundEntryForm(mode = EntryMode.DETAIL)
+        var form = PapayooRoundEntryForm(mode = PapayooEntryMode.DETAIL)
         val owners = mapOf(
             0 to listOf(15),
             1 to listOf(4, 6, 8, 10, 13, 17),
@@ -66,7 +67,7 @@ class PapayooRoundEntryLogicTest {
 
     @Test
     fun `a payoo taken by another player cannot be ticked`() {
-        val form = PapayooRoundEntryLogic.togglePayoo(RoundEntryForm(mode = EntryMode.DETAIL), ids[0], 7)
+        val form = PapayooRoundEntryLogic.togglePayoo(PapayooRoundEntryForm(mode = PapayooEntryMode.DETAIL), ids[0], 7)
         assertEquals(form, PapayooRoundEntryLogic.togglePayoo(form, ids[1], 7))
         assertEquals(emptySet(), PapayooRoundEntryLogic.togglePayoo(form, ids[0], 7).payoos.getValue(ids[0]))
         assertEquals(form, PapayooRoundEntryLogic.togglePayoo(form, ids[0], 21))
@@ -74,7 +75,7 @@ class PapayooRoundEntryLogicTest {
 
     @Test
     fun `corrected bets replace the bets of the round start`() {
-        val form = RoundEntryForm(
+        val form = PapayooRoundEntryForm(
             totals = totals(15, 52, 6, 169, 8),
             payooOneHolder = ids[4],
             bets = mapOf(ids[0] to "", ids[1] to "52"),
@@ -86,7 +87,11 @@ class PapayooRoundEntryLogicTest {
     @Test
     fun `a bet over 250 is reported`() {
         val form =
-            RoundEntryForm(totals = totals(15, 52, 6, 169, 8), payooOneHolder = ids[4], bets = mapOf(ids[0] to "300"))
+            PapayooRoundEntryForm(
+                totals = totals(15, 52, 6, 169, 8),
+                payooOneHolder = ids[4],
+                bets = mapOf(ids[0] to "300"),
+            )
         val evaluation = PapayooRoundEntryLogic.evaluate(form, ids, variants, null, emptyMap())
         assertEquals(listOf<PapayooRoundError>(PapayooRoundError.InvalidBet(ids[0])), evaluation.errors)
     }

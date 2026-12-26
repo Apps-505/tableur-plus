@@ -15,11 +15,11 @@ import org.jetbrains.compose.resources.stringResource
 
 /** Libellé du sens de l'écart. */
 @Composable
-internal fun directionLabel(direction: PassDirection): String = when (direction) {
-    PassDirection.None -> stringResource(Res.string.pass_none)
-    PassDirection.Left -> stringResource(Res.string.pass_left)
-    PassDirection.Right -> stringResource(Res.string.pass_right)
-    is PassDirection.LeftPlus -> stringResource(Res.string.pass_left_plus, direction.extra)
+internal fun directionLabel(direction: PapayooPassDirection): String = when (direction) {
+    PapayooPassDirection.None -> stringResource(Res.string.pass_none)
+    PapayooPassDirection.Left -> stringResource(Res.string.pass_left)
+    PapayooPassDirection.Right -> stringResource(Res.string.pass_right)
+    is PapayooPassDirection.LeftPlus -> stringResource(Res.string.pass_left_plus, direction.extra)
 }
 
 /** Symbole et nom de chaque couleur. */

@@ -5,7 +5,7 @@ import com.leclaude.tableurplus.domain.model.PlayerId
 /** Actions de l'écran de fin de manche. */
 data class PapayooRoundEntryActions(
     val onBack: () -> Unit = {},
-    val onMode: (EntryMode) -> Unit = {},
+    val onMode: (PapayooEntryMode) -> Unit = {},
     val onTotal: (PlayerId, String) -> Unit = { _, _ -> },
     val onPapayooHolder: (PlayerId) -> Unit = {},
     val onPayooOneHolder: (PlayerId) -> Unit = {},

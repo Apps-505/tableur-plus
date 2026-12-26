@@ -1,11 +1,11 @@
 package com.leclaude.tableurplus.domain.skyjo.rules
 
 import com.leclaude.tableurplus.domain.model.PlayerId
-import com.leclaude.tableurplus.domain.skyjo.model.GameEnd
-import com.leclaude.tableurplus.domain.skyjo.model.GameMode
-import com.leclaude.tableurplus.domain.skyjo.model.RoundInput
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameEnd
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
-import com.leclaude.tableurplus.domain.skyjo.model.Variants
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoRoundInput
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoVariants
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -19,17 +19,18 @@ internal val C = PlayerId(3)
 internal val D = PlayerId(4)
 
 /** Manche fermée par le premier joueur cité. */
-internal fun round(vararg scores: Pair<PlayerId, Int>) = RoundRecord(RoundInput(mapOf(*scores), scores.first().first))
+internal fun round(vararg scores: Pair<PlayerId, Int>) =
+    SkyjoRoundRecord(SkyjoRoundInput(mapOf(*scores), scores.first().first))
 
-internal val CLASSIC = GameMode.CLASSIC.settings
-internal val SURVIVAL_ONLY = SkyjoGameSettings(variants = Variants(survival = true, rescueKit = true))
+internal val CLASSIC = SkyjoGameMode.CLASSIC.settings
+internal val SURVIVAL_ONLY = SkyjoGameSettings(variants = SkyjoVariants(survival = true, rescueKit = true))
 
 class SkyjoGameEngineTest {
 
-    private fun play(settings: SkyjoGameSettings, vararg rounds: RoundRecord) =
-        SkyjoGameEngine.progress(GameSetup(listOf(A, B, C), settings), rounds.toList())
+    private fun play(settings: SkyjoGameSettings, vararg rounds: SkyjoRoundRecord) =
+        SkyjoGameEngine.progress(SkyjoGameSetup(listOf(A, B, C), settings), rounds.toList())
 
-    private fun places(progress: GameProgress) = progress.ranking.map { it.player to it.place }
+    private fun places(progress: SkyjoGameProgress) = progress.ranking.map { it.player to it.place }
 
     @Test
     fun newGameStartsAtZero() {
@@ -52,7 +53,7 @@ class SkyjoGameEngineTest {
 
     @Test
     fun rescuedPlayerDoesNotEndTheGame() {
-        val game = play(SkyjoGameSettings(variants = Variants(rescue = true)), round(A to 1, B to 100, C to 10))
+        val game = play(SkyjoGameSettings(variants = SkyjoVariants(rescue = true)), round(A to 1, B to 100, C to 10))
         assertFalse(game.isOver)
         assertEquals(50, game.totals[B])
     }
@@ -60,14 +61,14 @@ class SkyjoGameEngineTest {
     @Test
     fun maxRoundsEndTheGame() {
         val rounds = arrayOf(round(A to 1, B to 2, C to 3), round(A to 1, B to 2, C to 3))
-        assertTrue(play(SkyjoGameSettings(GameEnd.RoundCount(2)), *rounds).isOver)
-        assertTrue(play(SkyjoGameSettings(GameEnd.PointLimit(maxRounds = 2)), *rounds).isOver)
-        assertFalse(play(SkyjoGameSettings(GameEnd.RoundCount(3)), *rounds).isOver)
+        assertTrue(play(SkyjoGameSettings(SkyjoGameEnd.RoundCount(2)), *rounds).isOver)
+        assertTrue(play(SkyjoGameSettings(SkyjoGameEnd.PointLimit(maxRounds = 2)), *rounds).isOver)
+        assertFalse(play(SkyjoGameSettings(SkyjoGameEnd.RoundCount(3)), *rounds).isOver)
     }
 
     @Test
     fun roundCountHasNoPointLimit() {
-        assertFalse(play(SkyjoGameSettings(GameEnd.RoundCount(3)), round(A to 1, B to 130, C to 3)).isOver)
+        assertFalse(play(SkyjoGameSettings(SkyjoGameEnd.RoundCount(3)), round(A to 1, B to 130, C to 3)).isOver)
     }
 
     @Test
@@ -106,45 +107,48 @@ class SkyjoGameEngineTest {
         val players = listOf(A, B)
 
         fun errors(closer: PlayerId, vararg scores: Pair<PlayerId, Int>) =
-            SkyjoRoundScorer.validate(RoundInput(mapOf(*scores), closer), players)
+            SkyjoRoundScorer.validate(SkyjoRoundInput(mapOf(*scores), closer), players)
         assertEquals(emptySet(), errors(A, A to -17, B to 142))
-        assertEquals(setOf(RoundError.MISSING_SCORE), errors(A, A to 1))
-        assertEquals(setOf(RoundError.UNEXPECTED_SCORE), errors(A, A to 1, B to 2, C to 3))
-        assertEquals(setOf(RoundError.IMPOSSIBLE_SCORE), errors(A, A to 1, B to 143))
-        assertEquals(setOf(RoundError.INVALID_CLOSER), errors(C, A to 1, B to 2))
+        assertEquals(setOf(SkyjoRoundError.MISSING_SCORE), errors(A, A to 1))
+        assertEquals(setOf(SkyjoRoundError.UNEXPECTED_SCORE), errors(A, A to 1, B to 2, C to 3))
+        assertEquals(setOf(SkyjoRoundError.IMPOSSIBLE_SCORE), errors(A, A to 1, B to 143))
+        assertEquals(setOf(SkyjoRoundError.INVALID_CLOSER), errors(C, A to 1, B to 2))
     }
 
     @Test
     fun setupIsChecked() {
-        assertFailsWith<IllegalArgumentException> { GameSetup(listOf(A), CLASSIC) }
-        assertFailsWith<IllegalArgumentException> { GameSetup(listOf(A, A), CLASSIC) }
-        assertFailsWith<IllegalArgumentException> { GameSetup((1L..9L).map(::PlayerId), CLASSIC) }
+        assertFailsWith<IllegalArgumentException> { SkyjoGameSetup(listOf(A), CLASSIC) }
+        assertFailsWith<IllegalArgumentException> { SkyjoGameSetup(listOf(A, A), CLASSIC) }
+        assertFailsWith<IllegalArgumentException> { SkyjoGameSetup((1L..9L).map(::PlayerId), CLASSIC) }
     }
 
     @Test
     fun currentGameIsTheLastUsedUnfinishedOne() {
-        fun game(id: Long, activity: Long, finish: FinishState? = null) = SkyjoSavedGame(
+        fun game(id: Long, activity: Long, finish: SkyjoFinishState? = null) = SkyjoSavedGame(
             id,
             createdAt = id,
-            GameSetup(listOf(A, B), CLASSIC),
+            SkyjoGameSetup(listOf(A, B), CLASSIC),
             emptyList(),
             finish,
             lastActivityAt = activity,
         )
-        val finished = game(3, activity = 90, finish = FinishState(90, manual = true))
-        assertEquals(1L, GameLifecycle.current(listOf(game(1, 50), game(2, 40), finished))?.id)
-        assertEquals(2L, GameLifecycle.current(listOf(game(1, 50), game(2, 50)))?.id)
-        assertNull(GameLifecycle.current(listOf(finished)))
+        val finished = game(3, activity = 90, finish = SkyjoFinishState(90, manual = true))
+        assertEquals(1L, SkyjoGameLifecycle.current(listOf(game(1, 50), game(2, 40), finished))?.id)
+        assertEquals(2L, SkyjoGameLifecycle.current(listOf(game(1, 50), game(2, 50)))?.id)
+        assertNull(SkyjoGameLifecycle.current(listOf(finished)))
     }
 
     @Test
     fun finishFollowsTheRoundsUnlessManual() {
         val over = play(CLASSIC, round(A to 1, B to 100, C to 3))
         val running = play(CLASSIC)
-        val manual = FinishState(5, manual = true)
-        assertEquals(FinishState(9, manual = false), GameLifecycle.finishAfterChange(over, null, now = 9))
-        assertEquals(FinishState(5, false), GameLifecycle.finishAfterChange(over, FinishState(5, false), now = 9))
-        assertNull(GameLifecycle.finishAfterChange(running, FinishState(5, false), now = 9))
-        assertEquals(manual, GameLifecycle.finishAfterChange(running, manual, now = 9))
+        val manual = SkyjoFinishState(5, manual = true)
+        assertEquals(SkyjoFinishState(9, manual = false), SkyjoGameLifecycle.finishAfterChange(over, null, now = 9))
+        assertEquals(
+            SkyjoFinishState(5, false),
+            SkyjoGameLifecycle.finishAfterChange(over, SkyjoFinishState(5, false), now = 9),
+        )
+        assertNull(SkyjoGameLifecycle.finishAfterChange(running, SkyjoFinishState(5, false), now = 9))
+        assertEquals(manual, SkyjoGameLifecycle.finishAfterChange(running, manual, now = 9))
     }
 }

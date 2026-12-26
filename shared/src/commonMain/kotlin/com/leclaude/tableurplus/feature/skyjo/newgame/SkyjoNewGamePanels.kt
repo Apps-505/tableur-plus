@@ -15,16 +15,16 @@ import org.jetbrains.compose.resources.stringResource
 
 /** Volet du bas d'un réglage. */
 @Composable
-internal fun NewGameSheet(state: SkyjoNewGameUiState, panel: NewGamePanel, actions: SkyjoNewGameActions) {
+internal fun NewGameSheet(state: SkyjoNewGameUiState, panel: SkyjoNewGamePanel, actions: SkyjoNewGameActions) {
     FormSheet(onDismiss = actions.onClosePanel) { SkyjoPanelContent(state, panel, actions) }
 }
 
 @Composable
-fun SkyjoPanelContent(state: SkyjoNewGameUiState, panel: NewGamePanel, actions: SkyjoNewGameActions) {
+fun SkyjoPanelContent(state: SkyjoNewGameUiState, panel: SkyjoNewGamePanel, actions: SkyjoNewGameActions) {
     val settings = state.form.settings
     PanelFrame(onClose = actions.onClosePanel) { modifier ->
         when (panel) {
-            NewGamePanel.PLAYERS -> PlayersPanel(
+            SkyjoNewGamePanel.PLAYERS -> PlayersPanel(
                 seats = state.seats,
                 available = state.available,
                 hint = stringResource(Res.string.skyjo_players_hint),
@@ -38,11 +38,11 @@ fun SkyjoPanelContent(state: SkyjoNewGameUiState, panel: NewGamePanel, actions: 
                 modifier = modifier,
             ) { SkyjoSeatingInfo(state.seats.size) }
 
-            NewGamePanel.END -> ScrollingPanel(modifier) {
+            SkyjoNewGamePanel.END -> ScrollingPanel(modifier) {
                 SkyjoEndSection(settings.end, onEnd = { actions.onSettings(settings.copy(end = it)) })
             }
 
-            NewGamePanel.VARIANTS -> ScrollingPanel(modifier) {
+            SkyjoNewGamePanel.VARIANTS -> ScrollingPanel(modifier) {
                 SkyjoVariantsSection(settings, onVariants = { actions.onSettings(settings.copy(variants = it)) })
             }
         }

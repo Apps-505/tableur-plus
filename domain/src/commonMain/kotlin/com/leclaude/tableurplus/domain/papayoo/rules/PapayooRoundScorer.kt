@@ -45,7 +45,7 @@ object PapayooRoundScorer {
         }
         val scores = players.associateWith { player ->
             val trickPoints = input.trickPoints.getValue(player)
-            PlayerRoundScore(
+            PapayooPlayerRoundScore(
                 trickPoints = trickPoints,
                 basePoints = basePoints(player, trickPoints, grandSlam),
                 payooOneBonus = if (variants.payooOneBonus && input.payooOneHolder == player) PAYOO_ONE_BONUS else 0,
@@ -61,12 +61,12 @@ object PapayooRoundScorer {
         else -> PapayooDeck.ROUND_TOTAL
     }
 
-    private fun betOutcome(announced: Int?, trickPoints: Int, variants: PapayooVariants): BetOutcome? {
+    private fun betOutcome(announced: Int?, trickPoints: Int, variants: PapayooVariants): PapayooBetOutcome? {
         val betVariant = variants.bet
         return when {
             betVariant == null || announced == null -> null
-            announced == trickPoints -> BetOutcome.Won(announced)
-            else -> BetOutcome.Lost(announced, betVariant.missPenalty.pointsFor(announced))
+            announced == trickPoints -> PapayooBetOutcome.Won(announced)
+            else -> PapayooBetOutcome.Lost(announced, betVariant.missPenalty.pointsFor(announced))
         }
     }
 

@@ -6,15 +6,15 @@ import com.leclaude.tableurplus.data.repository.DefaultPapayooRepository
 import com.leclaude.tableurplus.data.repository.DefaultPlayerRepository
 import com.leclaude.tableurplus.data.repository.DefaultSkyjoRepository
 import com.leclaude.tableurplus.domain.model.PlayerId
-import com.leclaude.tableurplus.domain.skyjo.model.GameEnd
-import com.leclaude.tableurplus.domain.skyjo.model.GameMode
-import com.leclaude.tableurplus.domain.skyjo.model.RoundInput
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameEnd
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoRoundDraft
-import com.leclaude.tableurplus.domain.skyjo.model.Variants
-import com.leclaude.tableurplus.domain.skyjo.rules.GameEdit
-import com.leclaude.tableurplus.domain.skyjo.rules.GameLifecycle
-import com.leclaude.tableurplus.domain.skyjo.rules.GameSetup
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoRoundInput
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoVariants
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoGameEdit
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoGameLifecycle
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoGameSetup
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoSavedGame
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -38,8 +38,8 @@ class SkyjoRepositoryTest {
     private lateinit var players: DefaultPlayerRepository
     private lateinit var seating: List<PlayerId>
 
-    private val classic = GameMode.CLASSIC.settings
-    private val withKit = SkyjoGameSettings(variants = Variants(rescueKit = true))
+    private val classic = SkyjoGameMode.CLASSIC.settings
+    private val withKit = SkyjoGameSettings(variants = SkyjoVariants(rescueKit = true))
 
     @Before
     fun setUp() = runTest {
@@ -56,10 +56,10 @@ class SkyjoRepositoryTest {
     }
 
     /** Manche fermée par le premier joueur. */
-    private fun round(vararg cards: Int) = RoundInput(seating.zip(cards.toList()).toMap(), closer = seating[0])
+    private fun round(vararg cards: Int) = SkyjoRoundInput(seating.zip(cards.toList()).toMap(), closer = seating[0])
 
     private suspend fun newGame(players: List<PlayerId>, settings: SkyjoGameSettings) =
-        games.createGame(GameSetup(players, settings))
+        games.createGame(SkyjoGameSetup(players, settings))
 
     private suspend fun game(id: Long): SkyjoSavedGame = assertNotNull(games.observeGame(id).first())
 
@@ -68,8 +68,8 @@ class SkyjoRepositoryTest {
     @Test
     fun aNewGameKeepsItsSettingsAndIsNotAPapayooGame() = runTest {
         val order = listOf(seating[2], seating[0])
-        val id = newGame(order, GameMode.SURVIVAL.settings)
-        assertEquals(GameSetup(order, GameMode.SURVIVAL.settings), game(id).setup)
+        val id = newGame(order, SkyjoGameMode.SURVIVAL.settings)
+        assertEquals(SkyjoGameSetup(order, SkyjoGameMode.SURVIVAL.settings), game(id).setup)
         val papayoo = DefaultPapayooRepository(database, FakeTimeSource())
         assertEquals(emptyList(), papayoo.observeGames().first())
         assertNull(papayoo.observeGame(id).first())
@@ -156,16 +156,16 @@ class SkyjoRepositoryTest {
 
     @Test
     fun resumingAFinishedGameNeedsAFartherEnd() = runTest {
-        val id = newGame(seating, SkyjoGameSettings(GameEnd.RoundCount(1)))
+        val id = newGame(seating, SkyjoGameSettings(SkyjoGameEnd.RoundCount(1)))
         games.addRound(id, round(5, 60, 20))
         assertFailsWith<IllegalArgumentException> { games.resumeGame(id) }
-        assertFailsWith<IllegalArgumentException> { games.resumeGame(id, GameEnd.RoundCount(1)) }
+        assertFailsWith<IllegalArgumentException> { games.resumeGame(id, SkyjoGameEnd.RoundCount(1)) }
         assertTrue(game(id).isFinished)
-        games.resumeGame(id, GameEnd.RoundCount(4))
+        games.resumeGame(id, SkyjoGameEnd.RoundCount(4))
         val resumed = game(id)
         assertFalse(resumed.isFinished)
-        assertEquals(GameEnd.RoundCount(4), resumed.progress.setup.settings.end)
-        assertEquals(GameEnd.RoundCount(1), resumed.progress.rounds.single().rules.settings.end)
+        assertEquals(SkyjoGameEnd.RoundCount(4), resumed.progress.setup.settings.end)
+        assertEquals(SkyjoGameEnd.RoundCount(1), resumed.progress.rounds.single().rules.settings.end)
     }
 
     @Test
@@ -174,7 +174,7 @@ class SkyjoRepositoryTest {
         games.addRound(id, round(5, 60, 25))
         val sam = players.addPlayer("Sam").getOrThrow().id
         val table = listOf(sam, seating[0], seating[1])
-        games.editGame(id, GameEdit(table, SkyjoGameSettings(GameEnd.PointLimit(150)), mapOf(sam to 30)))
+        games.editGame(id, SkyjoGameEdit(table, SkyjoGameSettings(SkyjoGameEnd.PointLimit(150)), mapOf(sam to 30)))
 
         val edited = game(id)
         assertEquals(2, edited.changes.single().beforeRound)
@@ -182,7 +182,7 @@ class SkyjoRepositoryTest {
         assertEquals(mapOf(seating[2] to 25), edited.progress.departed)
         // Julie est partie : une manche avec elle est refusée.
         assertFailsWith<IllegalArgumentException> { games.addRound(id, round(5, 6, 7)) }
-        games.addRound(id, RoundInput(mapOf(sam to 1, seating[0] to 10, seating[1] to 45), closer = sam))
+        games.addRound(id, SkyjoRoundInput(mapOf(sam to 1, seating[0] to 10, seating[1] to 45), closer = sam))
         assertEquals(mapOf(sam to 31, seating[0] to 15, seating[1] to 105), game(id).progress.totals)
         assertFalse(game(id).isFinished)
     }
@@ -191,7 +191,7 @@ class SkyjoRepositoryTest {
     fun undoingAnEditOrDeletingItsRoundRemovesTheChange() = runTest {
         val id = newGame(seating, classic)
         games.addRound(id, round(5, 60, 25))
-        val edit = GameEdit(seating, SkyjoGameSettings(GameEnd.PointLimit(150)))
+        val edit = SkyjoGameEdit(seating, SkyjoGameSettings(SkyjoGameEnd.PointLimit(150)))
         games.editGame(id, edit)
         games.editGame(id, edit.copy(settings = classic))
         assertEquals(emptyList(), game(id).changes)
@@ -204,14 +204,14 @@ class SkyjoRepositoryTest {
     fun duplicateCopiesRoundsAndChanges() = runTest {
         val id = newGame(seating, classic)
         games.addRound(id, round(5, 60, 25))
-        games.editGame(id, GameEdit(seating, SkyjoGameSettings(GameEnd.PointLimit(110))))
+        games.editGame(id, SkyjoGameEdit(seating, SkyjoGameSettings(SkyjoGameEnd.PointLimit(110))))
         games.addRound(id, round(5, 50, 25))
         assertTrue(game(id).isFinished)
         assertFailsWith<IllegalArgumentException> { games.duplicateGame(id) }
         // La copie refusée n'a rien laissé.
         assertEquals(1, games.observeGames().first().size)
 
-        val copyId = games.duplicateGame(id, GameEnd.PointLimit(200))
+        val copyId = games.duplicateGame(id, SkyjoGameEnd.PointLimit(200))
         val copy = game(copyId)
         assertEquals(id, copy.sourceGameId)
         assertEquals(listOf(2, 3), copy.changes.map { it.beforeRound })
@@ -227,7 +227,7 @@ class SkyjoRepositoryTest {
         val first = newGame(seating, classic)
         val second = newGame(seating, classic)
 
-        suspend fun current() = GameLifecycle.current(games.observeGames().first())?.id
+        suspend fun current() = SkyjoGameLifecycle.current(games.observeGames().first())?.id
         assertEquals(second, current())
         games.addRound(first, round(5, 20, 25))
         assertEquals(first, current())
