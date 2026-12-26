@@ -19,12 +19,12 @@ import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -36,7 +36,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.leclaude.tableurplus.feature.backup.BackupActions
+import com.leclaude.tableurplus.feature.backup.BackupUiState
+import com.leclaude.tableurplus.feature.backup.ReminderCard
+import com.leclaude.tableurplus.feature.backup.RestoreCard
 import com.leclaude.tableurplus.feature.gamelist.endText
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.app_name
@@ -46,6 +49,8 @@ import com.leclaude.tableurplus.resources.home_new_game
 import com.leclaude.tableurplus.resources.home_rank
 import com.leclaude.tableurplus.resources.home_resume
 import com.leclaude.tableurplus.resources.ic_add
+import com.leclaude.tableurplus.resources.ic_more
+import com.leclaude.tableurplus.resources.settings_title
 import com.leclaude.tableurplus.ui.components.ActionButton
 import com.leclaude.tableurplus.ui.components.MainButton
 import com.leclaude.tableurplus.ui.components.PlayerAvatar
@@ -54,41 +59,27 @@ import com.leclaude.tableurplus.ui.components.playerColor
 import com.leclaude.tableurplus.ui.format.relativeDate
 import com.leclaude.tableurplus.ui.format.score
 import com.leclaude.tableurplus.ui.games.GameIcon
-import com.leclaude.tableurplus.ui.games.PlayableGame
 import com.leclaude.tableurplus.ui.icons.PlayerIcons
 import com.leclaude.tableurplus.ui.theme.ScoreTextStyle
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import org.koin.compose.viewmodel.koinViewModel
-import kotlin.Long
-import kotlin.Unit
 
-@Composable
-fun HomeRoute(
-    onNewGame: () -> Unit,
-    onOpenGame: (PlayableGame, Long) -> Unit,
-    modifier: Modifier = Modifier,
-    viewModel: HomeViewModel = koinViewModel(),
-) {
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
-    HomeScreen(state, onNewGame, onOpenGame, modifier)
-}
-
-/** Accueil : partie en cours, nouvelle partie, dernières parties. */
+/** Accueil : partie en cours, nouvelle partie, dernières parties ; proposition de restauration ou rappel. */
 @Composable
 fun HomeScreen(
     state: HomeUiState,
-    onNewGame: () -> Unit,
-    onOpenGame: (PlayableGame, Long) -> Unit,
+    actions: HomeActions,
     modifier: Modifier = Modifier,
+    backup: BackupUiState = BackupUiState(),
+    backupActions: BackupActions = BackupActions(),
 ) {
     val recent = state.recentGames
     Box(modifier = modifier) {
         FittingPage(
             rows = recent.size,
-            main = { MainPart(state, onNewGame, onOpenGame) },
+            main = { MainPart(state, actions, backup, backupActions) },
             lines = { count ->
-                RecentGames(recent.take(count), state.now, onOpen = { onOpenGame(it.game, it.gameId) })
+                RecentGames(recent.take(count), state.now, onOpen = { actions.onOpenGame(it.game, it.gameId) })
             },
         )
     }
@@ -96,23 +87,41 @@ fun HomeScreen(
 
 /** Titre, partie en cours et « Nouvelle partie », ou invitation à jouer s'il n'y a aucune partie. */
 @Composable
-private fun MainPart(state: HomeUiState, onNewGame: () -> Unit, onOpenGame: (PlayableGame, Long) -> Unit) {
+private fun MainPart(state: HomeUiState, actions: HomeActions, backup: BackupUiState, backupActions: BackupActions) {
     Column(
-        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 14.dp),
+        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 14.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Text(
-            text = stringResource(Res.string.app_name),
-            style = MaterialTheme.typography.headlineLarge,
-            modifier = Modifier.semantics { heading() },
-        )
+        Title(actions.onSettings)
         if (state.loading) return@Column
         val current = state.currentGame
         if (current == null && state.recentGames.isEmpty()) {
-            FirstGame(onNewGame)
+            if (backup.restoreOffer) RestoreCard(backup.busy, backupActions)
+            FirstGame(actions.onNewGame)
         } else {
-            current?.let { CurrentGameCard(it, state.now, onOpen = { onOpenGame(it.game, it.gameId) }) }
-            NewGameButton(onNewGame)
+            current?.let { CurrentGameCard(it, state.now, onOpen = { actions.onOpenGame(it.game, it.gameId) }) }
+            NewGameButton(actions.onNewGame)
+            backup.reminder?.let { ReminderCard(it, backup.busy, backupActions) }
+        }
+    }
+}
+
+/** Nom de l'appli, et menu ⋮ qui ouvre les réglages. */
+@Composable
+private fun Title(onSettings: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            text = stringResource(Res.string.app_name),
+            style = MaterialTheme.typography.headlineLarge,
+            modifier = Modifier
+                .weight(1f)
+                .semantics { heading() },
+        )
+        IconButton(onClick = onSettings, modifier = Modifier.offset(x = 12.dp)) {
+            Icon(
+                painter = painterResource(Res.drawable.ic_more),
+                contentDescription = stringResource(Res.string.settings_title),
+            )
         }
     }
 }

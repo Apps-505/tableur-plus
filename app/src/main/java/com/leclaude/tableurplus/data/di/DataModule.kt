@@ -2,11 +2,14 @@ package com.leclaude.tableurplus.data.di
 
 import androidx.room3.Room
 import androidx.sqlite.driver.AndroidSQLiteDriver
+import com.leclaude.tableurplus.core.AppInfo
+import com.leclaude.tableurplus.data.backup.AndroidBackupFiles
+import com.leclaude.tableurplus.data.backup.BackupFileStore
 import com.leclaude.tableurplus.data.db.TableurPlusDatabase
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 
-/** Propre à Android : base Room (pilote SQLite d'Android). */
+/** Propre à Android : base Room (pilote SQLite d'Android), fichiers de sauvegarde, version. */
 val dataModule = module {
     single {
         val context = androidContext()
@@ -16,5 +19,10 @@ val dataModule = module {
         )
             .setDriver(AndroidSQLiteDriver())
             .build()
+    }
+    single<BackupFileStore> { AndroidBackupFiles(androidContext()) }
+    single {
+        val context = androidContext()
+        AppInfo(version = context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty())
     }
 }

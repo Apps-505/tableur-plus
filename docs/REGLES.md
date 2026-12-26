@@ -27,6 +27,9 @@ Référence vivante des règles appliquées par l'application ; ce fichier fait 
 
 ## 3. Accueil
 
+- À droite du nom de l'appli, le menu ⋮ ouvre les réglages (§ 8).
+- Application vide : proposition de restaurer une sauvegarde, jusqu'à « Commencer sans » ou un import réussi.
+- Rappel de sauvegarde : sous « Nouvelle partie » (§ 8).
 - L'accueil propose la dernière partie utilisée, tous jeux confondus.
 - Le jeu se choisit à « Nouvelle partie ». Le jeu de la partie utilisée en dernier est proposé ; passer d'un jeu à l'autre ne perd aucun réglage.
 
@@ -373,9 +376,44 @@ Toucher un joueur dans la liste ouvre ses statistiques. Le stylo modifie son nom
   - paliers et sauvetages ;
   - éliminations, même suivies d'un retour en jeu.
 
-## 8. Prévu
+## 8. Réglages et sauvegarde
 
-- Étape 4 : choix du thème (comme le téléphone, clair ou sombre) dans le menu ⋮ de l'accueil, avec la sauvegarde. D'ici là, le thème suit le téléphone.
-- Le menu ⋮ ouvrira un volet « Réglages ». S'il doit recevoir plus de réglages, il deviendra une page.
+Le menu ⋮ de l'accueil ouvre le volet « Réglages » : thème, sauvegarde, « À propos » (version et licences).
+
+### Thème
+
+Comme le téléphone (par défaut), clair ou sombre.
+
+### Contenu d'une sauvegarde
+
+- Un seul fichier contient tous les joueurs et toutes les parties, de tous les jeux.
+- Il contient aussi le début de la manche en cours : couleur du Papayoo, paris, kits de secours utilisés. Une fin de manche commencée mais pas validée n'y est pas.
+- Les réglages de l'appli n'y sont pas.
+- Les sauvegardes de papayo-reloaded et de skyjobar ne peuvent pas être importées.
+
+### Sauvegarde automatique
+
+- À chaque fin de partie, tous jeux confondus, le même fichier est réécrit. Une confirmation brève s'affiche.
+- Le fichier se choisit à la première fin de partie, ou dans les réglages ; une sauvegarde y est alors faite tout de suite. « Plus tard » repose la question à la fin de partie suivante.
+- Écriture impossible : proposition de choisir un autre fichier.
+- Le volet indique le nom du fichier et la date de la dernière sauvegarde automatique.
+
+### À la demande
+
+- **Exporter** : dans un fichier, au nom proposé daté du jour. **Partager** : par mail, Drive, etc.
+- **Rappel** sur l'accueil, seulement sans sauvegarde automatique, s'il y a du nouveau et que la dernière sauvegarde (ou, à défaut, la première partie) a au moins 30 jours. « Plus tard » le reporte de 7 jours.
+
+### Import
+
+- Le fichier est vérifié en entier avant tout changement : chaque partie est rejouée avec ses règles. Fichier d'une autre appli, d'une version plus récente ou abîmé : refusé, rien n'est importé.
+- Application vide : import direct. Sinon, choix :
+  - **Fusionner** ajoute les parties absentes et garde les autres ;
+  - **Remplacer** efface tous les joueurs et toutes les parties, puis importe.
+- Les joueurs sont rapprochés par leur nom ; un joueur déjà présent garde son icône.
+- Une partie est déjà présente si elle a le même jeu, la même date de création et les mêmes joueurs aux mêmes places. Elle est alors ignorée, même si elle a avancé depuis dans l'un des deux.
+
+## 9. Prévu
+
+- Volet « Réglages » : s'il doit recevoir plus de réglages, il deviendra une page.
 - Étape 5, version web : reprendre les corrections de papayo-reloaded pour Safari et l'écran blanc, listées dans [ARCHITECTURE.md](ARCHITECTURE.md#à-reprendre-avec-le-module-web-étape-5).
 - Évolution possible, non décidée : calculer les points d'une manche de Papayoo à partir d'une photo des cartes.

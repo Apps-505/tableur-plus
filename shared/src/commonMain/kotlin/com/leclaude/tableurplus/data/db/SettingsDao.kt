@@ -2,6 +2,7 @@ package com.leclaude.tableurplus.data.db
 
 import androidx.room3.Dao
 import androidx.room3.Query
+import androidx.room3.Transaction
 import androidx.room3.Upsert
 import kotlinx.coroutines.flow.Flow
 
@@ -15,4 +16,8 @@ interface SettingsDao {
 
     @Upsert
     suspend fun save(settings: AppSettingsEntity)
+
+    /** Change une partie des réglages sans toucher aux autres. */
+    @Transaction
+    suspend fun update(change: (AppSettingsEntity) -> AppSettingsEntity) = save(change(get() ?: AppSettingsEntity()))
 }

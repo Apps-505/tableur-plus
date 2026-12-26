@@ -148,7 +148,17 @@ data class SetupChangePlayerEntity(
 data class AppSettingsEntity(
     @PrimaryKey val id: Int = SINGLE_ROW_ID,
     /** Thème choisi (`ThemeMode`) ; null : suivre le téléphone. */
-    @ColumnInfo(name = "theme_mode") val themeMode: String?,
+    @ColumnInfo(name = "theme_mode") val themeMode: String? = null,
+    /** Fichier de la sauvegarde automatique ; null : pas encore choisi. */
+    @ColumnInfo(name = "auto_backup_uri") val autoBackupUri: String? = null,
+    /** Dernière écriture réussie dans ce fichier. */
+    @ColumnInfo(name = "auto_backup_at") val autoBackupAt: Long? = null,
+    /** Dernière sauvegarde, automatique ou non. */
+    @ColumnInfo(name = "last_backup_at") val lastBackupAt: Long? = null,
+    /** Rappel de sauvegarde reporté jusqu'à cette date. */
+    @ColumnInfo(name = "reminder_snoozed_until") val reminderSnoozedUntil: Long? = null,
+    /** La proposition de restauration au premier lancement a reçu une réponse. */
+    @ColumnInfo(name = "restore_offer_done", defaultValue = "0") val restoreOfferDone: Boolean = false,
 )
 
 /** Identifiant des tables qui n'ont qu'une ligne. */

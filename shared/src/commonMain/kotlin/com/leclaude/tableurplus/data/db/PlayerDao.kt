@@ -18,6 +18,10 @@ interface PlayerDao {
     @Query("SELECT * FROM players")
     suspend fun getAll(): List<PlayerEntity>
 
+    /** Supprime tous les joueurs, une fois toutes les parties supprimées. */
+    @Query("DELETE FROM players")
+    suspend fun deleteAll()
+
     @Query("SELECT * FROM players WHERE name_key = :key")
     suspend fun findByKey(key: String): PlayerEntity?
 

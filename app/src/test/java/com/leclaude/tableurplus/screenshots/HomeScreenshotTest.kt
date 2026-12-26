@@ -5,10 +5,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.leclaude.tableurplus.data.backup.BackupReminder
+import com.leclaude.tableurplus.feature.backup.BackupUiState
 import com.leclaude.tableurplus.feature.gamelist.GameListItem
 import com.leclaude.tableurplus.feature.gamelist.GameSettingsUi
 import com.leclaude.tableurplus.feature.gamelist.LeaderUi
 import com.leclaude.tableurplus.feature.home.CurrentGameUi
+import com.leclaude.tableurplus.feature.home.HomeActions
 import com.leclaude.tableurplus.feature.home.HomePlayerUi
 import com.leclaude.tableurplus.feature.home.HomeScreen
 import com.leclaude.tableurplus.feature.home.HomeUiMapper
@@ -25,10 +28,6 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import java.time.LocalDateTime
 import java.time.ZoneId
-import kotlin.Boolean
-import kotlin.Int
-import kotlin.Long
-import kotlin.String
 
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [35], qualifiers = "fr-w411dp-h891dp-xxhdpi")
@@ -71,8 +70,8 @@ class HomeScreenshotTest : ScreenshotTest() {
     )
 
     @Composable
-    private fun Home(state: HomeUiState) = Column {
-        Box(Modifier.weight(1f)) { HomeScreen(state, onNewGame = {}, onOpenGame = { _, _ -> }) }
+    private fun Home(state: HomeUiState, backup: BackupUiState = BackupUiState()) = Column {
+        Box(Modifier.weight(1f)) { HomeScreen(state, HomeActions(), backup = backup) }
         BottomBar(TopLevel.HOME, onSelect = {})
     }
 
@@ -111,4 +110,14 @@ class HomeScreenshotTest : ScreenshotTest() {
 
     @Test
     fun noGame() = capture("home_empty") { Home(HomeUiState(loading = false)) }
+
+    @Test
+    fun restoreOffer() = capture("home_restore") {
+        Home(HomeUiState(loading = false), BackupUiState(restoreOffer = true))
+    }
+
+    @Test
+    fun backupReminder() = capture("home_reminder") {
+        Home(state.copy(currentGame = null), BackupUiState(reminder = BackupReminder.Reminder(35)))
+    }
 }

@@ -436,4 +436,69 @@
         <item quantity="one">Place in the last game</item>
         <item quantity="other">Place in the last %1$d games</item>
     </plurals>
+    <string name="settings_title">Settings</string>
+    <string name="settings_theme">Theme</string>
+    <string name="theme_system">Phone</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="settings_backup">Backup</string>
+    <string name="settings_backup_text">All players and all games, in a single file.</string>
+    <string name="backup_auto">Automatic</string>
+    <string name="backup_auto_when">At the end of each game.</string>
+    <string name="backup_auto_last">Last: %1$s</string>
+    <string name="backup_auto_not_yet">Not done yet.</string>
+    <string name="backup_file">File</string>
+    <string name="backup_file_unknown">File chosen, name unknown</string>
+    <string name="backup_none">No backup yet</string>
+    <string name="backup_none_text">Choose a file: it will be updated at the end of each game.</string>
+    <string name="backup_choose_file">Choose a file</string>
+    <string name="backup_choose_other">Choose another file</string>
+    <string name="backup_export">Export</string>
+    <string name="backup_export_detail">To a folder</string>
+    <string name="backup_share">Share</string>
+    <string name="backup_share_detail">Mail, Drive…</string>
+    <string name="backup_share_title">Share a backup</string>
+    <string name="backup_import">Import</string>
+    <string name="backup_import_detail">From a file</string>
+    <string name="backup_later">Later</string>
+    <string name="backup_reminder_never">Games never backed up</string>
+    <string name="backup_reminder_text">A backup file keeps the games if the phone is lost or replaced.</string>
+    <string name="backup_import_choice">Merge adds the games missing from the app and keeps the others. Replace deletes all players and games from the app, then imports this file.</string>
+    <string name="backup_merge">Merge</string>
+    <string name="backup_replace">Replace</string>
+    <string name="backup_saved">Backup saved</string>
+    <string name="backup_save_failed">Backup failed</string>
+    <string name="backup_import_unreadable">The file could not be read</string>
+    <string name="backup_import_not_backup">This file is not a backup of this app</string>
+    <string name="backup_import_newer">Backup from a newer version: update the app first</string>
+    <string name="backup_import_invalid">Damaged backup: nothing was imported</string>
+    <string name="backup_auto_title">Automatic backup</string>
+    <string name="backup_auto_text">At the end of each game, all players and games are saved in the same file. This file has yet to be chosen.</string>
+    <string name="backup_failed_title">Backup failed</string>
+    <string name="backup_failed_text">The backup file can no longer be written. Choose another one?</string>
+    <string name="restore_title">Restore a backup?</string>
+    <string name="restore_text">No data on this device yet. A backup file can be imported now.</string>
+    <string name="restore_action">Restore</string>
+    <string name="restore_skip">Start without</string>
+    <string name="about">About</string>
+    <string name="about_summary">Version %1$s, licences</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_licenses_title">Licences</string>
+    <string name="about_licenses">Inter and Space Grotesk fonts: SIL Open Font License 1.1\nFluent Emoji icons (Microsoft) and emojibase: MIT licence\nSQLite: public domain\nKotlin, Compose Multiplatform, AndroidX, Koin and Reorderable: Apache 2.0 licence</string>
+    <plurals name="backup_reminder_days">
+        <item quantity="one">Last backup %1$d day ago</item>
+        <item quantity="other">Last backup %1$d days ago</item>
+    </plurals>
+    <plurals name="backup_import_title">
+        <item quantity="one">Import %1$d game</item>
+        <item quantity="other">Import %1$d games</item>
+    </plurals>
+    <plurals name="backup_imported">
+        <item quantity="one">%1$d game imported</item>
+        <item quantity="other">%1$d games imported</item>
+    </plurals>
+    <plurals name="backup_skipped">
+        <item quantity="one">%1$d already there</item>
+        <item quantity="other">%1$d already there</item>
+    </plurals>
 </resources>

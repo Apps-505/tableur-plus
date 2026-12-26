@@ -50,6 +50,10 @@ abstract class SkyjoDao {
     abstract fun observeAll(): Flow<List<SkyjoGameWithDetails>>
 
     @Transaction
+    @Query("SELECT * FROM games WHERE type = 'skyjo' ORDER BY created_at, id")
+    abstract suspend fun getAll(): List<SkyjoGameWithDetails>
+
+    @Transaction
     @Query("SELECT * FROM games WHERE type = 'skyjo' AND id = :gameId")
     abstract fun observe(gameId: Long): Flow<SkyjoGameWithDetails?>
 

@@ -2,6 +2,9 @@ package com.leclaude.tableurplus.di
 
 import com.leclaude.tableurplus.core.SystemTimeSource
 import com.leclaude.tableurplus.core.TimeSource
+import com.leclaude.tableurplus.data.backup.BackupExporter
+import com.leclaude.tableurplus.data.backup.BackupRepository
+import com.leclaude.tableurplus.data.backup.DefaultBackupRepository
 import com.leclaude.tableurplus.data.db.TableurPlusDatabase
 import com.leclaude.tableurplus.data.repository.DefaultGameRepository
 import com.leclaude.tableurplus.data.repository.DefaultPapayooRepository
@@ -17,7 +20,10 @@ import org.koin.core.module.dsl.bind
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.module
 
-/** DAO, dépôts et horloge, communs aux plateformes. Chacune fournit en plus la base [TableurPlusDatabase]. */
+/**
+ * DAO, dépôts et horloge, communs aux plateformes. Chacune fournit en plus la base
+ * [TableurPlusDatabase], les fichiers de sauvegarde ([BackupFileStore]) et la version de l'appli ([AppInfo]).
+ */
 val repositoryModule = module {
     single { get<TableurPlusDatabase>().playerDao() }
     single { get<TableurPlusDatabase>().gameDao() }
@@ -31,4 +37,6 @@ val repositoryModule = module {
     singleOf(::DefaultPapayooRepository) { bind<PapayooRepository>() }
     singleOf(::DefaultSkyjoRepository) { bind<SkyjoRepository>() }
     singleOf(::DefaultSettingsRepository) { bind<SettingsRepository>() }
+    singleOf(::DefaultBackupRepository) { bind<BackupRepository>() }
+    singleOf(::BackupExporter)
 }

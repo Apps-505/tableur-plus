@@ -13,6 +13,8 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 - Suppression d'une partie depuis son écran, après confirmation. Les manches reprises par une copie y restent comptées.
 - Statistiques d'un joueur, en touchant son nom : victoires et places tous jeux confondus, puis détail et répartition des scores par jeu.
 - Liste des joueurs : nombre de victoires.
+- Menu ⋮ de l'accueil : thème, sauvegarde et « À propos ».
+- Sauvegarde de tous les joueurs et de toutes les parties : automatique à chaque fin de partie, export, partage, import par fusion ou remplacement, rappel après 30 jours, restauration au premier lancement (ADR 0004).
 - « Nouvelle partie » : à partir de la dernière partie ou de réglages vierges.
 - Papayoo : manches, paris, saisie rapide ou détaillée, graphe, modification en cours de partie, reprise et copie. Seule la dernière manche peut être corrigée.
 - Skyjo : modes Classique, Skyjobar et Survie, variantes, saisie avec explication des résultats, kit de secours, rappel des règles, modification en cours de partie, reprise et copie.
@@ -34,6 +36,7 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 - Base commune à tous les jeux, schéma version 1 (ADR 0002).
 - Papayoo : règles de calcul et enregistrement des parties, schéma version 2.
 - Skyjo : règles de calcul et enregistrement des parties, schéma version 3.
+- Réglages de la sauvegarde, schéma version 4.
 - Morceaux d'écran communs aux deux jeux (graphe, classement, tableau, joueurs à table).
 - Fichiers propres à un jeu : nom du jeu dans le nom du fichier et de sa classe principale, plus d'homonymes.
 - Fonctions Compose limitées à moins de 100 lignes, vérifié par detekt (`detektCompose`).

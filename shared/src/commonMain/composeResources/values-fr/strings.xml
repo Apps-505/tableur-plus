@@ -457,4 +457,73 @@
         <item quantity="many">Place aux %1$d dernières parties</item>
         <item quantity="other">Place aux %1$d dernières parties</item>
     </plurals>
+    <string name="settings_title">Réglages</string>
+    <string name="settings_theme">Thème</string>
+    <string name="theme_system">Téléphone</string>
+    <string name="theme_light">Clair</string>
+    <string name="theme_dark">Sombre</string>
+    <string name="settings_backup">Sauvegarde</string>
+    <string name="settings_backup_text">Tous les joueurs et toutes les parties, dans un seul fichier.</string>
+    <string name="backup_auto">Automatique</string>
+    <string name="backup_auto_when">À chaque fin de partie.</string>
+    <string name="backup_auto_last">Dernière : %1$s</string>
+    <string name="backup_auto_not_yet">Pas encore faite.</string>
+    <string name="backup_file">Fichier</string>
+    <string name="backup_file_unknown">Fichier choisi, nom inconnu</string>
+    <string name="backup_none">Pas encore de sauvegarde</string>
+    <string name="backup_none_text">Choisir un fichier : il sera mis à jour à chaque fin de partie.</string>
+    <string name="backup_choose_file">Choisir un fichier</string>
+    <string name="backup_choose_other">Choisir un autre fichier</string>
+    <string name="backup_export">Exporter</string>
+    <string name="backup_export_detail">Dans un dossier</string>
+    <string name="backup_share">Partager</string>
+    <string name="backup_share_detail">Mail, Drive…</string>
+    <string name="backup_share_title">Partager une sauvegarde</string>
+    <string name="backup_import">Importer</string>
+    <string name="backup_import_detail">Depuis un fichier</string>
+    <string name="backup_later">Plus tard</string>
+    <string name="backup_reminder_never">Aucune sauvegarde des parties</string>
+    <string name="backup_reminder_text">Un fichier de sauvegarde permet de garder les parties en cas de perte ou de changement de téléphone.</string>
+    <string name="backup_import_choice">Fusionner ajoute les parties absentes de l’appli et garde les autres. Remplacer efface tous les joueurs et toutes les parties de l’appli, puis importe ce fichier.</string>
+    <string name="backup_merge">Fusionner</string>
+    <string name="backup_replace">Remplacer</string>
+    <string name="backup_saved">Sauvegarde enregistrée</string>
+    <string name="backup_save_failed">Sauvegarde impossible</string>
+    <string name="backup_import_unreadable">Fichier illisible</string>
+    <string name="backup_import_not_backup">Ce fichier n’est pas une sauvegarde de l’appli</string>
+    <string name="backup_import_newer">Sauvegarde d’une version plus récente : mettre d’abord l’appli à jour</string>
+    <string name="backup_import_invalid">Sauvegarde abîmée : rien n’a été importé</string>
+    <string name="backup_auto_title">Sauvegarde automatique</string>
+    <string name="backup_auto_text">À chaque fin de partie, tous les joueurs et toutes les parties sont enregistrés dans un même fichier. Il reste à choisir ce fichier.</string>
+    <string name="backup_failed_title">Sauvegarde impossible</string>
+    <string name="backup_failed_text">Le fichier de sauvegarde n’est plus accessible. En choisir un autre ?</string>
+    <string name="restore_title">Restaurer une sauvegarde ?</string>
+    <string name="restore_text">Aucune donnée sur cet appareil pour l’instant. Un fichier de sauvegarde peut être importé maintenant.</string>
+    <string name="restore_action">Restaurer</string>
+    <string name="restore_skip">Commencer sans</string>
+    <string name="about">À propos</string>
+    <string name="about_summary">Version %1$s, licences</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_licenses_title">Licences</string>
+    <string name="about_licenses">Polices Inter et Space Grotesk : licence SIL Open Font 1.1\nIcônes Fluent Emoji (Microsoft) et emojibase : licence MIT\nSQLite : domaine public\nKotlin, Compose Multiplatform, AndroidX, Koin et Reorderable : licence Apache 2.0</string>
+    <plurals name="backup_reminder_days">
+        <item quantity="one">Dernière sauvegarde il y a %1$d jour</item>
+        <item quantity="many">Dernière sauvegarde il y a %1$d jours</item>
+        <item quantity="other">Dernière sauvegarde il y a %1$d jours</item>
+    </plurals>
+    <plurals name="backup_import_title">
+        <item quantity="one">Importer %1$d partie</item>
+        <item quantity="many">Importer %1$d parties</item>
+        <item quantity="other">Importer %1$d parties</item>
+    </plurals>
+    <plurals name="backup_imported">
+        <item quantity="one">%1$d partie importée</item>
+        <item quantity="many">%1$d parties importées</item>
+        <item quantity="other">%1$d parties importées</item>
+    </plurals>
+    <plurals name="backup_skipped">
+        <item quantity="one">%1$d déjà présente</item>
+        <item quantity="many">%1$d déjà présentes</item>
+        <item quantity="other">%1$d déjà présentes</item>
+    </plurals>
 </resources>

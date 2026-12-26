@@ -50,6 +50,10 @@ abstract class PapayooDao {
     abstract fun observeAll(): Flow<List<PapayooGameWithDetails>>
 
     @Transaction
+    @Query("SELECT * FROM games WHERE type = 'papayoo' ORDER BY created_at, id")
+    abstract suspend fun getAll(): List<PapayooGameWithDetails>
+
+    @Transaction
     @Query("SELECT * FROM games WHERE type = 'papayoo' AND id = :gameId")
     abstract fun observe(gameId: Long): Flow<PapayooGameWithDetails?>
 

@@ -12,9 +12,12 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.leclaude.tableurplus.data.repository.PapayooRepository
 import com.leclaude.tableurplus.data.repository.PlayerRepository
 import com.leclaude.tableurplus.data.repository.SkyjoRepository
+import com.leclaude.tableurplus.data.settings.SettingsRepository
+import com.leclaude.tableurplus.data.settings.ThemeMode
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
 import com.leclaude.tableurplus.domain.papayoo.rules.GameSetup
 import com.leclaude.tableurplus.domain.skyjo.model.GameMode
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
@@ -23,8 +26,6 @@ import org.junit.runner.RunWith
 import org.koin.core.context.GlobalContext
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import kotlin.Boolean
-import kotlin.String
 import com.leclaude.tableurplus.domain.skyjo.rules.GameSetup as SkyjoSetup
 
 /** Parcours dans la vraie application : navigation, injection et base Room. */
@@ -44,11 +45,25 @@ class AppFlowTest {
         composeRule.onAllNodesWithText(text, substring).fetchSemanticsNodes().isNotEmpty()
     }
 
+    /** Premier lancement : pas de restauration, puis thème choisi dans le volet « Réglages ». */
+    private fun startWithoutBackupInDarkTheme(settings: SettingsRepository) {
+        waitFor("Restaurer une sauvegarde ?")
+        tap("Commencer sans")
+        waitFor("Prêts à jouer ?")
+        composeRule.onNodeWithContentDescription("Réglages").performClick()
+        waitFor("Pas encore de sauvegarde")
+        tap("Sombre")
+        composeRule.waitUntil(TIMEOUT_MS) {
+            runBlocking { settings.observeThemeMode().first() } == ThemeMode.DARK
+        }
+        composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
+    }
+
     /** Un seul parcours : la base est gardée d'un test à l'autre. */
     @Test
     fun playersAreAddedThenAGameStartsFromTheLastOne() {
         val koin = GlobalContext.get()
-        waitFor("Prêts à jouer ?")
+        startWithoutBackupInDarkTheme(koin.get())
         tap("Joueurs")
         waitFor("Aucun joueur")
         // Ajoutés sans passer par la fenêtre, qui bloque Robolectric (testée sur l'émulateur).
