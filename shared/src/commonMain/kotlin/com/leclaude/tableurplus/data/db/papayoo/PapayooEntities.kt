@@ -13,7 +13,7 @@ import com.leclaude.tableurplus.data.db.SetupChangeEntity
 
 // Tables propres au Papayoo ; elles complètent les tables communes (docs/adr/0002-base-commune.md).
 
-/** Réglages de variantes. Les valeurs énumérées sont stockées en texte (voir `VariantsMapper`). */
+/** Réglages de variantes. Les valeurs énumérées sont stockées en texte (voir `PapayooVariantsMapper`). */
 data class VariantsColumns(
     @ColumnInfo(name = "grand_slam") val grandSlam: Boolean,
     @ColumnInfo(name = "payoo_one_bonus") val payooOneBonus: Boolean,

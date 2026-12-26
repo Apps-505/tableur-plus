@@ -1,0 +1,50 @@
+package com.leclaude.tableurplus.feature.skyjo.newgame
+
+import androidx.compose.runtime.Composable
+import com.leclaude.tableurplus.feature.newgame.PanelFrame
+import com.leclaude.tableurplus.feature.newgame.PlayersPanel
+import com.leclaude.tableurplus.feature.newgame.PlayersPanelActions
+import com.leclaude.tableurplus.feature.newgame.ScrollingPanel
+import com.leclaude.tableurplus.feature.skyjo.setup.SkyjoEndSection
+import com.leclaude.tableurplus.feature.skyjo.setup.SkyjoSeatingInfo
+import com.leclaude.tableurplus.feature.skyjo.setup.SkyjoVariantsSection
+import com.leclaude.tableurplus.resources.Res
+import com.leclaude.tableurplus.resources.skyjo_players_hint
+import com.leclaude.tableurplus.ui.components.FormSheet
+import org.jetbrains.compose.resources.stringResource
+
+/** Volet du bas d'un réglage. */
+@Composable
+internal fun NewGameSheet(state: SkyjoNewGameUiState, panel: NewGamePanel, actions: SkyjoNewGameActions) {
+    FormSheet(onDismiss = actions.onClosePanel) { SkyjoPanelContent(state, panel, actions) }
+}
+
+@Composable
+fun SkyjoPanelContent(state: SkyjoNewGameUiState, panel: NewGamePanel, actions: SkyjoNewGameActions) {
+    val settings = state.form.settings
+    PanelFrame(onClose = actions.onClosePanel) { modifier ->
+        when (panel) {
+            NewGamePanel.PLAYERS -> PlayersPanel(
+                seats = state.seats,
+                available = state.available,
+                hint = stringResource(Res.string.skyjo_players_hint),
+                withDealer = false,
+                actions = PlayersPanelActions(
+                    seats = actions.seats,
+                    onSeat = actions.onSeat,
+                    onMoveSeat = actions.onMoveSeat,
+                    onNewPlayer = { actions.onShowNewPlayerDialog(true) },
+                ),
+                modifier = modifier,
+            ) { SkyjoSeatingInfo(state.seats.size) }
+
+            NewGamePanel.END -> ScrollingPanel(modifier) {
+                SkyjoEndSection(settings.end, onEnd = { actions.onSettings(settings.copy(end = it)) })
+            }
+
+            NewGamePanel.VARIANTS -> ScrollingPanel(modifier) {
+                SkyjoVariantsSection(settings, onVariants = { actions.onSettings(settings.copy(variants = it)) })
+            }
+        }
+    }
+}

@@ -3,7 +3,7 @@ package com.leclaude.tableurplus.feature.skyjo.round
 import androidx.compose.foundation.layout.size
 import androidx.lifecycle.SavedStateHandle
 import com.leclaude.tableurplus.domain.skyjo.model.GameMode
-import com.leclaude.tableurplus.domain.skyjo.model.RoundDraft
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoRoundDraft
 import com.leclaude.tableurplus.testing.FakePlayerRepository
 import com.leclaude.tableurplus.testing.FakeSkyjoRepository
 import com.leclaude.tableurplus.testing.MainDispatcherRule
@@ -80,13 +80,13 @@ class SkyjoRoundEntryViewModelTest {
         again.setScore(ids[0], "20")
         again.setScore(ids[2], "13")
         again.save()
-        assertEquals(RoundDraft.EMPTY, games.games.value.single().draft)
+        assertEquals(SkyjoRoundDraft.EMPTY, games.games.value.single().draft)
         assertTrue(viewModel(correction = false).entry.form.scores.isEmpty())
     }
 
     @Test
     fun `a correction in progress is not kept`() {
         viewModel(correction = true).setScore(ids[0], "99")
-        assertEquals(RoundDraft.EMPTY, games.games.value.single().draft)
+        assertEquals(SkyjoRoundDraft.EMPTY, games.games.value.single().draft)
     }
 }

@@ -1,0 +1,63 @@
+package com.leclaude.tableurplus.feature.papayoo.newgame
+
+import androidx.compose.runtime.Composable
+import com.leclaude.tableurplus.feature.newgame.PanelFrame
+import com.leclaude.tableurplus.feature.newgame.PlayersPanel
+import com.leclaude.tableurplus.feature.newgame.PlayersPanelActions
+import com.leclaude.tableurplus.feature.newgame.ScrollingPanel
+import com.leclaude.tableurplus.feature.papayoo.setup.PapayooDealingSection
+import com.leclaude.tableurplus.feature.papayoo.setup.PapayooSeatingInfo
+import com.leclaude.tableurplus.feature.papayoo.setup.PapayooTargetSection
+import com.leclaude.tableurplus.feature.papayoo.setup.PapayooVariantsSection
+import com.leclaude.tableurplus.resources.Res
+import com.leclaude.tableurplus.resources.new_game_players_hint
+import com.leclaude.tableurplus.ui.components.FormSheet
+import org.jetbrains.compose.resources.stringResource
+import kotlin.Unit
+
+/** Volet du bas d'un réglage. */
+@Composable
+internal fun NewGameSheet(state: PapayooNewGameUiState, panel: NewGamePanel, actions: PapayooNewGameActions) {
+    FormSheet(onDismiss = actions.onClosePanel) { NewGamePanelContent(state, panel, actions) }
+}
+
+@Composable
+fun NewGamePanelContent(state: PapayooNewGameUiState, panel: NewGamePanel, actions: PapayooNewGameActions) {
+    PanelFrame(onClose = actions.onClosePanel) { modifier ->
+        if (panel == NewGamePanel.PLAYERS) {
+            PlayersPanel(
+                seats = state.seats,
+                available = state.available,
+                hint = stringResource(Res.string.new_game_players_hint),
+                withDealer = true,
+                actions = PlayersPanelActions(
+                    seats = actions.seats,
+                    onSeat = actions.onSeat,
+                    onMoveSeat = actions.onMoveSeat,
+                    onNewPlayer = { actions.onShowNewPlayerDialog(true) },
+                ),
+                modifier = modifier,
+            ) { PapayooSeatingInfo(state.seats.size) }
+        } else {
+            ScrollingPanel(modifier) { SettingPanel(state, panel, actions) }
+        }
+    }
+}
+
+@Composable
+private fun SettingPanel(state: PapayooNewGameUiState, panel: NewGamePanel, actions: PapayooNewGameActions) =
+    when (panel) {
+        NewGamePanel.PLAYERS -> Unit
+
+        NewGamePanel.DEALING ->
+            PapayooDealingSection(state.seats, state.form.rotation, actions.seats.onDealer, actions.onRotation)
+
+        NewGamePanel.TARGET -> PapayooTargetSection(state.form.target, actions.onTarget)
+
+        NewGamePanel.VARIANTS -> PapayooVariantsSection(
+            choice = state.form.variants,
+            playerCount = state.seats.size,
+            onEnabled = actions.onVariantsEnabled,
+            onVariants = actions.onVariants,
+        )
+    }

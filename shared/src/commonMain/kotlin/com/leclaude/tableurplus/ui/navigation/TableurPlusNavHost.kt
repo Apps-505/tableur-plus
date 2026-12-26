@@ -23,10 +23,10 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.leclaude.tableurplus.feature.home.HomeRoute
 import com.leclaude.tableurplus.feature.newgame.NewGameRoute
-import com.leclaude.tableurplus.feature.papayoo.editgame.EditGameRoute
-import com.leclaude.tableurplus.feature.papayoo.game.GameRoute
-import com.leclaude.tableurplus.feature.papayoo.round.RoundEntryRoute
-import com.leclaude.tableurplus.feature.papayoo.round.RoundStartRoute
+import com.leclaude.tableurplus.feature.papayoo.editgame.PapayooEditGameRoute
+import com.leclaude.tableurplus.feature.papayoo.game.PapayooGameRoute
+import com.leclaude.tableurplus.feature.papayoo.round.PapayooRoundEntryRoute
+import com.leclaude.tableurplus.feature.papayoo.round.PapayooRoundStartRoute
 import com.leclaude.tableurplus.feature.players.PlayersRoute
 import com.leclaude.tableurplus.feature.skyjo.editgame.SkyjoEditGameRoute
 import com.leclaude.tableurplus.feature.skyjo.game.SkyjoGameRoute
@@ -156,7 +156,7 @@ private fun NavGraphBuilder.topLevelScreens(navController: NavHostController) {
 private fun NavGraphBuilder.papayooScreens(navController: NavHostController) {
     composable<PapayooGameDestination> { entry ->
         val gameId = entry.toRoute<PapayooGameDestination>().gameId
-        GameRoute(
+        PapayooGameRoute(
             onBack = { navController.popBackStack() },
             onNextRound = { navController.navigate(PapayooRoundStartDestination(gameId)) },
             onEditLastRound = { navController.navigate(PapayooRoundEntryDestination(gameId, correction = true)) },
@@ -169,17 +169,17 @@ private fun NavGraphBuilder.papayooScreens(navController: NavHostController) {
             },
         )
     }
-    composable<PapayooEditGameDestination> { EditGameRoute(onBack = { navController.popBackStack() }) }
+    composable<PapayooEditGameDestination> { PapayooEditGameRoute(onBack = { navController.popBackStack() }) }
     composable<PapayooRoundStartDestination> { entry ->
         val gameId = entry.toRoute<PapayooRoundStartDestination>().gameId
-        RoundStartRoute(
+        PapayooRoundStartRoute(
             onBack = { navController.popBackStack() },
             onContinue = { navController.navigate(PapayooRoundEntryDestination(gameId)) },
         )
     }
     composable<PapayooRoundEntryDestination> { entry ->
         val gameId = entry.toRoute<PapayooRoundEntryDestination>().gameId
-        RoundEntryRoute(
+        PapayooRoundEntryRoute(
             onBack = { navController.popBackStack() },
             onSaved = { navController.backToGame(PapayooGameDestination(gameId)) },
         )

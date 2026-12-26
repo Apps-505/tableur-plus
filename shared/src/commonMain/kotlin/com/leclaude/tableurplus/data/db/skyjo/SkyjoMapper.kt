@@ -2,26 +2,26 @@ package com.leclaude.tableurplus.data.db.skyjo
 
 import com.leclaude.tableurplus.data.db.SetupChangePlayerEntity
 import com.leclaude.tableurplus.domain.model.PlayerId
-import com.leclaude.tableurplus.domain.skyjo.model.GameSettings
-import com.leclaude.tableurplus.domain.skyjo.model.RoundDraft
 import com.leclaude.tableurplus.domain.skyjo.model.RoundInput
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoRoundDraft
 import com.leclaude.tableurplus.domain.skyjo.rules.FinishState
 import com.leclaude.tableurplus.domain.skyjo.rules.GameSetup
 import com.leclaude.tableurplus.domain.skyjo.rules.RoundRecord
-import com.leclaude.tableurplus.domain.skyjo.rules.SavedGame
 import com.leclaude.tableurplus.domain.skyjo.rules.SetupChange
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoSavedGame
 
 /** Conversion entre les lignes de la base et les parties du domaine. */
 object SkyjoMapper {
 
-    fun toDomain(row: SkyjoGameWithDetails): SavedGame {
+    fun toDomain(row: SkyjoGameWithDetails): SkyjoSavedGame {
         val game = row.game
-        return SavedGame(
+        return SkyjoSavedGame(
             id = game.id,
             createdAt = game.createdAt,
             setup = GameSetup(
                 players = row.players.sortedBy { it.seat }.map { PlayerId(it.playerId) },
-                settings = SettingsMapper.toDomain(row.details.settings),
+                settings = SkyjoSettingsMapper.toDomain(row.details.settings),
             ),
             records = row.rounds.sortedBy { it.round.number }.map(::toRecord),
             finish = game.finishedAt?.let { FinishState(at = it, manual = game.finishedManually) },
@@ -29,15 +29,15 @@ object SkyjoMapper {
             usedKits = row.usedKits.map { PlayerId(it.playerId) }.toSet(),
             lastActivityAt = game.lastActivityAt,
             changes = row.changes.map(::toChange).sortedBy { it.beforeRound },
-            draft = RoundDraft(
+            draft = SkyjoRoundDraft(
                 scores = row.draftScores.associate { PlayerId(it.playerId) to it.cards },
                 closer = row.details.draftCloserId?.let(::PlayerId),
             ),
         )
     }
 
-    fun toGameEntity(gameId: Long, settings: GameSettings): SkyjoGameEntity =
-        SkyjoGameEntity(gameId, SettingsMapper.toColumns(settings))
+    fun toGameEntity(gameId: Long, settings: SkyjoGameSettings): SkyjoGameEntity =
+        SkyjoGameEntity(gameId, SkyjoSettingsMapper.toColumns(settings))
 
     fun toRecord(row: SkyjoRoundWithScores): RoundRecord = RoundRecord(
         input = RoundInput(
@@ -53,11 +53,11 @@ object SkyjoMapper {
     fun toScoreEntities(roundId: Long, input: RoundInput): List<SkyjoScoreEntity> =
         input.scores.map { (player, cards) -> SkyjoScoreEntity(roundId, player.value, cards) }
 
-    fun toDraftScores(gameId: Long, draft: RoundDraft): List<SkyjoDraftScoreEntity> =
+    fun toDraftScores(gameId: Long, draft: SkyjoRoundDraft): List<SkyjoDraftScoreEntity> =
         draft.scores.map { (player, cards) -> SkyjoDraftScoreEntity(gameId, player.value, cards) }
 
     fun toChangeEntity(changeId: Long, change: SetupChange): SkyjoSetupChangeEntity =
-        SkyjoSetupChangeEntity(changeId, SettingsMapper.toColumns(change.setup.settings))
+        SkyjoSetupChangeEntity(changeId, SkyjoSettingsMapper.toColumns(change.setup.settings))
 
     fun toChangePlayerEntities(changeId: Long, change: SetupChange): List<SetupChangePlayerEntity> =
         change.setup.players.mapIndexed { seat, player ->
@@ -70,7 +70,7 @@ object SkyjoMapper {
             beforeRound = row.change.beforeRound,
             setup = GameSetup(
                 players = players.map { PlayerId(it.playerId) },
-                settings = SettingsMapper.toDomain(row.details.settings),
+                settings = SkyjoSettingsMapper.toDomain(row.details.settings),
             ),
             arrivals = players.mapNotNull { player -> player.arrivalScore?.let { PlayerId(player.playerId) to it } }
                 .toMap(),

@@ -7,8 +7,8 @@ import com.leclaude.tableurplus.data.db.SetupChangeEntity
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.skyjo.model.GameEnd
 import com.leclaude.tableurplus.domain.skyjo.model.GameMode
-import com.leclaude.tableurplus.domain.skyjo.model.GameSettings
-import com.leclaude.tableurplus.domain.skyjo.model.RoundDraft
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoRoundDraft
 import com.leclaude.tableurplus.domain.skyjo.rules.FinishState
 import com.leclaude.tableurplus.domain.skyjo.rules.GameSetup
 import com.leclaude.tableurplus.domain.skyjo.rules.SetupChange
@@ -57,7 +57,7 @@ class SkyjoMapperTest {
         assertEquals(3L, saved.sourceGameId)
         assertEquals(setOf(PlayerId(12)), saved.usedKits)
         assertEquals(150, saved.lastActivityAt)
-        assertEquals(RoundDraft(mapOf(PlayerId(11) to -4), closer = PlayerId(10)), saved.draft)
+        assertEquals(SkyjoRoundDraft(mapOf(PlayerId(11) to -4), closer = PlayerId(10)), saved.draft)
     }
 
     @Test
@@ -70,7 +70,7 @@ class SkyjoMapperTest {
 
     @Test
     fun `a change survives a round trip`() {
-        val settings = GameSettings(GameEnd.RoundCount(8))
+        val settings = SkyjoGameSettings(GameEnd.RoundCount(8))
         val change = SetupChange(3, GameSetup(listOf(PlayerId(12), PlayerId(10)), settings), mapOf(PlayerId(12) to 40))
         val stored = SkyjoChangeWithPlayers(
             SetupChangeEntity(id = 7, gameId = 9, beforeRound = 3),

@@ -14,7 +14,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.leclaude.tableurplus.domain.skyjo.model.GameSettings
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
 import com.leclaude.tableurplus.domain.skyjo.rules.EditError
 import com.leclaude.tableurplus.feature.editgame.EditGameFrame
 import com.leclaude.tableurplus.feature.editgame.StartedRound
@@ -25,9 +25,9 @@ import com.leclaude.tableurplus.feature.setup.PlayersIntro
 import com.leclaude.tableurplus.feature.setup.SeatActions
 import com.leclaude.tableurplus.feature.setup.SeatCard
 import com.leclaude.tableurplus.feature.setup.SeatedPlayer
-import com.leclaude.tableurplus.feature.skyjo.setup.EndSection
+import com.leclaude.tableurplus.feature.skyjo.setup.SkyjoEndSection
 import com.leclaude.tableurplus.feature.skyjo.setup.SkyjoSeatingInfo
-import com.leclaude.tableurplus.feature.skyjo.setup.VariantsSection
+import com.leclaude.tableurplus.feature.skyjo.setup.SkyjoVariantsSection
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.edit_game_limit_min
 import com.leclaude.tableurplus.resources.edit_game_rounds_min
@@ -56,7 +56,7 @@ fun SkyjoEditGameRoute(
     }
     SkyjoEditGameScreen(
         state = state,
-        actions = EditGameActions(
+        actions = SkyjoEditGameActions(
             onBack = onBack,
             onSeat = viewModel::seat,
             onUnseat = viewModel::unseat,
@@ -74,7 +74,7 @@ fun SkyjoEditGameRoute(
 
 /** Modification d'une partie en cours, valable à partir de la prochaine manche. */
 @Composable
-fun SkyjoEditGameScreen(state: EditGameUiState, actions: EditGameActions, modifier: Modifier = Modifier) {
+fun SkyjoEditGameScreen(state: SkyjoEditGameUiState, actions: SkyjoEditGameActions, modifier: Modifier = Modifier) {
     val edit = state.edit
     EditGameFrame(
         nextRound = edit?.nextRound,
@@ -98,7 +98,7 @@ fun SkyjoEditGameScreen(state: EditGameUiState, actions: EditGameActions, modifi
         }
         item(key = "end") { EndSettings(edit, actions.onSettings) }
         item(key = "variants") {
-            VariantsSection(edit.settings, onVariants = { actions.onSettings(edit.settings.copy(variants = it)) })
+            SkyjoVariantsSection(edit.settings, onVariants = { actions.onSettings(edit.settings.copy(variants = it)) })
         }
     }
     if (state.newPlayerDialog) {
@@ -123,7 +123,7 @@ private fun startedRound(edit: EditGameUi) = StartedRound(
 private fun LazyListScope.seatItems(
     edit: EditGameUi,
     reorderState: ReorderableLazyListState,
-    actions: EditGameActions,
+    actions: SkyjoEditGameActions,
 ) {
     itemsIndexed(edit.seats, key = { _, seat -> seat.player.id.value }) { index, seat ->
         SeatCard(
@@ -150,9 +150,9 @@ private fun LazyListScope.seatItems(
 }
 
 @Composable
-private fun EndSettings(edit: EditGameUi, onSettings: (GameSettings) -> Unit) {
+private fun EndSettings(edit: EditGameUi, onSettings: (SkyjoGameSettings) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        EndSection(edit.settings.end, onEnd = { onSettings(edit.settings.copy(end = it)) })
+        SkyjoEndSection(edit.settings.end, onEnd = { onSettings(edit.settings.copy(end = it)) })
         edit.errors.forEach { error -> EndError(error) }
         if (edit.seats.any { it.eliminatedAt != null }) {
             Text(

@@ -3,12 +3,12 @@ package com.leclaude.tableurplus.screenshots
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.leclaude.tableurplus.domain.skyjo.model.GameMode
 import com.leclaude.tableurplus.domain.skyjo.rules.RoundRules
-import com.leclaude.tableurplus.feature.skyjo.round.RoundEntryActions
 import com.leclaude.tableurplus.feature.skyjo.round.RoundEntryForm
-import com.leclaude.tableurplus.feature.skyjo.round.RoundEntryLogic
 import com.leclaude.tableurplus.feature.skyjo.round.RoundEntryUi
 import com.leclaude.tableurplus.feature.skyjo.round.RoundEntryUiState
 import com.leclaude.tableurplus.feature.skyjo.round.SeatUi
+import com.leclaude.tableurplus.feature.skyjo.round.SkyjoRoundEntryActions
+import com.leclaude.tableurplus.feature.skyjo.round.SkyjoRoundEntryLogic
 import com.leclaude.tableurplus.feature.skyjo.round.SkyjoRoundEntryScreen
 import com.leclaude.tableurplus.testing.SampleGames
 import com.leclaude.tableurplus.testing.SampleGames.ids
@@ -33,17 +33,17 @@ class SkyjoRoundEntryScreenshotTest : ScreenshotTest() {
         val form = RoundEntryForm(ids.zip(scores.toList()).toMap(), closer?.let { ids[it] })
         val rules = RoundRules(3, seats.map { it.id }, GameMode.SURVIVAL.settings)
         val totals = ids.zip(listOf(60, 38, 90, 40)).toMap()
-        val evaluation = RoundEntryLogic.evaluate(form, rules, totals)
+        val evaluation = SkyjoRoundEntryLogic.evaluate(form, rules, totals)
         return RoundEntryUiState(loading = false, entry = RoundEntryUi(3, correcting, seats, form, evaluation))
     }
 
     @Test
     fun complete() = capture("skyjo_round_entry") {
-        SkyjoRoundEntryScreen(state("20", "12", "19", "-3", closer = 0), RoundEntryActions())
+        SkyjoRoundEntryScreen(state("20", "12", "19", "-3", closer = 0), SkyjoRoundEntryActions())
     }
 
     @Test
     fun impossible() = capture("skyjo_round_entry_impossible_dark", darkTheme = true) {
-        SkyjoRoundEntryScreen(state("5", "150", "12", correcting = true), RoundEntryActions())
+        SkyjoRoundEntryScreen(state("5", "150", "12", correcting = true), SkyjoRoundEntryActions())
     }
 }

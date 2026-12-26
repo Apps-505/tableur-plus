@@ -11,7 +11,7 @@ import com.leclaude.tableurplus.data.repository.DefaultPapayooRepository
 import com.leclaude.tableurplus.data.repository.DefaultPlayerRepository
 import com.leclaude.tableurplus.data.repository.DefaultSkyjoRepository
 import com.leclaude.tableurplus.domain.model.PlayerId
-import com.leclaude.tableurplus.domain.papayoo.model.Variants
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
 import com.leclaude.tableurplus.domain.skyjo.model.GameMode
 import com.leclaude.tableurplus.domain.skyjo.rules.GameSetup
 import kotlinx.coroutines.flow.first
@@ -63,7 +63,7 @@ class MigrationTest {
         assertEquals(listOf("fox", "cat", "dog"), players.map { it.icon })
 
         val games = DefaultPapayooRepository(database, FakeTimeSource())
-        games.createGame(PapayooSetup(players.map { it.id }, Variants.NONE), target = 350)
+        games.createGame(PapayooSetup(players.map { it.id }, PapayooVariants.NONE), target = 350)
         assertEquals(players.map { it.id }, games.observeGames().first().single().setup.players)
         database.close()
     }
@@ -98,7 +98,7 @@ class MigrationTest {
 
         val database = openDatabase()
         val papayoo = DefaultPapayooRepository(database, FakeTimeSource()).observeGames().first().single()
-        assertEquals(PapayooSetup(papayoo.setup.players, Variants(grandSlam = true), PlayerId(2)), papayoo.setup)
+        assertEquals(PapayooSetup(papayoo.setup.players, PapayooVariants(grandSlam = true), PlayerId(2)), papayoo.setup)
         assertEquals(listOf(100, 150, 0), papayoo.setup.players.map { papayoo.progress.totals[it] })
 
         val skyjo = DefaultSkyjoRepository(database, FakeTimeSource())
