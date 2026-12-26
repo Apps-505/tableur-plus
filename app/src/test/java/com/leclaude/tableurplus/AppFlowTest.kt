@@ -100,6 +100,13 @@ class AppFlowTest {
         waitFor("Ouvrir")
         tap("Ouvrir")
         waitFor("Saisir la manche 1")
+        back()
+
+        waitFor("Ouvrir")
+        tap("Joueurs")
+        waitFor("Paul")
+        tap("Paul")
+        waitFor("Pas encore de partie terminée.")
     }
 
     private companion object {

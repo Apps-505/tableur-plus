@@ -416,4 +416,45 @@
     <string name="game_delete">Supprimer la partie</string>
     <string name="game_delete_confirm_title">Supprimer la partie ?</string>
     <string name="game_delete_confirm_text">La partie, ses manches et ses statistiques seront effacées pour de bon.</string>
+    <string name="decimal_separator">,</string>
+    <string name="stats_all_games">Tous</string>
+    <string name="stats_empty">Aucune partie jouée.</string>
+    <string name="stats_no_finished_game">Pas encore de partie terminée.</string>
+    <string name="stats_average_place_is">Place moyenne : %1$s</string>
+    <string name="stats_percent">%1$d %</string>
+    <string name="stats_recent_places_hint">De la plus ancienne à la plus récente</string>
+    <string name="stats_wins">victoires</string>
+    <string name="stats_average_place">place moyenne</string>
+    <string name="stats_per_round">par manche</string>
+    <string name="stats_mean">Moyenne par manche</string>
+    <string name="stats_best">Meilleure manche</string>
+    <string name="stats_worst">Pire manche</string>
+    <string name="stats_final_score">Score final moyen</string>
+    <string name="stats_median">Médiane par manche</string>
+    <string name="stats_deviation">Écart type par manche</string>
+    <string name="stats_bets">Paris réussis</string>
+    <string name="stats_papayoo">Papayoo ramassé</string>
+    <string name="stats_grand_slams">Grand Chelem</string>
+    <string name="stats_zero_rounds">Manches sans point ramassé</string>
+    <string name="stats_closings">Fermetures réussies</string>
+    <string name="stats_kits">Kits de secours reçus</string>
+    <string name="stats_milestones">Paliers</string>
+    <string name="stats_rescues">Sauvetages</string>
+    <string name="stats_eliminations">Éliminations</string>
+    <string name="stats_distribution">Répartition des scores de manche</string>
+    <plurals name="wins_count">
+        <item quantity="one">%1$d victoire</item>
+        <item quantity="many">%1$d victoires</item>
+        <item quantity="other">%1$d victoires</item>
+    </plurals>
+    <plurals name="stats_finished_games">
+        <item quantity="one">sur %1$d partie terminée</item>
+        <item quantity="many">sur %1$d parties terminées</item>
+        <item quantity="other">sur %1$d parties terminées</item>
+    </plurals>
+    <plurals name="stats_recent_places">
+        <item quantity="one">Place à la dernière partie</item>
+        <item quantity="many">Place aux %1$d dernières parties</item>
+        <item quantity="other">Place aux %1$d dernières parties</item>
+    </plurals>
 </resources>

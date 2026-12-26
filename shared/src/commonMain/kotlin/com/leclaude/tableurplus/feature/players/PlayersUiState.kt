@@ -3,6 +3,12 @@ package com.leclaude.tableurplus.feature.players
 import com.leclaude.tableurplus.data.repository.PlayerNameError
 import com.leclaude.tableurplus.domain.model.Player
 import com.leclaude.tableurplus.domain.model.PlayerId
+import kotlinx.coroutines.flow.map
+import kotlin.Boolean
+import kotlin.Int
+import kotlin.String
+import kotlin.collections.List
+import kotlin.collections.Map
 
 /** [colorIndex] : couleur de la pastille, tirée de l'identifiant pour ne jamais changer. */
 data class PlayerRowUi(
@@ -11,6 +17,7 @@ data class PlayerRowUi(
     val icon: String,
     val colorIndex: Int,
     val gamesPlayed: Int,
+    val wins: Int = 0,
 ) {
     /** Seul un joueur sans aucune partie se supprime. */
     val canBeDeleted: Boolean get() = gamesPlayed == 0
@@ -45,12 +52,17 @@ data class PlayersUiState(
 )
 
 /** Lignes de la liste, dans l'ordre alphabétique donné par le dépôt. */
-fun playerRows(players: List<Player>, gameCounts: Map<PlayerId, Int>): List<PlayerRowUi> = players.map {
+fun playerRows(
+    players: List<Player>,
+    gameCounts: Map<PlayerId, Int>,
+    wins: Map<PlayerId, Int> = emptyMap(),
+): List<PlayerRowUi> = players.map {
     PlayerRowUi(
         id = it.id,
         name = it.name,
         icon = it.icon,
         colorIndex = (it.id.value - 1).toInt(),
         gamesPlayed = gameCounts[it.id] ?: 0,
+        wins = wins[it.id] ?: 0,
     )
 }

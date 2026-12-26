@@ -2,8 +2,11 @@ package com.leclaude.tableurplus.feature.players
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.leclaude.tableurplus.data.repository.PapayooRepository
 import com.leclaude.tableurplus.data.repository.PlayerRepository
+import com.leclaude.tableurplus.data.repository.SkyjoRepository
 import com.leclaude.tableurplus.domain.model.PlayerId
+import com.leclaude.tableurplus.feature.gamelist.GameSummaries
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -11,9 +14,14 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlin.String
 
 /** Liste des joueurs, avec la fenêtre de création ou de modification ouverte. */
-class PlayersViewModel(private val playerRepository: PlayerRepository) : ViewModel() {
+class PlayersViewModel(
+    private val playerRepository: PlayerRepository,
+    papayooRepository: PapayooRepository,
+    skyjoRepository: SkyjoRepository,
+) : ViewModel() {
 
     private data class EditorState(val editor: PlayerEditor? = null, val nameError: NameError? = null)
 
@@ -23,9 +31,11 @@ class PlayersViewModel(private val playerRepository: PlayerRepository) : ViewMod
     val uiState: StateFlow<PlayersUiState> = combine(
         playerRepository.observePlayers(),
         playerRepository.observeGameCounts(),
+        combine(papayooRepository.observeGames(), skyjoRepository.observeGames(), GameSummaries::of),
         editorState,
-    ) { players, counts, editor ->
-        PlayersUiState(loading = false, playerRows(players, counts), editor.editor, editor.nameError)
+    ) { players, counts, games, editor ->
+        val wins = games.filter { it.finished }.flatMap { it.winners }.groupingBy { it }.eachCount()
+        PlayersUiState(loading = false, playerRows(players, counts, wins), editor.editor, editor.nameError)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), PlayersUiState())
 
     fun openEditor(editor: PlayerEditor) {

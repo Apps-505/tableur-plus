@@ -1,0 +1,95 @@
+package com.leclaude.tableurplus.screenshots
+
+import androidx.compose.runtime.Composable
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.leclaude.tableurplus.domain.papayoo.stats.PapayooPlayerStats
+import com.leclaude.tableurplus.domain.skyjo.model.GameMode
+import com.leclaude.tableurplus.domain.skyjo.stats.SkyjoPlayerStats
+import com.leclaude.tableurplus.feature.players.playerRows
+import com.leclaude.tableurplus.feature.stats.GameStatsUi
+import com.leclaude.tableurplus.feature.stats.PlayerStatsScreen
+import com.leclaude.tableurplus.feature.stats.PlayerStatsUiMapper
+import com.leclaude.tableurplus.feature.stats.PlayerStatsUiState
+import com.leclaude.tableurplus.testing.SampleGames
+import com.leclaude.tableurplus.testing.SkyjoGames
+import com.leclaude.tableurplus.ui.games.PlayableGame
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import java.time.LocalDateTime
+import java.time.ZoneId
+import com.leclaude.tableurplus.domain.papayoo.rules.FinishState as PapayooFinish
+import com.leclaude.tableurplus.domain.skyjo.rules.FinishState as SkyjoFinish
+
+/** Statistiques d'un joueur : tous les jeux, un seul, ou aucune partie. */
+@RunWith(AndroidJUnit4::class)
+@Config(sdk = [35], qualifiers = "fr-w411dp-h891dp-xxhdpi")
+class PlayerStatsScreenshotTest : ScreenshotTest() {
+
+    private fun at(date: String) = LocalDateTime.parse(date).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+
+    private val now = at("2026-12-26T18:00")
+
+    private val papayoo = listOf(
+        listOf(SampleGames.round(60, 50, 50, 40, 50, papayoo = 0), SampleGames.round(10, 90, 50, 50, 50)),
+        listOf(
+            SampleGames.round(30, 20, 60, 70, 70, bets = mapOf(0 to 30)),
+            SampleGames.round(0, 125, 25, 50, 50, payooOne = 1),
+        ),
+        listOf(SampleGames.round(130, 20, 40, 30, 30), SampleGames.round(45, 55, 50, 50, 50, bets = mapOf(0 to 10))),
+    ).mapIndexed { index, rounds ->
+        val date = at("2026-11-1${index}T21:00")
+        SampleGames.game(rounds, id = index + 1L)
+            .copy(lastActivityAt = date, finish = PapayooFinish(date, manual = true))
+    }
+
+    private val skyjo = listOf(
+        SkyjoGames.skyjobar().copy(lastActivityAt = at("2026-11-28T22:00"), finish = SkyjoFinish(1, manual = true)),
+        SkyjoGames.game(GameMode.CLASSIC.settings, SkyjoGames.round(-3, 12, 15, 9), SkyjoGames.round(44, 12, 8, 21))
+            .copy(id = 2, lastActivityAt = at("2026-12-25T22:40"), finish = SkyjoFinish(1, manual = true)),
+        SkyjoGames.survival().copy(id = 3, lastActivityAt = now),
+    )
+
+    private val camille = playerRows(SampleGames.players.take(1), mapOf(SampleGames.ids[0] to 6)).single()
+
+    private fun state(selected: PlayableGame? = null) = PlayerStatsUiMapper.map(
+        player = camille,
+        stats = listOf(
+            GameStatsUi.Papayoo(PapayooPlayerStats.of(camille.id, papayoo)),
+            GameStatsUi.Skyjo(SkyjoPlayerStats.of(camille.id, skyjo)),
+        ),
+        selected = selected,
+        now = now,
+    )
+
+    @Composable
+    private fun Stats(state: PlayerStatsUiState, open: PlayableGame? = null) =
+        PlayerStatsScreen(state, onBack = {}, onEdit = {}, onSelect = {}, initiallyOpen = open)
+
+    @Test
+    fun allGames() = capture("stats_all") { Stats(state()) }
+
+    @Test
+    @Config(sdk = [35], qualifiers = "fr-w411dp-h1700dp-xhdpi")
+    fun openCardDark() = capture("stats_all_open_dark", darkTheme = true) { Stats(state(), PlayableGame.PAPAYOO) }
+
+    @Test
+    @Config(sdk = [35], qualifiers = "fr-w360dp-h1300dp-xhdpi")
+    fun oneGameSmallPhone() = capture("stats_skyjo") { Stats(state(PlayableGame.SKYJO)) }
+
+    @Test
+    @Config(sdk = [35], qualifiers = "en-w411dp-h1300dp-xhdpi")
+    fun oneGameEnglish() = capture("stats_papayoo_en") { Stats(state(PlayableGame.PAPAYOO)) }
+
+    @Test
+    fun noGame() = capture("stats_empty") {
+        Stats(PlayerStatsUiState(loading = false, player = camille.copy(gamesPlayed = 0)))
+    }
+
+    /** Une seule partie, en cours : pas encore de victoire ni de place. */
+    @Test
+    fun noFinishedGame() = capture("stats_no_finished_game") {
+        val stats = GameStatsUi.Skyjo(SkyjoPlayerStats.of(camille.id, skyjo.takeLast(1)))
+        Stats(PlayerStatsUiMapper.map(camille.copy(gamesPlayed = 1), listOf(stats), selected = null, now = now))
+    }
+}

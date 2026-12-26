@@ -16,6 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
@@ -25,6 +26,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.games_count
 import com.leclaude.tableurplus.resources.ic_add
@@ -34,6 +36,7 @@ import com.leclaude.tableurplus.resources.players_empty_text
 import com.leclaude.tableurplus.resources.players_empty_title
 import com.leclaude.tableurplus.resources.players_no_game
 import com.leclaude.tableurplus.resources.players_title
+import com.leclaude.tableurplus.resources.wins_count
 import com.leclaude.tableurplus.ui.components.MainButton
 import com.leclaude.tableurplus.ui.components.PenButton
 import com.leclaude.tableurplus.ui.components.PlayerAvatar
@@ -42,11 +45,23 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import kotlin.String
+import kotlin.Unit
 
 @Composable
-fun PlayersRoute(modifier: Modifier = Modifier, viewModel: PlayersViewModel = koinViewModel()) {
+fun PlayersRoute(
+    onOpenStats: (PlayerId) -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: PlayersViewModel = koinViewModel(),
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    PlayersScreen(state = state, onOpenEditor = viewModel::openEditor, modifier = modifier)
+    PlayersScreen(state, onOpenEditor = viewModel::openEditor, onOpenStats = onOpenStats, modifier = modifier)
+    PlayerEditorWindow(state, viewModel)
+}
+
+/** Fenêtre d'ajout ou de modification ouverte, s'il y en a une. */
+@Composable
+internal fun PlayerEditorWindow(state: PlayersUiState, viewModel: PlayersViewModel) {
     when (val editor = state.editor) {
         null -> Unit
 
@@ -66,9 +81,14 @@ fun PlayersRoute(modifier: Modifier = Modifier, viewModel: PlayersViewModel = ko
     }
 }
 
-/** Joueurs connus, par ordre alphabétique. Toucher un joueur ou son stylo ouvre sa modification. */
+/** Joueurs connus, par ordre alphabétique. Toucher un joueur ouvre ses statistiques ; son stylo, sa modification. */
 @Composable
-fun PlayersScreen(state: PlayersUiState, onOpenEditor: (PlayerEditor) -> Unit, modifier: Modifier = Modifier) {
+fun PlayersScreen(
+    state: PlayersUiState,
+    onOpenEditor: (PlayerEditor) -> Unit,
+    onOpenStats: (PlayerId) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -85,7 +105,11 @@ fun PlayersScreen(state: PlayersUiState, onOpenEditor: (PlayerEditor) -> Unit, m
         } else {
             LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 items(state.players, key = { it.id.value }) { player ->
-                    PlayerCard(player, onEdit = { onOpenEditor(PlayerEditor.Edit(player)) })
+                    PlayerCard(
+                        player = player,
+                        onOpen = { onOpenStats(player.id) },
+                        onEdit = { onOpenEditor(PlayerEditor.Edit(player)) },
+                    )
                 }
             }
         }
@@ -97,11 +121,10 @@ fun PlayersScreen(state: PlayersUiState, onOpenEditor: (PlayerEditor) -> Unit, m
     }
 }
 
-// À l'étape 4, toucher la carte ouvrira les statistiques du joueur ; le stylo gardera la modification.
 @Composable
-private fun PlayerCard(player: PlayerRowUi, onEdit: () -> Unit) {
+private fun PlayerCard(player: PlayerRowUi, onOpen: () -> Unit, onEdit: () -> Unit) {
     val colors = MaterialTheme.colorScheme
-    Card(onClick = onEdit, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
+    Card(onClick = onOpen, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.padding(start = 14.dp, end = 10.dp, top = 9.dp, bottom = 9.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -117,7 +140,7 @@ private fun PlayerCard(player: PlayerRowUi, onEdit: () -> Unit) {
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    text = gamesPlayed(player.gamesPlayed),
+                    text = gamesAndWins(player),
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.onSurfaceVariant,
                 )
@@ -127,13 +150,12 @@ private fun PlayerCard(player: PlayerRowUi, onEdit: () -> Unit) {
     }
 }
 
+/** « 12 parties · 3 victoires », ou « Aucune partie ». */
 @Composable
-private fun gamesPlayed(count: Int): String = if (count ==
-    0
-) {
-    stringResource(Res.string.players_no_game)
-} else {
-    pluralStringResource(Res.plurals.games_count, count, count)
+private fun gamesAndWins(player: PlayerRowUi): String {
+    if (player.gamesPlayed == 0) return stringResource(Res.string.players_no_game)
+    return pluralStringResource(Res.plurals.games_count, player.gamesPlayed, player.gamesPlayed) +
+        " · " + pluralStringResource(Res.plurals.wins_count, player.wins, player.wins)
 }
 
 @Composable

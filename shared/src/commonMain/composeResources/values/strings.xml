@@ -398,4 +398,42 @@
     <string name="game_delete">Delete the game</string>
     <string name="game_delete_confirm_title">Delete the game?</string>
     <string name="game_delete_confirm_text">The game, its rounds and its statistics will be erased for good.</string>
+    <string name="decimal_separator">.</string>
+    <string name="stats_all_games">All</string>
+    <string name="stats_empty">No game played.</string>
+    <string name="stats_no_finished_game">No finished game yet.</string>
+    <string name="stats_average_place_is">Average place: %1$s</string>
+    <string name="stats_percent">%1$d%</string>
+    <string name="stats_recent_places_hint">From oldest to most recent</string>
+    <string name="stats_wins">wins</string>
+    <string name="stats_average_place">average place</string>
+    <string name="stats_per_round">per round</string>
+    <string name="stats_mean">Average per round</string>
+    <string name="stats_best">Best round</string>
+    <string name="stats_worst">Worst round</string>
+    <string name="stats_final_score">Average final score</string>
+    <string name="stats_median">Median per round</string>
+    <string name="stats_deviation">Standard deviation per round</string>
+    <string name="stats_bets">Bets won</string>
+    <string name="stats_papayoo">Papayoo taken</string>
+    <string name="stats_grand_slams">Grand Slam</string>
+    <string name="stats_zero_rounds">Rounds without any point taken</string>
+    <string name="stats_closings">Successful closings</string>
+    <string name="stats_kits">Rescue kits received</string>
+    <string name="stats_milestones">Milestones</string>
+    <string name="stats_rescues">Rescues</string>
+    <string name="stats_eliminations">Times knocked out</string>
+    <string name="stats_distribution">Round scores</string>
+    <plurals name="wins_count">
+        <item quantity="one">%1$d win</item>
+        <item quantity="other">%1$d wins</item>
+    </plurals>
+    <plurals name="stats_finished_games">
+        <item quantity="one">out of %1$d finished game</item>
+        <item quantity="other">out of %1$d finished games</item>
+    </plurals>
+    <plurals name="stats_recent_places">
+        <item quantity="one">Place in the last game</item>
+        <item quantity="other">Place in the last %1$d games</item>
+    </plurals>
 </resources>

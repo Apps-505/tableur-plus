@@ -2,8 +2,12 @@ package com.leclaude.tableurplus.feature.players
 
 import com.leclaude.tableurplus.domain.model.Player
 import com.leclaude.tableurplus.domain.model.PlayerId
+import com.leclaude.tableurplus.domain.papayoo.rules.FinishState
+import com.leclaude.tableurplus.testing.FakePapayooRepository
 import com.leclaude.tableurplus.testing.FakePlayerRepository
+import com.leclaude.tableurplus.testing.FakeSkyjoRepository
 import com.leclaude.tableurplus.testing.MainDispatcherRule
+import com.leclaude.tableurplus.testing.SampleGames
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -24,7 +28,12 @@ class PlayersViewModelTest {
     private val camille = Player(PlayerId(1), "Camille", "fox")
     private val paul = Player(PlayerId(2), "Paul", "octopus")
     private val repository = FakePlayerRepository(listOf(camille, paul), mapOf(camille.id to 3))
-    private val viewModel by lazy { PlayersViewModel(repository) }
+
+    /** Une partie terminée, gagnée par Paul, et une en cours. */
+    private val papayoo = SampleGames.game(listOf(SampleGames.round(100, 0, 50, 50, 50))).let { game ->
+        FakePapayooRepository(initialGames = listOf(game.copy(finish = FinishState(1, manual = true)), game))
+    }
+    private val viewModel by lazy { PlayersViewModel(repository, papayoo, FakeSkyjoRepository()) }
     private val state get() = viewModel.uiState.value
 
     private fun test(block: suspend TestScope.() -> Unit) = runTest(mainDispatcherRule.dispatcher) {
@@ -36,6 +45,11 @@ class PlayersViewModelTest {
     fun `players show their games, and only those without any can be deleted`() = test {
         assertEquals(listOf("Camille" to 3, "Paul" to 0), state.players.map { it.name to it.gamesPlayed })
         assertEquals(listOf(false, true), state.players.map { it.canBeDeleted })
+    }
+
+    @Test
+    fun `wins come from finished games only`() = test {
+        assertEquals(listOf(0, 1), state.players.map { it.wins })
     }
 
     @Test
