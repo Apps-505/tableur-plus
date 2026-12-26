@@ -15,8 +15,6 @@ import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.model.PlayerNames
 import com.leclaude.tableurplus.ui.icons.PlayerIcons
 import kotlinx.coroutines.flow.map
-import kotlin.collections.List
-import kotlin.collections.Map
 
 /** Fusionner : ajouter ce qui manque. Remplacer : effacer les données actuelles, puis importer. */
 enum class ImportMode { MERGE, REPLACE }

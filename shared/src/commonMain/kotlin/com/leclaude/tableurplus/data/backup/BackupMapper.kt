@@ -7,7 +7,6 @@ import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSavedGame
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoSavedGame
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.json.Json
-import kotlin.collections.List
 
 /** Raison du refus d'un fichier à importer. */
 enum class BackupError { NOT_A_BACKUP, NEWER_VERSION, INVALID_CONTENT }

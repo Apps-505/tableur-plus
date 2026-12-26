@@ -1,7 +1,6 @@
 package com.leclaude.tableurplus.data.backup
 
 import kotlinx.serialization.Serializable
-import kotlin.collections.List
 
 /**
  * Fichier de sauvegarde (JSON) : joueurs communs, puis les parties de chaque jeu. Les identifiants n'ont de sens qu'à

@@ -19,7 +19,6 @@ import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoRoundScorer
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoSavedGame
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import kotlin.collections.List
 
 @Suppress("TooManyFunctions") // Une fonction par opération de l'interface.
 class DefaultSkyjoRepository(private val database: TableurPlusDatabase, private val timeSource: TimeSource) :

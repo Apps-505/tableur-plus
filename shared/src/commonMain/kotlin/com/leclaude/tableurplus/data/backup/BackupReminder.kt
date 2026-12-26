@@ -1,7 +1,6 @@
 package com.leclaude.tableurplus.data.backup
 
 import com.leclaude.tableurplus.data.settings.BackupSettings
-import kotlin.collections.List
 
 /**
  * Rappel de sauvegarde, affiché sur l'accueil quand :

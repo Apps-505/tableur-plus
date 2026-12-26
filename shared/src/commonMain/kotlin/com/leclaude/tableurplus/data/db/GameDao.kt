@@ -7,7 +7,6 @@ import androidx.room3.Query
 import androidx.room3.Relation
 import androidx.room3.Transaction
 import kotlinx.coroutines.flow.Flow
-import kotlin.collections.List
 
 /** Partie d'un jeu quelconque et ses places, sans ce qui est propre au jeu. */
 data class GameWithPlayers(

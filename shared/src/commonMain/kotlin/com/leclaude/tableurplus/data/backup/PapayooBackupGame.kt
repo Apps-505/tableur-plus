@@ -1,7 +1,6 @@
 package com.leclaude.tableurplus.data.backup
 
 import kotlinx.serialization.Serializable
-import kotlin.collections.List
 
 /**
  * Partie de Papayoo dans le fichier. [seats] : joueurs dans le sens des aiguilles d'une montre. [sourceGameId] : partie

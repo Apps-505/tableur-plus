@@ -19,7 +19,6 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlin.collections.List
 
 /** Fenêtre de la sauvegarde de fin de partie. */
 enum class EndOfGamePrompt {

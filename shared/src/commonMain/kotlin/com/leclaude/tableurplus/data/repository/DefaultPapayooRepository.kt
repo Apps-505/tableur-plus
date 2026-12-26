@@ -19,7 +19,6 @@ import com.leclaude.tableurplus.domain.papayoo.rules.RoundRecord
 import com.leclaude.tableurplus.domain.papayoo.rules.RoundRules
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import kotlin.collections.List
 
 @Suppress("TooManyFunctions") // Une fonction par opération de l'interface.
 class DefaultPapayooRepository(private val database: TableurPlusDatabase, private val timeSource: TimeSource) :

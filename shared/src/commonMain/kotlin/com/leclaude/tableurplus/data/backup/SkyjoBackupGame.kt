@@ -1,7 +1,6 @@
 package com.leclaude.tableurplus.data.backup
 
 import kotlinx.serialization.Serializable
-import kotlin.collections.List
 
 /**
  * Partie de Skyjo dans le fichier. [seats] : joueurs dans l'ordre autour de la table. [sourceGameId] : partie d'origine

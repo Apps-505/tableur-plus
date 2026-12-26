@@ -6,7 +6,6 @@ import androidx.room3.Insert
 import androidx.room3.OnConflictStrategy
 import androidx.room3.Query
 import kotlinx.coroutines.flow.Flow
-import kotlin.collections.List
 
 /** Nombre de parties d'un joueur, tous jeux confondus. */
 data class PlayerGameCount(@ColumnInfo(name = "player_id") val playerId: Long, val games: Int)

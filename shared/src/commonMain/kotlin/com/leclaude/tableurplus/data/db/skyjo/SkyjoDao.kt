@@ -12,7 +12,6 @@ import com.leclaude.tableurplus.data.db.RoundEntity
 import com.leclaude.tableurplus.data.db.SetupChangeEntity
 import com.leclaude.tableurplus.data.db.SetupChangePlayerEntity
 import kotlinx.coroutines.flow.Flow
-import kotlin.collections.List
 
 data class SkyjoRoundWithScores(
     @Embedded val round: RoundEntity,
