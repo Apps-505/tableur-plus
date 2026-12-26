@@ -22,7 +22,7 @@ import kotlin.String
 
 /** Nom d'une variante, avec le bonus choisi pour les paliers : « Paliers (−10) ». */
 @Composable
-fun variantLabel(info: SkyjoVariantInfo, variants: SkyjoVariants): String {
+fun skyjoVariantLabel(info: SkyjoVariantInfo, variants: SkyjoVariants): String {
     val name = stringResource(info.title)
     val bonus = variants.milestoneBonus
     return if (info == SkyjoVariantInfo.MILESTONES && bonus != null) "$name (${score(bonus)})" else name
@@ -30,13 +30,13 @@ fun variantLabel(info: SkyjoVariantInfo, variants: SkyjoVariants): String {
 
 /** Variantes en vigueur, séparées par des virgules ; null s'il n'y en a pas. */
 @Composable
-fun variantsLabel(settings: SkyjoGameSettings): String? = SkyjoVariantInfo.active(settings)
-    .map { variantLabel(it, settings.variants) }
+fun skyjoVariantsLabel(settings: SkyjoGameSettings): String? = SkyjoVariantInfo.active(settings)
+    .map { skyjoVariantLabel(it, settings.variants) }
     .takeIf { it.isNotEmpty() }
     ?.joinToString(", ")
 
 @Composable
-fun modeName(mode: SkyjoGameMode): String = stringResource(
+fun skyjoModeName(mode: SkyjoGameMode): String = stringResource(
     when (mode) {
         SkyjoGameMode.CLASSIC -> Res.string.mode_classic
         SkyjoGameMode.SKYJOBAR -> Res.string.mode_skyjobar
@@ -46,7 +46,7 @@ fun modeName(mode: SkyjoGameMode): String = stringResource(
 
 /** Fin de partie à côté d'autres informations : « limite 100 », « limite 100, 15 manches max », « en 5 manches ». */
 @Composable
-fun endLabel(end: SkyjoGameEnd): String = when (end) {
+fun skyjoEndLabel(end: SkyjoGameEnd): String = when (end) {
     is SkyjoGameEnd.RoundCount -> pluralStringResource(Res.plurals.end_rounds, end.rounds, end.rounds)
 
     is SkyjoGameEnd.PointLimit -> listOfNotNull(
@@ -57,7 +57,7 @@ fun endLabel(end: SkyjoGameEnd): String = when (end) {
 
 /** Fin de partie seule : « 100 points », « 100 points, 15 manches maximum », « 5 manches ». */
 @Composable
-fun endSummary(end: SkyjoGameEnd): String = when (end) {
+fun skyjoEndSummary(end: SkyjoGameEnd): String = when (end) {
     is SkyjoGameEnd.RoundCount -> pluralStringResource(Res.plurals.rounds_count, end.rounds, end.rounds)
 
     is SkyjoGameEnd.PointLimit -> listOfNotNull(

@@ -5,7 +5,7 @@ import com.leclaude.tableurplus.domain.model.PlayerNames
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSavedGame
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoSavedGame
 import com.leclaude.tableurplus.feature.papayoo.setup.PapayooVariantTag
-import com.leclaude.tableurplus.feature.skyjo.game.limitProgress
+import com.leclaude.tableurplus.feature.skyjo.game.skyjoLimitProgress
 import com.leclaude.tableurplus.ui.games.PlayableGame
 import kotlinx.coroutines.flow.map
 import kotlin.Boolean
@@ -91,7 +91,7 @@ object GameSummaries {
                     ranked.player,
                     ranked.total,
                     ranked.place,
-                    settings.pointLimit?.let { limitProgress(ranked.total, it) },
+                    settings.pointLimit?.let { skyjoLimitProgress(ranked.total, it) },
                 )
             },
             winners = game.progress.winners,

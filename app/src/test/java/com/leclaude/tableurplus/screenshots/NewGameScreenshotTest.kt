@@ -15,10 +15,10 @@ import com.leclaude.tableurplus.domain.papayoo.model.PapayooPassRotation
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariantChoice
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
 import com.leclaude.tableurplus.feature.newgame.SettingsSource
-import com.leclaude.tableurplus.feature.papayoo.newgame.NewGamePanelContent
 import com.leclaude.tableurplus.feature.papayoo.newgame.PapayooNewGameActions
 import com.leclaude.tableurplus.feature.papayoo.newgame.PapayooNewGameForm
 import com.leclaude.tableurplus.feature.papayoo.newgame.PapayooNewGamePanel
+import com.leclaude.tableurplus.feature.papayoo.newgame.PapayooNewGamePanelContent
 import com.leclaude.tableurplus.feature.papayoo.newgame.PapayooNewGameScreen
 import com.leclaude.tableurplus.feature.papayoo.newgame.PapayooNewGameUiState
 import com.leclaude.tableurplus.feature.setup.SeatedPlayer
@@ -54,7 +54,7 @@ class NewGameScreenshotTest : ScreenshotTest() {
 
     @Composable
     private fun Panel(state: PapayooNewGameUiState, panel: PapayooNewGamePanel) = Box(Modifier.padding(top = 20.dp)) {
-        NewGamePanelContent(state, panel, PapayooNewGameActions())
+        PapayooNewGamePanelContent(state, panel, PapayooNewGameActions())
     }
 
     @Test

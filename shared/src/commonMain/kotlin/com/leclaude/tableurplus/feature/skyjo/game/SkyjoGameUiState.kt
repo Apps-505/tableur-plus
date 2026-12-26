@@ -81,7 +81,7 @@ data class SkyjoRoundCell(
 )
 
 /** Part de [limit] déjà atteinte, entre 0 et 1. */
-fun limitProgress(total: Int, limit: Int): Float = (total.toFloat() / limit).coerceIn(0f, 1f)
+fun skyjoLimitProgress(total: Int, limit: Int): Float = (total.toFloat() / limit).coerceIn(0f, 1f)
 
 /** Construit l'état de l'écran d'une partie à partir de la partie enregistrée. */
 object SkyjoGameUiMapper {
@@ -127,7 +127,7 @@ object SkyjoGameUiMapper {
             total = ranked.total,
             place = ranked.place,
             lastRound = progress.rounds.lastOrNull()?.results?.get(player)?.score,
-            progress = progress.setup.settings.pointLimit?.let { limitProgress(ranked.total, it) },
+            progress = progress.setup.settings.pointLimit?.let { skyjoLimitProgress(ranked.total, it) },
             eliminatedAt = progress.eliminations[player],
             kitUsed = if (hasKit) player in game.usedKits else null,
         )

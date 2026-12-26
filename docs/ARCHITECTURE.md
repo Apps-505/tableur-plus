@@ -41,7 +41,7 @@ Reprendre aussi l'essai court dans Safari avant publication ([ADR 0030 de papayo
 - `feature/stats` : statistiques d'un joueur. Les calculs sont dans `domain` : `PapayooPlayerStats` et `SkyjoPlayerStats` choisissent ce qui compte dans leur jeu, `domain/stats` fait les moyennes et les décomptes communs.
 - `feature/game`, `feature/setup` et `feature/editgame` : morceaux d'écran communs, sans règle de jeu (en-tête, classement, graphe, tableau des manches, joueurs à table, cadre de « Modifier la partie »).
 - `feature/papayoo` et `feature/skyjo` : un paquet par jeu, avec `newgame`, `setup` (réglages), `game`, `round` et `editgame`. Un jeu n'utilise jamais le paquet de l'autre.
-- Fichiers propres à un jeu, dans tous les modules : le nom du jeu figure dans le nom du fichier et de ses classes publiques (`PapayooGameScreen`, `SkyjoGameSetup`), selon la règle commune de découpage (`regles/code.md`, § 4).
+- Code propre à un jeu, dans tous les modules : il porte le nom du jeu (`PapayooGameScreen`, `skyjoChangeText`), selon la règle commune « Découpage et noms » (`regles/code.md`, § 4), contrôlée par la CI.
 - Le contenu de chaque volet est séparé de sa fenêtre, pour être capturé par les tests d'écran.
 - Boutons : toujours ceux de `ui/components/Buttons.kt` ([ADR 0003](adr/0003-boutons-communs.md)).
 

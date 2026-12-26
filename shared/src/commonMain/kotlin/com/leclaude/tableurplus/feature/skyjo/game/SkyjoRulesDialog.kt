@@ -13,7 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
 import com.leclaude.tableurplus.feature.skyjo.setup.SkyjoVariantInfo
-import com.leclaude.tableurplus.feature.skyjo.setup.endLabel
+import com.leclaude.tableurplus.feature.skyjo.setup.skyjoEndLabel
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.action_ok
 import com.leclaude.tableurplus.resources.new_game_end
@@ -64,7 +64,7 @@ private fun RuleItem(title: String, text: String) {
 
 @Composable
 private fun endDescription(settings: SkyjoGameSettings): String {
-    val label = endLabel(settings.end).replaceFirstChar(Char::uppercase)
+    val label = skyjoEndLabel(settings.end).replaceFirstChar(Char::uppercase)
     return "$label. " + stringResource(Res.string.rules_lowest_wins)
 }
 

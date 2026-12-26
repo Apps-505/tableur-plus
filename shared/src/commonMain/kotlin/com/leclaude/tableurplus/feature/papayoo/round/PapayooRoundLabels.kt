@@ -15,7 +15,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /** Libellé du sens de l'écart. */
 @Composable
-internal fun directionLabel(direction: PapayooPassDirection): String = when (direction) {
+internal fun papayooDirectionLabel(direction: PapayooPassDirection): String = when (direction) {
     PapayooPassDirection.None -> stringResource(Res.string.pass_none)
     PapayooPassDirection.Left -> stringResource(Res.string.pass_left)
     PapayooPassDirection.Right -> stringResource(Res.string.pass_right)
@@ -24,14 +24,14 @@ internal fun directionLabel(direction: PapayooPassDirection): String = when (dir
 
 /** Symbole et nom de chaque couleur. */
 @Composable
-internal fun suitName(suit: PapayooSuit): String = when (suit) {
+internal fun papayooSuitName(suit: PapayooSuit): String = when (suit) {
     PapayooSuit.SPADES -> stringResource(Res.string.suit_spades)
     PapayooSuit.HEARTS -> stringResource(Res.string.suit_hearts)
     PapayooSuit.DIAMONDS -> stringResource(Res.string.suit_diamonds)
     PapayooSuit.CLUBS -> stringResource(Res.string.suit_clubs)
 }
 
-internal fun suitSymbol(suit: PapayooSuit): String = when (suit) {
+internal fun papayooSuitSymbol(suit: PapayooSuit): String = when (suit) {
     PapayooSuit.SPADES -> "♠"
     PapayooSuit.HEARTS -> "♥"
     PapayooSuit.DIAMONDS -> "♦"

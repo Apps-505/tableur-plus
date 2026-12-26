@@ -17,12 +17,20 @@ import kotlin.Unit
 
 /** Volet du bas d'un réglage. */
 @Composable
-internal fun NewGameSheet(state: PapayooNewGameUiState, panel: PapayooNewGamePanel, actions: PapayooNewGameActions) {
-    FormSheet(onDismiss = actions.onClosePanel) { NewGamePanelContent(state, panel, actions) }
+internal fun PapayooNewGameSheet(
+    state: PapayooNewGameUiState,
+    panel: PapayooNewGamePanel,
+    actions: PapayooNewGameActions,
+) {
+    FormSheet(onDismiss = actions.onClosePanel) { PapayooNewGamePanelContent(state, panel, actions) }
 }
 
 @Composable
-fun NewGamePanelContent(state: PapayooNewGameUiState, panel: PapayooNewGamePanel, actions: PapayooNewGameActions) {
+fun PapayooNewGamePanelContent(
+    state: PapayooNewGameUiState,
+    panel: PapayooNewGamePanel,
+    actions: PapayooNewGameActions,
+) {
     PanelFrame(onClose = actions.onClosePanel) { modifier ->
         if (panel == PapayooNewGamePanel.PLAYERS) {
             PlayersPanel(

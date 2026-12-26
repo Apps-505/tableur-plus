@@ -209,7 +209,7 @@ private fun RoundsCard(game: PapayooGameUi, onEditLastRound: () -> Unit) {
         onCorrect = onEditLastRound,
         before = { round ->
             game.changes.firstOrNull { it.beforeRound == round }?.let { change ->
-                ChangeLine(round, change.items.map { changeText(it) })
+                ChangeLine(round, change.items.map { papayooChangeText(it) })
             }
         },
     ) { round, player -> ResultCell(game.rounds[round - 1].results[player]) }

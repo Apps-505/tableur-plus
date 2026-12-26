@@ -135,7 +135,7 @@ private fun PassCard(round: PapayooRoundStartUi) {
                 if (round.direction != PapayooPassDirection.None) {
                     Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.primaryContainer) {
                         Text(
-                            text = directionLabel(round.direction) + " · " +
+                            text = papayooDirectionLabel(round.direction) + " · " +
                                 pluralStringResource(Res.plurals.pass_cards, round.cardsToPass, round.cardsToPass),
                             style = MaterialTheme.typography.labelMedium,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
@@ -159,7 +159,7 @@ private fun PassCard(round: PapayooRoundStartUi) {
                 }
             }
             Text(
-                text = stringResource(Res.string.start_next_pass, directionLabel(round.nextDirection)),
+                text = stringResource(Res.string.start_next_pass, papayooDirectionLabel(round.nextDirection)),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -183,7 +183,7 @@ private fun PapayooCard(suit: PapayooSuit?, onSuit: (PapayooSuit) -> Unit, onRol
                 }
             }
             Text(
-                text = suit?.let { stringResource(Res.string.start_papayoo_value, suitName(it)) }
+                text = suit?.let { stringResource(Res.string.start_papayoo_value, papayooSuitName(it)) }
                     ?: stringResource(Res.string.start_papayoo_optional),
                 style = MaterialTheme.typography.bodySmall,
                 color = if (suit ==
@@ -210,7 +210,7 @@ private fun SuitButton(suit: PapayooSuit, selected: Boolean, onClick: () -> Unit
         border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) colors.secondary else colors.outlineVariant),
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Text(text = suitSymbol(suit), fontSize = SUIT_SYMBOL_SIZE.sp, color = colors.onSurface)
+            Text(text = papayooSuitSymbol(suit), fontSize = SUIT_SYMBOL_SIZE.sp, color = colors.onSurface)
         }
     }
 }
@@ -246,7 +246,7 @@ private fun BetRow(seat: PapayooSeatUi, bet: Int?, onBet: (PlayerId, Int?) -> Un
             OutlinedTextField(
                 value = text,
                 onValueChange = { value ->
-                    text = digitsOnly(value, MAX_POINT_DIGITS)
+                    text = digitsOnly(value, PAPAYOO_MAX_POINT_DIGITS)
                     text.toIntOrNull()?.let { onBet(seat.id, it) }
                 },
                 label = { Text(stringResource(Res.string.start_bet_points)) },

@@ -51,6 +51,11 @@ jobs:
       # Hook, procédures, modèles, .editorconfig et detekt.yml identiques aux références du repo standards.
       - uses: Apps-505/standards/.github/actions/verifier-copies@main
 
+      # Nom du jeu dans le code propre à un jeu, taille des fichiers : regles/code.md du repo standards, § 4.
+      - uses: Apps-505/standards/.github/actions/verifier-decoupage@main
+        with:
+          jeux: papayoo skyjo
+
       - name: Style (ktlint) et analyse statique (detekt)
         run: ./gradlew ktlintCheck detekt
 

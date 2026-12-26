@@ -7,8 +7,8 @@ import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoGameSetup
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoSavedGame
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoSetupChange
-import com.leclaude.tableurplus.feature.skyjo.setup.endLabel
-import com.leclaude.tableurplus.feature.skyjo.setup.variantsLabel
+import com.leclaude.tableurplus.feature.skyjo.setup.skyjoEndLabel
+import com.leclaude.tableurplus.feature.skyjo.setup.skyjoVariantsLabel
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.change_arrival
 import com.leclaude.tableurplus.resources.change_departure
@@ -74,8 +74,8 @@ object SkyjoGameChangesMapper {
 
 /** Ce qui change, en quelques mots, pour le tableau des manches. */
 @Composable
-internal fun changeText(item: SkyjoChangeItem): String = when (item) {
-    is SkyjoChangeItem.End -> stringResource(Res.string.change_end, endLabel(item.from), endLabel(item.to))
+internal fun skyjoChangeText(item: SkyjoChangeItem): String = when (item) {
+    is SkyjoChangeItem.End -> stringResource(Res.string.change_end, skyjoEndLabel(item.from), skyjoEndLabel(item.to))
 
     is SkyjoChangeItem.Arrival -> stringResource(Res.string.change_arrival, item.name, score(item.score))
 
@@ -83,7 +83,7 @@ internal fun changeText(item: SkyjoChangeItem): String = when (item) {
 
     SkyjoChangeItem.Seating -> stringResource(Res.string.change_seating)
 
-    is SkyjoChangeItem.NewVariants -> variantsLabel(item.settings)
+    is SkyjoChangeItem.NewVariants -> skyjoVariantsLabel(item.settings)
         ?.let { stringResource(Res.string.change_variants, it) }
         ?: stringResource(Res.string.change_variants_none)
 }

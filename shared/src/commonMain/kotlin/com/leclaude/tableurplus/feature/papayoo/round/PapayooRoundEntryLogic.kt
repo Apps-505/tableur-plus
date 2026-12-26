@@ -14,7 +14,7 @@ import com.leclaude.tableurplus.domain.papayoo.rules.PapayooRoundScore
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooRoundScorer
 
 /** Chiffres d'un nombre de points d'une manche ou d'un pari : 250 au plus. */
-internal const val MAX_POINT_DIGITS = 3
+internal const val PAPAYOO_MAX_POINT_DIGITS = 3
 
 enum class PapayooEntryMode { TOTAL, DETAIL }
 

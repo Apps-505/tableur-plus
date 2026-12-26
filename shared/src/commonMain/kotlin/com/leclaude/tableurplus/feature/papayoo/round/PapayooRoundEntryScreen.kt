@@ -83,18 +83,18 @@ fun PapayooRoundEntryScreen(
             item(key = "header") { EntryHeader(entry, actions.onBack) }
             item(key = "mode") { ModeRow(entry.form.mode, actions.onMode) }
             if (entry.form.bets != null && entry.variants.bet != null) {
-                item(key = "bets") { BetsCard(entry, actions.onBet) }
+                item(key = "bets") { PapayooBetsCard(entry, actions.onBet) }
             }
             stickyHeader(key = "remaining") { RemainingLine(entry) }
             when (entry.form.mode) {
                 PapayooEntryMode.TOTAL -> {
-                    item(key = "totals") { TotalsCard(entry, actions.onTotal) }
-                    item(key = "holders") { HoldersCard(entry, actions) }
+                    item(key = "totals") { PapayooTotalsCard(entry, actions.onTotal) }
+                    item(key = "holders") { PapayooHoldersCard(entry, actions) }
                 }
 
                 PapayooEntryMode.DETAIL -> {
-                    item(key = "detail") { DetailCard(entry, actions) }
-                    item(key = "results") { ResultsCard(entry) }
+                    item(key = "detail") { PapayooDetailCard(entry, actions) }
+                    item(key = "results") { PapayooResultsCard(entry) }
                 }
             }
             if (entry.evaluation.errors.isNotEmpty()) item(key = "error") { ErrorLine(entry) }
@@ -161,6 +161,6 @@ private fun RemainingLine(entry: PapayooRoundEntryUi) {
 @Composable
 private fun ErrorLine(entry: PapayooRoundEntryUi) {
     val names = entry.seats.associate { it.id to it.name }
-    val message = entry.evaluation.errors.firstNotNullOfOrNull { errorMessage(it, names) } ?: return
+    val message = entry.evaluation.errors.firstNotNullOfOrNull { papayooErrorMessage(it, names) } ?: return
     Text(text = message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
 }
