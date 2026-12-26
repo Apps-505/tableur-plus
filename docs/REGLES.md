@@ -28,6 +28,33 @@ Référence vivante des règles appliquées par l'application ; ce fichier fait 
 - L'accueil propose la dernière partie utilisée, tous jeux confondus.
 - Le jeu se choisit à « Nouvelle partie ».
 
+### Partie en cours
+
+- En-tête : icône et nom du jeu, sans zone de couleur différente.
+- Joueurs en liste verticale, par ordre alphabétique, avec leur icône, leur nom en gras, une barre de progression vers la cible et leur score. L'ordre alphabétique ne vaut que pour l'accueil.
+- **Trois premiers** : numéro 1, 2 ou 3 sur l'icône du joueur.
+  - Égalité : même numéro, puis on saute le rang suivant (1, 1, 3).
+  - Partie à 2 ou 3 joueurs : seul le premier rang est indiqué.
+  - Partie sans manche : aucun numéro.
+- Sous les joueurs : date de la dernière sauvegarde et cible.
+
+### Dernières parties
+
+- À gauche : l'icône du jeu, sans son nom.
+- Première ligne : « Camille en tête » si la partie est en cours, « Paul a gagné » si elle est terminée, « Inès et Sam ont gagné » en cas d'égalité, « Pas encore de manche » si aucune manche n'est jouée.
+- À droite : « En cours », ou l'icône du ou des gagnants.
+- Puis le nombre de joueurs et de manches, et la date.
+
+### Dates
+
+| Ancienneté | Affichage |
+|---|---|
+| Le jour même | « Aujourd'hui à 14 h 05 » |
+| La veille | « Hier à 22 h 40 » |
+| Moins de 7 jours | « Mardi à 21 h 15 » |
+| 7 jours ou plus | « Samedi 12 décembre » |
+| Année précédente, 7 jours ou plus | « Samedi 12 décembre 2026 » |
+
 ## 4. Prévu après la fusion
 
 - Papayoo : seule la dernière manche pourra être corrigée, comme au Skyjo.
