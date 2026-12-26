@@ -9,8 +9,11 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.leclaude.tableurplus.data.db.TableurPlusDatabase
 import com.leclaude.tableurplus.data.repository.DefaultPapayooRepository
 import com.leclaude.tableurplus.data.repository.DefaultPlayerRepository
+import com.leclaude.tableurplus.data.repository.DefaultSkyjoRepository
+import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.papayoo.model.Variants
-import com.leclaude.tableurplus.domain.papayoo.rules.GameSetup
+import com.leclaude.tableurplus.domain.skyjo.model.GameMode
+import com.leclaude.tableurplus.domain.skyjo.rules.GameSetup
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
@@ -18,6 +21,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import kotlin.test.assertEquals
+import com.leclaude.tableurplus.domain.papayoo.rules.GameSetup as PapayooSetup
 
 /** Migrations du schéma, vérifiées à partir des schémas exportés dans `shared/schemas/`. */
 @RunWith(AndroidJUnit4::class)
@@ -53,18 +57,61 @@ class MigrationTest {
 
         helper.runMigrationsAndValidate(2).close()
 
-        val database = Room.databaseBuilder<TableurPlusDatabase>(instrumentation.targetContext, file.absolutePath)
-            .setDriver(AndroidSQLiteDriver())
-            .build()
+        val database = openDatabase()
         val players = DefaultPlayerRepository(database.playerDao(), FakeTimeSource()).observePlayers().first()
         assertEquals(listOf("Élodie", "Paul", "Sam"), players.map { it.name })
         assertEquals(listOf("fox", "cat", "dog"), players.map { it.icon })
 
         val games = DefaultPapayooRepository(database, FakeTimeSource())
-        games.createGame(GameSetup(players.map { it.id }, Variants.NONE), target = 350)
+        games.createGame(PapayooSetup(players.map { it.id }, Variants.NONE), target = 350)
         assertEquals(players.map { it.id }, games.observeGames().first().single().setup.players)
         database.close()
     }
+
+    @Test
+    fun migrate2To3KeepsThePapayooGamesAndAcceptsSkyjoGames() = runTest {
+        helper.createDatabase(2).apply {
+            execSQL(
+                "INSERT INTO players (id, name, name_key, created_at, icon) VALUES " +
+                    "(1, 'Élodie', 'élodie', 5, 'fox'), (2, 'Paul', 'paul', 6, 'cat'), (3, 'Sam', 'sam', 7, 'dog')",
+            )
+            execSQL(
+                "INSERT INTO games (id, type, created_at, last_activity_at, finished_manually) " +
+                    "VALUES (4, 'papayoo', 8, 9, 0)",
+            )
+            execSQL("INSERT INTO game_players (game_id, seat, player_id) VALUES (4, 0, 1), (4, 1, 2), (4, 2, 3)")
+            execSQL(
+                "INSERT INTO papayoo_games (game_id, target, variant_grand_slam, variant_payoo_one_bonus, " +
+                    "variant_pass_no_pass_round, variant_exact_score, first_dealer_id, dealer_rotation, " +
+                    "draft_detailed) VALUES (4, 350, 1, 0, 0, 0, 2, 'CLOCKWISE', 0)",
+            )
+            execSQL("INSERT INTO rounds (id, game_id, number, inherited) VALUES (6, 4, 1, 0)")
+            execSQL("INSERT INTO papayoo_rounds (round_id, target) VALUES (6, 350)")
+            execSQL(
+                "INSERT INTO papayoo_scores (round_id, player_id, trick_points) " +
+                    "VALUES (6, 1, 100), (6, 2, 150), (6, 3, 0)",
+            )
+            close()
+        }
+
+        helper.runMigrationsAndValidate(3).close()
+
+        val database = openDatabase()
+        val papayoo = DefaultPapayooRepository(database, FakeTimeSource()).observeGames().first().single()
+        assertEquals(PapayooSetup(papayoo.setup.players, Variants(grandSlam = true), PlayerId(2)), papayoo.setup)
+        assertEquals(listOf(100, 150, 0), papayoo.setup.players.map { papayoo.progress.totals[it] })
+
+        val skyjo = DefaultSkyjoRepository(database, FakeTimeSource())
+        val setup = GameSetup(papayoo.setup.players, GameMode.SURVIVAL.settings)
+        skyjo.createGame(setup)
+        assertEquals(setup, skyjo.observeGames().first().single().setup)
+        database.close()
+    }
+
+    private fun openDatabase() =
+        Room.databaseBuilder<TableurPlusDatabase>(instrumentation.targetContext, file.absolutePath)
+            .setDriver(AndroidSQLiteDriver())
+            .build()
 
     private companion object {
         const val TEST_DB = "migration-test.db"
