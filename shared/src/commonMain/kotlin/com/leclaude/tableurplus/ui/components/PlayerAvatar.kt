@@ -3,6 +3,7 @@ package com.leclaude.tableurplus.ui.components
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
@@ -15,6 +16,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.leclaude.tableurplus.resources.Res
+import com.leclaude.tableurplus.resources.icon_crown
 import com.leclaude.tableurplus.ui.icons.LocalPlayerIcons
 import com.leclaude.tableurplus.ui.icons.PlayerIcons
 import org.jetbrains.compose.resources.painterResource
@@ -37,7 +40,7 @@ fun playerColor(index: Int): Color = playerColors[index.mod(playerColors.size)]
 
 /**
  * Pastille ronde à la couleur du joueur, portant son icône ([icon], par défaut celle du joueur de ce nom
- * fournie par [LocalPlayerIcons]) ou, à défaut, son initiale.
+ * fournie par [LocalPlayerIcons]) ou, à défaut, son initiale. [winner] : une petite couronne dépasse en haut à droite.
  */
 @Composable
 fun PlayerAvatar(
@@ -46,6 +49,7 @@ fun PlayerAvatar(
     modifier: Modifier = Modifier,
     size: Dp = 32.dp,
     icon: String? = LocalPlayerIcons.current[name],
+    winner: Boolean = false,
 ) {
     val playerIcon = PlayerIcons.find(icon)
     Box(
@@ -68,8 +72,21 @@ fun PlayerAvatar(
                 fontSize = (size.value * AVATAR_TEXT_RATIO).sp,
             )
         }
+        if (winner) {
+            Image(
+                painter = painterResource(Res.drawable.icon_crown),
+                contentDescription = null,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .offset(x = size * CROWN_OFFSET_X, y = size * CROWN_OFFSET_Y)
+                    .size(size * CROWN_RATIO),
+            )
+        }
     }
 }
 
 private const val AVATAR_TEXT_RATIO = 0.42f
 private const val AVATAR_ICON_RATIO = 0.68f
+private const val CROWN_RATIO = 0.46f
+private const val CROWN_OFFSET_X = 0.14f
+private const val CROWN_OFFSET_Y = -0.1f
