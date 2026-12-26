@@ -17,7 +17,7 @@ Référence vivante des règles appliquées par l'application ; ce fichier fait 
 - Deux joueurs ne peuvent pas être fusionnés.
 - **Ordre** : alphabétique, sans tenir compte des majuscules ni des accents.
 - **Supprimer** : possible seulement pour un joueur qui n'a aucune partie, par exemple après une erreur d'ajout. Une partie rejointe en cours de route compte. La suppression se fait dans la modification du joueur et demande une confirmation.
-- **Liste des joueurs** : icône, nom, nombre de parties et de victoires, tous jeux confondus. Toucher un joueur ouvre ses statistiques ; le crayon ouvre la modification du nom et de l'icône. Tant que les statistiques n'existent pas (étape 4), toucher un joueur ouvre aussi la modification et les victoires ne sont pas affichées.
+- **Liste des joueurs** : icône, nom, nombre de parties et de victoires, tous jeux confondus. Toucher un joueur ouvre ses statistiques ; le crayon ouvre la modification du nom et de l'icône.
 
 ### Icônes
 
@@ -133,7 +133,7 @@ Toutes les parties, tous jeux confondus, de la dernière utilisée à la plus an
 - Une partie terminée peut être **reprise** :
   - arrêtée avant la cible, elle reprend telle quelle ;
   - cible atteinte, on en choisit une nouvelle, au-dessus de tous les scores.
-- Une partie peut être **dupliquée** : la copie reprend toutes les manches et tous les changements, avec une cible à choisir. Ses manches reprises ne compteront qu'une fois dans les statistiques.
+- Une partie peut être **dupliquée** : la copie reprend toutes les manches et tous les changements, avec une cible à choisir. Ses manches reprises ne comptent qu'une fois dans les statistiques.
 
 ### Variantes
 
@@ -312,7 +312,7 @@ Un total **exactement égal à la limite** est divisé par deux (100 → 50). Il
   - limite de points : une nouvelle limite, assez haute pour que la partie continue ;
   - nombre de manches : 1, 3 ou 5 manches de plus, ou une valeur libre.
 - Avec Survie, un éliminé dont le total ne dépasse pas la nouvelle limite **revient en jeu**.
-- Les manches reprises par une copie ne compteront qu'une fois dans les statistiques.
+- Les manches reprises par une copie ne comptent qu'une fois dans les statistiques.
 
 ### Modifier une partie en cours
 
@@ -337,7 +337,43 @@ Un total **exactement égal à la limite** est divisé par deux (100 → 50). Il
 | 63 | Ne ferme pas, fait 12 | 12 | 75 → **65** |
 | 90 | Ne ferme pas, fait 11 | 11 | **101**, éliminé en Survie |
 
-## 7. Prévu
+## 7. Statistiques
+
+Toucher un joueur dans la liste ouvre ses statistiques. Le stylo modifie son nom ou son icône.
+
+### Écran
+
+- **Tous / Papayoo / Skyjo** : tous les jeux, ou un seul.
+- **Victoires** : part, nombre et place moyenne, sur les parties terminées. Tous jeux confondus, rien d'autre n'est additionné : les scores des deux jeux ne se comparent pas.
+- **Places aux 5 dernières parties** terminées, de la plus ancienne à la plus récente, avec l'icône du jeu quand tous les jeux sont affichés.
+- **Une carte par jeu joué**, à déplier : victoires, place moyenne et moyenne par manche, puis le détail et la répartition des scores.
+- **Un seul jeu** : sa carte ne répète ni les victoires ni la place moyenne, et son détail est toujours affiché.
+
+### Ce qui compte
+
+- Toutes les parties du joueur, en cours comprises, pour les manches ; seulement les parties **terminées** où il est encore présent pour les victoires, les places et le score final moyen. Une première place ex æquo est une victoire.
+- Seules les manches qu'il a jouées comptent. Un score d'arrivée n'est pas une manche.
+- Une manche reprise dans une partie dupliquée ne compte qu'une fois.
+- La date d'une manche est celle de la dernière utilisation de sa partie.
+
+| Statistique | Papayoo | Skyjo |
+|---|---|---|
+| Score d'une manche | Résultat final, après Grand Chelem, bonus et paris | Score retenu, après Coup double ou doublement, avant Sauvetage et Palier |
+| Moyenne, médiane, écart type, meilleure et pire manche | Oui | Oui |
+| Répartition | ≤ 0, 1–20, 21–40, 41–60, 61–80, 81–120, 121 et plus | ≤ 0, 1–10, 11–20, 21–30, 31–40, 41–60, 61 et plus |
+
+- **Papayoo** :
+  - paris réussis, sur les manches où il a parié ;
+  - Papayoo ramassé, en pourcentage des seules manches où son détenteur a été saisi ;
+  - Grands Chelems ;
+  - manches sans aucun point ramassé dans les plis.
+- **Skyjo** :
+  - fermetures réussies, sur toutes ses fermetures ;
+  - kits de secours reçus, sauf après la dernière manche ; leur utilisation n'est pas comptée ;
+  - paliers et sauvetages ;
+  - éliminations, même suivies d'un retour en jeu.
+
+## 8. Prévu
 
 - Étape 4 : choix du thème (comme le téléphone, clair ou sombre) dans le menu ⋮ de l'accueil, avec la sauvegarde. D'ici là, le thème suit le téléphone.
 - Le menu ⋮ ouvrira un volet « Réglages ». S'il doit recevoir plus de réglages, il deviendra une page.

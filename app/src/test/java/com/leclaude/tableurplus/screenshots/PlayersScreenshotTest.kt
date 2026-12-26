@@ -30,11 +30,13 @@ class PlayersScreenshotTest : ScreenshotTest() {
         Triple("Inès", "owl", 1),
         Triple("Léa", "sunflower", 0),
         Triple("Maximilien-Alexandre de la Tour", "penguin", 3),
-    ).mapIndexed { index, (name, icon, games) -> PlayerRowUi(PlayerId(index + 1L), name, icon, index, games) }
+    ).mapIndexed { index, (name, icon, games) ->
+        PlayerRowUi(PlayerId(index + 1L), name, icon, index, games, wins = games / 3)
+    }
 
     @Composable
     private fun Players(state: PlayersUiState) = Column {
-        Box(Modifier.weight(1f)) { PlayersScreen(state, onOpenEditor = {}) }
+        Box(Modifier.weight(1f)) { PlayersScreen(state, onOpenEditor = {}, onOpenStats = {}) }
         BottomBar(TopLevel.PLAYERS, onSelect = {})
     }
 

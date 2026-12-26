@@ -1,0 +1,66 @@
+package com.leclaude.tableurplus.domain.papayoo.stats
+
+import com.leclaude.tableurplus.domain.model.PlayerId
+import com.leclaude.tableurplus.domain.papayoo.rules.BetOutcome
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSavedGame
+import com.leclaude.tableurplus.domain.stats.DatedScore
+import com.leclaude.tableurplus.domain.stats.GameResult
+import com.leclaude.tableurplus.domain.stats.GameStats
+import com.leclaude.tableurplus.domain.stats.RoundBins
+
+/**
+ * Statistiques d'un joueur au Papayoo (docs/REGLES.md, § 7).
+ *
+ * Les scores sont les résultats de manche (après Grand Chelem, bonus et paris), sur les seules manches qu'il a jouées ;
+ * un score d'arrivée n'est pas une manche.
+ * Les manches copiées d'une autre partie sont ignorées : elles y comptent déjà.
+ *
+ * @property roundsWithoutPoints manches où il n'a ramassé aucun point dans ses plis.
+ * @property papayooTaken manches où il a ramassé le Papayoo, parmi [papayooKnownRounds],
+ *   manches où le détenteur du Papayoo a été saisi.
+ */
+data class PapayooPlayerStats(
+    val common: GameStats,
+    val roundsWithoutPoints: Int,
+    val papayooTaken: Int,
+    val papayooKnownRounds: Int,
+    val betsPlaced: Int,
+    val betsWon: Int,
+    val grandSlams: Int,
+) {
+    companion object {
+        /** Tranches : ≤ 0, 1–20, 21–40, 41–60, 61–80, 81–120, 121 et plus. */
+        val BINS = RoundBins(listOf(0, 20, 40, 60, 80, 120))
+
+        fun of(player: PlayerId, games: List<PapayooSavedGame>): PapayooPlayerStats {
+            val mine = games.filter { player in it.progress.allPlayers }
+            val rounds = mine.flatMap { game ->
+                game.progress.rounds
+                    .filter { player in it.rules.players && !it.record.inherited }
+                    .map { game.lastActivityAt to it }
+            }
+            val scores = rounds.map { (_, round) -> round.score.players.getValue(player) }
+            val papayooHolders = rounds.mapNotNull { (_, round) -> round.record.input.papayooHolder }
+            return PapayooPlayerStats(
+                common = GameStats.of(
+                    gamesPlayed = mine.size,
+                    rounds = rounds.map { (date, round) -> DatedScore(round.score.totalOf(player), date) },
+                    bins = BINS,
+                    results = mine.filter { it.isFinished }.mapNotNull { result(player, it) },
+                ),
+                roundsWithoutPoints = scores.count { it.trickPoints == 0 },
+                papayooTaken = papayooHolders.count { it == player },
+                papayooKnownRounds = papayooHolders.size,
+                betsPlaced = scores.count { it.bet != null },
+                betsWon = scores.count { it.bet is BetOutcome.Won },
+                grandSlams = rounds.count { (_, round) -> round.score.grandSlam == player },
+            )
+        }
+
+        /** Null pour un joueur parti avant la fin : il est hors classement. */
+        private fun result(player: PlayerId, game: PapayooSavedGame): GameResult? =
+            game.progress.ranking.firstOrNull { it.player == player }?.let {
+                GameResult(it.place, it.total, game.lastActivityAt)
+            }
+    }
+}

@@ -32,6 +32,7 @@ import com.leclaude.tableurplus.feature.players.PlayersRoute
 import com.leclaude.tableurplus.feature.skyjo.editgame.SkyjoEditGameRoute
 import com.leclaude.tableurplus.feature.skyjo.game.SkyjoGameRoute
 import com.leclaude.tableurplus.feature.skyjo.round.SkyjoRoundEntryRoute
+import com.leclaude.tableurplus.feature.stats.PlayerStatsRoute
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.ic_history
 import com.leclaude.tableurplus.resources.ic_home
@@ -60,6 +61,10 @@ data object HistoryDestination
 @Serializable
 @SerialName("joueurs")
 data object PlayersDestination
+
+@Serializable
+@SerialName("joueur")
+data class PlayerStatsDestination(val playerId: Long)
 
 @Serializable
 @SerialName("nouvelle-partie")
@@ -153,7 +158,10 @@ private fun NavGraphBuilder.topLevelScreens(navController: NavHostController) {
     composable<HistoryDestination> {
         HistoryRoute(onOpenGame = { game, gameId -> navController.navigate(gameDestination(game, gameId)) })
     }
-    composable<PlayersDestination> { PlayersRoute() }
+    composable<PlayersDestination> {
+        PlayersRoute(onOpenStats = { navController.navigate(PlayerStatsDestination(it.value)) })
+    }
+    composable<PlayerStatsDestination> { PlayerStatsRoute(onBack = { navController.popBackStack() }) }
     composable<NewGameDestination> {
         NewGameRoute(
             onBack = { navController.popBackStack() },

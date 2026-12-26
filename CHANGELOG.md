@@ -11,6 +11,8 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 - Accueil : partie en cours et dernières parties.
 - Historique commun à tous les jeux : recherche par joueur, filtres par jeu et par avancement, scores à déplier, ouverture et copie.
 - Suppression d'une partie depuis son écran, après confirmation. Les manches reprises par une copie y restent comptées.
+- Statistiques d'un joueur, en touchant son nom : victoires et places tous jeux confondus, puis détail et répartition des scores par jeu.
+- Liste des joueurs : nombre de victoires.
 - « Nouvelle partie » : à partir de la dernière partie ou de réglages vierges.
 - Papayoo : manches, paris, saisie rapide ou détaillée, graphe, modification en cours de partie, reprise et copie. Seule la dernière manche peut être corrigée.
 - Skyjo : modes Classique, Skyjobar et Survie, variantes, saisie avec explication des résultats, kit de secours, rappel des règles, modification en cours de partie, reprise et copie.

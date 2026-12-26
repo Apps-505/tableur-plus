@@ -1,0 +1,90 @@
+package com.leclaude.tableurplus.domain.papayoo.stats
+
+import com.leclaude.tableurplus.domain.model.PlayerId
+import com.leclaude.tableurplus.domain.papayoo.fixtures.CAMILLE
+import com.leclaude.tableurplus.domain.papayoo.fixtures.FIVE_PLAYERS
+import com.leclaude.tableurplus.domain.papayoo.fixtures.SAM
+import com.leclaude.tableurplus.domain.papayoo.fixtures.round5
+import com.leclaude.tableurplus.domain.papayoo.model.BetPenalty
+import com.leclaude.tableurplus.domain.papayoo.model.BetVariant
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
+import com.leclaude.tableurplus.domain.papayoo.rules.FinishState
+import com.leclaude.tableurplus.domain.papayoo.rules.GameSetup
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSavedGame
+import com.leclaude.tableurplus.domain.papayoo.rules.RoundRecord
+import com.leclaude.tableurplus.domain.stats.DatedScore
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+
+class PapayooPlayerStatsTest {
+
+    private val setup = GameSetup(FIVE_PLAYERS, PapayooVariants(grandSlam = true, bet = BetVariant(BetPenalty.Fixed())))
+
+    private val original = listOf(
+        RoundRecord(round5(0, 50, 50, 100, 50, papayooHolder = SAM, bets = mapOf(CAMILLE to 0)), target = 300),
+        RoundRecord(round5(250, 0, 0, 0, 0, papayooHolder = CAMILLE), target = 300),
+    )
+
+    private fun game(records: List<RoundRecord>, at: Long, target: Int = 300, finished: Boolean = true) =
+        PapayooSavedGame(at, at, setup, records, target, FinishState(at, manual = false).takeIf { finished })
+
+    private val finished = game(original, at = 100)
+
+    /** Copie de la partie terminée, cible relevée, avec une manche de plus. */
+    private val copy = game(
+        original.map { it.copy(inherited = true) } +
+            RoundRecord(round5(40, 50, 60, 50, 50, bets = mapOf(CAMILLE to 10)), target = 500),
+        at = 200,
+        target = 500,
+        finished = false,
+    )
+
+    @Test
+    fun roundsCopiedIntoADuplicatedGameCountOnce() {
+        // Manches comptées : 0 (pari réussi), 0 (Grand Chelem), puis 40 + 20 (pari raté).
+        val stats = PapayooPlayerStats.of(CAMILLE, listOf(copy, finished))
+        assertEquals(3, stats.common.roundsPlayed)
+        assertEquals(20.0, stats.common.roundScores?.mean)
+        assertEquals(1, stats.roundsWithoutPoints)
+        assertEquals(listOf(2, 1), listOf(stats.betsPlaced, stats.betsWon))
+        assertEquals(1, stats.grandSlams)
+        assertEquals(listOf(2, 0, 0, 1, 0, 0, 0), stats.common.distribution)
+    }
+
+    @Test
+    fun papayooShareCountsOnlyRoundsWhoseHolderWasEntered() {
+        val stats = PapayooPlayerStats.of(CAMILLE, listOf(finished, copy))
+        assertEquals(1, stats.papayooTaken)
+        assertEquals(2, stats.papayooKnownRounds)
+    }
+
+    @Test
+    fun bestAndWorstRoundsKeepTheDateOfTheirGame() {
+        val stats = PapayooPlayerStats.of(CAMILLE, listOf(copy, finished)).common
+        assertEquals(DatedScore(0, 100), stats.bestRound)
+        assertEquals(DatedScore(60, 200), stats.worstRound)
+    }
+
+    @Test
+    fun winsAndPlacesComeFromFinishedGamesInOrder() {
+        val lost = game(listOf(RoundRecord(round5(100, 50, 50, 50, 0), target = 100)), at = 50, target = 100)
+        val stats = PapayooPlayerStats.of(CAMILLE, listOf(finished, copy, lost)).common
+        assertEquals(3, stats.gamesPlayed)
+        assertEquals(listOf(5, 1), stats.results.map { it.place })
+        assertEquals(1, stats.wins)
+        assertEquals(3.0, stats.averagePlace)
+        assertEquals(50.0, stats.averageFinalScore)
+    }
+
+    @Test
+    fun aPlayerOutsideEveryGameHasEmptyStatistics() {
+        val stats = PapayooPlayerStats.of(PlayerId(9), listOf(finished)).common
+        assertEquals(0, stats.gamesPlayed)
+        assertEquals(0, stats.roundsPlayed)
+        assertNull(stats.roundScores)
+        assertNull(stats.bestRound)
+        assertNull(stats.averagePlace)
+        assertNull(stats.averageFinalScore)
+    }
+}
