@@ -6,7 +6,7 @@ Kotlin Multiplatform et Compose Multiplatform, comme papayo-reloaded et skyjobar
 
 | Module | Contenu | Dépend de |
 |---|---|---|
-| `domain` | Règles des noms de joueurs, types de jeux, et un paquet par jeu (`papayoo`) avec ses règles. Kotlin pur | rien |
+| `domain` | Règles des noms de joueurs, types de jeux, et un paquet par jeu (`papayoo`, `skyjo`) avec ses règles. Kotlin pur | rien |
 | `shared` | Base Room, dépôts, ViewModels, écrans, thème, textes, icônes | `domain` |
 | `app` | Point d'entrée Android, base sur Android, tests d'écran et tests sur émulateur | `shared` |
 
@@ -61,7 +61,17 @@ Ce qui est propre à un jeu est dans des tables à son nom, qui complètent `gam
 | `papayoo_setup_changes` | Réglages après un changement en cours de partie |
 | `papayoo_draft_bets`, `papayoo_draft_scores` | Saisie de la manche en cours, pas encore validée |
 
-Le dépôt d'un jeu (`PapayooRepository`) écrit les deux familles de tables en une seule transaction. Les réglages proposés à « Nouvelle partie » se déduisent des parties enregistrées (`NewGameSettings`) : aucune table ne les garde.
+Skyjo :
+
+| Table | Contenu |
+|---|---|
+| `skyjo_games` | Fin de partie, variantes ; joueur qui a fermé dans la saisie en cours |
+| `skyjo_rounds`, `skyjo_scores` | Joueur qui a fermé ; score des cartes de chacun, avant bonus ou doublement |
+| `skyjo_setup_changes` | Réglages après un changement en cours de partie |
+| `skyjo_used_kits` | Kits de secours utilisés pendant la manche en cours |
+| `skyjo_draft_scores` | Scores de la manche en cours, pas encore validés |
+
+Le dépôt d'un jeu (`PapayooRepository`, `SkyjoRepository`) écrit les deux familles de tables en une seule transaction. Les réglages proposés à « Nouvelle partie » se déduisent des parties enregistrées (`NewGameSettings`) : aucune table ne les garde.
 
 - Supprimer une partie supprime ses manches et ses changements, jamais ses joueurs ; ses copies restent.
 - Un joueur assis à une table, au départ ou après un changement, ne peut pas être supprimé de la base.
@@ -72,6 +82,7 @@ Le dépôt d'un jeu (`PapayooRepository`) écrit les deux familles de tables en 
 |---|---|
 | 1 | Tables communes |
 | 2 | Tables du Papayoo |
+| 3 | Tables du Skyjo |
 
 ## Tests
 

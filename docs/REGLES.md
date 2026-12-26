@@ -179,10 +179,140 @@ Bouton ✎ de l'écran de la partie (pas sur une partie terminée : elle se repr
 - Deux modifications avant la même manche n'en font qu'une ; revenir aux paramètres d'avant la supprime.
 - Une partie dupliquée garde les changements de l'originale.
 
-## 6. Prévu
+## 6. Skyjo
 
-- Étape 3, Skyjo : « Réglages vierges » propose le mode Classique, sans variante, avec les trois modes prêts à jouer à portée de main. Les boutons communs s'appliquent à ses écrans.
+De 2 à 8 joueurs. Règles et base de données faites ; les écrans arrivent ensuite (§ 7).
+
+### Modes prêts à jouer
+
+| Mode | Fin de partie | Variantes |
+|---|---|---|
+| Classique | 100 points | Aucune |
+| Skyjobar | 100 points | Toutes sauf Survie et Double défausse |
+| Survie | 100 points, 15 manches maximum | Toutes sauf Double défausse |
+
+Tout mode peut être modifié avant de lancer la partie.
+
+Un mode modifié à la main s'affiche « Personnalisé » ; il retrouve son nom si on revient à ses réglages.
+
+### Nouvelle partie
+
+- **Dernière partie** (choisi d'avance) : joueurs dans l'ordre autour de la table, fin de partie et variantes de la partie de Skyjo utilisée en dernier, tels qu'ils étaient à la fin.
+- **Réglages vierges** : aucun joueur, mode Classique, sans variante ; les trois modes sont à portée de main.
+- Pas de donneur : avant chaque manche, l'application rappelle que la plus haute somme des deux cartes révélées commence.
+
+### Fin de partie
+
+Au choix à la création :
+
+- **Limite de points** : 100 par défaut, réglable par multiples de 10. Un nombre maximum de manches peut être ajouté en option.
+- **Nombre de manches** : 5 par défaut, pas de limite de points. Sauvetage et Survie sont désactivés, Paliers reste disponible.
+
+Avec une limite de points et sans Survie, la partie s'arrête dès qu'un total atteint ou dépasse la limite, après application du Sauvetage.
+
+La partie peut aussi être arrêtée à tout moment ; le classement est alors celui du moment.
+
+Le plus petit total gagne. Les ex æquo partagent leur place et la suivante est sautée (1, 1, 3).
+
+### Calcul d'une manche
+
+Pour chaque manche, on saisit le score de chaque joueur en jeu (un total, sans le détail des cartes) et le joueur qui a fermé. Les étapes s'appliquent dans cet ordre :
+
+1. **Fermeture** : voir « Variantes calculées par l'application ».
+2. **Kit de secours** : attribué d'après les scores obtenus à l'étape 1.
+3. **Cumul** : le score de l'étape 1 est ajouté au total.
+4. **Correction du total** : Sauvetage ou Palier, une seule correction, sans enchaînement.
+5. **Survie** : élimination des joueurs dont le total dépasse la limite.
+6. **Fin de partie** : vérification et classement.
+
+Un score saisi hors de l'intervalle −17 à 142 est impossible avec 12 cartes : l'application refuse la manche. Le contrôle porte sur le score avant bonus ou doublement.
+
+### Variantes calculées par l'application
+
+Chaque variante s'active séparément.
+
+#### Fermeture et Coup double
+
+- Le fermeur réussit s'il a **strictement** le plus petit score de la manche. Une égalité est un échec.
+- Échec : son score est doublé s'il est positif. Un score nul ou négatif ne change pas (règle officielle, toujours active).
+- Réussite, avec la variante **Coup double** : −5 points.
+
+#### Sauvetage
+
+Un total **exactement égal à la limite** est divisé par deux (100 → 50). Il ne déclenche pas de palier.
+
+#### Paliers
+
+- Un total exactement égal à un multiple de 25, positif et inférieur à la limite, donne un bonus : 25, 50, 75 pour une limite de 100.
+- En mode « nombre de manches » : tous les multiples de 25 positifs.
+- Bonus réglable, −10 par défaut, de −5 à −25 par pas de 5.
+- Un même palier peut resservir. Une manche qui laisse le total inchangé ne le déclenche pas.
+
+#### Survie
+
+- Un joueur dont le total **dépasse** la limite est éliminé. À la limite exacte, il reste en jeu.
+- La partie s'arrête quand il reste un seul joueur, quand tous les derniers joueurs sont éliminés dans la même manche, ou au nombre maximum de manches s'il est fixé.
+- Si tous les derniers joueurs sont éliminés ensemble, leur classement suit leur total final.
+- Classement général : joueurs encore en jeu d'abord, puis éliminés, du dernier au premier sorti.
+
+#### Kit de secours
+
+- Va au joueur en jeu qui a le plus haut score de la manche, après doublement. En cas d'égalité, chaque ex æquo en reçoit un.
+- Si ce joueur vient d'être éliminé, le kit va au plus haut score parmi les joueurs restants.
+- Utilisable quand il le souhaite pendant la manche suivante : il prend 1 carte dans la pioche et remplace la carte de son choix, ou la refuse.
+- Non utilisé, il est perdu à la fin de cette manche.
+- L'application indique qui possède un kit et permet de le cocher une fois utilisé.
+
+### Variantes rappelées, sans calcul
+
+- **Ligne** : une ligne de cartes identiques est éliminée, même réduite à 3 cartes.
+- **Suite!** : une colonne ou une ligne de 3 ou 4 cartes qui se suivent est éliminée. Ordre strict, croissant ou décroissant. Les négatifs comptent (−1, 0, 1).
+- **Gambler** : une fois par manche, à la fin de son tour, chaque joueur peut imposer un chi-fu-mi à un autre. Le gagnant prend une carte du perdant contre la carte de son choix. Les cartes face cachée sont autorisées, pour prendre comme pour donner. Option « autorisé au dernier tour », désactivée par défaut.
+- **Double défausse** : deux piles de défausse ; on prend et on pose sur celle de son choix. Désactivée par défaut.
+
+### Saisie et correction
+
+- Seule la **dernière manche terminée** peut être corrigée ou supprimée : l'application recalcule totaux, paliers, sauvetages, kits, éliminations et fin de partie.
+- La manche corrigée garde ses propres règles, même si la partie a été modifiée depuis.
+- Supprimer la dernière manche annule aussi une modification prévue après elle.
+- Corriger ou supprimer une manche remet les kits de secours à « non utilisé ».
+- Chaque manche est enregistrée dès sa validation.
+- La saisie d'une manche (scores, joueur qui a fermé) est enregistrée au fil de la saisie : on la retrouve en revenant sur l'écran, même après la fermeture de l'appli. Elle est effacée quand la manche est validée, et n'est plus proposée si un de ses joueurs n'est plus en jeu. Une correction non validée n'est pas gardée.
+
+### Reprendre ou dupliquer
+
+- **Reprendre** rouvre une partie terminée. **Dupliquer** crée une copie en cours, avec toutes ses manches ; l'originale ne change pas.
+- Si une règle de fin est déjà remplie, il faut d'abord la repousser :
+  - limite de points : une nouvelle limite, assez haute pour que la partie continue ;
+  - nombre de manches : 1, 3 ou 5 manches de plus, ou une valeur libre.
+- Avec Survie, un éliminé dont le total ne dépasse pas la nouvelle limite **revient en jeu**.
+- Les manches reprises par une copie ne compteront qu'une fois dans les statistiques.
+
+### Modifier une partie en cours
+
+- On peut changer les joueurs, leur ordre, la fin de partie et les variantes. Les manches jouées gardent leurs règles : tout changement vaut **à partir de la prochaine manche**.
+- **Fin de partie** : elle doit laisser la partie continuer. La limite doit dépasser tous les totaux ; avec Survie, elle peut leur être égale. Le nombre de manches doit dépasser celui des manches jouées.
+- **Arrivée** d'un joueur : il démarre avec un score d'arrivée, proposé à la moyenne des totaux des joueurs en jeu (arrondie) et modifiable. Ce score ne déclenche ni palier ni sauvetage et ne compte pas dans ses statistiques.
+- **Départ** : ses manches restent, il sort du classement et il est affiché à part avec son total au départ. Son kit de secours est perdu.
+- **Retour** d'un joueur parti : comme une arrivée.
+- **Survie** : la désactiver fait revenir tous les éliminés en jeu.
+- Une ligne du tableau des manches garde la trace de chaque modification.
+- Deux modifications avant la même manche n'en font qu'une ; revenir aux paramètres d'avant la supprime.
+
+### Exemples de référence (limite 100)
+
+| Total avant | Situation | Score retenu | Total après |
+|---|---|---|---|
+| 60 | Ferme avec 20, pas le meilleur | 40 | 100 → **50** |
+| 30 | Ferme avec 5, strictement meilleur | 0 | **30** |
+| 40 | Ferme avec 8, à égalité | 16 | **56** |
+| 40 | Ferme avec −2, pas le meilleur | −2 | **38** |
+| 63 | Ne ferme pas, fait 12 | 12 | 75 → **65** |
+| 90 | Ne ferme pas, fait 11 | 11 | **101**, éliminé en Survie |
+
+## 7. Prévu
+
+- Étape 3, Skyjo : écrans de la partie, avec les boutons communs.
 - Étape 4 : choix du thème (comme le téléphone, clair ou sombre) dans le menu ⋮ de l'accueil, avec la sauvegarde. D'ici là, le thème suit le téléphone.
-- Skyjo : la saisie d'une manche non validée sera gardée, comme au Papayoo.
 - Étape 5, version web : reprendre les corrections de papayo-reloaded pour Safari et l'écran blanc, listées dans [ARCHITECTURE.md](ARCHITECTURE.md#à-reprendre-avec-le-module-web-étape-5).
 - Évolution possible, non décidée : calculer les points d'une manche de Papayoo à partir d'une photo des cartes.

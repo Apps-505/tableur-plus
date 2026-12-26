@@ -12,6 +12,13 @@ import com.leclaude.tableurplus.data.db.papayoo.PapayooGameEntity
 import com.leclaude.tableurplus.data.db.papayoo.PapayooRoundEntity
 import com.leclaude.tableurplus.data.db.papayoo.PapayooScoreEntity
 import com.leclaude.tableurplus.data.db.papayoo.PapayooSetupChangeEntity
+import com.leclaude.tableurplus.data.db.skyjo.SkyjoDao
+import com.leclaude.tableurplus.data.db.skyjo.SkyjoDraftScoreEntity
+import com.leclaude.tableurplus.data.db.skyjo.SkyjoGameEntity
+import com.leclaude.tableurplus.data.db.skyjo.SkyjoRoundEntity
+import com.leclaude.tableurplus.data.db.skyjo.SkyjoScoreEntity
+import com.leclaude.tableurplus.data.db.skyjo.SkyjoSetupChangeEntity
+import com.leclaude.tableurplus.data.db.skyjo.SkyjoUsedKitEntity
 
 /**
  * Base de l'application, commune à tous les jeux. Toute modification du schéma incrémente [version] et fournit une
@@ -32,10 +39,16 @@ import com.leclaude.tableurplus.data.db.papayoo.PapayooSetupChangeEntity
         PapayooSetupChangeEntity::class,
         PapayooDraftBetEntity::class,
         PapayooDraftScoreEntity::class,
+        SkyjoDraftScoreEntity::class,
+        SkyjoGameEntity::class,
+        SkyjoRoundEntity::class,
+        SkyjoScoreEntity::class,
+        SkyjoSetupChangeEntity::class,
+        SkyjoUsedKitEntity::class,
     ],
-    version = 2,
-    // Version 2 : tables du Papayoo, sans changement des tables communes.
-    autoMigrations = [AutoMigration(from = 1, to = 2)],
+    version = 3,
+    // Version 2 : tables du Papayoo ; version 3 : tables du Skyjo. Les tables existantes ne changent pas.
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
     exportSchema = true,
 )
 @ConstructedBy(TableurPlusDatabaseConstructor::class)
@@ -45,6 +58,8 @@ abstract class TableurPlusDatabase : RoomDatabase() {
     abstract fun gameDao(): GameDao
 
     abstract fun papayooDao(): PapayooDao
+
+    abstract fun skyjoDao(): SkyjoDao
 
     abstract fun settingsDao(): SettingsDao
 

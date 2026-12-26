@@ -5,8 +5,10 @@ import com.leclaude.tableurplus.core.TimeSource
 import com.leclaude.tableurplus.data.db.TableurPlusDatabase
 import com.leclaude.tableurplus.data.repository.DefaultPapayooRepository
 import com.leclaude.tableurplus.data.repository.DefaultPlayerRepository
+import com.leclaude.tableurplus.data.repository.DefaultSkyjoRepository
 import com.leclaude.tableurplus.data.repository.PapayooRepository
 import com.leclaude.tableurplus.data.repository.PlayerRepository
+import com.leclaude.tableurplus.data.repository.SkyjoRepository
 import com.leclaude.tableurplus.data.settings.DefaultSettingsRepository
 import com.leclaude.tableurplus.data.settings.SettingsRepository
 import org.koin.core.module.dsl.bind
@@ -18,10 +20,12 @@ val repositoryModule = module {
     single { get<TableurPlusDatabase>().playerDao() }
     single { get<TableurPlusDatabase>().gameDao() }
     single { get<TableurPlusDatabase>().papayooDao() }
+    single { get<TableurPlusDatabase>().skyjoDao() }
     single { get<TableurPlusDatabase>().settingsDao() }
 
     singleOf(::SystemTimeSource) { bind<TimeSource>() }
     singleOf(::DefaultPlayerRepository) { bind<PlayerRepository>() }
     singleOf(::DefaultPapayooRepository) { bind<PapayooRepository>() }
+    singleOf(::DefaultSkyjoRepository) { bind<SkyjoRepository>() }
     singleOf(::DefaultSettingsRepository) { bind<SettingsRepository>() }
 }
