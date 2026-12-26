@@ -55,7 +55,7 @@ class RoundEntryViewModel(
 
     private val gameId: Long = requireNotNull(savedStateHandle.get<Long>(GameViewModel.GAME_ID)) { "gameId manquant" }
 
-    /** Manche à corriger ; 0 (ou absent) : nouvelle manche. */
+    /** Vrai pour corriger la dernière manche ; sinon, nouvelle manche. */
     private val correction: Boolean = savedStateHandle.get<Boolean>(CORRECTION) ?: false
 
     private val form = MutableStateFlow<RoundEntryForm?>(null)
