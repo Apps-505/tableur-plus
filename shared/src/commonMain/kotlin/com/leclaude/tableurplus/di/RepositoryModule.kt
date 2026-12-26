@@ -1,0 +1,23 @@
+package com.leclaude.tableurplus.di
+
+import com.leclaude.tableurplus.core.SystemTimeSource
+import com.leclaude.tableurplus.core.TimeSource
+import com.leclaude.tableurplus.data.db.TableurPlusDatabase
+import com.leclaude.tableurplus.data.repository.DefaultPlayerRepository
+import com.leclaude.tableurplus.data.repository.PlayerRepository
+import com.leclaude.tableurplus.data.settings.DefaultSettingsRepository
+import com.leclaude.tableurplus.data.settings.SettingsRepository
+import org.koin.core.module.dsl.bind
+import org.koin.core.module.dsl.singleOf
+import org.koin.dsl.module
+
+/** DAO, dépôts et horloge, communs aux plateformes. Chacune fournit en plus la base [TableurPlusDatabase]. */
+val repositoryModule = module {
+    single { get<TableurPlusDatabase>().playerDao() }
+    single { get<TableurPlusDatabase>().gameDao() }
+    single { get<TableurPlusDatabase>().settingsDao() }
+
+    singleOf(::SystemTimeSource) { bind<TimeSource>() }
+    singleOf(::DefaultPlayerRepository) { bind<PlayerRepository>() }
+    singleOf(::DefaultSettingsRepository) { bind<SettingsRepository>() }
+}
