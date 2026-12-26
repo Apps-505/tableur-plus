@@ -6,7 +6,8 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 
 ### Ajouté
 
-- Enregistrement des joueurs, communs à tous les jeux : ajout, changement de nom et d'icône. Pas encore d'écran.
+- Joueurs communs à tous les jeux : liste, ajout, changement de nom et d'icône, suppression d'un joueur sans partie.
+- Barre du bas : Accueil et Joueurs.
 
 ### Projet
 

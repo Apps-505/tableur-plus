@@ -15,11 +15,17 @@ interface PlayerRepository {
      */
     suspend fun addPlayer(name: String, icon: String? = null): Result<Player>
 
-    /** Renomme un joueur, avec les mêmes règles qu'à l'ajout. Ses parties et ses statistiques le suivent. */
-    suspend fun renamePlayer(playerId: PlayerId, name: String): Result<Unit>
+    /**
+     * Change le nom et l'icône d'un joueur, avec les mêmes règles de nom qu'à l'ajout. Une icône déjà prise par un
+     * autre joueur est permise. Ses parties et ses statistiques le suivent.
+     */
+    suspend fun updatePlayer(playerId: PlayerId, name: String, icon: String): Result<Unit>
 
-    /** Change l'icône d'un joueur (une icône déjà prise par un autre joueur est permise). */
-    suspend fun setIcon(playerId: PlayerId, icon: String)
+    /** Nombre de parties de chaque joueur, tous jeux confondus ; un joueur absent n'en a aucune. */
+    fun observeGameCounts(): Flow<Map<PlayerId, Int>>
+
+    /** Supprime un joueur qui n'a aucune partie. Faux, sans rien changer, s'il en a une. */
+    suspend fun deletePlayer(playerId: PlayerId): Boolean
 }
 
 /** Nom de joueur refusé. */

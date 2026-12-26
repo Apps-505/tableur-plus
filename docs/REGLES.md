@@ -16,14 +16,14 @@ Référence vivante des règles appliquées par l'application ; ce fichier fait 
 - **Renommer** : mêmes règles qu'à l'ajout ; un joueur peut reprendre son propre nom pour changer une majuscule. Ses parties et ses statistiques le suivent.
 - Deux joueurs ne peuvent pas être fusionnés.
 - **Ordre** : alphabétique, sans tenir compte des majuscules ni des accents.
-- **Supprimer** : possible seulement pour un joueur qui n'a aucune partie, par exemple après une erreur d'ajout.
-- **Liste des joueurs** : icône, nom, nombre de parties et de victoires, tous jeux confondus. Toucher un joueur ouvre ses statistiques ; le crayon ouvre la modification du nom et de l'icône. Tant que les statistiques n'existent pas (étape 4), toucher un joueur ouvre aussi la modification.
+- **Supprimer** : possible seulement pour un joueur qui n'a aucune partie, par exemple après une erreur d'ajout. Une partie rejointe en cours de route compte. La suppression se fait dans la modification du joueur et demande une confirmation.
+- **Liste des joueurs** : icône, nom, nombre de parties et de victoires, tous jeux confondus. Toucher un joueur ouvre ses statistiques ; le crayon ouvre la modification du nom et de l'icône. Tant que les statistiques n'existent pas (étape 4), toucher un joueur ouvre aussi la modification et les victoires ne sont pas affichées.
 
 ### Icônes
 
 - Chaque joueur a une icône, affichée dans sa pastille partout dans l'appli : animaux, plantes et objets de Fluent Emoji (Microsoft).
 - **À la création** : une icône est tirée au hasard parmi celles qu'aucun joueur n'a ; si toutes sont prises, parmi toutes. Elle peut être changée avant de valider.
-- **Ensuite** : on touche l'icône pour en choisir une autre, même déjà prise. Recherche par nom ou mot-clé, en français ou en anglais.
+- **Ensuite** : dans la modification du joueur, on en choisit une autre, même déjà prise. Toucher la pastille ouvre toutes les icônes. Recherche par nom ou mot-clé, en français ou en anglais.
 
 ## 3. Accueil
 
@@ -57,7 +57,11 @@ Référence vivante des règles appliquées par l'application ; ce fichier fait 
 | 7 jours ou plus | « Samedi 12 décembre » |
 | Année précédente, 7 jours ou plus | « Samedi 12 décembre 2026 » |
 
-## 4. Prévu après la fusion
+## 4. Navigation
+
+- Barre du bas : Accueil, Historique, Joueurs. L'onglet Historique apparaîtra avec son écran (étape 4).
+
+## 5. Prévu après la fusion
 
 - Papayoo : seule la dernière manche pourra être corrigée, comme au Skyjo.
 - Skyjo : la saisie d'une manche non validée sera gardée, comme au Papayoo.

@@ -32,17 +32,18 @@ class DefaultPlayerRepository(private val playerDao: PlayerDao, private val time
         return Result.success(Player(PlayerId(id), cleaned, chosen))
     }
 
-    override suspend fun renamePlayer(playerId: PlayerId, name: String): Result<Unit> {
+    override suspend fun updatePlayer(playerId: PlayerId, name: String, icon: String): Result<Unit> {
+        require(PlayerIcons.find(icon) != null) { "Icône inconnue : $icon" }
         val cleaned = PlayerNames.clean(name)
         nameError(cleaned, renamed = playerId)?.let { return Result.failure(it) }
-        playerDao.rename(playerId.value, cleaned, PlayerNames.key(cleaned))
+        playerDao.update(playerId.value, cleaned, PlayerNames.key(cleaned), icon)
         return Result.success(Unit)
     }
 
-    override suspend fun setIcon(playerId: PlayerId, icon: String) {
-        require(PlayerIcons.find(icon) != null) { "Icône inconnue : $icon" }
-        playerDao.updateIcon(playerId.value, icon)
-    }
+    override fun observeGameCounts(): Flow<Map<PlayerId, Int>> =
+        playerDao.observeGameCounts().map { counts -> counts.associate { PlayerId(it.playerId) to it.games } }
+
+    override suspend fun deletePlayer(playerId: PlayerId): Boolean = playerDao.deleteUnused(playerId.value) > 0
 
     /** [renamed] : joueur renommé, qui peut reprendre son propre nom (changer une majuscule). */
     private suspend fun nameError(cleaned: String, renamed: PlayerId? = null): PlayerNameError? {

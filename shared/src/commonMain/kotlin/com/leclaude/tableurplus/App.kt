@@ -7,8 +7,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.leclaude.tableurplus.data.settings.ThemeMode
-import com.leclaude.tableurplus.feature.home.WelcomeScreen
 import com.leclaude.tableurplus.ui.icons.LocalPlayerIcons
+import com.leclaude.tableurplus.ui.navigation.TableurPlusNavHost
 import com.leclaude.tableurplus.ui.theme.TableurPlusTheme
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -28,6 +28,6 @@ fun App(onDarkTheme: (Boolean) -> Unit = {}) {
     }
     LaunchedEffect(darkTheme) { onDarkTheme(darkTheme) }
     TableurPlusTheme(darkTheme = darkTheme) {
-        CompositionLocalProvider(LocalPlayerIcons provides playerIcons) { WelcomeScreen() }
+        CompositionLocalProvider(LocalPlayerIcons provides playerIcons) { TableurPlusNavHost() }
     }
 }

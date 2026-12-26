@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -27,11 +28,13 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
@@ -55,7 +58,8 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-private val tabs: List<Pair<PlayerIconCategory, StringResource>> = listOf(
+/** Catégories d'icônes et leur nom, dans l'ordre d'affichage. */
+internal val iconCategories: List<Pair<PlayerIconCategory, StringResource>> = listOf(
     PlayerIconCategory.ANIMALS to Res.string.icons_animals,
     PlayerIconCategory.PLANTS to Res.string.icons_plants,
     PlayerIconCategory.OBJECTS to Res.string.icons_objects,
@@ -74,7 +78,9 @@ fun iconName(icon: PlayerIcon): String =
 fun PlayerIconPicker(selected: String?, onPick: (String) -> Unit, onDismiss: () -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
     var tab by rememberSaveable {
-        mutableStateOf(tabs.indexOfFirst { it.first == PlayerIcons.find(selected)?.category }.coerceAtLeast(0))
+        mutableStateOf(
+            iconCategories.indexOfFirst { it.first == PlayerIcons.find(selected)?.category }.coerceAtLeast(0),
+        )
     }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(
@@ -103,21 +109,27 @@ fun PlayerIconPicker(selected: String?, onPick: (String) -> Unit, onDismiss: () 
                 )
                 if (query.isBlank()) {
                     PrimaryTabRow(selectedTabIndex = tab) {
-                        tabs.forEachIndexed { index, (_, label) ->
+                        iconCategories.forEachIndexed { index, (_, label) ->
                             Tab(selected = tab == index, onClick = {
                                 tab = index
                             }, text = { Text(stringResource(label)) })
                         }
                     }
                 }
-                IconGrid(PlayerIcons.search(query, tabs[tab].first), selected, onPick)
+                PlayerIconGrid(PlayerIcons.search(query, iconCategories[tab].first), selected, onPick)
             }
         }
     }
 }
 
+/** Icônes à choisir, en grille défilante ouverte sur [selected], qui est sur fond coloré. */
 @Composable
-private fun IconGrid(icons: List<PlayerIcon>, selected: String?, onPick: (String) -> Unit) {
+fun PlayerIconGrid(
+    icons: List<PlayerIcon>,
+    selected: String?,
+    onPick: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     if (icons.isEmpty()) {
         Text(
             stringResource(Res.string.icons_none),
@@ -126,12 +138,20 @@ private fun IconGrid(icons: List<PlayerIcon>, selected: String?, onPick: (String
         )
         return
     }
-    LazyVerticalGrid(columns = GridCells.Adaptive(CELL_SIZE.dp), modifier = Modifier.fillMaxWidth()) {
+    // Une autre catégorie ou une autre recherche repart de son début.
+    val state = key(icons) {
+        rememberLazyGridState(icons.indexOfFirst { it.id == selected }.coerceAtLeast(0))
+    }
+    LazyVerticalGrid(
+        columns = GridCells.Adaptive(CELL_SIZE.dp),
+        state = state,
+        modifier = modifier.fillMaxWidth(),
+    ) {
         items(icons, key = { it.id }) { icon ->
             val name = iconName(icon)
             val isSelected = icon.id == selected
             val colors = MaterialTheme.colorScheme
-            val background = if (isSelected) colors.secondaryContainer else colors.surface
+            val background = if (isSelected) colors.primaryContainer else Color.Transparent
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
