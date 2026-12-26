@@ -32,7 +32,7 @@ Référence vivante des règles appliquées par l'application ; ce fichier fait 
 
 ### Partie en cours
 
-- En-tête : icône et nom du jeu, sans zone de couleur différente.
+- En-tête : icône et nom du jeu en bleu canard, plus grand que ceux des joueurs et séparé d'eux par un trait fin, sans zone de couleur différente.
 - Joueurs en liste verticale, par ordre alphabétique, avec leur icône, leur nom en gras, une barre de progression vers la cible et leur score. L'ordre alphabétique ne vaut que pour l'accueil.
 - **Trois premiers** : numéro 1, 2 ou 3 sur l'icône du joueur.
   - Égalité : même numéro, puis on saute le rang suivant (1, 1, 3).
@@ -179,7 +179,9 @@ Bouton ✎ de l'écran de la partie (pas sur une partie terminée : elle se repr
 - Deux modifications avant la même manche n'en font qu'une ; revenir aux paramètres d'avant la supprime.
 - Une partie dupliquée garde les changements de l'originale.
 
-## 6. Prévu après la fusion
+## 6. Prévu
 
+- Étape 3, Skyjo : « Réglages vierges » propose le mode Classique, sans variante, avec les trois modes prêts à jouer à portée de main. Les boutons communs s'appliquent à ses écrans.
+- Étape 4 : choix du thème (comme le téléphone, clair ou sombre) dans le menu ⋮ de l'accueil, avec la sauvegarde. D'ici là, le thème suit le téléphone.
 - Skyjo : la saisie d'une manche non validée sera gardée, comme au Papayoo.
 - Évolution possible, non décidée : calculer les points d'une manche de Papayoo à partir d'une photo des cartes.

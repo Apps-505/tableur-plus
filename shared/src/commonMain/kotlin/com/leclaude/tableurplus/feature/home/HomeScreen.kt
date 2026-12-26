@@ -24,6 +24,7 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -167,10 +168,12 @@ private fun CurrentGameCard(game: CurrentGameUi, now: Long, onOpen: () -> Unit) 
                 GameIcon(game.game, described = false)
                 Text(
                     text = stringResource(game.game.label),
-                    style = MaterialTheme.typography.headlineSmall,
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = colors.primary,
                     modifier = Modifier.semantics { heading() },
                 )
             }
+            HorizontalDivider(color = colors.onPrimaryContainer.copy(alpha = 0.25f))
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { game.players.forEach { PlayerLine(it) } }
             Text(
                 text = relativeDate(game.savedAt, now) + " · " + stringResource(Res.string.game_target, game.target),

@@ -14,6 +14,7 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 
 ### Modifié
 
+- Accueil : le nom du jeu se distingue mieux de la liste des joueurs.
 - Boutons identiques sur tous les écrans, suppressions en rouge (repris de papayo-reloaded, ADR 0003).
 
 ### Corrigé
