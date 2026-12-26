@@ -33,7 +33,7 @@ import com.leclaude.tableurplus.feature.game.ReplayButtons
 import com.leclaude.tableurplus.feature.game.ScoreProgressCard
 import com.leclaude.tableurplus.feature.game.ShowWinnerOnFinish
 import com.leclaude.tableurplus.feature.game.UndoDialog
-import com.leclaude.tableurplus.feature.skyjo.setup.endLabel
+import com.leclaude.tableurplus.feature.skyjo.setup.skyjoEndLabel
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.game_chart_limit_above
 import com.leclaude.tableurplus.resources.game_chart_zoom_limit
@@ -150,7 +150,7 @@ private fun Header(game: SkyjoGameUi, actions: SkyjoGameActions, onDialog: (Open
         game = PlayableGame.SKYJO,
         createdAt = game.createdAt,
         rounds = game.rounds.size,
-        end = endLabel(game.settings.end),
+        end = skyjoEndLabel(game.settings.end),
         finished = game.finished,
         onBack = actions.onBack,
         onUndo = { onDialog(OpenDialog.UNDO) },

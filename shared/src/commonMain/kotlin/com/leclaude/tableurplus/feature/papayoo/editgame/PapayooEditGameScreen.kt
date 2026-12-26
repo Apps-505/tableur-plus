@@ -74,13 +74,13 @@ fun PapayooEditGameScreen(
         item(key = "playersTitle") {
             PlayersIntro(stringResource(Res.string.edit_game_players_hint, edit.defaultArrival))
         }
-        seatItems(edit, reorderState, actions)
+        papayooSeatItems(edit, reorderState, actions)
         if (edit.seats.isNotEmpty()) {
             item(key = "dealerHint") { DealerHint(stringResource(Res.string.edit_game_dealer_hint)) }
         }
-        item(key = "playersFooter") { PlayersFooter(edit, actions) }
-        item(key = "dealing") { DealingCard(edit, actions) }
-        item(key = "target") { TargetCard(edit, actions.onTarget) }
+        item(key = "playersFooter") { PapayooPlayersFooter(edit, actions) }
+        item(key = "dealing") { PapayooDealingCard(edit, actions) }
+        item(key = "target") { PapayooTargetCard(edit, actions.onTarget) }
         item(key = "variants") {
             PapayooVariantsSection(edit.variantChoice, edit.seats.size, actions.onVariantsEnabled, actions.onVariants)
         }

@@ -141,7 +141,7 @@ class PapayooRoundEntryViewModel(
 
     /** Points des plis de [player] (saisie rapide). Chiffres seulement. */
     fun setTotal(player: PlayerId, text: String) =
-        updateForm { it.copy(totals = it.totals + (player to digitsOnly(text, MAX_POINT_DIGITS))) }
+        updateForm { it.copy(totals = it.totals + (player to digitsOnly(text, PAPAYOO_MAX_POINT_DIGITS))) }
 
     /** Désigne qui a ramassé le Papayoo (saisie rapide) ; toucher de nouveau le même joueur l'efface. */
     fun setPapayooHolder(player: PlayerId) =
@@ -153,7 +153,7 @@ class PapayooRoundEntryViewModel(
     /** Corrige le pari de [player] (correction uniquement) ; vide : pas de pari. Chiffres seulement. */
     fun setBet(player: PlayerId, text: String) = updateForm { current ->
         val bets = current.bets ?: return@updateForm current
-        current.copy(bets = bets + (player to digitsOnly(text, MAX_POINT_DIGITS)))
+        current.copy(bets = bets + (player to digitsOnly(text, PAPAYOO_MAX_POINT_DIGITS)))
     }
 
     fun selectDetailPlayer(player: PlayerId) = updateForm { it.copy(detailPlayer = player) }

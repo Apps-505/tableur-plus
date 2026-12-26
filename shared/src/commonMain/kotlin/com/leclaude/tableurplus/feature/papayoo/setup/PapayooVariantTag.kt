@@ -33,7 +33,7 @@ enum class PapayooVariantTag {
 
 /** Nom court d'une variante. */
 @Composable
-internal fun variantLabel(tag: PapayooVariantTag): String = stringResource(
+internal fun papayooVariantLabel(tag: PapayooVariantTag): String = stringResource(
     when (tag) {
         PapayooVariantTag.GRAND_SLAM -> Res.string.variant_grand_slam
         PapayooVariantTag.PAYOO_ONE -> Res.string.variant_payoo_one

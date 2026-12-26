@@ -38,13 +38,13 @@ fun PapayooDealingSection(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (seats.isNotEmpty()) SeatAvatars(seats, onDealer)
-        RotationChoice(rotation, onRotation)
+        PapayooRotationChoice(rotation, onRotation)
     }
 }
 
 /** Sens dans lequel tourne la distribution. */
 @Composable
-internal fun RotationChoice(rotation: PapayooDealerRotation, onRotation: (PapayooDealerRotation) -> Unit) {
+internal fun PapayooRotationChoice(rotation: PapayooDealerRotation, onRotation: (PapayooDealerRotation) -> Unit) {
     ChoiceRow(
         options = listOf(
             PapayooDealerRotation.CLOCKWISE to stringResource(Res.string.rotation_clockwise),

@@ -62,7 +62,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /** Message d'une erreur de saisie, ou null si elle n'a pas à être montrée (le total l'indique déjà). */
 @Composable
-internal fun errorMessage(error: PapayooRoundError, names: Map<PlayerId, String>): String? = when (error) {
+internal fun papayooErrorMessage(error: PapayooRoundError, names: Map<PlayerId, String>): String? = when (error) {
     PapayooRoundError.PayooOneHolderMissing -> stringResource(Res.string.entry_error_payoo_one)
 
     is PapayooRoundError.HolderWithoutPoints -> stringResource(
@@ -94,7 +94,7 @@ private fun playerNote(entry: PapayooRoundEntryUi, player: PlayerId): String {
 }
 
 @Composable
-internal fun TotalsCard(entry: PapayooRoundEntryUi, onTotal: (PlayerId, String) -> Unit) {
+internal fun PapayooTotalsCard(entry: PapayooRoundEntryUi, onTotal: (PlayerId, String) -> Unit) {
     Card(shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)) {
             Row(modifier = Modifier.fillMaxWidth()) {
@@ -188,12 +188,12 @@ private fun signedResult(value: Int): String = if (value < 0) signed(value) else
 /** Qui a ramassé le Papayoo (facultatif) et le Payoo 1 (variante « Payoo 1 bonus »). */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun HoldersCard(entry: PapayooRoundEntryUi, actions: PapayooRoundEntryActions) {
+internal fun PapayooHoldersCard(entry: PapayooRoundEntryUi, actions: PapayooRoundEntryActions) {
     Card(shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(Res.string.entry_who_took), style = MaterialTheme.typography.titleSmall)
             val papayooLabel = stringResource(Res.string.entry_papayoo) +
-                (entry.papayooSuit?.let { " (7 ${suitSymbol(it)})" } ?: "")
+                (entry.papayooSuit?.let { " (7 ${papayooSuitSymbol(it)})" } ?: "")
             HolderChoice(papayooLabel, entry.seats, entry.form.papayooHolder, actions.onPapayooHolder)
             if (entry.variants.payooOneBonus) {
                 HolderChoice(
@@ -222,7 +222,7 @@ private fun HolderChoice(label: String, seats: List<PapayooSeatUi>, selected: Pl
 
 /** Résultat de chaque joueur en saisie détaillée. */
 @Composable
-internal fun ResultsCard(entry: PapayooRoundEntryUi) {
+internal fun PapayooResultsCard(entry: PapayooRoundEntryUi) {
     if (entry.evaluation.score == null) return
     Card(shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -253,7 +253,7 @@ private const val RESULT_WIDTH = 48
 
 /** Correction des paris d'une manche enregistrée : un champ par joueur, vide = pas de pari. */
 @Composable
-internal fun BetsCard(entry: PapayooRoundEntryUi, onBet: (PlayerId, String) -> Unit) {
+internal fun PapayooBetsCard(entry: PapayooRoundEntryUi, onBet: (PlayerId, String) -> Unit) {
     val bets = entry.form.bets.orEmpty()
     Card(shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)) {

@@ -20,8 +20,8 @@ import com.leclaude.tableurplus.feature.setup.SeatActions
 import com.leclaude.tableurplus.feature.setup.SettingRow
 import com.leclaude.tableurplus.feature.skyjo.setup.SkyjoModeSection
 import com.leclaude.tableurplus.feature.skyjo.setup.SkyjoSeatingInfo
-import com.leclaude.tableurplus.feature.skyjo.setup.endSummary
-import com.leclaude.tableurplus.feature.skyjo.setup.variantsLabel
+import com.leclaude.tableurplus.feature.skyjo.setup.skyjoEndSummary
+import com.leclaude.tableurplus.feature.skyjo.setup.skyjoVariantsLabel
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.new_game_end
 import com.leclaude.tableurplus.resources.new_game_end_edit
@@ -60,7 +60,7 @@ fun SkyjoNewGameRoute(
         onStart = viewModel::start,
     )
     SkyjoNewGameScreen(state, actions, modifier)
-    state.panel?.let { NewGameSheet(state, it, actions) }
+    state.panel?.let { SkyjoNewGameSheet(state, it, actions) }
     if (state.newPlayerDialog) {
         NewPlayerDialog(
             error = state.nameError,
@@ -100,14 +100,14 @@ private fun SettingsCard(settings: SkyjoGameSettings, actions: SkyjoNewGameActio
         HorizontalDivider()
         SettingRow(
             title = stringResource(Res.string.new_game_end),
-            summary = endSummary(settings.end),
+            summary = skyjoEndSummary(settings.end),
             edit = stringResource(Res.string.new_game_end_edit),
             onEdit = { actions.onOpenPanel(SkyjoNewGamePanel.END) },
         )
         HorizontalDivider()
         SettingRow(
             title = stringResource(Res.string.new_game_variants),
-            summary = variantsLabel(settings) ?: stringResource(Res.string.new_game_variants_none),
+            summary = skyjoVariantsLabel(settings) ?: stringResource(Res.string.new_game_variants_none),
             edit = stringResource(Res.string.new_game_variants_edit),
             onEdit = { actions.onOpenPanel(SkyjoNewGamePanel.VARIANTS) },
         )

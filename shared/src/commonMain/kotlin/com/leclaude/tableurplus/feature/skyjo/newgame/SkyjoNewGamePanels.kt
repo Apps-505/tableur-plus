@@ -15,7 +15,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /** Volet du bas d'un réglage. */
 @Composable
-internal fun NewGameSheet(state: SkyjoNewGameUiState, panel: SkyjoNewGamePanel, actions: SkyjoNewGameActions) {
+internal fun SkyjoNewGameSheet(state: SkyjoNewGameUiState, panel: SkyjoNewGamePanel, actions: SkyjoNewGameActions) {
     FormSheet(onDismiss = actions.onClosePanel) { SkyjoPanelContent(state, panel, actions) }
 }
 

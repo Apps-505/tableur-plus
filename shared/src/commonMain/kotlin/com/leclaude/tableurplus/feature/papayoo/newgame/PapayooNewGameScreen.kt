@@ -16,7 +16,7 @@ import com.leclaude.tableurplus.feature.newgame.NewGameFrameState
 import com.leclaude.tableurplus.feature.newgame.PlayersCard
 import com.leclaude.tableurplus.feature.papayoo.setup.PapayooSeatingInfo
 import com.leclaude.tableurplus.feature.papayoo.setup.PapayooVariantTag
-import com.leclaude.tableurplus.feature.papayoo.setup.variantLabel
+import com.leclaude.tableurplus.feature.papayoo.setup.papayooVariantLabel
 import com.leclaude.tableurplus.feature.players.NewPlayerDialog
 import com.leclaude.tableurplus.feature.setup.SeatActions
 import com.leclaude.tableurplus.feature.setup.SettingRow
@@ -71,7 +71,7 @@ fun PapayooNewGameRoute(
         onStart = viewModel::start,
     )
     PapayooNewGameScreen(state, actions, modifier)
-    state.panel?.let { NewGameSheet(state, it, actions) }
+    state.panel?.let { PapayooNewGameSheet(state, it, actions) }
     if (state.newPlayerDialog) {
         NewPlayerDialog(
             error = state.nameError,
@@ -127,7 +127,7 @@ private fun SettingsCard(state: PapayooNewGameUiState, onOpenPanel: (PapayooNewG
             summary = if (variants.isEmpty()) {
                 stringResource(Res.string.new_game_variants_none)
             } else {
-                variants.map { variantLabel(it) }.joinToString(", ")
+                variants.map { papayooVariantLabel(it) }.joinToString(", ")
             },
             edit = stringResource(Res.string.new_game_variants_edit),
             onEdit = { onOpenPanel(PapayooNewGamePanel.VARIANTS) },

@@ -6,7 +6,7 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 
 ### Projet
 
-- Classes propres à un jeu : nom du jeu dans toutes les classes publiques, même secondaires.
+- Code propre à un jeu : nom du jeu dans toutes les classes, fonctions et constantes publiques, même secondaires. Contrôlé par la CI (`verifier-decoupage`).
 
 ## [0.4.0] - 2026-12-26
 

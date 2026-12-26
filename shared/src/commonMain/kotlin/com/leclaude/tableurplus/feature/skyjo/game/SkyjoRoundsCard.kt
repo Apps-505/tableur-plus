@@ -31,7 +31,7 @@ internal fun SkyjoRoundsCard(game: SkyjoGameUi, onCorrect: () -> Unit) {
         onCorrect = onCorrect,
         before = { round ->
             game.changes.firstOrNull { it.beforeRound == round }?.let { change ->
-                ChangeLine(round, change.items.map { changeText(it) })
+                ChangeLine(round, change.items.map { skyjoChangeText(it) })
             }
         },
         footer = { legend(game)?.let { TableHint(it) } },

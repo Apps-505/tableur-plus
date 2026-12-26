@@ -31,7 +31,7 @@ fun SkyjoModeSection(
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(stringResource(Res.string.new_game_mode), style = MaterialTheme.typography.titleMedium)
         ChoiceRow(
-            options = SkyjoGameMode.entries.map { it to modeName(it) },
+            options = SkyjoGameMode.entries.map { it to skyjoModeName(it) },
             selected = mode,
             onSelect = { onSettings(it.settings) },
         )

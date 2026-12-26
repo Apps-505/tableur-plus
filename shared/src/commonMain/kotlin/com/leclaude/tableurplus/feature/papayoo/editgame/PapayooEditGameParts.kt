@@ -11,8 +11,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.leclaude.tableurplus.feature.papayoo.setup.PapayooRotationChoice
 import com.leclaude.tableurplus.feature.papayoo.setup.PapayooSeatingInfo
-import com.leclaude.tableurplus.feature.papayoo.setup.RotationChoice
 import com.leclaude.tableurplus.feature.setup.ArrivalField
 import com.leclaude.tableurplus.feature.setup.AvailablePlayers
 import com.leclaude.tableurplus.feature.setup.SeatActions
@@ -35,7 +35,7 @@ import kotlin.String
 import kotlin.Unit
 
 /** Joueurs présents ensuite, réordonnables par glisser-déposer. */
-internal fun LazyListScope.seatItems(
+internal fun LazyListScope.papayooSeatItems(
     edit: PapayooEditGameUi,
     reorderState: ReorderableLazyListState,
     actions: PapayooEditGameActions,
@@ -57,7 +57,7 @@ internal fun LazyListScope.seatItems(
 }
 
 @Composable
-internal fun PlayersFooter(edit: PapayooEditGameUi, actions: PapayooEditGameActions) {
+internal fun PapayooPlayersFooter(edit: PapayooEditGameUi, actions: PapayooEditGameActions) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         PapayooSeatingInfo(edit.seats.size)
         AvailablePlayers(edit.available, actions.onSeat, onNewPlayer = { actions.onShowNewPlayerDialog(true) })
@@ -66,7 +66,7 @@ internal fun PlayersFooter(edit: PapayooEditGameUi, actions: PapayooEditGameActi
 
 /** Donneur de la prochaine manche et sens de rotation. */
 @Composable
-internal fun DealingCard(edit: PapayooEditGameUi, actions: PapayooEditGameActions) {
+internal fun PapayooDealingCard(edit: PapayooEditGameUi, actions: PapayooEditGameActions) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionTitle(stringResource(Res.string.new_game_dealer_title))
         val dealer = edit.dealer
@@ -79,12 +79,12 @@ internal fun DealingCard(edit: PapayooEditGameUi, actions: PapayooEditGameAction
             style = MaterialTheme.typography.labelLarge,
             color = if (dealer == null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
         )
-        RotationChoice(edit.rotation, actions.onRotation)
+        PapayooRotationChoice(edit.rotation, actions.onRotation)
     }
 }
 
 @Composable
-internal fun TargetCard(edit: PapayooEditGameUi, onTarget: (String) -> Unit) {
+internal fun PapayooTargetCard(edit: PapayooEditGameUi, onTarget: (String) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionTitle(stringResource(Res.string.new_game_target))
         OutlinedTextField(
