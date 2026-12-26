@@ -45,9 +45,18 @@ tools/    Générateur des icônes de joueurs
 
 Règles fonctionnelles, qui font foi : [docs/REGLES.md](docs/REGLES.md). Guide utilisateur : [docs/GUIDE.md](docs/GUIDE.md). Choix techniques : [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) et [docs/adr/](docs/adr/README.md). Règles de travail des agents : [AGENTS.md](AGENTS.md).
 
+## Versions et Releases
+
+- `versionCode` : nombre de commits, calculé par la CI. `versionName` : l'étiquette de la Release ; entre deux Releases, `tableurplus.version` dans `gradle.properties`.
+- Un agent prépare la version (CHANGELOG et numéro), puis le propriétaire publie une [Release](https://github.com/Apps-505/tableur-plus/releases) `vX.Y.Z`. `release.yml` vérifie, compile et joint l'APK `tableur-plus-X.Y.Z.apk`.
+
+Procédure détaillée : [README du repo standards](https://github.com/Apps-505/standards#publier-une-version-depuis-un-téléphone).
+
 ## Signature
 
-Clé de test : secrets de l'organisation `DEBUG_KEYSTORE_BASE64` et `DEBUG_KEYSTORE_PASSWORD`, à rendre accessibles à ce dépôt. Un nouvel APK s'installe alors par-dessus le précédent sans perdre les données. Sans eux, la CI de `main` échoue ; une PR est compilée avec une clé jetable.
+Clé de test : secrets de l'organisation `DEBUG_KEYSTORE_BASE64` et `DEBUG_KEYSTORE_PASSWORD`, à rendre accessibles à ce dépôt. Un nouvel APK s'installe alors par-dessus le précédent sans perdre les données. Sans eux, la CI de `main` et `release.yml` échouent ; une PR est compilée avec une clé jetable.
+
+Clé de publication : à créer avec le nom officiel et l'identifiant définitif. D'ici là, seul l'APK signé avec la clé de test est joint aux Releases.
 
 ## Licence
 
