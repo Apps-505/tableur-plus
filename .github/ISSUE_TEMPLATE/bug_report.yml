@@ -38,5 +38,5 @@ body:
   - type: textarea
     id: variants
     attributes:
-      label: Variantes actives
-      description: Coup double, Sauvetage, Paliers, Survie, Kit de secours…
+      label: Jeu et variantes actives
+      description: Papayoo ou Skyjo, puis les variantes de la partie.

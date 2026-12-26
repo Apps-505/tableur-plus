@@ -25,27 +25,3 @@ updates:
     groups:
       github-actions:
         patterns: ['*']
-
-  # SQLite WASM du worker de la version web.
-  - package-ecosystem: npm
-    directory: /web/worker
-    schedule:
-      interval: weekly
-    commit-message:
-      prefix: build
-      include: scope
-    groups:
-      npm-worker:
-        patterns: ['*']
-
-  # Outil du test de fumée de la version web (Playwright).
-  - package-ecosystem: npm
-    directory: /web/smoke
-    schedule:
-      interval: weekly
-    commit-message:
-      prefix: build
-      include: scope
-    groups:
-      npm-smoke:
-        patterns: ['*']

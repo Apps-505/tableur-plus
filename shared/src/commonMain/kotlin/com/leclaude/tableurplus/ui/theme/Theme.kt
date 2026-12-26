@@ -7,7 +7,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
-/** Palette provisoire (design à choisir) : fond bleu canard très pâle, cartes blanches, orange pour l'action principale. */
+/** Palette provisoire, en attente du design : fond bleu canard très pâle, orange pour l'action principale. */
 val LightColors = lightColorScheme(
     primary = Color(0xFF0B5568),
     onPrimary = Color(0xFFFFFFFF),
