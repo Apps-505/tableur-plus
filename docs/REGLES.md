@@ -1,6 +1,6 @@
 # Règles fonctionnelles
 
-Référence vivante des règles appliquées par l'application ; ce fichier fait foi. Il est complété à chaque étape : les règles du Papayoo et du Skyjo arrivent avec les étapes 2 et 3.
+Référence vivante des règles appliquées par l'application ; ce fichier fait foi. Il est complété à chaque étape : celles du Skyjo arrivent à l'étape 3.
 
 ## 1. Périmètre
 
@@ -61,7 +61,112 @@ Référence vivante des règles appliquées par l'application ; ce fichier fait 
 
 - Barre du bas : Accueil, Historique, Joueurs. L'onglet Historique apparaîtra avec son écran (étape 4).
 
-## 5. Prévu après la fusion
+## 5. Papayoo
 
-- Papayoo : seule la dernière manche pourra être corrigée, comme au Skyjo.
+### Distribution
+
+| Joueurs | Cartes retirées | Cartes par joueur | Écart |
+|---|---|---|---|
+| 3 | aucune | 20 | 5 |
+| 4 | aucune | 15 | 5 |
+| 5 | aucune | 12 | 4 |
+| 6 | aucune | 10 | 3 |
+| 7 | les quatre « 1 » des couleurs | 8 | 3 |
+| 8 | les quatre « 1 » des couleurs | 7 | 3 |
+
+- Le premier donneur est choisi à chaque partie : il est obligatoire.
+- La distribution tourne ensuite dans le sens horaire (par défaut) ou anti-horaire.
+- Sans la variante « Écart tournant », l'écart se donne au voisin de gauche.
+
+### Nouvelle partie
+
+- **Dernière partie** (choisi d'avance) : joueurs dans l'ordre autour de la table, sens, cible et variantes de la partie de Papayoo utilisée en dernier, tels qu'ils étaient à la fin.
+- **Réglages vierges** : aucun joueur, sens horaire, cible 350, aucune variante.
+- Dans les deux cas, le premier donneur reste à choisir.
+- Sans aucune partie de Papayoo, le choix n'est pas affiché et les réglages sont vierges.
+
+### Points d'une manche
+
+- Les Payoos (1 à 20) valent leur nombre de points ; le Papayoo (7 de la couleur tirée au dé) vaut 40.
+- Une manche vaut toujours 250 points de plis : la saisie n'est validée que si le total fait 250.
+- La couleur du Papayoo est facultative.
+- Qui a ramassé le Papayoo est facultatif en saisie rapide. S'il est indiqué, ce joueur doit avoir au moins 40 points.
+- Qui a ramassé le Payoo 1 est obligatoire avec la variante « Payoo 1 bonus ». Ce joueur doit avoir au moins 1 point.
+
+### Fin de partie
+
+- La partie s'arrête dès qu'un joueur atteint ou dépasse la cible ; le plus petit score gagne.
+- Ex æquo : ils partagent la place, la suivante est sautée (1, 1, 3).
+- Une partie peut être déclarée terminée avant la cible : le classement est celui du moment.
+- Une partie terminée peut être **reprise** :
+  - arrêtée avant la cible, elle reprend telle quelle ;
+  - cible atteinte, on en choisit une nouvelle, au-dessus de tous les scores.
+- Une partie peut être **dupliquée** : la copie reprend toutes les manches et tous les changements, avec une cible à choisir. Ses manches reprises ne compteront qu'une fois dans les statistiques.
+
+### Variantes
+
+Un interrupteur général les désactive toutes. Avec « Dernière partie », les réactiver reprend les derniers réglages utilisés.
+
+#### Grand Chelem
+
+Un joueur ramasse tous les Payoos et le Papayoo : il marque 0, chacun des autres 250. Avec « Payoo 1 bonus », il garde son −10.
+
+#### Payoo 1 bonus
+
+Le 1 garde sa valeur (+1) et donne en plus −10 à qui le ramasse.
+
+#### Pari
+
+- Facultatif, par joueur et par manche : on annonce ses points de plis au début de la manche.
+- Annonce juste : l'annonce compte en négatif. Une annonce de 0 réussie rapporte −0, donc rien.
+- Annonce ratée : pénalité ajoutée au score, choisie à la création de la partie :
+  - égale à l'annonce ;
+  - ou fixe, paramétrable de 0 à 250 (20 par défaut ; 0 = pas de pénalité).
+- Le pari est jugé sur les points de plis, avant le bonus du Payoo 1.
+- Pendant un Grand Chelem, il est jugé sur les points réellement ramassés, avant le remplacement par 0 / 250.
+- Une annonce doit être comprise entre 0 et 250.
+- Les paris de la dernière manche peuvent être corrigés : ajoutés, modifiés ou retirés.
+
+#### Écart tournant
+
+- **Gauche ↔ droite** : gauche, droite, gauche… (jamais en face). En option, le cycle devient gauche, droite, manche sans écart.
+- **Rotation progressive** : gauche, gauche +1, gauche +2… jusqu'au voisin de droite, puis une manche sans écart.
+
+#### Score exact
+
+Tomber pile sur la cible divise le score par deux (arrondi inférieur) ; la partie continue.
+
+### Saisie et correction
+
+- Le début de manche (couleur du Papayoo, paris) est enregistré au fil de la saisie ; il est effacé quand la manche est validée.
+- La fin de manche est aussi enregistrée au fil de la saisie, dans les deux modes : on la retrouve en revenant sur l'écran, même après la fermeture de l'appli. Elle est effacée quand la manche est validée. Une correction non validée n'est pas gardée : la manche enregistrée reste intacte.
+- Fin de manche, deux modes :
+  - saisie rapide : points des plis de chacun (chiffres seulement, clavier numérique) ;
+  - saisie détaillée : Payoos et Papayoo cochés par joueur.
+- **Points restants** : un compteur au-dessus de la saisie part de 250 et descend jusqu'à 0 (« Reste : 177 »). Il reste visible quand l'écran défile. En cas de dépassement : « 12 points de trop ».
+- **Dernier score** (saisie rapide) : quand il ne manque qu'un joueur, les points restants s'affichent en gris dans sa case ; un appui les valide. Si les 250 points sont atteints et que plusieurs cases sont vides, 0 est proposé dans chacune. Rien n'est rempli sans appui, et rien n'est proposé en cas de dépassement.
+- Seule la **dernière manche** peut être corrigée (points, détenteurs, paris) ou supprimée. Une manche corrigée garde ses règles et sa cible.
+- Supprimer la dernière manche supprime aussi un changement de paramètres prévu après elle.
+
+### Modifier une partie en cours
+
+Bouton ✎ de l'écran de la partie (pas sur une partie terminée : elle se reprend d'abord). La modification vaut **à partir de la prochaine manche** ; une manche terminée garde toujours ses règles, y compris si on la corrige.
+
+- **Cible** : au-dessus du plus haut score des joueurs présents ensuite (scores d'arrivée compris) ; une cible déjà atteinte est refusée. Elle peut changer pendant une manche commencée sans effacer son début.
+- **Variantes** : peuvent changer même pendant une manche commencée (couleur du Papayoo ou paris saisis) ; elles s'appliquent alors à cette manche. Son début est gardé, sans les paris si ceux-ci sont désactivés.
+- **Joueurs** (de 3 à 8) :
+  - **arrivée** : le joueur démarre avec un score d'arrivée, proposé à la moyenne des scores des joueurs présents (arrondie à l'entier le plus proche) et modifiable. Ce score n'est pas une manche : il ne compte pas dans ses statistiques ;
+  - **départ** : ses manches restent dans le tableau, le graphe et ses statistiques ; il sort du classement (affiché à part, avec son score au départ) ;
+  - **retour** d'un joueur parti : il reçoit un nouveau score d'arrivée, comme un nouveau joueur ;
+  - **ordre autour de la table** : modifiable ; l'écart et la rotation du donneur suivent le nouvel ordre.
+- **Donneur et sens** : on choisit le donneur de la prochaine manche et le sens de rotation ; les donneurs des manches jouées ne changent pas.
+- **Cycle de l'écart** : il repart du début quand la rotation de l'écart ou le nombre de joueurs change ; sinon il continue.
+- **Manche commencée** : changer les joueurs, leur ordre, le donneur ou le sens efface ce qui est saisi (couleur du Papayoo, paris, points), après confirmation ; changer les variantes ou la cible le garde.
+- **Trace** : une ligne dans le tableau des manches, avant la manche concernée (ex. « Avant la manche 5 : cible 350 → 500 ; Léa arrive (212 pts) »).
+- Deux modifications avant la même manche n'en font qu'une ; revenir aux paramètres d'avant la supprime.
+- Une partie dupliquée garde les changements de l'originale.
+
+## 6. Prévu après la fusion
+
 - Skyjo : la saisie d'une manche non validée sera gardée, comme au Papayoo.
+- Évolution possible, non décidée : calculer les points d'une manche de Papayoo à partir d'une photo des cartes.
