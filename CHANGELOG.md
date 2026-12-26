@@ -4,11 +4,19 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 
 ## [Non publié]
 
+### Projet
+
+- Classes propres à un jeu : nom du jeu dans toutes les classes publiques, même secondaires.
+
+## [0.4.0] - 2026-12-26
+
+Première version d'essai, Android seulement.
+
 ### Ajouté
 
 - Joueurs communs à tous les jeux : liste, ajout, changement de nom et d'icône, suppression d'un joueur sans partie.
 - Barre du bas : Accueil, Historique et Joueurs.
-- Accueil : partie en cours et dernières parties.
+- Accueil : partie en cours et trois dernières parties, sans défilement si la place le permet.
 - Historique commun à tous les jeux : recherche par joueur, filtres par jeu et par avancement, scores à déplier, ouverture et copie.
 - Suppression d'une partie depuis son écran, après confirmation. Les manches reprises par une copie y restent comptées.
 - Statistiques d'un joueur, en touchant son nom : victoires et places tous jeux confondus, puis détail et répartition des scores par jeu.
@@ -19,17 +27,6 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 - Papayoo : manches, paris, saisie rapide ou détaillée, graphe, modification en cours de partie, reprise et copie. Seule la dernière manche peut être corrigée.
 - Skyjo : modes Classique, Skyjobar et Survie, variantes, saisie avec explication des résultats, kit de secours, rappel des règles, modification en cours de partie, reprise et copie.
 
-### Modifié
-
-- Accueil : trois dernières parties au plus, dans une seule carte, sans défilement.
-- Partie terminée : petite couronne sur l'icône du gagnant, sur l'accueil et dans le classement.
-- Accueil : le nom du jeu se distingue mieux de la liste des joueurs.
-- Boutons identiques sur tous les écrans, suppressions en rouge (repris de papayo-reloaded, ADR 0003).
-
-### Corrigé
-
-- Papayoo : en fin de partie, l'écran remonte pour montrer le gagnant (repris de papayo-reloaded).
-
 ### Projet
 
 - Socle technique : modules `domain`, `shared` et `app`, CI, thème provisoire, textes français et anglais (ADR 0001).
@@ -38,5 +35,10 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 - Skyjo : règles de calcul et enregistrement des parties, schéma version 3.
 - Réglages de la sauvegarde, schéma version 4.
 - Morceaux d'écran communs aux deux jeux (graphe, classement, tableau, joueurs à table).
-- Fichiers propres à un jeu : nom du jeu dans le nom du fichier et de ses classes publiques, plus d'homonymes.
+- Fichiers propres à un jeu : nom du jeu dans le nom du fichier et de sa classe principale, plus d'homonymes.
+- Boutons communs à tous les écrans (ADR 0003).
+- Publication par une Release GitHub (APK joints).
 - Fonctions Compose limitées à moins de 100 lignes, vérifié par detekt (`detektCompose`).
+
+[Non publié]: https://github.com/Apps-505/tableur-plus/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/Apps-505/tableur-plus/releases/tag/v0.4.0
