@@ -10,6 +10,9 @@ import com.leclaude.tableurplus.data.db.TableurPlusDatabase
 import com.leclaude.tableurplus.data.repository.DefaultPapayooRepository
 import com.leclaude.tableurplus.data.repository.DefaultPlayerRepository
 import com.leclaude.tableurplus.data.repository.DefaultSkyjoRepository
+import com.leclaude.tableurplus.data.settings.BackupSettings
+import com.leclaude.tableurplus.data.settings.DefaultSettingsRepository
+import com.leclaude.tableurplus.data.settings.ThemeMode
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
 import com.leclaude.tableurplus.domain.skyjo.model.GameMode
@@ -105,6 +108,27 @@ class MigrationTest {
         val setup = GameSetup(papayoo.setup.players, GameMode.SURVIVAL.settings)
         skyjo.createGame(setup)
         assertEquals(setup, skyjo.observeGames().first().single().setup)
+        database.close()
+    }
+
+    @Test
+    fun migrate3To4KeepsTheThemeAndTheGames() = runTest {
+        helper.createDatabase(3).apply {
+            execSQL(
+                "INSERT INTO players (id, name, name_key, created_at, icon) VALUES (1, 'Élodie', 'élodie', 5, 'fox')",
+            )
+            execSQL("INSERT INTO app_settings (id, theme_mode) VALUES (0, 'DARK')")
+            close()
+        }
+
+        helper.runMigrationsAndValidate(4).close()
+
+        val database = openDatabase()
+        assertEquals("Élodie", database.playerDao().getAll().single().name)
+        val settings = DefaultSettingsRepository(database.settingsDao())
+        assertEquals(ThemeMode.DARK, settings.observeThemeMode().first())
+        // Aucune sauvegarde n'existait : aucun fichier choisi, aucune date, proposition de restauration sans réponse.
+        assertEquals(BackupSettings(), settings.observeBackup().first())
         database.close()
     }
 

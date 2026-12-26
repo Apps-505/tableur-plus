@@ -1,6 +1,7 @@
 package com.leclaude.tableurplus.ui.format
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalLocale
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.date_day
 import com.leclaude.tableurplus.resources.date_day_year
@@ -19,10 +20,6 @@ import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.StringArrayResource
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
-import kotlin.Int
-import kotlin.Long
-import kotlin.OptIn
-import kotlin.String
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 
@@ -58,6 +55,13 @@ fun relativeDate(millis: Long, now: Long): String {
         DateStyle.DAY -> stringResource(Res.string.date_day, weekday, date.day, month)
         DateStyle.DAY_AND_YEAR -> stringResource(Res.string.date_day_year, weekday, date.day, month, date.year)
     }
+}
+
+/** Même date au milieu d'une phrase : sans majuscule en français (« hier à 22 h 40 »), avec en anglais (« Monday »). */
+@Composable
+fun relativeDateInSentence(millis: Long, now: Long): String {
+    val date = relativeDate(millis, now)
+    return if (LocalLocale.current.language == "fr") date.replaceFirstChar(Char::lowercase) else date
 }
 
 /** Date courte : « 6 déc. ». */

@@ -6,6 +6,7 @@ import androidx.room3.Insert
 import androidx.room3.OnConflictStrategy
 import androidx.room3.Query
 import kotlinx.coroutines.flow.Flow
+import kotlin.collections.List
 
 /** Nombre de parties d'un joueur, tous jeux confondus. */
 data class PlayerGameCount(@ColumnInfo(name = "player_id") val playerId: Long, val games: Int)
@@ -17,6 +18,10 @@ interface PlayerDao {
 
     @Query("SELECT * FROM players")
     suspend fun getAll(): List<PlayerEntity>
+
+    /** Supprime tous les joueurs, une fois toutes les parties supprimées. */
+    @Query("DELETE FROM players")
+    suspend fun deleteAll()
 
     @Query("SELECT * FROM players WHERE name_key = :key")
     suspend fun findByKey(key: String): PlayerEntity?

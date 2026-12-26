@@ -12,6 +12,7 @@ import com.leclaude.tableurplus.data.db.RoundEntity
 import com.leclaude.tableurplus.data.db.SetupChangeEntity
 import com.leclaude.tableurplus.data.db.SetupChangePlayerEntity
 import kotlinx.coroutines.flow.Flow
+import kotlin.collections.List
 
 data class SkyjoRoundWithScores(
     @Embedded val round: RoundEntity,
@@ -48,6 +49,10 @@ abstract class SkyjoDao {
     @Transaction
     @Query("SELECT * FROM games WHERE type = 'skyjo' ORDER BY created_at DESC, id DESC")
     abstract fun observeAll(): Flow<List<SkyjoGameWithDetails>>
+
+    @Transaction
+    @Query("SELECT * FROM games WHERE type = 'skyjo' ORDER BY created_at, id")
+    abstract suspend fun getAll(): List<SkyjoGameWithDetails>
 
     @Transaction
     @Query("SELECT * FROM games WHERE type = 'skyjo' AND id = :gameId")

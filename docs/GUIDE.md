@@ -6,6 +6,7 @@ L'application est en construction : le Papayoo et le Skyjo sont jouables. Ce gui
 
 - La dernière partie en cours est en haut : « Reprendre » l'ouvre.
 - « Nouvelle partie » prépare une partie.
+- Le menu ⋮, en haut à droite, ouvre les réglages.
 - « Dernières parties » montre les trois autres parties utilisées en dernier, ou moins si la place manque. En toucher une l'ouvre.
 
 ## Historique
@@ -52,3 +53,14 @@ Onglet **Joueurs**. Les joueurs sont communs à tous les jeux.
 - **Ajouter** : « Ajouter un joueur », saisir le nom, puis « Ajouter ». Une icône est proposée au hasard ; la toucher pour en choisir une autre.
 - **Modifier** : toucher son stylo, changer le nom ou l'icône, puis « Enregistrer ». Toucher la grande pastille ouvre toutes les icônes et la recherche.
 - **Supprimer** : ouvrir la modification, puis « Supprimer ce joueur ». Le bouton n'apparaît que si le joueur n'a aucune partie.
+
+## Réglages et sauvegarde
+
+Menu ⋮ de l'accueil.
+
+- **Thème** : comme le téléphone, clair ou sombre.
+- **Sauvegarde automatique** : « Choisir un fichier », puis un dossier (par exemple dans Drive). Ce fichier est mis à jour à chaque fin de partie. Le stylo en choisit un autre.
+- **Exporter** enregistre une copie dans un dossier, **Partager** l'envoie par mail, Drive, etc.
+- **Importer** : choisir un fichier de sauvegarde. « Fusionner » ajoute les parties absentes, « Remplacer » efface d'abord tout ce qui est dans l'application.
+- **Changer de téléphone** : exporter ou partager depuis l'ancien ; sur le nouveau, « Restaurer » au premier lancement.
+- **À propos** : version et licences.

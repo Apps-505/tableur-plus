@@ -7,10 +7,6 @@ import androidx.room3.Query
 import androidx.room3.Relation
 import androidx.room3.Transaction
 import kotlinx.coroutines.flow.Flow
-import kotlin.Boolean
-import kotlin.Int
-import kotlin.Long
-import kotlin.Suppress
 import kotlin.collections.List
 
 /** Partie d'un jeu quelconque et ses places, sans ce qui est propre au jeu. */
@@ -27,6 +23,14 @@ abstract class GameDao {
     @Transaction
     @Query("SELECT * FROM games ORDER BY created_at DESC, id DESC")
     abstract fun observeAll(): Flow<List<GameWithPlayers>>
+
+    @Transaction
+    @Query("SELECT * FROM games")
+    abstract suspend fun getAll(): List<GameWithPlayers>
+
+    /** Supprime toutes les parties ; leurs places, manches et changements suivent. */
+    @Query("DELETE FROM games")
+    abstract suspend fun deleteAll()
 
     @Insert
     abstract suspend fun insertGame(game: GameEntity): Long

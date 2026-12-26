@@ -1,6 +1,8 @@
 package com.leclaude.tableurplus.di
 
 import com.leclaude.tableurplus.MainViewModel
+import com.leclaude.tableurplus.feature.backup.BackupViewModel
+import com.leclaude.tableurplus.feature.backup.EndOfGameBackupViewModel
 import com.leclaude.tableurplus.feature.history.HistoryViewModel
 import com.leclaude.tableurplus.feature.home.HomeViewModel
 import com.leclaude.tableurplus.feature.newgame.GameChoiceViewModel
@@ -10,6 +12,7 @@ import com.leclaude.tableurplus.feature.papayoo.newgame.PapayooNewGameViewModel
 import com.leclaude.tableurplus.feature.papayoo.round.PapayooRoundEntryViewModel
 import com.leclaude.tableurplus.feature.papayoo.round.PapayooRoundStartViewModel
 import com.leclaude.tableurplus.feature.players.PlayersViewModel
+import com.leclaude.tableurplus.feature.settings.SettingsViewModel
 import com.leclaude.tableurplus.feature.skyjo.editgame.SkyjoEditGameViewModel
 import com.leclaude.tableurplus.feature.skyjo.game.SkyjoGameViewModel
 import com.leclaude.tableurplus.feature.skyjo.newgame.SkyjoNewGameViewModel
@@ -22,6 +25,9 @@ import org.koin.dsl.module
 val viewModelModule = module {
     viewModelOf(::MainViewModel)
     viewModelOf(::HomeViewModel)
+    viewModelOf(::BackupViewModel)
+    viewModelOf(::EndOfGameBackupViewModel)
+    viewModelOf(::SettingsViewModel)
     viewModelOf(::HistoryViewModel)
     viewModelOf(::PlayersViewModel)
     viewModelOf(::PlayerStatsViewModel)

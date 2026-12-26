@@ -22,6 +22,8 @@ Corrections de papayo-reloaded, à ne pas perdre en recopiant son module `web` :
 | Affichage coupé par le navigateur (surtout sur iPhone) : écran blanc | Rechargement de la page par le script du site (`papayoo-web.js`), coupure simulée par le test de fumée | [PR 54](https://github.com/Apps-505/papayo-reloaded/pull/54) |
 | Rechargement trop rapide : retour sur « Nouvelle partie » | Attente de 3 secondes avant de recharger | [PR 57](https://github.com/Apps-505/papayo-reloaded/pull/57) |
 
+Sauvegarde sur le web : l'écran, le fichier et l'import sont prêts dans `shared` ; il manque ce qui dépend du navigateur (`BackupLaunchers.wasmJs.kt`, sans effet aujourd'hui, `BackupFileStore` et `AppInfo`). À reprendre de skyjobar : choix du fichier, téléchargement à la place du fichier automatique dans Safari et Firefox, autorisation à redemander, protection du stockage.
+
 Reprendre aussi l'essai court dans Safari avant publication ([ADR 0030 de papayo-reloaded](https://github.com/Apps-505/papayo-reloaded/blob/main/docs/adr/0030-test-safari-minimal.md)) : sur Mac, il échoue si l'écran est vide.
 
 ## Couches
@@ -43,6 +45,24 @@ Reprendre aussi l'essai court dans Safari avant publication ([ADR 0030 de papayo
 - Le contenu de chaque volet est séparé de sa fenêtre, pour être capturé par les tests d'écran.
 - Boutons : toujours ceux de `ui/components/Buttons.kt` ([ADR 0003](adr/0003-boutons-communs.md)).
 
+## Sauvegarde
+
+Décision et format : [ADR 0004](adr/0004-sauvegarde-json.md). Règles : [REGLES.md](REGLES.md), § 8.
+
+| Élément | Rôle |
+|---|---|
+| `data/backup/BackupMapper` | Écrit le fichier ; le lit et le vérifie en entier |
+| `PapayooBackupMapper`, `SkyjoBackupMapper` | Partie d'un jeu ↔ fichier |
+| `BackupRepository` | Export, et import en une transaction |
+| `BackupExporter` | Fait une sauvegarde et note sa date |
+| `BackupFileStore` | Accès aux fichiers, propre à la plateforme (`AndroidBackupFiles`) |
+| `rememberBackupLaunchers` | Fenêtres de la plateforme : choix d'un fichier, partage |
+| `EndOfGameBackupHost` | Sauvegarde de fin de partie, présente sur tous les écrans |
+
+- La fin de partie est détectée en observant les parties, une fois la manche enregistrée. Un import ne la déclenche pas.
+- `PapayooGameWriter` et `SkyjoGameWriter` écrivent une partie complète ; la création, la copie et l'import passent par eux.
+- Un nouveau jeu ajoute sa liste au fichier, son convertisseur, et incrémente la version du format.
+
 ## Base de données
 
 Une seule base, `tableur-plus.db`.
@@ -54,7 +74,7 @@ Une seule base, `tableur-plus.db`.
 | `game_players` | Places autour de la table |
 | `rounds` | Manches : numéro, reprise ou non d'une partie d'origine |
 | `setup_changes`, `setup_change_players` | Changements en cours de partie et joueurs présents ensuite |
-| `app_settings` | Réglages de l'appli, une seule ligne |
+| `app_settings` | Réglages de l'appli, une seule ligne : thème, fichier et dates de sauvegarde |
 
 Ce qui est propre à un jeu est dans des tables à son nom, qui complètent `games`, `rounds` et `setup_changes`. Papayoo :
 
@@ -87,6 +107,7 @@ Le dépôt d'un jeu (`PapayooRepository`, `SkyjoRepository`) écrit les deux fam
 | 1 | Tables communes |
 | 2 | Tables du Papayoo |
 | 3 | Tables du Skyjo |
+| 4 | Réglages de la sauvegarde dans `app_settings` |
 
 ## Tests
 

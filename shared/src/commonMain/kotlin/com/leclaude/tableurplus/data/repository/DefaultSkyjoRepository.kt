@@ -2,12 +2,9 @@ package com.leclaude.tableurplus.data.repository
 
 import androidx.room3.withWriteTransaction
 import com.leclaude.tableurplus.core.TimeSource
-import com.leclaude.tableurplus.data.db.GameEntity
-import com.leclaude.tableurplus.data.db.RoundEntity
-import com.leclaude.tableurplus.data.db.SetupChangeEntity
 import com.leclaude.tableurplus.data.db.TableurPlusDatabase
+import com.leclaude.tableurplus.data.db.skyjo.SkyjoGameWriter
 import com.leclaude.tableurplus.data.db.skyjo.SkyjoMapper
-import com.leclaude.tableurplus.domain.model.GameType
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.skyjo.model.GameEnd
 import com.leclaude.tableurplus.domain.skyjo.model.RoundInput
@@ -17,12 +14,12 @@ import com.leclaude.tableurplus.domain.skyjo.rules.GameLifecycle
 import com.leclaude.tableurplus.domain.skyjo.rules.GameSetup
 import com.leclaude.tableurplus.domain.skyjo.rules.RoundRecord
 import com.leclaude.tableurplus.domain.skyjo.rules.RoundRules
-import com.leclaude.tableurplus.domain.skyjo.rules.SetupChange
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoGameEditing
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoRoundScorer
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoSavedGame
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlin.collections.List
 
 @Suppress("TooManyFunctions") // Une fonction par opération de l'interface.
 class DefaultSkyjoRepository(private val database: TableurPlusDatabase, private val timeSource: TimeSource) :
@@ -30,6 +27,7 @@ class DefaultSkyjoRepository(private val database: TableurPlusDatabase, private 
 
     private val gameDao = database.gameDao()
     private val skyjoDao = database.skyjoDao()
+    private val writer = SkyjoGameWriter(database)
 
     override fun observeGames(): Flow<List<SkyjoSavedGame>> =
         skyjoDao.observeAll().map { games -> games.map(SkyjoMapper::toDomain) }
@@ -38,7 +36,7 @@ class DefaultSkyjoRepository(private val database: TableurPlusDatabase, private 
         skyjoDao.observe(gameId).map { it?.let(SkyjoMapper::toDomain) }
 
     override suspend fun createGame(setup: GameSetup): Long =
-        database.withWriteTransaction { insertGame(setup, sourceGameId = null) }
+        database.withWriteTransaction { writer.insert(newGame(setup)) }
 
     override suspend fun saveDraft(gameId: Long, draft: SkyjoRoundDraft) = database.withWriteTransaction {
         val game = loadRunning(gameId)
@@ -53,7 +51,7 @@ class DefaultSkyjoRepository(private val database: TableurPlusDatabase, private 
         val game = loadRunning(gameId)
         requireValid(input, game.progress.nextRound)
         val record = RoundRecord(input)
-        insertRound(gameId, game.records.size + 1, record)
+        writer.insertRound(gameId, game.records.size + 1, record)
         replaceDraft(gameId, SkyjoRoundDraft.EMPTY)
         skyjoDao.clearUsedKits(gameId)
         saveChanged(game.copy(records = game.records + record))
@@ -66,7 +64,7 @@ class DefaultSkyjoRepository(private val database: TableurPlusDatabase, private 
         requireValid(input, last.rules)
         val record = last.record.copy(input = input)
         gameDao.deleteRound(gameId, last.number)
-        insertRound(gameId, last.number, record)
+        writer.insertRound(gameId, last.number, record)
         skyjoDao.clearUsedKits(gameId)
         saveChanged(game.copy(records = game.records.dropLast(1) + record))
     }
@@ -113,9 +111,13 @@ class DefaultSkyjoRepository(private val database: TableurPlusDatabase, private 
 
     override suspend fun duplicateGame(gameId: Long, newEnd: GameEnd?): Long = database.withWriteTransaction {
         val game = load(gameId)
-        val copyId = insertGame(game.setup, sourceGameId = gameId)
-        game.records.forEachIndexed { index, record -> insertRound(copyId, index + 1, record.copy(inherited = true)) }
-        game.changes.forEach { insertChange(copyId, it) }
+        val copyId = writer.insert(
+            newGame(game.setup).copy(
+                sourceGameId = gameId,
+                records = game.records.map { it.copy(inherited = true) },
+                changes = game.changes,
+            ),
+        )
         reopen(game.copy(id = copyId), newEnd)
         copyId
     }
@@ -132,30 +134,12 @@ class DefaultSkyjoRepository(private val database: TableurPlusDatabase, private 
     private suspend fun applyEdit(game: SkyjoSavedGame, edit: GameEdit) {
         val change = SkyjoGameEditing.change(edit, game)
         gameDao.deleteChangesFrom(game.id, game.records.size + 1)
-        change?.let { insertChange(game.id, it) }
+        change?.let { writer.insertChange(game.id, it) }
     }
 
-    private suspend fun insertGame(setup: GameSetup, sourceGameId: Long?): Long {
-        val now = timeSource.now()
-        val gameId = gameDao.createGame(
-            GameEntity(type = GameType.SKYJO.code, createdAt = now, lastActivityAt = now, sourceGameId = sourceGameId),
-            setup.players.map { it.value },
-        )
-        skyjoDao.insertGame(SkyjoMapper.toGameEntity(gameId, setup.settings))
-        return gameId
-    }
-
-    private suspend fun insertRound(gameId: Long, number: Int, record: RoundRecord) {
-        val roundId = gameDao.insertRound(RoundEntity(gameId = gameId, number = number, inherited = record.inherited))
-        skyjoDao.insertRound(SkyjoMapper.toRoundEntity(roundId, record.input))
-        skyjoDao.insertScores(SkyjoMapper.toScoreEntities(roundId, record.input))
-    }
-
-    private suspend fun insertChange(gameId: Long, change: SetupChange) {
-        val changeId = gameDao.insertChange(SetupChangeEntity(gameId = gameId, beforeRound = change.beforeRound))
-        gameDao.insertChangePlayers(SkyjoMapper.toChangePlayerEntities(changeId, change))
-        skyjoDao.insertChange(SkyjoMapper.toChangeEntity(changeId, change))
-    }
+    /** Partie sans manche, créée maintenant. */
+    private fun newGame(setup: GameSetup) =
+        SkyjoSavedGame(id = 0, createdAt = timeSource.now(), setup = setup, records = emptyList(), finish = null)
 
     private suspend fun replaceDraft(gameId: Long, draft: SkyjoRoundDraft) =
         skyjoDao.replaceDraft(gameId, draft.closer?.value, SkyjoMapper.toDraftScores(gameId, draft))

@@ -38,6 +38,11 @@ kotlin {
     }
 
     sourceSets {
+        androidMain.dependencies {
+            // Choix d'un fichier et partage (sauvegarde).
+            implementation(libs.androidx.activity.compose)
+            implementation(libs.androidx.core.ktx)
+        }
         commonMain.dependencies {
             api(project(":domain"))
             api(libs.androidx.room3.runtime)
@@ -49,7 +54,7 @@ kotlin {
             implementation(libs.jetbrains.lifecycle.viewmodel.compose)
             implementation(libs.jetbrains.lifecycle.runtime.compose)
             implementation(libs.jetbrains.navigation.compose)
-            implementation(libs.kotlinx.serialization.core)
+            implementation(libs.kotlinx.serialization.json)
             implementation(libs.kotlinx.datetime)
             implementation(libs.reorderable)
             implementation(libs.compose.mp.runtime)
