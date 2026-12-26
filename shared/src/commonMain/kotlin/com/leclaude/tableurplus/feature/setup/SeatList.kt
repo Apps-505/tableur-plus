@@ -110,24 +110,26 @@ internal fun LazyItemScope.SeatCard(
                 )
                 PlayerAvatar(name = player.name, colorIndex = seat.colorIndex)
                 SeatName(player.name, seat.isDealer, modifier = Modifier.weight(1f))
-                dealerDescription?.let { description ->
-                    DealerButton(
-                        selected = seat.isDealer,
-                        onClick = { actions.onDealer(player.id) },
-                        description = description,
-                    )
-                }
-                IconButton(onClick = { actions.onUnseat(player.id) }) {
-                    Icon(
-                        painterResource(Res.drawable.ic_close),
-                        contentDescription = stringResource(Res.string.new_game_remove_player, player.name),
-                    )
-                }
-                IconButton(onClick = {}, modifier = Modifier.draggableHandle().clearAndSetSemantics {}) {
-                    Icon(
-                        painterResource(Res.drawable.ic_drag_handle),
-                        contentDescription = stringResource(Res.string.new_game_move_player, player.name),
-                    )
+                Row {
+                    dealerDescription?.let { description ->
+                        DealerButton(
+                            selected = seat.isDealer,
+                            onClick = { actions.onDealer(player.id) },
+                            description = description,
+                        )
+                    }
+                    IconButton(onClick = { actions.onUnseat(player.id) }) {
+                        Icon(
+                            painterResource(Res.drawable.ic_close),
+                            contentDescription = stringResource(Res.string.new_game_remove_player, player.name),
+                        )
+                    }
+                    IconButton(onClick = {}, modifier = Modifier.draggableHandle().clearAndSetSemantics {}) {
+                        Icon(
+                            painterResource(Res.drawable.ic_drag_handle),
+                            contentDescription = stringResource(Res.string.new_game_move_player, player.name),
+                        )
+                    }
                 }
             }
             extra()

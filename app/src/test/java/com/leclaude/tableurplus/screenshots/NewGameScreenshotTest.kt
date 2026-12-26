@@ -83,6 +83,17 @@ class NewGameScreenshotTest : ScreenshotTest() {
     fun players() = capture("new_game_panel_players") { Panel(state(5, dealer = 2), PapayooNewGamePanel.PLAYERS) }
 
     @Test
+    @Config(sdk = [35], qualifiers = SMALL_PHONE)
+    fun playersSmallPhone() = capture("new_game_panel_players_small") {
+        val state = state(5, dealer = 2)
+        val names = listOf("Monique", "Maximilien-Alexandre")
+        val seats = state.seats.mapIndexed { index, seat ->
+            names.getOrNull(index)?.let { seat.copy(player = seat.player.copy(name = it)) } ?: seat
+        }
+        Panel(state.copy(seats = seats), PapayooNewGamePanel.PLAYERS)
+    }
+
+    @Test
     fun dealing() = capture("new_game_panel_dealing") { Panel(state(5, dealer = 2), PapayooNewGamePanel.DEALING) }
 
     @Test

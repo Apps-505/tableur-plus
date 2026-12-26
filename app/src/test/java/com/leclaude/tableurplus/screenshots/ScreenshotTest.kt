@@ -18,6 +18,9 @@ import com.leclaude.tableurplus.ui.theme.TableurPlusTheme
 import org.junit.Rule
 import org.robolectric.annotation.GraphicsMode
 
+/** Téléphone étroit et haut, comme celui du propriétaire : les textes trop longs s'y voient. */
+const val SMALL_PHONE = "fr-w360dp-h800dp-xhdpi"
+
 /**
  * Base des tests d'écran : rendu Robolectric natif, polices et couleurs fixes, pour des captures identiques
  * partout. Références dans `app/src/test/snapshots/`.

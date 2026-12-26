@@ -55,6 +55,7 @@ import com.leclaude.tableurplus.resources.entry_points_label
 import com.leclaude.tableurplus.resources.entry_result_label
 import com.leclaude.tableurplus.resources.entry_who_took
 import com.leclaude.tableurplus.ui.components.PlayerAvatar
+import com.leclaude.tableurplus.ui.components.PlayerName
 import com.leclaude.tableurplus.ui.components.numberKeyboard
 import com.leclaude.tableurplus.ui.format.signed
 import com.leclaude.tableurplus.ui.theme.ScoreTextStyle
@@ -118,7 +119,7 @@ internal fun PapayooTotalsCard(entry: PapayooRoundEntryUi, onTotal: (PlayerId, S
                 ) {
                     PlayerAvatar(seat.name, seat.colorIndex)
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(seat.name, style = MaterialTheme.typography.titleSmall)
+                        PlayerName(seat.name, MaterialTheme.typography.titleSmall)
                         Text(
                             text = playerNote(entry, seat.id),
                             style = MaterialTheme.typography.bodySmall,
@@ -234,7 +235,7 @@ internal fun PapayooResultsCard(entry: PapayooRoundEntryUi) {
                 ) {
                     PlayerAvatar(seat.name, seat.colorIndex, size = 26.dp)
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(seat.name, style = MaterialTheme.typography.bodyLarge)
+                        PlayerName(seat.name, MaterialTheme.typography.bodyLarge)
                         Text(
                             text = playerNote(entry, seat.id),
                             style = MaterialTheme.typography.bodySmall,
@@ -270,7 +271,7 @@ internal fun PapayooBetsCard(entry: PapayooRoundEntryUi, onBet: (PlayerId, Strin
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     PlayerAvatar(seat.name, seat.colorIndex)
-                    Text(seat.name, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                    PlayerName(seat.name, MaterialTheme.typography.titleSmall, Modifier.weight(1f))
                     OutlinedTextField(
                         value = bets[seat.id].orEmpty(),
                         onValueChange = { onBet(seat.id, it) },

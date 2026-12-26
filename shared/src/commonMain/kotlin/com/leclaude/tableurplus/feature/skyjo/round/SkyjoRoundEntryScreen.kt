@@ -59,6 +59,7 @@ import com.leclaude.tableurplus.resources.entry_toggle_sign
 import com.leclaude.tableurplus.resources.entry_validate
 import com.leclaude.tableurplus.ui.components.MainButton
 import com.leclaude.tableurplus.ui.components.PlayerAvatar
+import com.leclaude.tableurplus.ui.components.PlayerName
 import com.leclaude.tableurplus.ui.components.ScreenHeader
 import com.leclaude.tableurplus.ui.components.numberKeyboard
 import com.leclaude.tableurplus.ui.format.score
@@ -183,21 +184,7 @@ private fun ScoreLine(entry: SkyjoRoundEntryUi, seat: SkyjoSeatUi, actions: Skyj
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         PlayerAvatar(seat.name, seat.colorIndex)
-        Column(modifier = Modifier.weight(1f)) {
-            Text(seat.name, style = MaterialTheme.typography.titleSmall)
-            val lines = when {
-                impossible -> listOf(stringResource(Res.string.entry_impossible))
-                preview != null -> notes(preview)
-                else -> emptyList()
-            }
-            lines.forEach {
-                Text(
-                    text = it,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (impossible) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
-                )
-            }
-        }
+        PlayerName(seat.name, MaterialTheme.typography.titleSmall, Modifier.weight(1f))
         val sign = stringResource(Res.string.entry_toggle_sign, seat.name)
         TextButton(
             onClick = { actions.onToggleSign(seat.id) },
@@ -233,6 +220,27 @@ private fun ScoreLine(entry: SkyjoRoundEntryUi, seat: SkyjoSeatUi, actions: Skyj
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+        }
+    }
+    ScoreNotes(impossible, preview)
+}
+
+/** Explications sous la ligne du joueur, sur toute la largeur : elles peuvent être longues. */
+@Composable
+private fun ScoreNotes(impossible: Boolean, preview: SkyjoPlayerPreview?) {
+    val lines = when {
+        impossible -> listOf(stringResource(Res.string.entry_impossible))
+        preview != null -> notes(preview)
+        else -> emptyList()
+    }
+    if (lines.isEmpty()) return
+    Column(modifier = Modifier.padding(start = 40.dp, bottom = 6.dp)) {
+        lines.forEach {
+            Text(
+                text = it,
+                style = MaterialTheme.typography.bodySmall,
+                color = if (impossible) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+            )
         }
     }
 }
