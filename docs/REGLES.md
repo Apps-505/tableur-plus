@@ -16,6 +16,8 @@ Référence vivante des règles appliquées par l'application ; ce fichier fait 
 - **Renommer** : mêmes règles qu'à l'ajout ; un joueur peut reprendre son propre nom pour changer une majuscule. Ses parties et ses statistiques le suivent.
 - Deux joueurs ne peuvent pas être fusionnés.
 - **Ordre** : alphabétique, sans tenir compte des majuscules ni des accents.
+- **Supprimer** : possible seulement pour un joueur qui n'a aucune partie, par exemple après une erreur d'ajout.
+- **Liste des joueurs** : icône, nom, nombre de parties et de victoires, tous jeux confondus. Toucher un joueur ouvre ses statistiques ; le crayon ouvre la modification du nom et de l'icône. Tant que les statistiques n'existent pas (étape 4), toucher un joueur ouvre aussi la modification.
 
 ### Icônes
 
