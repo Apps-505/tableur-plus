@@ -7,8 +7,18 @@ import com.leclaude.tableurplus.domain.papayoo.rules.GameEngine
 import com.leclaude.tableurplus.domain.papayoo.rules.GameLifecycle
 import com.leclaude.tableurplus.domain.papayoo.rules.SavedGame
 import com.leclaude.tableurplus.domain.papayoo.rules.SetupChange
+import com.leclaude.tableurplus.feature.game.DepartedRow
+import com.leclaude.tableurplus.feature.game.ScoreSeries
 import com.leclaude.tableurplus.feature.papayoo.game.TargetRequest
 import com.leclaude.tableurplus.feature.papayoo.setup.VariantTag
+import kotlinx.coroutines.flow.map
+import kotlin.Boolean
+import kotlin.Int
+import kotlin.Long
+import kotlin.String
+import kotlin.collections.List
+import kotlin.collections.Map
+import kotlin.collections.MutableList
 
 /** État de l'écran d'une partie ; [targetRequest] : choix de la cible pour reprendre ou dupliquer. */
 data class GameUiState(val loading: Boolean = true, val game: GameUi? = null, val targetRequest: TargetRequest? = null)
@@ -52,18 +62,6 @@ data class GameRankingRow(
     val lastRound: Int?,
     val remaining: Int,
 )
-
-/** Joueur parti en cours de partie, avec son score au moment de son départ. */
-data class DepartedRow(val playerId: PlayerId, val name: String, val colorIndex: Int, val total: Int)
-
-/**
- * Courbe d'un joueur.
- *
- * @property points score avant la première manche (index 0) puis après chaque manche ; null quand le joueur
- *   n'est pas dans la partie. Un joueur qui arrive démarre à son score d'arrivée, juste avant sa première manche.
- * @property rounds résultat de chaque manche, null pour une manche qu'il n'a pas jouée.
- */
-data class ScoreSeries(val name: String, val colorIndex: Int, val points: List<Int?>, val rounds: List<Int?>)
 
 /** [results] : résultat de chaque joueur, null s'il n'a pas joué cette manche. */
 data class RoundRow(val number: Int, val results: List<Int?>, val inherited: Boolean)

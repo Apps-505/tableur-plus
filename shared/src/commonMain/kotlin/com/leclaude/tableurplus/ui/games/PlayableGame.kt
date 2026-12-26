@@ -12,14 +12,18 @@ import com.leclaude.tableurplus.domain.model.GameType
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.game_papayoo
 import com.leclaude.tableurplus.resources.game_papayoo_name
+import com.leclaude.tableurplus.resources.game_skyjo
+import com.leclaude.tableurplus.resources.game_skyjo_name
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import kotlin.Boolean
 
 /** Jeux qui ont leurs écrans, dans l'ordre proposé à « Nouvelle partie », avec leur nom et leur icône. */
 enum class PlayableGame(val type: GameType, val label: StringResource, val icon: DrawableResource) {
     PAPAYOO(GameType.PAPAYOO, Res.string.game_papayoo_name, Res.drawable.game_papayoo),
+    SKYJO(GameType.SKYJO, Res.string.game_skyjo_name, Res.drawable.game_skyjo),
 }
 
 /** Icône du jeu. [described] : lire son nom à voix haute, quand il n'est pas écrit à côté. */

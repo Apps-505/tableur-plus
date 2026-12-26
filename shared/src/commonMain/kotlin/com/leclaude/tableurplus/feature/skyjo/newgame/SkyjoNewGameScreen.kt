@@ -1,0 +1,115 @@
+package com.leclaude.tableurplus.feature.skyjo.newgame
+
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.leclaude.tableurplus.domain.skyjo.model.GameSettings
+import com.leclaude.tableurplus.feature.newgame.NewGameFrame
+import com.leclaude.tableurplus.feature.newgame.NewGameFrameState
+import com.leclaude.tableurplus.feature.newgame.PlayersCard
+import com.leclaude.tableurplus.feature.players.NewPlayerDialog
+import com.leclaude.tableurplus.feature.setup.SeatActions
+import com.leclaude.tableurplus.feature.setup.SettingRow
+import com.leclaude.tableurplus.feature.skyjo.setup.ModeSection
+import com.leclaude.tableurplus.feature.skyjo.setup.SkyjoSeatingInfo
+import com.leclaude.tableurplus.feature.skyjo.setup.endSummary
+import com.leclaude.tableurplus.feature.skyjo.setup.variantsLabel
+import com.leclaude.tableurplus.resources.Res
+import com.leclaude.tableurplus.resources.new_game_end
+import com.leclaude.tableurplus.resources.new_game_end_edit
+import com.leclaude.tableurplus.resources.new_game_variants
+import com.leclaude.tableurplus.resources.new_game_variants_edit
+import com.leclaude.tableurplus.resources.new_game_variants_none
+import com.leclaude.tableurplus.resources.skyjo_players_missing
+import com.leclaude.tableurplus.ui.games.PlayableGame
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
+import kotlin.Long
+import kotlin.Unit
+
+@Composable
+fun SkyjoNewGameRoute(
+    onBack: () -> Unit,
+    onGame: (PlayableGame) -> Unit,
+    onGameCreated: (Long) -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: SkyjoNewGameViewModel = koinViewModel(),
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    LaunchedEffect(state.createdGameId) { state.createdGameId?.let(onGameCreated) }
+    val actions = NewGameActions(
+        onBack = onBack,
+        onGame = onGame,
+        onSource = viewModel::selectSource,
+        onOpenPanel = viewModel::openPanel,
+        onClosePanel = viewModel::closePanel,
+        onSeat = viewModel::seat,
+        onMoveSeat = viewModel::moveSeat,
+        seats = SeatActions(onUnseat = viewModel::unseat, onShift = viewModel::shiftSeat),
+        onSettings = viewModel::setSettings,
+        onShowNewPlayerDialog = viewModel::showNewPlayerDialog,
+        onAddNewPlayer = viewModel::addNewPlayer,
+        onStart = viewModel::start,
+    )
+    SkyjoNewGameScreen(state, actions, modifier)
+    state.panel?.let { NewGameSheet(state, it, actions) }
+    if (state.newPlayerDialog) {
+        NewPlayerDialog(
+            error = state.nameError,
+            onConfirm = actions.onAddNewPlayer,
+            onDismiss = { actions.onShowNewPlayerDialog(false) },
+        )
+    }
+}
+
+/** Nouvelle partie de Skyjo : un résumé des réglages, chacun modifiable dans un volet. */
+@Composable
+fun SkyjoNewGameScreen(state: NewGameUiState, actions: NewGameActions, modifier: Modifier = Modifier) {
+    NewGameFrame(
+        state = NewGameFrameState(PlayableGame.SKYJO, state.loading, state.source, state.canStart),
+        onBack = actions.onBack,
+        onGame = actions.onGame,
+        onSource = actions.onSource,
+        onStart = actions.onStart,
+        modifier = modifier,
+    ) {
+        item(key = "players") {
+            PlayersCard(
+                seats = state.seats,
+                missing = stringResource(Res.string.skyjo_players_missing),
+                onEdit = { actions.onOpenPanel(NewGamePanel.PLAYERS) },
+                onDealer = null,
+            ) { SkyjoSeatingInfo(state.seats.size) }
+        }
+        item(key = "settings") { SettingsCard(state.form.settings, actions) }
+    }
+}
+
+@Composable
+private fun SettingsCard(settings: GameSettings, actions: NewGameActions) {
+    Card(shape = RoundedCornerShape(16.dp)) {
+        ModeSection(settings, actions.onSettings, Modifier.padding(16.dp))
+        HorizontalDivider()
+        SettingRow(
+            title = stringResource(Res.string.new_game_end),
+            summary = endSummary(settings.end),
+            edit = stringResource(Res.string.new_game_end_edit),
+            onEdit = { actions.onOpenPanel(NewGamePanel.END) },
+        )
+        HorizontalDivider()
+        SettingRow(
+            title = stringResource(Res.string.new_game_variants),
+            summary = variantsLabel(settings) ?: stringResource(Res.string.new_game_variants_none),
+            edit = stringResource(Res.string.new_game_variants_edit),
+            onEdit = { actions.onOpenPanel(NewGamePanel.VARIANTS) },
+        )
+    }
+}

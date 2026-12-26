@@ -8,7 +8,19 @@ import com.leclaude.tableurplus.domain.papayoo.rules.FinishState
 import com.leclaude.tableurplus.domain.papayoo.rules.GameSetup
 import com.leclaude.tableurplus.domain.papayoo.rules.RoundRecord
 import com.leclaude.tableurplus.domain.papayoo.rules.SavedGame
+import com.leclaude.tableurplus.domain.skyjo.model.GameEnd
+import com.leclaude.tableurplus.domain.skyjo.model.GameSettings
+import com.leclaude.tableurplus.testing.SampleGames
+import com.leclaude.tableurplus.testing.SkyjoGames
+import com.leclaude.tableurplus.ui.format.score
+import com.leclaude.tableurplus.ui.games.PlayableGame
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.toList
 import org.junit.Test
+import kotlin.Boolean
+import kotlin.Int
+import kotlin.Long
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -33,7 +45,7 @@ class HomeUiMapperTest {
         )
     }
 
-    private fun map(vararg games: SavedGame) = HomeUiMapper.map(games.toList(), players, now = 99)
+    private fun map(vararg games: SavedGame) = HomeUiMapper.map(games.toList(), emptyList(), players, now = 99)
 
     @Test
     fun `players are in alphabetical order with their table colour, score and progress`() {
@@ -82,6 +94,23 @@ class HomeUiMapperTest {
         assertEquals(listOf(LeaderUi("Élodie", 1), LeaderUi("Paul", 0)), won.leaders)
         assertEquals(listOf(3, 1), listOf(won.playerCount, won.roundsPlayed))
         assertTrue(won.finished)
+    }
+
+    @Test
+    fun `Skyjo games are mixed with the others and have a bar only with a point limit`() {
+        val papayoo = game(50, 100, 100, id = 1).copy(lastActivityAt = 50)
+        val skyjo = SkyjoGames.skyjobar().copy(id = 1, lastActivityAt = 60)
+        val state = HomeUiMapper.map(listOf(papayoo), listOf(skyjo), SampleGames.players, now = 99)
+        val current = state.currentGame!!
+        assertEquals(PlayableGame.SKYJO, current.game)
+        assertEquals(HomeEnd.Skyjo(GameEnd.PointLimit(100)), current.end)
+        val camille = current.players.first()
+        assertEquals(camille.total / 100f, camille.progress)
+        assertEquals(listOf(PlayableGame.PAPAYOO), state.recentGames.map { it.game })
+
+        val rounds = SkyjoGames.game(GameSettings(GameEnd.RoundCount(5)), SkyjoGames.round(4, 30, 30, -2))
+        val withoutLimit = HomeUiMapper.map(emptyList(), listOf(rounds), SampleGames.players, now = 99)
+        assertTrue(withoutLimit.currentGame!!.players.all { it.progress == null })
     }
 
     private companion object {

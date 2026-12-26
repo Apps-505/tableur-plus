@@ -10,7 +10,7 @@ Application pour **compter les points au Papayoo et au Skyjo**, avec les mêmes 
 |---|---|---|
 | 1. Socle | Structure, CI, base commune, joueurs | Fait |
 | 2. Papayoo | Règles, saisie et parties | Fait |
-| 3. Skyjo | Règles, saisie et parties | En cours |
+| 3. Skyjo | Règles, saisie et parties | Fait |
 | 4. Commun | Historique et statistiques communs, sauvegarde | À faire |
 | 5. Web | Version web, essais sur téléphones simulés, arrêt des anciennes applis | À faire |
 

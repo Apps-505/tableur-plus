@@ -1,0 +1,114 @@
+package com.leclaude.tableurplus.feature.skyjo.editgame
+
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.leclaude.tableurplus.data.repository.PlayerRepository
+import com.leclaude.tableurplus.data.repository.SkyjoRepository
+import com.leclaude.tableurplus.domain.model.PlayerId
+import com.leclaude.tableurplus.domain.skyjo.model.GameSettings
+import com.leclaude.tableurplus.domain.skyjo.rules.SavedGame
+import com.leclaude.tableurplus.feature.players.nameErrorOf
+import com.leclaude.tableurplus.feature.setup.movedTo
+import com.leclaude.tableurplus.feature.setup.shifted
+import com.leclaude.tableurplus.feature.skyjo.game.SkyjoGameViewModel
+import com.leclaude.tableurplus.feature.skyjo.round.RoundEntryLogic
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlin.Boolean
+import kotlin.Int
+import kotlin.Long
+import kotlin.String
+import kotlin.Suppress
+
+/** Écran « Modifier la partie » : la saisie reste locale jusqu'à l'enregistrement. */
+@Suppress("TooManyFunctions") // Une fonction par geste de l'écran.
+class SkyjoEditGameViewModel(
+    savedStateHandle: SavedStateHandle,
+    private val playerRepository: PlayerRepository,
+    private val skyjoRepository: SkyjoRepository,
+) : ViewModel() {
+
+    private val gameId: Long =
+        requireNotNull(savedStateHandle.get<Long>(SkyjoGameViewModel.GAME_ID)) { "gameId manquant" }
+
+    private val form = MutableStateFlow<EditGameForm?>(null)
+    private val screen = MutableStateFlow(EditGameUiState(loading = false))
+
+    /** Lue une seule fois : la partie ne change pas pendant que l'écran est ouvert. */
+    private val game = MutableStateFlow<SavedGame?>(null)
+
+    val uiState: StateFlow<EditGameUiState> =
+        combine(game.filterNotNull(), playerRepository.observePlayers(), form.filterNotNull(), screen) {
+                current,
+                known,
+                form,
+                local,
+            ->
+            local.copy(edit = EditGameLogic.map(form, current, known))
+        }.stateIn(viewModelScope, SharingStarted.Eagerly, EditGameUiState())
+
+    init {
+        viewModelScope.launch {
+            // Partie terminée : rien à modifier (l'écran de la partie ne propose pas de l'ouvrir).
+            val current = skyjoRepository.observeGame(gameId).first()?.takeIf { !it.isFinished } ?: return@launch
+            form.value = EditGameLogic.initialForm(current)
+            game.value = current
+        }
+    }
+
+    fun seat(playerId: PlayerId) = updateForm { it.copy(seated = it.seated + playerId) }
+
+    fun unseat(playerId: PlayerId) = updateForm { it.copy(seated = it.seated - playerId) }
+
+    /** Déplace [playerId] d'une place ([offset] = −1 vers le haut, +1 vers le bas). */
+    fun shiftSeat(playerId: PlayerId, offset: Int) = updateForm {
+        it.copy(seated = it.seated.shifted(playerId, offset))
+    }
+
+    fun moveSeat(playerId: PlayerId, targetId: PlayerId) = updateForm {
+        it.copy(seated = it.seated.movedTo(playerId, targetId))
+    }
+
+    fun setArrival(playerId: PlayerId, text: String) = updateForm {
+        it.copy(arrivals = it.arrivals + (playerId to RoundEntryLogic.clean(text, EditGameLogic.ARRIVAL_DIGITS)))
+    }
+
+    fun setSettings(settings: GameSettings) = updateForm { it.copy(settings = settings) }
+
+    fun showNewPlayerDialog(show: Boolean) = screen.update { it.copy(newPlayerDialog = show, nameError = null) }
+
+    /** Crée le joueur et le fait arriver dans la partie ; en cas d'erreur, la fenêtre reste ouverte. */
+    fun addNewPlayer(name: String, icon: String? = null) {
+        viewModelScope.launch {
+            playerRepository.addPlayer(name, icon)
+                .onSuccess { player ->
+                    seat(player.id)
+                    screen.update { it.copy(newPlayerDialog = false, nameError = null) }
+                }
+                .onFailure { error -> screen.update { it.copy(nameError = nameErrorOf(error)) } }
+        }
+    }
+
+    /** Enregistre la modification ; l'écran se ferme ensuite. */
+    fun save() {
+        val state = uiState.value
+        if (state.saving || state.edit?.canSave != true) return
+        val edit = EditGameLogic.toEdit(checkNotNull(form.value), checkNotNull(game.value))
+        screen.update { it.copy(saving = true) }
+        viewModelScope.launch {
+            val saved = runCatching { skyjoRepository.editGame(gameId, edit) }.isSuccess
+            screen.update { it.copy(saving = false, saved = saved) }
+        }
+    }
+
+    private fun updateForm(change: (EditGameForm) -> EditGameForm) = form.update { it?.let(change) }
+}

@@ -10,17 +10,22 @@ import com.leclaude.tableurplus.domain.papayoo.model.DealerRotation
 import com.leclaude.tableurplus.domain.papayoo.model.Variants
 import com.leclaude.tableurplus.domain.papayoo.rules.SavedGame
 import com.leclaude.tableurplus.feature.papayoo.game.GameViewModel
-import com.leclaude.tableurplus.feature.papayoo.setup.movedTo
-import com.leclaude.tableurplus.feature.papayoo.setup.shifted
 import com.leclaude.tableurplus.feature.players.nameErrorOf
+import com.leclaude.tableurplus.feature.setup.movedTo
+import com.leclaude.tableurplus.feature.setup.shifted
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.Boolean
+import kotlin.Int
+import kotlin.Long
+import kotlin.String
 
 /** Écran « Modifier la partie » : la saisie reste locale jusqu'à l'enregistrement. */
 class EditGameViewModel(

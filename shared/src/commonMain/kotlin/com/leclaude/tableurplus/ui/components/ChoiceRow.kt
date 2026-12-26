@@ -17,12 +17,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import kotlin.Boolean
+import kotlin.String
+import kotlin.Unit
+import kotlin.collections.List
 
-/** Choix exclusif entre quelques options, présenté comme un groupe de boutons radio. [isEnabled] grise une option. */
+/**
+ * Choix exclusif entre quelques options, présenté comme un groupe de boutons radio. [selected] null : aucune ne l'est.
+ * [isEnabled] grise une option.
+ */
 @Composable
 fun <T> ChoiceRow(
     options: List<Pair<T, String>>,
-    selected: T,
+    selected: T?,
     onSelect: (T) -> Unit,
     modifier: Modifier = Modifier,
     isEnabled: (T) -> Boolean = { true },

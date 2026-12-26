@@ -11,6 +11,7 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 - Accueil : partie en cours et dernières parties.
 - « Nouvelle partie » : à partir de la dernière partie ou de réglages vierges.
 - Papayoo : manches, paris, saisie rapide ou détaillée, graphe, modification en cours de partie, reprise et copie. Seule la dernière manche peut être corrigée.
+- Skyjo : modes Classique, Skyjobar et Survie, variantes, saisie avec explication des résultats, kit de secours, rappel des règles, modification en cours de partie, reprise et copie.
 
 ### Modifié
 
@@ -27,4 +28,5 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 - Socle technique : modules `domain`, `shared` et `app`, CI, thème provisoire, textes français et anglais (ADR 0001).
 - Base commune à tous les jeux, schéma version 1 (ADR 0002).
 - Papayoo : règles de calcul et enregistrement des parties, schéma version 2.
-- Skyjo : règles de calcul et enregistrement des parties, schéma version 3 ; les écrans suivront.
+- Skyjo : règles de calcul et enregistrement des parties, schéma version 3.
+- Morceaux d'écran communs aux deux jeux (graphe, classement, tableau, joueurs à table).

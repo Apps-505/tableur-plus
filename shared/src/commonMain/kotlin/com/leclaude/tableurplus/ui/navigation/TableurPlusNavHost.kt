@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -27,15 +28,21 @@ import com.leclaude.tableurplus.feature.papayoo.game.GameRoute
 import com.leclaude.tableurplus.feature.papayoo.round.RoundEntryRoute
 import com.leclaude.tableurplus.feature.papayoo.round.RoundStartRoute
 import com.leclaude.tableurplus.feature.players.PlayersRoute
+import com.leclaude.tableurplus.feature.skyjo.editgame.SkyjoEditGameRoute
+import com.leclaude.tableurplus.feature.skyjo.game.SkyjoGameRoute
+import com.leclaude.tableurplus.feature.skyjo.round.SkyjoRoundEntryRoute
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.ic_home
 import com.leclaude.tableurplus.resources.ic_players
 import com.leclaude.tableurplus.resources.nav_home
 import com.leclaude.tableurplus.resources.nav_players
+import com.leclaude.tableurplus.ui.games.PlayableGame
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
+import kotlin.Boolean
+import kotlin.Long
 import kotlin.reflect.KClass
 
 /** Destinations de l'application. Leur nom de série sera l'adresse affichée par le navigateur (version web). */
@@ -68,6 +75,25 @@ data class PapayooRoundEntryDestination(val gameId: Long, val correction: Boolea
 @Serializable
 @SerialName("papayoo-modifier")
 data class PapayooEditGameDestination(val gameId: Long)
+
+@Serializable
+@SerialName("skyjo")
+data class SkyjoGameDestination(val gameId: Long)
+
+/** [correction] : corriger la dernière manche au lieu d'en saisir une nouvelle. */
+@Serializable
+@SerialName("skyjo-saisie")
+data class SkyjoRoundEntryDestination(val gameId: Long, val correction: Boolean = false)
+
+@Serializable
+@SerialName("skyjo-modifier")
+data class SkyjoEditGameDestination(val gameId: Long)
+
+/** Écran d'une partie, selon le jeu. */
+private fun gameDestination(game: PlayableGame, gameId: Long): Any = when (game) {
+    PlayableGame.PAPAYOO -> PapayooGameDestination(gameId)
+    PlayableGame.SKYJO -> SkyjoGameDestination(gameId)
+}
 
 /** Onglets de la barre du bas, affichée sur ces seuls écrans. */
 enum class TopLevel(val route: Any, val routeClass: KClass<*>, val label: StringResource, val icon: DrawableResource) {
@@ -103,6 +129,7 @@ fun TableurPlusNavHost(modifier: Modifier = Modifier) {
             ) {
                 topLevelScreens(navController)
                 papayooScreens(navController)
+                skyjoScreens(navController)
             }
         }
     }
@@ -112,15 +139,15 @@ private fun NavGraphBuilder.topLevelScreens(navController: NavHostController) {
     composable<HomeDestination> {
         HomeRoute(
             onNewGame = { navController.navigate(NewGameDestination) },
-            onOpenGame = { navController.navigate(PapayooGameDestination(it)) },
+            onOpenGame = { game, gameId -> navController.navigate(gameDestination(game, gameId)) },
         )
     }
     composable<PlayersDestination> { PlayersRoute() }
     composable<NewGameDestination> {
         NewGameRoute(
             onBack = { navController.popBackStack() },
-            onGameCreated = { gameId ->
-                navController.navigate(PapayooGameDestination(gameId)) { popUpTo(HomeDestination) }
+            onGameCreated = { game, gameId ->
+                navController.navigate(gameDestination(game, gameId)) { popUpTo(HomeDestination) }
             },
         )
     }
@@ -154,14 +181,41 @@ private fun NavGraphBuilder.papayooScreens(navController: NavHostController) {
         val gameId = entry.toRoute<PapayooRoundEntryDestination>().gameId
         RoundEntryRoute(
             onBack = { navController.popBackStack() },
-            onSaved = {
-                // Page rechargée sur cet écran (version web) : la partie n'est pas dans la pile, il faut l'ouvrir.
-                if (!navController.popBackStack(PapayooGameDestination(gameId), inclusive = false)) {
-                    navController.navigate(PapayooGameDestination(gameId)) { popUpTo(HomeDestination) }
+            onSaved = { navController.backToGame(PapayooGameDestination(gameId)) },
+        )
+    }
+}
+
+private fun NavGraphBuilder.skyjoScreens(navController: NavHostController) {
+    composable<SkyjoGameDestination> { entry ->
+        val gameId = entry.toRoute<SkyjoGameDestination>().gameId
+        SkyjoGameRoute(
+            onBack = { navController.popBackStack() },
+            onEnterRound = { navController.navigate(SkyjoRoundEntryDestination(gameId)) },
+            onCorrectLastRound = { navController.navigate(SkyjoRoundEntryDestination(gameId, correction = true)) },
+            onEditGame = { navController.navigate(SkyjoEditGameDestination(gameId)) },
+            // La copie remplace l'originale : Retour revient à l'écran d'où la partie a été ouverte.
+            onOpenCopy = { copyId ->
+                navController.navigate(SkyjoGameDestination(copyId)) {
+                    popUpTo(SkyjoGameDestination(gameId)) { inclusive = true }
                 }
             },
         )
     }
+    composable<SkyjoEditGameDestination> { SkyjoEditGameRoute(onBack = { navController.popBackStack() }) }
+    composable<SkyjoRoundEntryDestination> { entry ->
+        val gameId = entry.toRoute<SkyjoRoundEntryDestination>().gameId
+        SkyjoRoundEntryRoute(
+            onBack = { navController.popBackStack() },
+            onSaved = { navController.backToGame(SkyjoGameDestination(gameId)) },
+        )
+    }
+}
+
+/** Revient à la partie après la validation d'une manche. */
+private fun NavHostController.backToGame(game: Any) {
+    // Page rechargée sur cet écran (version web) : la partie n'est pas dans la pile, il faut l'ouvrir.
+    if (!popBackStack(game, inclusive = false)) navigate(game) { popUpTo(HomeDestination) }
 }
 
 private fun NavHostController.openTab(tab: TopLevel) = navigate(tab.route) {

@@ -6,6 +6,7 @@ import com.leclaude.tableurplus.domain.papayoo.rules.FinishState
 import com.leclaude.tableurplus.domain.papayoo.rules.GameSetup
 import com.leclaude.tableurplus.domain.papayoo.rules.RoundRecord
 import com.leclaude.tableurplus.domain.papayoo.rules.SetupChange
+import com.leclaude.tableurplus.feature.game.DepartedRow
 import com.leclaude.tableurplus.testing.SampleGames
 import com.leclaude.tableurplus.testing.SampleGames.round
 import org.junit.Test

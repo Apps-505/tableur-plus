@@ -8,6 +8,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.papayoo.model.DealerRotation
+import com.leclaude.tableurplus.feature.setup.SeatAvatars
+import com.leclaude.tableurplus.feature.setup.SeatedPlayer
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.new_game_dealer_after_players
 import com.leclaude.tableurplus.resources.new_game_dealer_tap

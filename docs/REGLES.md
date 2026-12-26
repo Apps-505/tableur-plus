@@ -1,6 +1,6 @@
 # Règles fonctionnelles
 
-Référence vivante des règles appliquées par l'application ; ce fichier fait foi. Il est complété à chaque étape : celles du Skyjo arrivent à l'étape 3.
+Référence vivante des règles appliquées par l'application ; ce fichier fait foi. Il est complété à chaque étape.
 
 ## 1. Périmètre
 
@@ -28,17 +28,17 @@ Référence vivante des règles appliquées par l'application ; ce fichier fait 
 ## 3. Accueil
 
 - L'accueil propose la dernière partie utilisée, tous jeux confondus.
-- Le jeu se choisit à « Nouvelle partie ».
+- Le jeu se choisit à « Nouvelle partie ». Le jeu de la partie utilisée en dernier est proposé ; passer d'un jeu à l'autre ne perd aucun réglage.
 
 ### Partie en cours
 
 - En-tête : icône et nom du jeu en bleu canard, plus grand que ceux des joueurs et séparé d'eux par un trait fin, sans zone de couleur différente.
-- Joueurs en liste verticale, par ordre alphabétique, avec leur icône, leur nom en gras, une barre de progression vers la cible et leur score. L'ordre alphabétique ne vaut que pour l'accueil.
+- Joueurs en liste verticale, par ordre alphabétique, avec leur icône, leur nom en gras, une barre de progression vers la cible (Papayoo) ou la limite (Skyjo) et leur score. Pas de barre dans une partie de Skyjo jouée en nombre de manches. L'ordre alphabétique ne vaut que pour l'accueil.
 - **Trois premiers** : numéro 1, 2 ou 3 sur l'icône du joueur.
   - Égalité : même numéro, puis on saute le rang suivant (1, 1, 3).
   - Partie à 2 ou 3 joueurs : seul le premier rang est indiqué.
   - Partie sans manche : aucun numéro.
-- Sous les joueurs : date de la dernière sauvegarde et cible.
+- Sous les joueurs : date de la dernière sauvegarde et fin de partie (« cible 350 », « limite 100 », « en 5 manches »).
 
 ### Dernières parties
 
@@ -68,7 +68,7 @@ Les mêmes sur tous les écrans ([ADR 0003](adr/0003-boutons-communs.md)) :
 
 - orange, grand, sur toute la largeur : l'action principale, une seule par écran ;
 - bleu canard : l'action la plus utile d'une carte ou d'un volet (« Reprendre », « Terminé ») ;
-- contour : les autres actions (« Dupliquer », « Terminer la partie maintenant ») ;
+- contour : les autres actions (« Dupliquer », « Terminer la partie ») ;
 - rouge : ce qui supprime des données, toujours après confirmation.
 
 ## 5. Papayoo
@@ -181,7 +181,7 @@ Bouton ✎ de l'écran de la partie (pas sur une partie terminée : elle se repr
 
 ## 6. Skyjo
 
-De 2 à 8 joueurs. Règles et base de données faites ; les écrans arrivent ensuite (§ 7).
+De 2 à 8 joueurs.
 
 ### Modes prêts à jouer
 
@@ -279,6 +279,13 @@ Un total **exactement égal à la limite** est divisé par deux (100 → 50). Il
 - Chaque manche est enregistrée dès sa validation.
 - La saisie d'une manche (scores, joueur qui a fermé) est enregistrée au fil de la saisie : on la retrouve en revenant sur l'écran, même après la fermeture de l'appli. Elle est effacée quand la manche est validée, et n'est plus proposée si un de ses joueurs n'est plus en jeu. Une correction non validée n'est pas gardée.
 
+### Écrans
+
+- **Nouvelle partie** : le mode se choisit directement ; « Personnalisé » s'affiche, sans mode choisi, dès qu'un réglage s'en écarte. La fin de partie et les variantes se modifient dans un volet.
+- **Partie** : classement avec une barre vers la limite, à la couleur du joueur (pas de barre sans limite de points). Un éliminé affiche sa manche de sortie. Le détenteur du kit de secours a une case « Utilisé » sous son nom.
+- **Fin de manche** : qui a fermé, puis le score des cartes de chacun, de −17 à 142. Le bouton « ± » change le signe. Quand tout est saisi, le résultat s'affiche avec une explication par ligne : « Fermeture ratée : 9 × 2 », « Pile 100 : Sauvetage, 100 → 50 », « Palier 50 : −10 », « Reçoit le kit de secours ».
+- **Rappel des règles** : le « ? » en haut d'une partie liste les règles et les variantes en vigueur.
+
 ### Reprendre ou dupliquer
 
 - **Reprendre** rouvre une partie terminée. **Dupliquer** crée une copie en cours, avec toutes ses manches ; l'originale ne change pas.
@@ -298,6 +305,7 @@ Un total **exactement égal à la limite** est divisé par deux (100 → 50). Il
 - **Survie** : la désactiver fait revenir tous les éliminés en jeu.
 - Une ligne du tableau des manches garde la trace de chaque modification.
 - Deux modifications avant la même manche n'en font qu'une ; revenir aux paramètres d'avant la supprime.
+- **Manche commencée** : la saisie est gardée, sauf si un de ses joueurs n'est plus en jeu ; elle est alors effacée, après confirmation.
 
 ### Exemples de référence (limite 100)
 
@@ -312,7 +320,6 @@ Un total **exactement égal à la limite** est divisé par deux (100 → 50). Il
 
 ## 7. Prévu
 
-- Étape 3, Skyjo : écrans de la partie, avec les boutons communs.
 - Étape 4 : choix du thème (comme le téléphone, clair ou sombre) dans le menu ⋮ de l'accueil, avec la sauvegarde. D'ici là, le thème suit le téléphone.
 - Étape 5, version web : reprendre les corrections de papayo-reloaded pour Safari et l'écran blanc, listées dans [ARCHITECTURE.md](ARCHITECTURE.md#à-reprendre-avec-le-module-web-étape-5).
 - Évolution possible, non décidée : calculer les points d'une manche de Papayoo à partir d'une photo des cartes.

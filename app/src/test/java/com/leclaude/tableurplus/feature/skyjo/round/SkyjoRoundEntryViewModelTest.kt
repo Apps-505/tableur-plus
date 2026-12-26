@@ -1,0 +1,92 @@
+package com.leclaude.tableurplus.feature.skyjo.round
+
+import androidx.compose.foundation.layout.size
+import androidx.lifecycle.SavedStateHandle
+import com.leclaude.tableurplus.domain.skyjo.model.GameMode
+import com.leclaude.tableurplus.domain.skyjo.model.RoundDraft
+import com.leclaude.tableurplus.testing.FakePlayerRepository
+import com.leclaude.tableurplus.testing.FakeSkyjoRepository
+import com.leclaude.tableurplus.testing.MainDispatcherRule
+import com.leclaude.tableurplus.testing.SampleGames
+import com.leclaude.tableurplus.testing.SampleGames.ids
+import com.leclaude.tableurplus.testing.SkyjoGames
+import com.leclaude.tableurplus.testing.SkyjoGames.round
+import kotlinx.coroutines.flow.map
+import org.junit.Rule
+import org.junit.Test
+import kotlin.Boolean
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
+
+class SkyjoRoundEntryViewModelTest {
+
+    @get:Rule
+    val mainDispatcherRule = MainDispatcherRule()
+
+    private val games = FakeSkyjoRepository(
+        initialGames = listOf(SkyjoGames.game(GameMode.CLASSIC.settings, round(5, 10, 15), playerCount = 3)),
+    )
+
+    private fun viewModel(correction: Boolean) = SkyjoRoundEntryViewModel(
+        SavedStateHandle(mapOf("gameId" to 1L, "correction" to correction)),
+        FakePlayerRepository(SampleGames.players),
+        games,
+    )
+
+    private val SkyjoRoundEntryViewModel.entry get() = assertNotNull(uiState.value.entry)
+
+    @Test
+    fun `a new round is added once complete`() {
+        val viewModel = viewModel(correction = false)
+        assertEquals(2, viewModel.entry.roundNumber)
+        assertEquals(listOf("Camille", "Paul", "Julie"), viewModel.entry.seats.map { it.name })
+        viewModel.save()
+        assertEquals(1, games.games.value.single().records.size)
+
+        viewModel.setCloser(ids[0])
+        ids.take(3).forEach { viewModel.setScore(it, "7") }
+        viewModel.toggleSign(ids[0])
+        assertEquals("-7", viewModel.entry.form.scores[ids[0]])
+        // Le total part de la manche précédente.
+        assertEquals(-2, viewModel.entry.evaluation.previews.getValue(ids[0]).result.totalAfter)
+        viewModel.save()
+        assertTrue(viewModel.entry.saved)
+        assertEquals(round(-7, 7, 7), games.games.value.single().records.last().input)
+        // Un second appui n'ajoute rien.
+        viewModel.save()
+        assertEquals(2, games.games.value.single().records.size)
+    }
+
+    @Test
+    fun `correcting starts from the last round`() {
+        val viewModel = viewModel(correction = true)
+        assertEquals(1, viewModel.entry.roundNumber)
+        assertTrue(viewModel.entry.correcting)
+        assertEquals("15", viewModel.entry.form.scores[ids[2]])
+        assertEquals(0, viewModel.entry.evaluation.previews.getValue(ids[2]).result.totalBefore)
+        viewModel.setScore(ids[2], "3")
+        viewModel.save()
+        assertEquals(round(5, 10, 3), games.games.value.single().records.single().input)
+    }
+
+    @Test
+    fun `an unfinished entry is found again and erased once validated`() {
+        val first = viewModel(correction = false)
+        first.setScore(ids[1], "12")
+        first.setCloser(ids[1])
+        val again = viewModel(correction = false)
+        assertEquals(RoundEntryForm(mapOf(ids[1] to "12"), ids[1]), again.entry.form)
+        again.setScore(ids[0], "20")
+        again.setScore(ids[2], "13")
+        again.save()
+        assertEquals(RoundDraft.EMPTY, games.games.value.single().draft)
+        assertTrue(viewModel(correction = false).entry.form.scores.isEmpty())
+    }
+
+    @Test
+    fun `a correction in progress is not kept`() {
+        viewModel(correction = true).setScore(ids[0], "99")
+        assertEquals(RoundDraft.EMPTY, games.games.value.single().draft)
+    }
+}
