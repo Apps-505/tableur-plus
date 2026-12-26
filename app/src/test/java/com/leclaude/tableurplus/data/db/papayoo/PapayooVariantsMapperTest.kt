@@ -1,9 +1,9 @@
 package com.leclaude.tableurplus.data.db.papayoo
 
-import com.leclaude.tableurplus.domain.papayoo.model.BetPenalty
-import com.leclaude.tableurplus.domain.papayoo.model.BetVariant
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooBetPenalty
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooBetVariant
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooPassRotation
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
-import com.leclaude.tableurplus.domain.papayoo.model.PassRotation
 import org.junit.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -18,11 +18,11 @@ class PapayooVariantsMapperTest {
         val samples = listOf(
             PapayooVariants.NONE,
             PapayooVariants(grandSlam = true, payooOneBonus = true, exactScore = true),
-            PapayooVariants(bet = BetVariant(BetPenalty.EqualToBet)),
-            PapayooVariants(bet = BetVariant(BetPenalty.Fixed(points = 35))),
-            PapayooVariants(passRotation = PassRotation.LeftRight()),
-            PapayooVariants(passRotation = PassRotation.LeftRight(withNoPassRound = true)),
-            PapayooVariants(passRotation = PassRotation.Progressive),
+            PapayooVariants(bet = PapayooBetVariant(PapayooBetPenalty.EqualToBet)),
+            PapayooVariants(bet = PapayooBetVariant(PapayooBetPenalty.Fixed(points = 35))),
+            PapayooVariants(passRotation = PapayooPassRotation.LeftRight()),
+            PapayooVariants(passRotation = PapayooPassRotation.LeftRight(withNoPassRound = true)),
+            PapayooVariants(passRotation = PapayooPassRotation.Progressive),
         )
         samples.forEach { assertEquals(it, roundTrip(it)) }
     }
@@ -30,7 +30,10 @@ class PapayooVariantsMapperTest {
     @Test
     fun `codes are stored as stable text`() {
         val columns = PapayooVariantsMapper.toColumns(
-            PapayooVariants(bet = BetVariant(BetPenalty.Fixed(points = 20)), passRotation = PassRotation.Progressive),
+            PapayooVariants(
+                bet = PapayooBetVariant(PapayooBetPenalty.Fixed(points = 20)),
+                passRotation = PapayooPassRotation.Progressive,
+            ),
         )
         assertEquals("FIXED", columns.betPenalty)
         assertEquals(20, columns.betPenaltyPoints)

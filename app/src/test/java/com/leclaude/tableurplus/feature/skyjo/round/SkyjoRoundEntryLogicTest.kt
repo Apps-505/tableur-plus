@@ -1,8 +1,8 @@
 package com.leclaude.tableurplus.feature.skyjo.round
 
-import com.leclaude.tableurplus.domain.skyjo.model.GameMode
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoRoundDraft
-import com.leclaude.tableurplus.domain.skyjo.rules.RoundRules
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoRoundRules
 import com.leclaude.tableurplus.testing.SampleGames.ids
 import com.leclaude.tableurplus.testing.SkyjoGames.round
 import kotlinx.coroutines.flow.map
@@ -15,11 +15,11 @@ import kotlin.test.assertNull
 
 class SkyjoRoundEntryLogicTest {
 
-    private val rules = RoundRules(1, ids.take(3), GameMode.SKYJOBAR.settings)
+    private val rules = SkyjoRoundRules(1, ids.take(3), SkyjoGameMode.SKYJOBAR.settings)
     private val totals = ids.take(3).associateWith { 60 }
 
     private fun evaluate(vararg scores: String, closer: Int? = 0) = SkyjoRoundEntryLogic.evaluate(
-        RoundEntryForm(ids.zip(scores.toList()).toMap(), closer?.let { ids[it] }),
+        SkyjoRoundEntryForm(ids.zip(scores.toList()).toMap(), closer?.let { ids[it] }),
         rules,
         totals,
     )
@@ -67,8 +67,8 @@ class SkyjoRoundEntryLogicTest {
 
     @Test
     fun `the draft keeps only readable scores`() {
-        val form = RoundEntryForm(mapOf(ids[0] to "-", ids[1] to "", ids[2] to "-4"), closer = ids[0])
+        val form = SkyjoRoundEntryForm(mapOf(ids[0] to "-", ids[1] to "", ids[2] to "-4"), closer = ids[0])
         assertEquals(SkyjoRoundDraft(mapOf(ids[2] to -4), ids[0]), form.toDraft())
-        assertEquals(RoundEntryForm(mapOf(ids[2] to "-4"), ids[0]), RoundEntryForm.from(form.toDraft()))
+        assertEquals(SkyjoRoundEntryForm(mapOf(ids[2] to "-4"), ids[0]), SkyjoRoundEntryForm.from(form.toDraft()))
     }
 }

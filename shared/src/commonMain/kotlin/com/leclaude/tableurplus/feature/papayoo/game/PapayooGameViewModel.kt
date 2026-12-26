@@ -6,8 +6,8 @@ import androidx.lifecycle.viewModelScope
 import com.leclaude.tableurplus.data.repository.GameRepository
 import com.leclaude.tableurplus.data.repository.PapayooRepository
 import com.leclaude.tableurplus.data.repository.PlayerRepository
+import com.leclaude.tableurplus.feature.papayoo.game.PapayooTargetAction
 import com.leclaude.tableurplus.feature.papayoo.game.PapayooTargetRequest
-import com.leclaude.tableurplus.feature.papayoo.game.TargetAction
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -43,7 +43,7 @@ class PapayooGameViewModel(
         ) { game, players, request ->
             PapayooGameUiState(
                 loading = false,
-                game = game?.let { GameUiMapper.map(it, players) },
+                game = game?.let { PapayooGameUiMapper.map(it, players) },
                 targetRequest = request,
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), PapayooGameUiState())
@@ -71,7 +71,7 @@ class PapayooGameViewModel(
     fun resume() {
         val game = uiState.value.game?.takeIf { it.finished } ?: return
         if (game.targetReached) {
-            targetRequest.value = request(game, TargetAction.RESUME)
+            targetRequest.value = request(game, PapayooTargetAction.RESUME)
         } else {
             viewModelScope.launch { papayooRepository.resumeGame(gameId) }
         }
@@ -79,7 +79,7 @@ class PapayooGameViewModel(
 
     /** La cible de la copie est toujours demandée. */
     fun duplicate() {
-        targetRequest.value = uiState.value.game?.let { request(it, TargetAction.DUPLICATE) }
+        targetRequest.value = uiState.value.game?.let { request(it, PapayooTargetAction.DUPLICATE) }
     }
 
     fun confirmTarget(target: Int) {
@@ -87,8 +87,8 @@ class PapayooGameViewModel(
         targetRequest.value = null
         viewModelScope.launch {
             when (request.action) {
-                TargetAction.RESUME -> papayooRepository.resumeGame(gameId, target)
-                TargetAction.DUPLICATE -> _openCopy.value = papayooRepository.duplicateGame(gameId, target)
+                PapayooTargetAction.RESUME -> papayooRepository.resumeGame(gameId, target)
+                PapayooTargetAction.DUPLICATE -> _openCopy.value = papayooRepository.duplicateGame(gameId, target)
             }
         }
     }
@@ -101,7 +101,7 @@ class PapayooGameViewModel(
         _openCopy.value = null
     }
 
-    private fun request(game: GameUi, action: TargetAction) =
+    private fun request(game: PapayooGameUi, action: PapayooTargetAction) =
         PapayooTargetRequest(gameId, action, game.target, game.minimumTarget)
 
     companion object {

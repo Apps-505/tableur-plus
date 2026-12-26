@@ -2,7 +2,7 @@ package com.leclaude.tableurplus.feature.skyjo.round
 
 import androidx.compose.foundation.layout.size
 import androidx.lifecycle.SavedStateHandle
-import com.leclaude.tableurplus.domain.skyjo.model.GameMode
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoRoundDraft
 import com.leclaude.tableurplus.testing.FakePlayerRepository
 import com.leclaude.tableurplus.testing.FakeSkyjoRepository
@@ -25,7 +25,7 @@ class SkyjoRoundEntryViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val games = FakeSkyjoRepository(
-        initialGames = listOf(SkyjoGames.game(GameMode.CLASSIC.settings, round(5, 10, 15), playerCount = 3)),
+        initialGames = listOf(SkyjoGames.game(SkyjoGameMode.CLASSIC.settings, round(5, 10, 15), playerCount = 3)),
     )
 
     private fun viewModel(correction: Boolean) = SkyjoRoundEntryViewModel(
@@ -76,7 +76,7 @@ class SkyjoRoundEntryViewModelTest {
         first.setScore(ids[1], "12")
         first.setCloser(ids[1])
         val again = viewModel(correction = false)
-        assertEquals(RoundEntryForm(mapOf(ids[1] to "12"), ids[1]), again.entry.form)
+        assertEquals(SkyjoRoundEntryForm(mapOf(ids[1] to "12"), ids[1]), again.entry.form)
         again.setScore(ids[0], "20")
         again.setScore(ids[2], "13")
         again.save()

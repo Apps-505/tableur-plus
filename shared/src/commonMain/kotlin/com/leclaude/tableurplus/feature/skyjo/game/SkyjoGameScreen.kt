@@ -145,7 +145,7 @@ fun SkyjoGameScreen(state: SkyjoGameUiState, actions: SkyjoGameActions, modifier
 }
 
 @Composable
-private fun Header(game: GameUi, actions: SkyjoGameActions, onDialog: (OpenDialog) -> Unit) {
+private fun Header(game: SkyjoGameUi, actions: SkyjoGameActions, onDialog: (OpenDialog) -> Unit) {
     GameHeader(
         game = PlayableGame.SKYJO,
         createdAt = game.createdAt,
@@ -167,7 +167,7 @@ private fun Header(game: GameUi, actions: SkyjoGameActions, onDialog: (OpenDialo
 }
 
 @Composable
-private fun NextRoundButtons(game: GameUi, onEnterRound: () -> Unit, onFinish: () -> Unit) {
+private fun NextRoundButtons(game: SkyjoGameUi, onEnterRound: () -> Unit, onFinish: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(
             text = stringResource(Res.string.game_who_starts),
@@ -185,7 +185,7 @@ private fun NextRoundButtons(game: GameUi, onEnterRound: () -> Unit, onFinish: (
 
 /** Progression des scores vers la limite, s'il y en a une. */
 @Composable
-private fun ProgressCard(game: GameUi, selected: Int?, onSelect: (Int?) -> Unit) {
+private fun ProgressCard(game: SkyjoGameUi, selected: Int?, onSelect: (Int?) -> Unit) {
     val limit = game.settings.pointLimit
     ScoreProgressCard(
         gameId = game.gameId,

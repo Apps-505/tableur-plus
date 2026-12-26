@@ -1,16 +1,16 @@
 package com.leclaude.tableurplus.data.backup
 
-import com.leclaude.tableurplus.data.db.skyjo.SettingsColumns
+import com.leclaude.tableurplus.data.db.skyjo.SkyjoSettingsColumns
 import com.leclaude.tableurplus.data.db.skyjo.SkyjoSettingsMapper
 import com.leclaude.tableurplus.domain.model.PlayerId
-import com.leclaude.tableurplus.domain.skyjo.model.RoundInput
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
-import com.leclaude.tableurplus.domain.skyjo.rules.FinishState
-import com.leclaude.tableurplus.domain.skyjo.rules.GameSetup
-import com.leclaude.tableurplus.domain.skyjo.rules.RoundRecord
-import com.leclaude.tableurplus.domain.skyjo.rules.SetupChange
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoRoundInput
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoFinishState
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoGameSetup
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoRoundRecord
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoRoundScorer
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoSavedGame
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoSetupChange
 import com.leclaude.tableurplus.ui.format.score
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.number
@@ -70,16 +70,16 @@ object SkyjoBackupMapper {
         val saved = SkyjoSavedGame(
             id = game.id,
             createdAt = game.createdAt,
-            setup = GameSetup(game.seats.map(player), toDomain(game.settings)),
+            setup = SkyjoGameSetup(game.seats.map(player), toDomain(game.settings)),
             records = game.rounds.map { toDomain(it, player) },
-            finish = game.finishedAt?.let { FinishState(it, game.finishedManually) },
+            finish = game.finishedAt?.let { SkyjoFinishState(it, game.finishedManually) },
             sourceGameId = game.sourceGameId,
             usedKits = game.usedKits.map(player).toSet(),
             lastActivityAt = maxOf(game.lastActivityAt, game.createdAt),
             changes = game.changes.map { change ->
-                SetupChange(
+                SkyjoSetupChange(
                     beforeRound = change.beforeRound,
-                    setup = GameSetup(change.seats.map(player), toDomain(change.settings)),
+                    setup = SkyjoGameSetup(change.seats.map(player), toDomain(change.settings)),
                     arrivals = change.arrivals.associate { player(it.player) to it.score },
                 )
             },
@@ -91,14 +91,14 @@ object SkyjoBackupMapper {
         return saved
     }
 
-    private fun toDomain(round: SkyjoBackupRound, player: (Long) -> PlayerId): RoundRecord {
+    private fun toDomain(round: SkyjoBackupRound, player: (Long) -> PlayerId): SkyjoRoundRecord {
         requireDistinct(round.scores.map { it.player }) { "Deux scores pour un joueur" }
         val scores = round.scores.associate { player(it.player) to it.cards }
-        return RoundRecord(RoundInput(scores, player(round.closer)), round.inherited)
+        return SkyjoRoundRecord(SkyjoRoundInput(scores, player(round.closer)), round.inherited)
     }
 
     private fun toDomain(settings: SkyjoBackupSettings): SkyjoGameSettings = SkyjoSettingsMapper.toDomain(
-        SettingsColumns(
+        SkyjoSettingsColumns(
             pointLimit = settings.pointLimit,
             maxRounds = settings.maxRounds,
             closingBonus = settings.closingBonus,

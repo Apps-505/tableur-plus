@@ -1,13 +1,13 @@
 package com.leclaude.tableurplus.domain.skyjo.model
 
 /** Ce qui termine une partie (docs/REGLES.md, « Skyjo »). */
-sealed interface GameEnd {
+sealed interface SkyjoGameEnd {
     /** Nombre maximum de manches, ou null s'il n'y en a pas. */
     val maxRounds: Int?
 
     /** Partie jusqu'à [limit] points, avec un nombre maximum de manches facultatif. */
     data class PointLimit(val limit: Int = SkyjoGameLimits.DEFAULT_POINT_LIMIT, override val maxRounds: Int? = null) :
-        GameEnd {
+        SkyjoGameEnd {
         init {
             require(SkyjoGameLimits.isValidPointLimit(limit)) { "Limite de points invalide : $limit" }
             require(maxRounds == null || maxRounds > 0) { "Nombre de manches invalide : $maxRounds" }
@@ -15,7 +15,7 @@ sealed interface GameEnd {
     }
 
     /** Partie en [rounds] manches, sans limite de points. */
-    data class RoundCount(val rounds: Int) : GameEnd {
+    data class RoundCount(val rounds: Int) : SkyjoGameEnd {
         init {
             require(rounds > 0) { "Nombre de manches invalide : $rounds" }
         }
@@ -28,7 +28,7 @@ sealed interface GameEnd {
  * Variantes d'une partie (docs/REGLES.md, « Skyjo »). Les cinq premières changent les scores ou les kits ;
  * les autres sont seulement rappelées aux joueurs.
  */
-data class Variants(
+data class SkyjoVariants(
     /** Coup double : bonus du fermeur qui a strictement le plus petit score. */
     val closingBonus: Boolean = false,
     /** Sauvetage : un total égal à la limite est divisé par deux. */
@@ -61,10 +61,13 @@ data class Variants(
 }
 
 /** Réglages d'une partie. */
-data class SkyjoGameSettings(val end: GameEnd = GameEnd.PointLimit(), val variants: Variants = Variants()) {
+data class SkyjoGameSettings(
+    val end: SkyjoGameEnd = SkyjoGameEnd.PointLimit(),
+    val variants: SkyjoVariants = SkyjoVariants(),
+) {
 
     /** Limite de points, ou null dans une partie en nombre de manches. */
-    val pointLimit: Int? get() = (end as? GameEnd.PointLimit)?.limit
+    val pointLimit: Int? get() = (end as? SkyjoGameEnd.PointLimit)?.limit
 
     /** Sauvetage et Survie n'ont pas de sens sans limite de points : ils y sont sans effet. */
     val rescueActive: Boolean get() = variants.rescue && pointLimit != null
@@ -73,12 +76,12 @@ data class SkyjoGameSettings(val end: GameEnd = GameEnd.PointLimit(), val varian
 }
 
 /** Modes prêts à jouer (docs/REGLES.md, « Skyjo »). */
-enum class GameMode(val settings: SkyjoGameSettings) {
+enum class SkyjoGameMode(val settings: SkyjoGameSettings) {
     CLASSIC(SkyjoGameSettings()),
     SKYJOBAR(SkyjoGameSettings(variants = houseVariants())),
     SURVIVAL(
         SkyjoGameSettings(
-            end = GameEnd.PointLimit(maxRounds = SURVIVAL_MAX_ROUNDS),
+            end = SkyjoGameEnd.PointLimit(maxRounds = SURVIVAL_MAX_ROUNDS),
             variants = houseVariants().copy(survival = true),
         ),
     ),
@@ -89,7 +92,7 @@ enum class GameMode(val settings: SkyjoGameSettings) {
          * Mode qui a exactement ces réglages, ou null s'ils sont personnalisés. L'option du dernier tour ne compte pas
          * si la variante Gambler est désactivée.
          */
-        fun of(settings: SkyjoGameSettings): GameMode? {
+        fun of(settings: SkyjoGameSettings): SkyjoGameMode? {
             val variants = settings.variants
             val compared = if (variants.gambler) variants else variants.copy(gamblerOnLastTurn = false)
             return entries.firstOrNull { it.settings == settings.copy(variants = compared) }
@@ -99,10 +102,10 @@ enum class GameMode(val settings: SkyjoGameSettings) {
 
 private const val SURVIVAL_MAX_ROUNDS = 15
 
-private fun houseVariants() = Variants(
+private fun houseVariants() = SkyjoVariants(
     closingBonus = true,
     rescue = true,
-    milestoneBonus = Variants.DEFAULT_MILESTONE_BONUS,
+    milestoneBonus = SkyjoVariants.DEFAULT_MILESTONE_BONUS,
     rescueKit = true,
     identicalRow = true,
     straight = true,

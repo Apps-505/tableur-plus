@@ -6,9 +6,9 @@ import com.leclaude.tableurplus.data.repository.DefaultGameRepository
 import com.leclaude.tableurplus.data.repository.DefaultPlayerRepository
 import com.leclaude.tableurplus.data.repository.DefaultSkyjoRepository
 import com.leclaude.tableurplus.domain.model.PlayerId
-import com.leclaude.tableurplus.domain.skyjo.model.GameMode
-import com.leclaude.tableurplus.domain.skyjo.model.RoundInput
-import com.leclaude.tableurplus.domain.skyjo.rules.GameSetup
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoRoundInput
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoGameSetup
 import com.leclaude.tableurplus.ui.format.score
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -51,12 +51,12 @@ class GameRepositoryTest {
 
     /** Partie de Skyjo de [rounds] manches. */
     private suspend fun played(rounds: Int): Long {
-        val id = skyjo.createGame(GameSetup(players, GameMode.CLASSIC.settings))
+        val id = skyjo.createGame(SkyjoGameSetup(players, SkyjoGameMode.CLASSIC.settings))
         repeat(rounds) { skyjo.addRound(id, round(3)) }
         return id
     }
 
-    private fun round(score: Int) = RoundInput(players.associateWith { score }, players.first())
+    private fun round(score: Int) = SkyjoRoundInput(players.associateWith { score }, players.first())
 
     private suspend fun game(id: Long) = assertNotNull(skyjo.observeGame(id).first())
 

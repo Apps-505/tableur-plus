@@ -1,9 +1,9 @@
 package com.leclaude.tableurplus.feature.history
 
-import com.leclaude.tableurplus.domain.skyjo.model.GameEnd
-import com.leclaude.tableurplus.domain.skyjo.model.GameMode
-import com.leclaude.tableurplus.domain.skyjo.rules.FinishState
-import com.leclaude.tableurplus.feature.papayoo.game.TargetAction
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameEnd
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoFinishState
+import com.leclaude.tableurplus.feature.papayoo.game.PapayooTargetAction
 import com.leclaude.tableurplus.testing.FakePapayooRepository
 import com.leclaude.tableurplus.testing.FakePlayerRepository
 import com.leclaude.tableurplus.testing.FakeSkyjoRepository
@@ -36,8 +36,8 @@ class HistoryViewModelTest {
         initialGames = listOf(SampleGames.game(listOf(SampleGames.round(10, 10, 10, 210, 10)))),
     )
     private val running = SkyjoGames.skyjobar()
-    private val over = SkyjoGames.game(GameMode.CLASSIC.settings, SkyjoGames.round(4, 110, 20, 18))
-        .copy(finish = FinishState(at = 2, manual = false))
+    private val over = SkyjoGames.game(SkyjoGameMode.CLASSIC.settings, SkyjoGames.round(4, 110, 20, 18))
+        .copy(finish = SkyjoFinishState(at = 2, manual = false))
 
     private fun TestScope.viewModel(
         skyjo: FakeSkyjoRepository = FakeSkyjoRepository(listOf(running)),
@@ -75,7 +75,7 @@ class HistoryViewModelTest {
     fun `copying a Papayoo game asks for its target, then opens the copy`() = runTest {
         val viewModel = viewModel()
         viewModel.duplicate(PlayableGame.PAPAYOO, 1)
-        assertEquals(TargetAction.DUPLICATE, viewModel.uiState.value.targetRequest?.action)
+        assertEquals(PapayooTargetAction.DUPLICATE, viewModel.uiState.value.targetRequest?.action)
         viewModel.dismissCopy()
         assertNull(viewModel.uiState.value.targetRequest)
         viewModel.duplicate(PlayableGame.PAPAYOO, 1)
@@ -99,7 +99,7 @@ class HistoryViewModelTest {
         second.duplicate(PlayableGame.SKYJO, 1)
         assertNotNull(second.uiState.value.endRequest)
         assertNull(second.openCopy.value)
-        second.confirmEnd(GameEnd.PointLimit(200))
+        second.confirmEnd(SkyjoGameEnd.PointLimit(200))
         assertNull(second.uiState.value.endRequest)
         assertEquals(PlayableGame.SKYJO to 2L, second.openCopy.value)
     }

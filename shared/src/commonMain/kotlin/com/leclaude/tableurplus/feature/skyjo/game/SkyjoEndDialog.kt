@@ -20,7 +20,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.leclaude.tableurplus.domain.skyjo.model.GameEnd
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameEnd
 import com.leclaude.tableurplus.feature.skyjo.setup.SkyjoEndChoices
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.action_cancel
@@ -46,11 +46,11 @@ import kotlin.Unit
 
 /** Choix de la nouvelle fin de partie pour reprendre ou dupliquer : limite, nombre de manches, ou les deux. */
 @Composable
-fun SkyjoEndDialog(request: SkyjoEndRequest, onConfirm: (GameEnd) -> Unit, onDismiss: () -> Unit) {
+fun SkyjoEndDialog(request: SkyjoEndRequest, onConfirm: (SkyjoGameEnd) -> Unit, onDismiss: () -> Unit) {
     val limit = rememberStepState(request, request.limits, SkyjoEndChoices::parseLimit)
     val rounds = rememberStepState(request, request.rounds, SkyjoEndChoices::parseRounds)
     val end = request.newEnd(limit?.value, rounds?.value)
-    val resume = request.action == EndAction.RESUME
+    val resume = request.action == SkyjoEndAction.RESUME
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(if (resume) Res.string.end_resume_title else Res.string.end_duplicate_title)) },
@@ -86,7 +86,7 @@ fun SkyjoEndDialog(request: SkyjoEndRequest, onConfirm: (GameEnd) -> Unit, onDis
 /** Choix en cours : une valeur proposée, ou une valeur tapée ([selected] null). */
 @Stable
 private class StepState(
-    val choices: StepChoices,
+    val choices: SkyjoStepChoices,
     selected: MutableState<Int?>,
     typed: MutableState<String>,
     private val parse: (String) -> Int?,
@@ -98,7 +98,11 @@ private class StepState(
 }
 
 @Composable
-private fun rememberStepState(request: SkyjoEndRequest, choices: StepChoices?, parse: (String) -> Int?): StepState? {
+private fun rememberStepState(
+    request: SkyjoEndRequest,
+    choices: SkyjoStepChoices?,
+    parse: (String) -> Int?,
+): StepState? {
     val selected = rememberSaveable(request) { mutableStateOf(choices?.default) }
     val typed = rememberSaveable(request) { mutableStateOf("") }
     return choices?.let { StepState(it, selected, typed, parse) }
@@ -109,7 +113,7 @@ private fun StepSection(
     state: StepState,
     hint: String,
     label: String,
-    choiceLabel: @Composable (StepChoices.Choice) -> String,
+    choiceLabel: @Composable (SkyjoStepChoices.Choice) -> String,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.selectableGroup()) {
         Text(text = hint, style = MaterialTheme.typography.bodyMedium)

@@ -4,6 +4,10 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 
 ## [Non publié]
 
+### Projet
+
+- Classes propres à un jeu : nom du jeu dans toutes les classes publiques, même secondaires.
+
 ## [0.4.0] - 2026-12-26
 
 Première version d'essai, Android seulement.

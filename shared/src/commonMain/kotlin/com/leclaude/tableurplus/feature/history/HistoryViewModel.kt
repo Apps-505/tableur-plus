@@ -6,12 +6,12 @@ import com.leclaude.tableurplus.core.TimeSource
 import com.leclaude.tableurplus.data.repository.PapayooRepository
 import com.leclaude.tableurplus.data.repository.PlayerRepository
 import com.leclaude.tableurplus.data.repository.SkyjoRepository
-import com.leclaude.tableurplus.domain.papayoo.rules.GameLifecycle
-import com.leclaude.tableurplus.domain.skyjo.model.GameEnd
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameLifecycle
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameEnd
 import com.leclaude.tableurplus.feature.gamelist.GameSummaries
+import com.leclaude.tableurplus.feature.papayoo.game.PapayooTargetAction
 import com.leclaude.tableurplus.feature.papayoo.game.PapayooTargetRequest
-import com.leclaude.tableurplus.feature.papayoo.game.TargetAction
-import com.leclaude.tableurplus.feature.skyjo.game.EndAction
+import com.leclaude.tableurplus.feature.skyjo.game.SkyjoEndAction
 import com.leclaude.tableurplus.feature.skyjo.game.SkyjoEndRequest
 import com.leclaude.tableurplus.ui.games.PlayableGame
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -73,13 +73,13 @@ class HistoryViewModel(
         viewModelScope.launch {
             when (game) {
                 PlayableGame.PAPAYOO -> papayooRepository.observeGame(gameId).first()?.let {
-                    val minimum = GameLifecycle.minimumTarget(it.progress)
-                    val request = PapayooTargetRequest(gameId, TargetAction.DUPLICATE, it.target, minimum)
+                    val minimum = PapayooGameLifecycle.minimumTarget(it.progress)
+                    val request = PapayooTargetRequest(gameId, PapayooTargetAction.DUPLICATE, it.target, minimum)
                     copyRequest.value = CopyRequest(target = request)
                 }
 
                 PlayableGame.SKYJO -> skyjoRepository.observeGame(gameId).first()?.let {
-                    val request = SkyjoEndRequest.of(it, EndAction.DUPLICATE)
+                    val request = SkyjoEndRequest.of(it, SkyjoEndAction.DUPLICATE)
                     if (request ==
                         null
                     ) {
@@ -100,7 +100,7 @@ class HistoryViewModel(
         }
     }
 
-    fun confirmEnd(end: GameEnd) {
+    fun confirmEnd(end: SkyjoGameEnd) {
         val request = copyRequest.value.end ?: return
         dismissCopy()
         viewModelScope.launch { copySkyjo(request.gameId, end) }
@@ -114,7 +114,7 @@ class HistoryViewModel(
         _openCopy.value = null
     }
 
-    private suspend fun copySkyjo(gameId: Long, end: GameEnd?) {
+    private suspend fun copySkyjo(gameId: Long, end: SkyjoGameEnd?) {
         _openCopy.value = PlayableGame.SKYJO to skyjoRepository.duplicateGame(gameId, end)
     }
 

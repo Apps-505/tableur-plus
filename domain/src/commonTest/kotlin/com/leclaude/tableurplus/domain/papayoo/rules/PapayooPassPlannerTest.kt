@@ -6,7 +6,7 @@ import com.leclaude.tableurplus.domain.papayoo.fixtures.JULIE
 import com.leclaude.tableurplus.domain.papayoo.fixtures.LEA
 import com.leclaude.tableurplus.domain.papayoo.fixtures.PAUL
 import com.leclaude.tableurplus.domain.papayoo.fixtures.SAM
-import com.leclaude.tableurplus.domain.papayoo.model.PassRotation
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooPassRotation
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -22,39 +22,39 @@ class PapayooPassPlannerTest {
 
     @Test
     fun left_right_alternates_and_never_skips() {
-        val offsets = (1..4).map { PapayooPassPlanner.seatOffset(it, 5, PassRotation.LeftRight()) }
+        val offsets = (1..4).map { PapayooPassPlanner.seatOffset(it, 5, PapayooPassRotation.LeftRight()) }
         assertEquals(listOf(1, 4, 1, 4), offsets)
     }
 
     @Test
     fun left_right_can_end_its_cycle_with_a_round_without_pass() {
         val offsets =
-            (1..4).map { PapayooPassPlanner.seatOffset(it, 5, PassRotation.LeftRight(withNoPassRound = true)) }
+            (1..4).map { PapayooPassPlanner.seatOffset(it, 5, PapayooPassRotation.LeftRight(withNoPassRound = true)) }
         assertEquals(listOf(1, 4, null, 1), offsets)
     }
 
     @Test
     fun progressive_rotation_ends_its_cycle_with_a_round_without_pass() {
-        val offsets = (1..6).map { PapayooPassPlanner.seatOffset(it, 5, PassRotation.Progressive) }
+        val offsets = (1..6).map { PapayooPassPlanner.seatOffset(it, 5, PapayooPassRotation.Progressive) }
         assertEquals(listOf(1, 2, 3, 4, null, 1), offsets)
     }
 
     @Test
     fun progressive_rotation_with_3_players() {
-        val offsets = (1..4).map { PapayooPassPlanner.seatOffset(it, 3, PassRotation.Progressive) }
+        val offsets = (1..4).map { PapayooPassPlanner.seatOffset(it, 3, PapayooPassRotation.Progressive) }
         assertEquals(listOf(1, 2, null, 1), offsets)
     }
 
     @Test
     fun passes_go_to_the_player_two_seats_to_the_left_in_round_2_of_progressive_rotation() {
-        val passes = PapayooPassPlanner.passes(2, FIVE_PLAYERS, PassRotation.Progressive)
+        val passes = PapayooPassPlanner.passes(2, FIVE_PLAYERS, PapayooPassRotation.Progressive)
         assertEquals(
             listOf(
-                Pass(CAMILLE, JULIE),
-                Pass(PAUL, SAM),
-                Pass(JULIE, LEA),
-                Pass(SAM, CAMILLE),
-                Pass(LEA, PAUL),
+                PapayooPass(CAMILLE, JULIE),
+                PapayooPass(PAUL, SAM),
+                PapayooPass(JULIE, LEA),
+                PapayooPass(SAM, CAMILLE),
+                PapayooPass(LEA, PAUL),
             ),
             passes,
         )
@@ -62,14 +62,14 @@ class PapayooPassPlannerTest {
 
     @Test
     fun right_pass_goes_to_the_previous_player() {
-        val passes = PapayooPassPlanner.passes(2, FIVE_PLAYERS, PassRotation.LeftRight())
-        assertEquals(Pass(CAMILLE, LEA), passes.first())
+        val passes = PapayooPassPlanner.passes(2, FIVE_PLAYERS, PapayooPassRotation.LeftRight())
+        assertEquals(PapayooPass(CAMILLE, LEA), passes.first())
     }
 
     @Test
     fun no_passes_on_a_round_without_pass() {
-        assertTrue(PapayooPassPlanner.passes(5, FIVE_PLAYERS, PassRotation.Progressive).isEmpty())
-        assertNull(PapayooPassPlanner.seatOffset(5, 5, PassRotation.Progressive))
+        assertTrue(PapayooPassPlanner.passes(5, FIVE_PLAYERS, PapayooPassRotation.Progressive).isEmpty())
+        assertNull(PapayooPassPlanner.seatOffset(5, 5, PapayooPassRotation.Progressive))
     }
 
     @Test

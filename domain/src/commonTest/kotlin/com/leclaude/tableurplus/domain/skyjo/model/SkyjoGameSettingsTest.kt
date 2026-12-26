@@ -11,39 +11,42 @@ class SkyjoGameSettingsTest {
 
     @Test
     fun modesMatchTheRules() {
-        assertEquals(Variants(), GameMode.CLASSIC.settings.variants)
-        GameMode.entries.forEach { mode ->
+        assertEquals(SkyjoVariants(), SkyjoGameMode.CLASSIC.settings.variants)
+        SkyjoGameMode.entries.forEach { mode ->
             assertEquals(100, mode.settings.pointLimit)
             assertFalse(mode.settings.variants.doubleDiscard)
             assertFalse(mode.settings.variants.gamblerOnLastTurn)
         }
-        val house = GameMode.SKYJOBAR.settings.variants
+        val house = SkyjoGameMode.SKYJOBAR.settings.variants
         assertFalse(house.survival)
         assertEquals(-10, house.milestoneBonus)
         assertTrue(house.closingBonus && house.rescue && house.rescueKit)
         assertTrue(house.identicalRow && house.straight && house.gambler)
-        assertEquals(house.copy(survival = true), GameMode.SURVIVAL.settings.variants)
-        assertEquals(15, GameMode.SURVIVAL.settings.end.maxRounds)
+        assertEquals(house.copy(survival = true), SkyjoGameMode.SURVIVAL.settings.variants)
+        assertEquals(15, SkyjoGameMode.SURVIVAL.settings.end.maxRounds)
     }
 
     @Test
     fun theModeIsRecognizedUntilASettingChanges() {
-        GameMode.entries.forEach { assertEquals(it, GameMode.of(it.settings)) }
-        val house = GameMode.SKYJOBAR.settings
-        assertNull(GameMode.of(house.copy(variants = house.variants.copy(milestoneBonus = -15))))
-        assertNull(GameMode.of(house.copy(variants = house.variants.copy(gamblerOnLastTurn = true))))
-        assertNull(GameMode.of(SkyjoGameSettings(GameEnd.PointLimit(150))))
+        SkyjoGameMode.entries.forEach { assertEquals(it, SkyjoGameMode.of(it.settings)) }
+        val house = SkyjoGameMode.SKYJOBAR.settings
+        assertNull(SkyjoGameMode.of(house.copy(variants = house.variants.copy(milestoneBonus = -15))))
+        assertNull(SkyjoGameMode.of(house.copy(variants = house.variants.copy(gamblerOnLastTurn = true))))
+        assertNull(SkyjoGameMode.of(SkyjoGameSettings(SkyjoGameEnd.PointLimit(150))))
         // Sans Gambler, son option ne change rien au jeu.
-        assertEquals(GameMode.CLASSIC, GameMode.of(SkyjoGameSettings(variants = Variants(gamblerOnLastTurn = true))))
+        assertEquals(
+            SkyjoGameMode.CLASSIC,
+            SkyjoGameMode.of(SkyjoGameSettings(variants = SkyjoVariants(gamblerOnLastTurn = true))),
+        )
     }
 
     @Test
     fun invalidSettingsAreRefused() {
-        assertFailsWith<IllegalArgumentException> { GameEnd.PointLimit(125) }
-        assertFailsWith<IllegalArgumentException> { GameEnd.PointLimit(maxRounds = 0) }
-        assertFailsWith<IllegalArgumentException> { GameEnd.RoundCount(0) }
-        assertFailsWith<IllegalArgumentException> { Variants(milestoneBonus = -7) }
-        assertFailsWith<IllegalArgumentException> { Variants(milestoneBonus = -30) }
+        assertFailsWith<IllegalArgumentException> { SkyjoGameEnd.PointLimit(125) }
+        assertFailsWith<IllegalArgumentException> { SkyjoGameEnd.PointLimit(maxRounds = 0) }
+        assertFailsWith<IllegalArgumentException> { SkyjoGameEnd.RoundCount(0) }
+        assertFailsWith<IllegalArgumentException> { SkyjoVariants(milestoneBonus = -7) }
+        assertFailsWith<IllegalArgumentException> { SkyjoVariants(milestoneBonus = -30) }
     }
 
     @Test

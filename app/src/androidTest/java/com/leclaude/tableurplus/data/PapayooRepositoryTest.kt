@@ -5,18 +5,18 @@ import com.leclaude.tableurplus.data.db.TableurPlusDatabase
 import com.leclaude.tableurplus.data.repository.DefaultPapayooRepository
 import com.leclaude.tableurplus.data.repository.DefaultPlayerRepository
 import com.leclaude.tableurplus.domain.model.PlayerId
-import com.leclaude.tableurplus.domain.papayoo.model.BetPenalty
-import com.leclaude.tableurplus.domain.papayoo.model.BetVariant
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooBetPenalty
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooBetVariant
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooDealerRotation
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooEntryDraft
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooPassRotation
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooRoundDraft
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooRoundInput
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooSuit
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
-import com.leclaude.tableurplus.domain.papayoo.model.PassRotation
-import com.leclaude.tableurplus.domain.papayoo.rules.GameEdit
-import com.leclaude.tableurplus.domain.papayoo.rules.GameLifecycle
-import com.leclaude.tableurplus.domain.papayoo.rules.GameSetup
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameEdit
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameLifecycle
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameSetup
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSavedGame
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -42,8 +42,8 @@ class PapayooRepositoryTest {
 
     private val variants = PapayooVariants(
         grandSlam = true,
-        bet = BetVariant(BetPenalty.Fixed(points = 20)),
-        passRotation = PassRotation.LeftRight(withNoPassRound = true),
+        bet = PapayooBetVariant(PapayooBetPenalty.Fixed(points = 20)),
+        passRotation = PapayooPassRotation.LeftRight(withNoPassRound = true),
     )
 
     @Before
@@ -70,7 +70,7 @@ class PapayooRepositoryTest {
 
     @Test
     fun aNewGameKeepsItsSettings() = runTest {
-        val setup = GameSetup(seating, variants, seating[2], PapayooDealerRotation.COUNTERCLOCKWISE)
+        val setup = PapayooGameSetup(seating, variants, seating[2], PapayooDealerRotation.COUNTERCLOCKWISE)
         val saved = game(games.createGame(setup, target = 300))
         assertEquals(setup, saved.setup)
         assertEquals(300, saved.target)
@@ -80,12 +80,19 @@ class PapayooRepositoryTest {
 
     @Test
     fun aCorrectedRoundKeepsItsOwnRules() = runTest {
-        val id = games.createGame(GameSetup(seating, variants), 300)
+        val id = games.createGame(PapayooGameSetup(seating, variants), 300)
         games.addRound(id, round(100, 50, 100, bets = mapOf(seating[1] to 50)))
         // Les paris sont retirés pour la suite : la manche déjà jouée les accepte toujours.
         games.editGame(
             id,
-            GameEdit(seating, PapayooVariants.NONE, seating[1], PapayooDealerRotation.CLOCKWISE, 400, emptyMap()),
+            PapayooGameEdit(
+                seating,
+                PapayooVariants.NONE,
+                seating[1],
+                PapayooDealerRotation.CLOCKWISE,
+                400,
+                emptyMap(),
+            ),
         )
         games.replaceLastRound(id, round(110, 40, 100, bets = mapOf(seating[1] to 40)))
         val corrected = game(id)
@@ -96,14 +103,14 @@ class PapayooRepositoryTest {
 
     @Test
     fun aGameWithoutAnyRoundHasNothingToCorrect() = runTest {
-        val id = games.createGame(GameSetup(seating, variants), 300)
+        val id = games.createGame(PapayooGameSetup(seating, variants), 300)
         assertFailsWith<IllegalArgumentException> { games.replaceLastRound(id, round(100, 50, 100)) }
         assertFailsWith<IllegalArgumentException> { games.deleteLastRound(id) }
     }
 
     @Test
     fun roundsAreStoredWithBetsAndTheGameEndsAtTheTarget() = runTest {
-        val id = games.createGame(GameSetup(seating, variants), 200)
+        val id = games.createGame(PapayooGameSetup(seating, variants), 200)
         games.addRound(id, round(100, 50, 100, bets = mapOf(seating[1] to 50)))
         assertEquals(listOf(100, 0, 100), seating.map { game(id).progress.totals.getValue(it) })
         games.addRound(id, round(100, 50, 100))
@@ -116,14 +123,14 @@ class PapayooRepositoryTest {
 
     @Test
     fun invalidRoundsAreRefused() = runTest {
-        val id = games.createGame(GameSetup(seating, PapayooVariants.NONE), 300)
+        val id = games.createGame(PapayooGameSetup(seating, PapayooVariants.NONE), 300)
         assertFailsWith<IllegalArgumentException> { games.addRound(id, round(100, 100, 40)) }
         assertTrue(game(id).records.isEmpty())
     }
 
     @Test
     fun correctingOrDeletingARoundRecomputesTheEnd() = runTest {
-        val id = games.createGame(GameSetup(seating, PapayooVariants.NONE), 200)
+        val id = games.createGame(PapayooGameSetup(seating, PapayooVariants.NONE), 200)
         games.addRound(id, round(50, 50, 150))
         games.addRound(id, round(50, 50, 150))
         assertTrue(game(id).isFinished)
@@ -139,7 +146,7 @@ class PapayooRepositoryTest {
 
     @Test
     fun aGameCanBeFinishedEarlyAndResumed() = runTest {
-        val id = games.createGame(GameSetup(seating, PapayooVariants.NONE), 300)
+        val id = games.createGame(PapayooGameSetup(seating, PapayooVariants.NONE), 300)
         games.addRound(id, round(50, 100, 100))
         games.finishGame(id)
         assertTrue(game(id).finish!!.manual)
@@ -151,7 +158,7 @@ class PapayooRepositoryTest {
 
     @Test
     fun resumingAFinishedGameNeedsAHigherTarget() = runTest {
-        val id = games.createGame(GameSetup(seating, PapayooVariants.NONE), 150)
+        val id = games.createGame(PapayooGameSetup(seating, PapayooVariants.NONE), 150)
         games.addRound(id, round(50, 50, 150))
         assertFailsWith<IllegalArgumentException> { games.resumeGame(id) }
         games.resumeGame(id, newTarget = 400)
@@ -163,7 +170,7 @@ class PapayooRepositoryTest {
 
     @Test
     fun theRoundDraftIsKeptUntilTheRoundIsAdded() = runTest {
-        val id = games.createGame(GameSetup(seating, variants), 300)
+        val id = games.createGame(PapayooGameSetup(seating, variants), 300)
         val draft = PapayooRoundDraft(papayooSuit = PapayooSuit.HEARTS, bets = mapOf(seating[0] to 50))
         games.saveDraft(id, draft)
         assertEquals(draft, game(id).draft)
@@ -175,7 +182,7 @@ class PapayooRepositoryTest {
 
     @Test
     fun theRoundEntryIsKeptUntilTheRoundIsAdded() = runTest {
-        val id = games.createGame(GameSetup(seating, variants), 300)
+        val id = games.createGame(PapayooGameSetup(seating, variants), 300)
         val entry = PapayooEntryDraft(
             detailed = true,
             trickPoints = mapOf(seating[0] to 0, seating[1] to 120),
@@ -193,7 +200,7 @@ class PapayooRepositoryTest {
         // Une copie ne reprend pas la manche en cours.
         assertEquals(PapayooEntryDraft.EMPTY, game(games.duplicateGame(id, null)).entry)
         // Changer la cible garde la saisie, changer le donneur l'efface.
-        val edit = GameEdit(seating, variants, seating[0], PapayooDealerRotation.CLOCKWISE, 400, emptyMap())
+        val edit = PapayooGameEdit(seating, variants, seating[0], PapayooDealerRotation.CLOCKWISE, 400, emptyMap())
         games.editGame(id, edit)
         assertEquals(entry, game(id).entry)
         games.editGame(id, edit.copy(nextDealer = seating[1]))
@@ -206,7 +213,7 @@ class PapayooRepositoryTest {
 
     @Test
     fun deletingARoundErasesTheEntryOfAPlayerWhoNoLongerPlays() = runTest {
-        val id = games.createGame(GameSetup(seating, variants), 300)
+        val id = games.createGame(PapayooGameSetup(seating, variants), 300)
         games.addRound(id, round(100, 50, 100))
         games.saveEntry(id, PapayooEntryDraft(detailed = true, trickPoints = mapOf(seating[0] to 10)))
         games.deleteLastRound(id)
@@ -216,7 +223,14 @@ class PapayooRepositoryTest {
         val sam = players.addPlayer("Sam").getOrThrow().id
         games.editGame(
             id,
-            GameEdit(seating + sam, PapayooVariants.NONE, sam, PapayooDealerRotation.CLOCKWISE, 300, mapOf(sam to 83)),
+            PapayooGameEdit(
+                seating + sam,
+                PapayooVariants.NONE,
+                sam,
+                PapayooDealerRotation.CLOCKWISE,
+                300,
+                mapOf(sam to 83),
+            ),
         )
         games.saveEntry(id, PapayooEntryDraft(detailed = true, trickPoints = mapOf(sam to 10)))
         games.deleteLastRound(id)
@@ -225,14 +239,14 @@ class PapayooRepositoryTest {
 
     @Test
     fun editingAGameStoresTheChangeForTheNextRound() = runTest {
-        val id = games.createGame(GameSetup(seating, variants), 300)
+        val id = games.createGame(PapayooGameSetup(seating, variants), 300)
         games.addRound(id, round(100, 50, 100))
         val sam = players.addPlayer("Sam").getOrThrow().id
         val newSeating = seating + sam
         games.saveDraft(id, PapayooRoundDraft(papayooSuit = PapayooSuit.HEARTS, bets = mapOf(seating[0] to 50)))
         games.editGame(
             id,
-            GameEdit(
+            PapayooGameEdit(
                 newSeating,
                 PapayooVariants.NONE,
                 sam,
@@ -266,11 +280,11 @@ class PapayooRepositoryTest {
 
     @Test
     fun changingOnlyVariantsDuringARoundKeepsItsStart() = runTest {
-        val id = games.createGame(GameSetup(seating, variants), 300)
+        val id = games.createGame(PapayooGameSetup(seating, variants), 300)
         val draft = PapayooRoundDraft(papayooSuit = PapayooSuit.HEARTS, bets = mapOf(seating[0] to 50))
         games.saveDraft(id, draft)
         val edit =
-            GameEdit(
+            PapayooGameEdit(
                 seating,
                 variants.copy(grandSlam = false),
                 seating[0],
@@ -289,7 +303,7 @@ class PapayooRepositoryTest {
 
     @Test
     fun duplicateCopiesEveryRoundAsInherited() = runTest {
-        val id = games.createGame(GameSetup(seating, variants), 150)
+        val id = games.createGame(PapayooGameSetup(seating, variants), 150)
         games.addRound(id, round(50, 50, 150))
         val copyId = games.duplicateGame(id, newTarget = 500)
 
@@ -305,14 +319,14 @@ class PapayooRepositoryTest {
 
     @Test
     fun playingOrResumingAGameMakesItTheCurrentOne() = runTest {
-        val first = games.createGame(GameSetup(seating, PapayooVariants.NONE), 300)
-        val second = games.createGame(GameSetup(seating, PapayooVariants.NONE), 300)
-        assertEquals(second, GameLifecycle.current(games.observeGames().first())?.id)
+        val first = games.createGame(PapayooGameSetup(seating, PapayooVariants.NONE), 300)
+        val second = games.createGame(PapayooGameSetup(seating, PapayooVariants.NONE), 300)
+        assertEquals(second, PapayooGameLifecycle.current(games.observeGames().first())?.id)
 
         games.addRound(first, round(50, 50, 150))
-        assertEquals(first, GameLifecycle.current(games.observeGames().first())?.id)
+        assertEquals(first, PapayooGameLifecycle.current(games.observeGames().first())?.id)
 
         games.touchGame(second)
-        assertEquals(second, GameLifecycle.current(games.observeGames().first())?.id)
+        assertEquals(second, PapayooGameLifecycle.current(games.observeGames().first())?.id)
     }
 }

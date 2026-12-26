@@ -12,7 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
-import com.leclaude.tableurplus.domain.skyjo.model.Variants
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoVariants
 import com.leclaude.tableurplus.feature.setup.VariantSwitch
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.new_game_variants
@@ -31,7 +31,11 @@ import kotlin.Unit
 
 /** Variantes : celles que l'appli compte, puis celles à appliquer à la table. */
 @Composable
-fun SkyjoVariantsSection(settings: SkyjoGameSettings, onVariants: (Variants) -> Unit, modifier: Modifier = Modifier) {
+fun SkyjoVariantsSection(
+    settings: SkyjoGameSettings,
+    onVariants: (SkyjoVariants) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionTitle(stringResource(Res.string.new_game_variants))
         GroupTitle(Res.string.new_game_variants_counted)
@@ -52,7 +56,7 @@ private fun GroupTitle(text: StringResource) {
 }
 
 @Composable
-private fun CountedVariants(settings: SkyjoGameSettings, onVariants: (Variants) -> Unit) {
+private fun CountedVariants(settings: SkyjoGameSettings, onVariants: (SkyjoVariants) -> Unit) {
     val variants = settings.variants
     // Sauvetage et Survie dépendent de la limite de points.
     val hasLimit = settings.pointLimit != null
@@ -64,11 +68,11 @@ private fun CountedVariants(settings: SkyjoGameSettings, onVariants: (Variants) 
         VariantRow(SkyjoVariantInfo.RESCUE, variants.rescue, hasLimit) { onVariants(variants.copy(rescue = it)) }
         HorizontalDivider()
         VariantRow(SkyjoVariantInfo.MILESTONES, variants.milestoneBonus != null) { on ->
-            onVariants(variants.copy(milestoneBonus = if (on) Variants.DEFAULT_MILESTONE_BONUS else null))
+            onVariants(variants.copy(milestoneBonus = if (on) SkyjoVariants.DEFAULT_MILESTONE_BONUS else null))
         }
         variants.milestoneBonus?.let { bonus ->
             ChoiceRow(
-                options = Variants.MILESTONE_BONUSES.map { it to score(it) },
+                options = SkyjoVariants.MILESTONE_BONUSES.map { it to score(it) },
                 selected = bonus,
                 onSelect = { onVariants(variants.copy(milestoneBonus = it)) },
                 modifier = Modifier.padding(start = 14.dp, end = 14.dp, bottom = 14.dp),
@@ -82,7 +86,7 @@ private fun CountedVariants(settings: SkyjoGameSettings, onVariants: (Variants) 
 }
 
 @Composable
-private fun RemindedVariants(variants: Variants, onVariants: (Variants) -> Unit) {
+private fun RemindedVariants(variants: SkyjoVariants, onVariants: (SkyjoVariants) -> Unit) {
     Card(shape = RoundedCornerShape(16.dp)) {
         VariantRow(SkyjoVariantInfo.IDENTICAL_ROW, variants.identicalRow) {
             onVariants(variants.copy(identicalRow = it))

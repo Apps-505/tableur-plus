@@ -37,7 +37,7 @@ class PapayooEditGameViewModel(
     private val gameId: Long =
         requireNotNull(savedStateHandle.get<Long>(PapayooGameViewModel.GAME_ID)) { "gameId manquant" }
 
-    private val form = MutableStateFlow<EditGameForm?>(null)
+    private val form = MutableStateFlow<PapayooEditGameForm?>(null)
     private val screen = MutableStateFlow(PapayooEditGameUiState(loading = false))
     private var game: PapayooSavedGame? = null
 
@@ -50,13 +50,13 @@ class PapayooEditGameViewModel(
             ->
             game = current
             if (current == null || currentForm == null) return@combine PapayooEditGameUiState(loading = true)
-            local.copy(loading = false, edit = EditGameLogic.map(currentForm, current, known))
+            local.copy(loading = false, edit = PapayooEditGameLogic.map(currentForm, current, known))
         }.stateIn(viewModelScope, SharingStarted.Eagerly, PapayooEditGameUiState())
 
     init {
         viewModelScope.launch {
             val current = papayooRepository.observeGame(gameId).first() ?: return@launch
-            form.value = EditGameLogic.initialForm(current)
+            form.value = PapayooEditGameLogic.initialForm(current)
         }
     }
 
@@ -111,7 +111,7 @@ class PapayooEditGameViewModel(
     /** Enregistre la modification ; l'écran se ferme ensuite. */
     fun save() {
         val current = game ?: return
-        val edit = form.value?.let { EditGameLogic.toEdit(it, current) } ?: return
+        val edit = form.value?.let { PapayooEditGameLogic.toEdit(it, current) } ?: return
         screen.update { it.copy(saving = true) }
         viewModelScope.launch {
             val ok = runCatching { papayooRepository.editGame(gameId, edit) }.isSuccess
@@ -119,7 +119,7 @@ class PapayooEditGameViewModel(
         }
     }
 
-    private fun updateForm(change: (EditGameForm) -> EditGameForm) = form.update { it?.let(change) }
+    private fun updateForm(change: (PapayooEditGameForm) -> PapayooEditGameForm) = form.update { it?.let(change) }
 
     private companion object {
         const val MAX_SCORE_DIGITS = 4

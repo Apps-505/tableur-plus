@@ -1,6 +1,6 @@
 package com.leclaude.tableurplus.feature.history
 
-import com.leclaude.tableurplus.domain.papayoo.rules.FinishState
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooFinishState
 import com.leclaude.tableurplus.feature.gamelist.GameSummaries
 import com.leclaude.tableurplus.testing.SampleGames
 import com.leclaude.tableurplus.testing.SkyjoGames
@@ -23,7 +23,7 @@ class HistoryUiMapperTest {
 
     private val papayoo = SampleGames.game(rounds, id = 1).copy(
         lastActivityAt = at("2026-12-20T20:00"),
-        finish = FinishState(at = 1, manual = true),
+        finish = PapayooFinishState(at = 1, manual = true),
     )
     private val skyjo = SkyjoGames.skyjobar().copy(id = 2, lastActivityAt = at("2026-11-30T23:30"))
     private val old = SampleGames.game(emptyList(), id = 3).copy(lastActivityAt = at("2025-12-31T12:00"))

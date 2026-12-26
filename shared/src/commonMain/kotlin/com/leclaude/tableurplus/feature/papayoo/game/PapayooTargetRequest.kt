@@ -5,18 +5,18 @@ import com.leclaude.tableurplus.feature.papayoo.setup.PapayooTarget
 /** Choix de la nouvelle cible avant de reprendre ou de dupliquer une partie. */
 data class PapayooTargetRequest(
     val gameId: Long,
-    val action: TargetAction,
+    val action: PapayooTargetAction,
     val currentTarget: Int,
     val minimumTarget: Int,
 )
 
-enum class TargetAction { RESUME, DUPLICATE }
+enum class PapayooTargetAction { RESUME, DUPLICATE }
 
 /**
  * Cibles proposées pour reprendre ou dupliquer : la cible actuelle si elle est encore valable,
  * puis l'actuelle +50, +100, +250. Une cible est valable si elle dépasse tous les scores.
  */
-object TargetChoices {
+object PapayooTargetChoices {
     val STEPS = listOf(50, 100, 250)
 
     data class Choice(val target: Int, val step: Int, val valid: Boolean)

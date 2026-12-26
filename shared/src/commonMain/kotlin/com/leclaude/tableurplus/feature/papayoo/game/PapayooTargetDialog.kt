@@ -38,17 +38,17 @@ import kotlin.collections.List
 /** Choix de la cible pour reprendre ou dupliquer : actuelle (si valable), +50, +100, +250 ou libre. */
 @Composable
 fun PapayooTargetDialog(request: PapayooTargetRequest, onConfirm: (Int) -> Unit, onDismiss: () -> Unit) {
-    val choices = TargetChoices.of(request)
-    var selected by rememberSaveable(request) { mutableStateOf(TargetChoices.default(request)) }
+    val choices = PapayooTargetChoices.of(request)
+    var selected by rememberSaveable(request) { mutableStateOf(PapayooTargetChoices.default(request)) }
     var other by rememberSaveable(request) { mutableStateOf("") }
-    val target = if (selected == null) TargetChoices.parse(other, request) else selected
+    val target = if (selected == null) PapayooTargetChoices.parse(other, request) else selected
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
                 stringResource(
                     if (request.action ==
-                        TargetAction.RESUME
+                        PapayooTargetAction.RESUME
                     ) {
                         Res.string.target_resume_title
                     } else {
@@ -68,7 +68,7 @@ fun PapayooTargetDialog(request: PapayooTargetRequest, onConfirm: (Int) -> Unit,
                 Text(
                     stringResource(
                         if (request.action ==
-                            TargetAction.RESUME
+                            PapayooTargetAction.RESUME
                         ) {
                             Res.string.history_resume
                         } else {
@@ -85,7 +85,7 @@ fun PapayooTargetDialog(request: PapayooTargetRequest, onConfirm: (Int) -> Unit,
 @Composable
 private fun TargetChoicesContent(
     request: PapayooTargetRequest,
-    choices: List<TargetChoices.Choice>,
+    choices: List<PapayooTargetChoices.Choice>,
     selected: Int?,
     other: String,
     target: Int?,

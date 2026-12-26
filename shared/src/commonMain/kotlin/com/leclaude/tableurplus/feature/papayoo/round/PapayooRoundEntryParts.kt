@@ -35,7 +35,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.leclaude.tableurplus.domain.model.PlayerId
-import com.leclaude.tableurplus.domain.papayoo.rules.BetOutcome
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooBetOutcome
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooRoundError
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.entry_accept_suggestion
@@ -79,14 +79,14 @@ internal fun errorMessage(error: PapayooRoundError, names: Map<PlayerId, String>
 
 /** Détail du résultat d'un joueur : pari, bonus du Payoo 1, Grand Chelem. */
 @Composable
-private fun playerNote(entry: RoundEntryUi, player: PlayerId): String {
+private fun playerNote(entry: PapayooRoundEntryUi, player: PlayerId): String {
     val score = entry.evaluation.score ?: return ""
     val result = score.players.getValue(player)
     return buildList {
         if (score.grandSlam == player) add(stringResource(Res.string.entry_grand_slam))
         when (val bet = result.bet) {
-            is BetOutcome.Won -> add(stringResource(Res.string.entry_bet_won, bet.announced))
-            is BetOutcome.Lost -> add(stringResource(Res.string.entry_bet_lost, bet.announced, bet.penalty))
+            is PapayooBetOutcome.Won -> add(stringResource(Res.string.entry_bet_won, bet.announced))
+            is PapayooBetOutcome.Lost -> add(stringResource(Res.string.entry_bet_lost, bet.announced, bet.penalty))
             null -> Unit
         }
         if (result.payooOneBonus != 0) add(stringResource(Res.string.entry_payoo_one_bonus))
@@ -94,7 +94,7 @@ private fun playerNote(entry: RoundEntryUi, player: PlayerId): String {
 }
 
 @Composable
-internal fun TotalsCard(entry: RoundEntryUi, onTotal: (PlayerId, String) -> Unit) {
+internal fun TotalsCard(entry: PapayooRoundEntryUi, onTotal: (PlayerId, String) -> Unit) {
     Card(shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)) {
             Row(modifier = Modifier.fillMaxWidth()) {
@@ -174,7 +174,7 @@ private fun TotalField(name: String, value: String, suggestion: Int?, onValue: (
 }
 
 @Composable
-private fun ResultText(entry: RoundEntryUi, player: PlayerId) {
+private fun ResultText(entry: PapayooRoundEntryUi, player: PlayerId) {
     Text(
         text = entry.evaluation.score?.totalOf(player)?.let(::signedResult).orEmpty(),
         style = ScoreTextStyle.copy(fontSize = 17.sp),
@@ -188,7 +188,7 @@ private fun signedResult(value: Int): String = if (value < 0) signed(value) else
 /** Qui a ramassé le Papayoo (facultatif) et le Payoo 1 (variante « Payoo 1 bonus »). */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun HoldersCard(entry: RoundEntryUi, actions: PapayooRoundEntryActions) {
+internal fun HoldersCard(entry: PapayooRoundEntryUi, actions: PapayooRoundEntryActions) {
     Card(shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(Res.string.entry_who_took), style = MaterialTheme.typography.titleSmall)
@@ -209,7 +209,7 @@ internal fun HoldersCard(entry: RoundEntryUi, actions: PapayooRoundEntryActions)
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun HolderChoice(label: String, seats: List<SeatUi>, selected: PlayerId?, onSelect: (PlayerId) -> Unit) {
+private fun HolderChoice(label: String, seats: List<PapayooSeatUi>, selected: PlayerId?, onSelect: (PlayerId) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -222,7 +222,7 @@ private fun HolderChoice(label: String, seats: List<SeatUi>, selected: PlayerId?
 
 /** Résultat de chaque joueur en saisie détaillée. */
 @Composable
-internal fun ResultsCard(entry: RoundEntryUi) {
+internal fun ResultsCard(entry: PapayooRoundEntryUi) {
     if (entry.evaluation.score == null) return
     Card(shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -253,7 +253,7 @@ private const val RESULT_WIDTH = 48
 
 /** Correction des paris d'une manche enregistrée : un champ par joueur, vide = pas de pari. */
 @Composable
-internal fun BetsCard(entry: RoundEntryUi, onBet: (PlayerId, String) -> Unit) {
+internal fun BetsCard(entry: PapayooRoundEntryUi, onBet: (PlayerId, String) -> Unit) {
     val bets = entry.form.bets.orEmpty()
     Card(shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)) {

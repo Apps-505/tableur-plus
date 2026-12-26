@@ -8,8 +8,8 @@ import com.leclaude.tableurplus.domain.papayoo.fixtures.LEA
 import com.leclaude.tableurplus.domain.papayoo.fixtures.PAUL
 import com.leclaude.tableurplus.domain.papayoo.fixtures.SAM
 import com.leclaude.tableurplus.domain.papayoo.fixtures.round5
-import com.leclaude.tableurplus.domain.papayoo.model.BetPenalty
-import com.leclaude.tableurplus.domain.papayoo.model.BetVariant
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooBetPenalty
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooBetVariant
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooRoundInput
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
 import kotlin.test.Test
@@ -20,11 +20,11 @@ import kotlin.test.assertTrue
 
 class PapayooRoundScorerTest {
 
-    private val fixedPenalty = PapayooVariants(bet = BetVariant(BetPenalty.Fixed()))
+    private val fixedPenalty = PapayooVariants(bet = PapayooBetVariant(PapayooBetPenalty.Fixed()))
     private val allVariants = PapayooVariants(
         grandSlam = true,
         payooOneBonus = true,
-        bet = BetVariant(BetPenalty.Fixed()),
+        bet = PapayooBetVariant(PapayooBetPenalty.Fixed()),
     )
 
     private fun totals(score: PapayooRoundScore): List<Int> = FIVE_PLAYERS.map { score.totalOf(it) }
@@ -50,14 +50,14 @@ class PapayooRoundScorerTest {
         )
         val score = PapayooRoundScorer.score(input, FIVE_PLAYERS, allVariants)
         assertEquals(listOf(0, 52, 26, 169, -10), totals(score))
-        assertEquals(BetOutcome.Won(15), score.players.getValue(CAMILLE).bet)
-        assertEquals(BetOutcome.Lost(0, 20), score.players.getValue(JULIE).bet)
+        assertEquals(PapayooBetOutcome.Won(15), score.players.getValue(CAMILLE).bet)
+        assertEquals(PapayooBetOutcome.Lost(0, 20), score.players.getValue(JULIE).bet)
         assertNull(score.players.getValue(PAUL).bet)
     }
 
     @Test
     fun missed_bet_penalty_can_equal_the_announce() {
-        val variants = PapayooVariants(bet = BetVariant(BetPenalty.EqualToBet))
+        val variants = PapayooVariants(bet = PapayooBetVariant(PapayooBetPenalty.EqualToBet))
         val input = round5(30, 50, 60, 100, 10, bets = mapOf(PAUL to 35))
         val score = PapayooRoundScorer.score(input, FIVE_PLAYERS, variants)
         assertEquals(85, score.totalOf(PAUL))
@@ -65,16 +65,16 @@ class PapayooRoundScorerTest {
 
     @Test
     fun fixed_penalty_is_configurable() {
-        val variants = PapayooVariants(bet = BetVariant(BetPenalty.Fixed(points = 5)))
+        val variants = PapayooVariants(bet = PapayooBetVariant(PapayooBetPenalty.Fixed(points = 5)))
         val score =
             PapayooRoundScorer.score(round5(30, 50, 60, 100, 10, bets = mapOf(PAUL to 35)), FIVE_PLAYERS, variants)
         assertEquals(55, score.totalOf(PAUL))
-        assertFailsWith<IllegalArgumentException> { BetPenalty.Fixed(points = -1) }
+        assertFailsWith<IllegalArgumentException> { PapayooBetPenalty.Fixed(points = -1) }
     }
 
     @Test
     fun fixed_penalty_can_be_zero() {
-        val variants = PapayooVariants(bet = BetVariant(BetPenalty.Fixed(points = 0)))
+        val variants = PapayooVariants(bet = PapayooBetVariant(PapayooBetPenalty.Fixed(points = 0)))
         val score =
             PapayooRoundScorer.score(round5(30, 50, 60, 100, 10, bets = mapOf(PAUL to 35)), FIVE_PLAYERS, variants)
         assertEquals(50, score.totalOf(PAUL))

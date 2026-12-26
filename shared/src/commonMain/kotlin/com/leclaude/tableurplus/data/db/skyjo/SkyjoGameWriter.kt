@@ -5,9 +5,9 @@ import com.leclaude.tableurplus.data.db.RoundEntity
 import com.leclaude.tableurplus.data.db.SetupChangeEntity
 import com.leclaude.tableurplus.data.db.TableurPlusDatabase
 import com.leclaude.tableurplus.domain.model.GameType
-import com.leclaude.tableurplus.domain.skyjo.rules.RoundRecord
-import com.leclaude.tableurplus.domain.skyjo.rules.SetupChange
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoRoundRecord
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoSavedGame
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoSetupChange
 import kotlinx.coroutines.flow.map
 
 /** Écrit une partie de Skyjo dans les tables communes et dans celles du jeu ; à appeler dans une transaction. */
@@ -35,13 +35,13 @@ class SkyjoGameWriter(database: TableurPlusDatabase) {
         return gameId
     }
 
-    suspend fun insertRound(gameId: Long, number: Int, record: RoundRecord) {
+    suspend fun insertRound(gameId: Long, number: Int, record: SkyjoRoundRecord) {
         val roundId = gameDao.insertRound(RoundEntity(gameId = gameId, number = number, inherited = record.inherited))
         skyjoDao.insertRound(SkyjoMapper.toRoundEntity(roundId, record.input))
         skyjoDao.insertScores(SkyjoMapper.toScoreEntities(roundId, record.input))
     }
 
-    suspend fun insertChange(gameId: Long, change: SetupChange) {
+    suspend fun insertChange(gameId: Long, change: SkyjoSetupChange) {
         val changeId = gameDao.insertChange(SetupChangeEntity(gameId = gameId, beforeRound = change.beforeRound))
         gameDao.insertChangePlayers(SkyjoMapper.toChangePlayerEntities(changeId, change))
         skyjoDao.insertChange(SkyjoMapper.toChangeEntity(changeId, change))

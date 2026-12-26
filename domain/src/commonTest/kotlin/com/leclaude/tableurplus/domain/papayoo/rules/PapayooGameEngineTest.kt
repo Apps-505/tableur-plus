@@ -17,14 +17,14 @@ import kotlin.test.assertTrue
 
 class PapayooGameEngineTest {
 
-    private val baseSetup = GameSetup(FIVE_PLAYERS, PapayooVariants.NONE)
-    private val exactSetup = GameSetup(FIVE_PLAYERS, PapayooVariants(exactScore = true))
+    private val baseSetup = PapayooGameSetup(FIVE_PLAYERS, PapayooVariants.NONE)
+    private val exactSetup = PapayooGameSetup(FIVE_PLAYERS, PapayooVariants(exactScore = true))
 
     @Test
     fun totals_accumulate_round_after_round() {
         val records = listOf(
-            RoundRecord(round5(20, 45, 60, 100, 25).copy(papayooSuit = PapayooSuit.HEARTS), target = 350),
-            RoundRecord(round5(12, 30, 48, 40, 120), target = 350),
+            PapayooRoundRecord(round5(20, 45, 60, 100, 25).copy(papayooSuit = PapayooSuit.HEARTS), target = 350),
+            PapayooRoundRecord(round5(12, 30, 48, 40, 120), target = 350),
         )
         val progress = PapayooGameEngine.progress(baseSetup, records, currentTarget = 350)
         assertEquals(mapOf(CAMILLE to 32, PAUL to 75, JULIE to 108, SAM to 140, LEA to 145), progress.totals)
@@ -40,7 +40,7 @@ class PapayooGameEngineTest {
 
     @Test
     fun game_ends_when_a_player_reaches_the_target_and_the_lowest_score_wins() {
-        val records = listOf(RoundRecord(round5(10, 20, 30, 150, 40), target = 150))
+        val records = listOf(PapayooRoundRecord(round5(10, 20, 30, 150, 40), target = 150))
         val progress = PapayooGameEngine.progress(baseSetup, records, currentTarget = 150)
         assertTrue(progress.isTargetReached)
         assertEquals(setOf(CAMILLE), progress.winners)
@@ -48,7 +48,7 @@ class PapayooGameEngineTest {
 
     @Test
     fun exact_score_halves_the_total_rounded_down_and_the_game_goes_on() {
-        val records = listOf(RoundRecord(round5(101, 20, 30, 50, 49), target = 101))
+        val records = listOf(PapayooRoundRecord(round5(101, 20, 30, 50, 49), target = 101))
         val progress = PapayooGameEngine.progress(exactSetup, records, currentTarget = 101)
         assertEquals(50, progress.totals.getValue(CAMILLE))
         assertEquals(setOf(CAMILLE), progress.rounds.single().halved)
@@ -57,7 +57,7 @@ class PapayooGameEngineTest {
 
     @Test
     fun without_the_exact_score_variant_hitting_the_target_ends_the_game() {
-        val records = listOf(RoundRecord(round5(100, 20, 30, 50, 50), target = 100))
+        val records = listOf(PapayooRoundRecord(round5(100, 20, 30, 50, 50), target = 100))
         val progress = PapayooGameEngine.progress(baseSetup, records, currentTarget = 100)
         assertEquals(100, progress.totals.getValue(CAMILLE))
         assertTrue(progress.isTargetReached)
@@ -66,8 +66,8 @@ class PapayooGameEngineTest {
     @Test
     fun raising_the_target_to_resume_a_game_keeps_past_halvings() {
         val records = listOf(
-            RoundRecord(round5(100, 20, 30, 50, 50), target = 100),
-            RoundRecord(round5(50, 50, 50, 50, 50), target = 200),
+            PapayooRoundRecord(round5(100, 20, 30, 50, 50), target = 100),
+            PapayooRoundRecord(round5(50, 50, 50, 50, 50), target = 200),
         )
         val progress = PapayooGameEngine.progress(exactSetup, records, currentTarget = 200)
         assertEquals(100, progress.totals.getValue(CAMILLE))
@@ -76,15 +76,17 @@ class PapayooGameEngineTest {
 
     @Test
     fun inherited_rounds_count_in_the_scores_of_a_duplicated_game() {
-        val records = listOf(RoundRecord(round5(20, 45, 60, 100, 25), target = 350, inherited = true))
+        val records = listOf(PapayooRoundRecord(round5(20, 45, 60, 100, 25), target = 350, inherited = true))
         val progress = PapayooGameEngine.progress(baseSetup, records, currentTarget = 350)
         assertEquals(20, progress.totals.getValue(CAMILLE))
     }
 
     @Test
     fun invalid_setups_and_targets_are_rejected() {
-        assertFailsWith<IllegalArgumentException> { GameSetup(listOf(CAMILLE, PAUL), PapayooVariants.NONE) }
-        assertFailsWith<IllegalArgumentException> { GameSetup(listOf(CAMILLE, PAUL, PAUL), PapayooVariants.NONE) }
+        assertFailsWith<IllegalArgumentException> { PapayooGameSetup(listOf(CAMILLE, PAUL), PapayooVariants.NONE) }
+        assertFailsWith<IllegalArgumentException> {
+            PapayooGameSetup(listOf(CAMILLE, PAUL, PAUL), PapayooVariants.NONE)
+        }
         assertFailsWith<IllegalArgumentException> {
             PapayooGameEngine.progress(baseSetup, emptyList(), currentTarget = 0)
         }

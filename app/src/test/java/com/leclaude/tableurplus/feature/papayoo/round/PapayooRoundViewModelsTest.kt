@@ -76,16 +76,16 @@ class PapayooRoundViewModelsTest {
         viewModel.setPapayooHolder(ids[0])
         viewModel.setPayooOneHolder(ids[2])
         val quick = assertNotNull(PapayooRoundEntryViewModel(handle(), players, games).uiState.value.entry).form
-        assertEquals(EntryMode.TOTAL, quick.mode)
+        assertEquals(PapayooEntryMode.TOTAL, quick.mode)
         assertEquals(mapOf(ids[0] to "100"), quick.totals)
         assertEquals(ids[0] to ids[2], quick.papayooHolder to quick.payooOneHolder)
 
-        viewModel.setMode(EntryMode.DETAIL)
+        viewModel.setMode(PapayooEntryMode.DETAIL)
         viewModel.selectDetailPlayer(ids[3])
         viewModel.togglePayoo(20)
         viewModel.toggleDetailPapayoo()
         val detail = assertNotNull(PapayooRoundEntryViewModel(handle(), players, games).uiState.value.entry).form
-        assertEquals(EntryMode.DETAIL, detail.mode)
+        assertEquals(PapayooEntryMode.DETAIL, detail.mode)
         assertEquals(mapOf(ids[3] to setOf(20)), detail.payoos)
         assertEquals(ids[3] to ids[3], detail.detailPapayooHolder to detail.detailPlayer)
         assertEquals(mapOf(ids[0] to "100"), detail.totals)

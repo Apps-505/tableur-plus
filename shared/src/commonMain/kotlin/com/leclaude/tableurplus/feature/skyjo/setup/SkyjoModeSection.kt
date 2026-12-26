@@ -7,7 +7,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.leclaude.tableurplus.domain.skyjo.model.GameMode
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.mode_classic_desc
@@ -27,20 +27,20 @@ fun SkyjoModeSection(
     onSettings: (SkyjoGameSettings) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val mode = GameMode.of(settings)
+    val mode = SkyjoGameMode.of(settings)
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(stringResource(Res.string.new_game_mode), style = MaterialTheme.typography.titleMedium)
         ChoiceRow(
-            options = GameMode.entries.map { it to modeName(it) },
+            options = SkyjoGameMode.entries.map { it to modeName(it) },
             selected = mode,
             onSelect = { onSettings(it.settings) },
         )
         Text(
             text = stringResource(
                 when (mode) {
-                    GameMode.CLASSIC -> Res.string.mode_classic_desc
-                    GameMode.SKYJOBAR -> Res.string.mode_skyjobar_desc
-                    GameMode.SURVIVAL -> Res.string.mode_survival_desc
+                    SkyjoGameMode.CLASSIC -> Res.string.mode_classic_desc
+                    SkyjoGameMode.SKYJOBAR -> Res.string.mode_skyjobar_desc
+                    SkyjoGameMode.SURVIVAL -> Res.string.mode_survival_desc
                     null -> Res.string.mode_custom_desc
                 },
             ),

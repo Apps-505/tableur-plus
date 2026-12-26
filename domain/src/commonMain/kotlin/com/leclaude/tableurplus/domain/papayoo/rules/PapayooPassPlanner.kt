@@ -1,10 +1,10 @@
 package com.leclaude.tableurplus.domain.papayoo.rules
 
 import com.leclaude.tableurplus.domain.model.PlayerId
-import com.leclaude.tableurplus.domain.papayoo.model.PassRotation
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooPassRotation
 
 /** Un joueur donne son écart à un autre. */
-data class Pass(val from: PlayerId, val to: PlayerId)
+data class PapayooPass(val from: PlayerId, val to: PlayerId)
 
 /**
  * Calcule à qui chacun donne son écart.
@@ -22,16 +22,16 @@ object PapayooPassPlanner {
      * Décalage, en places vers la gauche, du destinataire de l'écart à la manche [roundNumber] (à partir de 1).
      * Renvoie null pour une manche sans écart.
      */
-    fun seatOffset(roundNumber: Int, playerCount: Int, rotation: PassRotation?): Int? {
+    fun seatOffset(roundNumber: Int, playerCount: Int, rotation: PapayooPassRotation?): Int? {
         require(roundNumber >= 1) { "Les manches sont numérotées à partir de 1 : $roundNumber" }
         require(PapayooDealRules.isValidPlayerCount(playerCount)) { "Nombre de joueurs invalide : $playerCount" }
         val cycleIndex = roundNumber - 1
         return when (rotation) {
             null -> LEFT
 
-            is PassRotation.LeftRight -> leftRightOffset(cycleIndex, playerCount, rotation.withNoPassRound)
+            is PapayooPassRotation.LeftRight -> leftRightOffset(cycleIndex, playerCount, rotation.withNoPassRound)
 
-            PassRotation.Progressive -> {
+            PapayooPassRotation.Progressive -> {
                 val step = cycleIndex % playerCount
                 if (step == playerCount - 1) null else LEFT + step
             }
@@ -48,11 +48,11 @@ object PapayooPassPlanner {
     }
 
     /** Liste des dons d'écart de la manche [roundNumber], vide pour une manche sans écart. */
-    fun passes(roundNumber: Int, seating: List<PlayerId>, rotation: PassRotation?): List<Pass> {
+    fun passes(roundNumber: Int, seating: List<PlayerId>, rotation: PapayooPassRotation?): List<PapayooPass> {
         require(seating.distinct().size == seating.size) { "Un joueur est assis deux fois" }
         val offset = seatOffset(roundNumber, seating.size, rotation) ?: return emptyList()
         return seating.mapIndexed { index, player ->
-            Pass(from = player, to = seating[(index + offset) % seating.size])
+            PapayooPass(from = player, to = seating[(index + offset) % seating.size])
         }
     }
 }

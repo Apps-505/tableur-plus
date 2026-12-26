@@ -1,8 +1,8 @@
 package com.leclaude.tableurplus.feature.papayoo.game
 
 import androidx.lifecycle.SavedStateHandle
-import com.leclaude.tableurplus.domain.papayoo.rules.FinishState
-import com.leclaude.tableurplus.feature.papayoo.game.TargetAction
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooFinishState
+import com.leclaude.tableurplus.feature.papayoo.game.PapayooTargetAction
 import com.leclaude.tableurplus.testing.FakeGameRepository
 import com.leclaude.tableurplus.testing.FakePapayooRepository
 import com.leclaude.tableurplus.testing.FakePlayerRepository
@@ -33,7 +33,7 @@ class PapayooGameViewModelTest {
 
     private val records = listOf(round(10, 10, 10, 210, 10))
 
-    private fun repository(target: Int, finish: FinishState?) = FakePapayooRepository(
+    private fun repository(target: Int, finish: PapayooFinishState?) = FakePapayooRepository(
         initialGames = listOf(SampleGames.game(records, target = target, id = 1).copy(finish = finish)),
     )
 
@@ -48,7 +48,7 @@ class PapayooGameViewModelTest {
 
     @Test
     fun `a game stopped early is resumed at once`() = runTest {
-        val repository = repository(target = 350, finish = FinishState(at = 2, manual = true))
+        val repository = repository(target = 350, finish = PapayooFinishState(at = 2, manual = true))
         val viewModel = viewModel(repository)
         viewModel.resume()
         assertNull(viewModel.uiState.value.targetRequest)
@@ -57,11 +57,11 @@ class PapayooGameViewModelTest {
 
     @Test
     fun `resuming a game whose target is reached asks for a new target`() = runTest {
-        val repository = repository(target = 200, finish = FinishState(at = 2, manual = false))
+        val repository = repository(target = 200, finish = PapayooFinishState(at = 2, manual = false))
         val viewModel = viewModel(repository)
         viewModel.resume()
         val request = assertNotNull(viewModel.uiState.value.targetRequest)
-        assertEquals(TargetAction.RESUME, request.action)
+        assertEquals(PapayooTargetAction.RESUME, request.action)
         assertEquals(211, request.minimumTarget)
         viewModel.dismissTarget()
         assertNotNull(repository.games.value.single().finish)
@@ -79,7 +79,7 @@ class PapayooGameViewModelTest {
         val repository = repository(target = 350, finish = null)
         val viewModel = viewModel(repository)
         viewModel.duplicate()
-        assertEquals(TargetAction.DUPLICATE, viewModel.uiState.value.targetRequest?.action)
+        assertEquals(PapayooTargetAction.DUPLICATE, viewModel.uiState.value.targetRequest?.action)
         viewModel.confirmTarget(400)
         val copyId = assertNotNull(viewModel.openCopy.value)
         assertEquals(400, repository.games.value.first { it.id == copyId }.target)

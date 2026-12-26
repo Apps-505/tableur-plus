@@ -1,9 +1,9 @@
 package com.leclaude.tableurplus.feature.skyjo.game
 
 import androidx.lifecycle.SavedStateHandle
-import com.leclaude.tableurplus.domain.skyjo.model.GameEnd
-import com.leclaude.tableurplus.domain.skyjo.model.GameMode
-import com.leclaude.tableurplus.domain.skyjo.rules.FinishState
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameEnd
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoFinishState
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoSavedGame
 import com.leclaude.tableurplus.testing.FakeGameRepository
 import com.leclaude.tableurplus.testing.FakePlayerRepository
@@ -33,9 +33,9 @@ class SkyjoGameViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
-    private val running = SkyjoGames.game(GameMode.SKYJOBAR.settings, round(4, 30, 20, 18))
-    private val over = SkyjoGames.game(GameMode.CLASSIC.settings, round(4, 110, 20, 18))
-        .copy(finish = FinishState(at = 2, manual = false))
+    private val running = SkyjoGames.game(SkyjoGameMode.SKYJOBAR.settings, round(4, 30, 20, 18))
+    private val over = SkyjoGames.game(SkyjoGameMode.CLASSIC.settings, round(4, 110, 20, 18))
+        .copy(finish = SkyjoFinishState(at = 2, manual = false))
 
     private fun repository(game: SkyjoSavedGame) = FakeSkyjoRepository(listOf(game))
 
@@ -68,12 +68,12 @@ class SkyjoGameViewModelTest {
         val repository = repository(over)
         val viewModel = viewModel(repository)
         viewModel.resume()
-        assertEquals(EndAction.RESUME, viewModel.uiState.value.endRequest?.action)
+        assertEquals(SkyjoEndAction.RESUME, viewModel.uiState.value.endRequest?.action)
         viewModel.dismissEnd()
         assertTrue(repository.games.value.single().isFinished)
 
         viewModel.resume()
-        viewModel.confirmEnd(GameEnd.PointLimit(200))
+        viewModel.confirmEnd(SkyjoGameEnd.PointLimit(200))
         assertNull(viewModel.uiState.value.endRequest)
         val resumed = repository.games.value.single()
         assertFalse(resumed.isFinished)
@@ -85,7 +85,7 @@ class SkyjoGameViewModelTest {
         val repository = repository(over)
         val viewModel = viewModel(repository)
         viewModel.duplicate()
-        viewModel.confirmEnd(GameEnd.PointLimit(150))
+        viewModel.confirmEnd(SkyjoGameEnd.PointLimit(150))
         val copyId = assertNotNull(viewModel.openCopy.value)
         val (original, copy) = repository.games.value
         assertTrue(original.isFinished)

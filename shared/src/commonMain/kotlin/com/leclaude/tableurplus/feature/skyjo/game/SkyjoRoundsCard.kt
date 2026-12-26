@@ -3,7 +3,7 @@ package com.leclaude.tableurplus.feature.skyjo.game
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import com.leclaude.tableurplus.domain.skyjo.model.Closing
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoClosing
 import com.leclaude.tableurplus.feature.game.ChangeLine
 import com.leclaude.tableurplus.feature.game.ResultCell
 import com.leclaude.tableurplus.feature.game.RoundsTable
@@ -24,7 +24,7 @@ import kotlin.collections.List
 
 /** Tableau des manches ; seule la dernière se touche, pour la corriger. */
 @Composable
-internal fun SkyjoRoundsCard(game: GameUi, onCorrect: () -> Unit) {
+internal fun SkyjoRoundsCard(game: SkyjoGameUi, onCorrect: () -> Unit) {
     RoundsTable(
         players = game.players,
         rounds = game.rounds.size,
@@ -40,7 +40,7 @@ internal fun SkyjoRoundsCard(game: GameUi, onCorrect: () -> Unit) {
 
 /** Score retenu, et dessous ce qui s'est passé. */
 @Composable
-private fun Cell(cell: RoundCell?) {
+private fun Cell(cell: SkyjoRoundCell?) {
     ResultCell(cell?.score)
     val marks = cell?.let(::marks).orEmpty()
     if (marks.isNotEmpty()) {
@@ -52,11 +52,11 @@ private fun Cell(cell: RoundCell?) {
     }
 }
 
-private fun marks(cell: RoundCell): List<String> = listOfNotNull(
+private fun marks(cell: SkyjoRoundCell): List<String> = listOfNotNull(
     when (cell.closing) {
-        Closing.SUCCESS -> CLOSED
-        Closing.FAILURE -> FAILED
-        Closing.NONE -> null
+        SkyjoClosing.SUCCESS -> CLOSED
+        SkyjoClosing.FAILURE -> FAILED
+        SkyjoClosing.NONE -> null
     },
     RESCUED.takeIf { cell.rescued },
     cell.milestoneBonus?.let(::score),
@@ -65,11 +65,11 @@ private fun marks(cell: RoundCell): List<String> = listOfNotNull(
 
 /** Explique les seuls signes présents dans le tableau. */
 @Composable
-private fun legend(game: GameUi): String? {
+private fun legend(game: SkyjoGameUi): String? {
     val cells = game.rounds.flatMap { it.cells.filterNotNull() }
     return listOfNotNull(
-        stringResource(Res.string.legend_closed, CLOSED).takeIf { cells.any { it.closing == Closing.SUCCESS } },
-        stringResource(Res.string.legend_failed, FAILED).takeIf { cells.any { it.closing == Closing.FAILURE } },
+        stringResource(Res.string.legend_closed, CLOSED).takeIf { cells.any { it.closing == SkyjoClosing.SUCCESS } },
+        stringResource(Res.string.legend_failed, FAILED).takeIf { cells.any { it.closing == SkyjoClosing.FAILURE } },
         stringResource(Res.string.legend_rescued, RESCUED).takeIf { cells.any { it.rescued } },
         cells.firstNotNullOfOrNull { it.milestoneBonus }
             ?.let { stringResource(Res.string.legend_milestone, score(it)) },

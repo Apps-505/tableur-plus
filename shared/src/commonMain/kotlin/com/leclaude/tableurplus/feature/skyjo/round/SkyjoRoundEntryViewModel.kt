@@ -7,7 +7,7 @@ import com.leclaude.tableurplus.data.repository.PlayerRepository
 import com.leclaude.tableurplus.data.repository.SkyjoRepository
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoRoundDraft
-import com.leclaude.tableurplus.domain.skyjo.rules.RoundRules
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoRoundRules
 import com.leclaude.tableurplus.feature.skyjo.game.SkyjoGameViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
@@ -31,7 +31,7 @@ import kotlin.collections.List
 import kotlin.collections.Map
 
 /** Un joueur en jeu. */
-data class SeatUi(val id: PlayerId, val name: String, val colorIndex: Int)
+data class SkyjoSeatUi(val id: PlayerId, val name: String, val colorIndex: Int)
 
 /**
  * Saisie d'une manche.
@@ -39,17 +39,17 @@ data class SeatUi(val id: PlayerId, val name: String, val colorIndex: Int)
  * @property correcting vrai pour corriger la dernière manche enregistrée.
  * @property saved vrai une fois la manche enregistrée : l'écran se ferme.
  */
-data class RoundEntryUi(
+data class SkyjoRoundEntryUi(
     val roundNumber: Int,
     val correcting: Boolean,
-    val seats: List<SeatUi>,
-    val form: RoundEntryForm,
-    val evaluation: RoundEvaluation,
+    val seats: List<SkyjoSeatUi>,
+    val form: SkyjoRoundEntryForm,
+    val evaluation: SkyjoRoundEvaluation,
     val saving: Boolean = false,
     val saved: Boolean = false,
 )
 
-data class RoundEntryUiState(val loading: Boolean = true, val entry: RoundEntryUi? = null)
+data class SkyjoRoundEntryUiState(val loading: Boolean = true, val entry: SkyjoRoundEntryUi? = null)
 
 class SkyjoRoundEntryViewModel(
     savedStateHandle: SavedStateHandle,
@@ -62,20 +62,20 @@ class SkyjoRoundEntryViewModel(
     private val correcting: Boolean = savedStateHandle.get<Boolean>(CORRECTION) ?: false
 
     /** Manche saisie : ses règles et les totaux qui la précèdent. */
-    private data class Target(val rules: RoundRules, val totals: Map<PlayerId, Int>, val colors: List<PlayerId>)
+    private data class Target(val rules: SkyjoRoundRules, val totals: Map<PlayerId, Int>, val colors: List<PlayerId>)
 
     private data class SaveState(val saving: Boolean = false, val saved: Boolean = false)
 
     /** Lue une seule fois : la manche saisie ne change pas pendant que l'écran est ouvert. */
     private val target = MutableStateFlow<Target?>(null)
-    private val form = MutableStateFlow(RoundEntryForm())
+    private val form = MutableStateFlow(SkyjoRoundEntryForm())
     private val saveState = MutableStateFlow(SaveState())
 
     /** Enregistrement au fil de la saisie d'une nouvelle manche ; null en correction. */
     private var autoSave: Job? = null
     private var savedDraft: SkyjoRoundDraft = SkyjoRoundDraft.EMPTY
 
-    val uiState: StateFlow<RoundEntryUiState> =
+    val uiState: StateFlow<SkyjoRoundEntryUiState> =
         combine(target.filterNotNull(), playerRepository.observePlayers(), form, saveState) {
                 target,
                 players,
@@ -83,13 +83,13 @@ class SkyjoRoundEntryViewModel(
                 save,
             ->
             val names = players.associate { it.id to it.name }
-            RoundEntryUiState(
+            SkyjoRoundEntryUiState(
                 loading = false,
-                entry = RoundEntryUi(
+                entry = SkyjoRoundEntryUi(
                     roundNumber = target.rules.number,
                     correcting = correcting,
                     seats = target.rules.players.map { id ->
-                        SeatUi(id, names[id].orEmpty(), target.colors.indexOf(id))
+                        SkyjoSeatUi(id, names[id].orEmpty(), target.colors.indexOf(id))
                     },
                     form = form,
                     evaluation = SkyjoRoundEntryLogic.evaluate(form, target.rules, target.totals),
@@ -97,7 +97,7 @@ class SkyjoRoundEntryViewModel(
                     saved = save.saved,
                 ),
             )
-        }.stateIn(viewModelScope, SharingStarted.Eagerly, RoundEntryUiState())
+        }.stateIn(viewModelScope, SharingStarted.Eagerly, SkyjoRoundEntryUiState())
 
     init {
         viewModelScope.launch {
@@ -105,12 +105,12 @@ class SkyjoRoundEntryViewModel(
             val progress = game.progress
             val last = progress.rounds.lastOrNull()
             if (correcting && last != null) {
-                form.value = RoundEntryForm.from(last.record.input)
+                form.value = SkyjoRoundEntryForm.from(last.record.input)
                 target.value = Target(last.rules, last.results.mapValues { it.value.totalBefore }, progress.allPlayers)
             } else {
                 val rules = progress.nextRound
                 savedDraft = game.validDraft
-                form.value = RoundEntryForm.from(savedDraft)
+                form.value = SkyjoRoundEntryForm.from(savedDraft)
                 target.value = Target(rules, progress.totals.filterKeys { it in rules.players }, progress.allPlayers)
                 startAutoSave()
             }

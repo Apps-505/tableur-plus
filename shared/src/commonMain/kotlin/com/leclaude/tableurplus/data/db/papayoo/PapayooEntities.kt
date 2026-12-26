@@ -14,7 +14,7 @@ import com.leclaude.tableurplus.data.db.SetupChangeEntity
 // Tables propres au Papayoo ; elles complètent les tables communes (docs/adr/0002-base-commune.md).
 
 /** Réglages de variantes. Les valeurs énumérées sont stockées en texte (voir `PapayooVariantsMapper`). */
-data class VariantsColumns(
+data class PapayooVariantsColumns(
     @ColumnInfo(name = "grand_slam") val grandSlam: Boolean,
     @ColumnInfo(name = "payoo_one_bonus") val payooOneBonus: Boolean,
     @ColumnInfo(name = "bet_penalty") val betPenalty: String?,
@@ -46,7 +46,7 @@ data class VariantsColumns(
 data class PapayooGameEntity(
     @PrimaryKey @ColumnInfo(name = "game_id") val gameId: Long,
     val target: Int,
-    @Embedded(prefix = "variant_") val variants: VariantsColumns,
+    @Embedded(prefix = "variant_") val variants: PapayooVariantsColumns,
     @ColumnInfo(name = "first_dealer_id") val firstDealerId: Long,
     /** Sens de rotation du donneur (`DealerRotation`). */
     @ColumnInfo(name = "dealer_rotation") val dealerRotation: String,
@@ -138,7 +138,7 @@ data class PapayooScoreEntity(
 )
 data class PapayooSetupChangeEntity(
     @PrimaryKey @ColumnInfo(name = "change_id") val changeId: Long,
-    @Embedded(prefix = "variant_") val variants: VariantsColumns,
+    @Embedded(prefix = "variant_") val variants: PapayooVariantsColumns,
     /** Donneur de la première manche jouée après le changement. */
     @ColumnInfo(name = "next_dealer_id") val nextDealerId: Long,
     @ColumnInfo(name = "dealer_rotation") val dealerRotation: String,

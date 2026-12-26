@@ -3,7 +3,7 @@ package com.leclaude.tableurplus.feature.papayoo.newgame
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooDealerRotation
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariantChoice
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
-import com.leclaude.tableurplus.domain.papayoo.rules.GameSetup
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameSetup
 import com.leclaude.tableurplus.feature.newgame.SettingsSource
 import com.leclaude.tableurplus.feature.papayoo.setup.PapayooTarget
 import com.leclaude.tableurplus.feature.players.NameError
@@ -38,7 +38,7 @@ class PapayooNewGameViewModelTest {
     fun `without a previous game everything is blank and there is no selector`() {
         val state = viewModel().state
         assertNull(state.source)
-        assertEquals(NewGameForm.BLANK, state.form)
+        assertEquals(PapayooNewGameForm.BLANK, state.form)
         assertEquals(350, state.form.target)
         assertEquals(SampleGames.players, state.available)
         assertFalse(state.canStart)
@@ -62,7 +62,7 @@ class PapayooNewGameViewModelTest {
         val viewModel = viewModel(oneGame)
         viewModel.setTarget(420)
         viewModel.selectSource(SettingsSource.BLANK)
-        assertEquals(NewGameForm.BLANK, viewModel.state.form)
+        assertEquals(PapayooNewGameForm.BLANK, viewModel.state.form)
         viewModel.seat(ids[0])
         viewModel.selectSource(SettingsSource.LAST_GAME)
         assertEquals(420, viewModel.state.form.target)
@@ -126,14 +126,19 @@ class PapayooNewGameViewModelTest {
         viewModel.start()
         viewModel.start()
         val setup =
-            GameSetup(ids.take(3), PapayooVariants(exactScore = true), ids[1], PapayooDealerRotation.COUNTERCLOCKWISE)
+            PapayooGameSetup(
+                ids.take(3),
+                PapayooVariants(exactScore = true),
+                ids[1],
+                PapayooDealerRotation.COUNTERCLOCKWISE,
+            )
         assertEquals(listOf(CreatedGame(setup, 500)), noGame.created)
         assertEquals(1L, viewModel.state.createdGameId)
     }
 
     @Test
     fun `variants turned off are kept aside but not used`() {
-        val form = NewGameForm.BLANK.copy(
+        val form = PapayooNewGameForm.BLANK.copy(
             players = ids,
             firstDealer = ids[0],
             variants = PapayooVariantChoice(enabled = false, PapayooVariants(grandSlam = true)),
@@ -154,8 +159,8 @@ class PapayooNewGameViewModelTest {
     @Test
     fun `one panel is open at a time`() {
         val viewModel = viewModel()
-        viewModel.openPanel(NewGamePanel.TARGET)
-        assertEquals(NewGamePanel.TARGET, viewModel.state.panel)
+        viewModel.openPanel(PapayooNewGamePanel.TARGET)
+        assertEquals(PapayooNewGamePanel.TARGET, viewModel.state.panel)
         viewModel.closePanel()
         assertNull(viewModel.state.panel)
     }

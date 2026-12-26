@@ -85,7 +85,7 @@ fun SkyjoNewGameScreen(state: SkyjoNewGameUiState, actions: SkyjoNewGameActions,
             PlayersCard(
                 seats = state.seats,
                 missing = stringResource(Res.string.skyjo_players_missing),
-                onEdit = { actions.onOpenPanel(NewGamePanel.PLAYERS) },
+                onEdit = { actions.onOpenPanel(SkyjoNewGamePanel.PLAYERS) },
                 onDealer = null,
             ) { SkyjoSeatingInfo(state.seats.size) }
         }
@@ -102,14 +102,14 @@ private fun SettingsCard(settings: SkyjoGameSettings, actions: SkyjoNewGameActio
             title = stringResource(Res.string.new_game_end),
             summary = endSummary(settings.end),
             edit = stringResource(Res.string.new_game_end_edit),
-            onEdit = { actions.onOpenPanel(NewGamePanel.END) },
+            onEdit = { actions.onOpenPanel(SkyjoNewGamePanel.END) },
         )
         HorizontalDivider()
         SettingRow(
             title = stringResource(Res.string.new_game_variants),
             summary = variantsLabel(settings) ?: stringResource(Res.string.new_game_variants_none),
             edit = stringResource(Res.string.new_game_variants_edit),
-            onEdit = { actions.onOpenPanel(NewGamePanel.VARIANTS) },
+            onEdit = { actions.onOpenPanel(SkyjoNewGamePanel.VARIANTS) },
         )
     }
 }

@@ -20,24 +20,24 @@ import kotlin.String
 
 /** Ce qui change, en quelques mots, pour le tableau des manches. */
 @Composable
-internal fun changeText(item: ChangeItem): String = when (item) {
-    is ChangeItem.Target -> stringResource(Res.string.change_target, item.from, item.to)
+internal fun changeText(item: PapayooChangeItem): String = when (item) {
+    is PapayooChangeItem.Target -> stringResource(Res.string.change_target, item.from, item.to)
 
-    is ChangeItem.Arrival -> stringResource(Res.string.change_arrival, item.name, score(item.score))
+    is PapayooChangeItem.Arrival -> stringResource(Res.string.change_arrival, item.name, score(item.score))
 
-    is ChangeItem.Departure -> stringResource(Res.string.change_departure, item.name)
+    is PapayooChangeItem.Departure -> stringResource(Res.string.change_departure, item.name)
 
-    ChangeItem.Seating -> stringResource(Res.string.change_seating)
+    PapayooChangeItem.Seating -> stringResource(Res.string.change_seating)
 
-    is ChangeItem.Variants -> if (item.tags.isEmpty()) {
+    is PapayooChangeItem.Variants -> if (item.tags.isEmpty()) {
         stringResource(Res.string.change_variants_none)
     } else {
         stringResource(Res.string.change_variants, item.tags.map { variantLabel(it) }.joinToString(", "))
     }
 
-    is ChangeItem.Dealer -> stringResource(Res.string.change_dealer, item.name)
+    is PapayooChangeItem.Dealer -> stringResource(Res.string.change_dealer, item.name)
 
-    is ChangeItem.Rotation -> stringResource(
+    is PapayooChangeItem.Rotation -> stringResource(
         when (item.rotation) {
             PapayooDealerRotation.CLOCKWISE -> Res.string.rotation_clockwise
             PapayooDealerRotation.COUNTERCLOCKWISE -> Res.string.rotation_counterclockwise

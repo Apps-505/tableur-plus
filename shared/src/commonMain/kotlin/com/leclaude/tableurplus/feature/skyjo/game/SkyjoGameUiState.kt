@@ -2,11 +2,11 @@ package com.leclaude.tableurplus.feature.skyjo.game
 
 import com.leclaude.tableurplus.domain.model.Player
 import com.leclaude.tableurplus.domain.model.PlayerId
-import com.leclaude.tableurplus.domain.skyjo.model.Adjustment
-import com.leclaude.tableurplus.domain.skyjo.model.Closing
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoAdjustment
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoClosing
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
-import com.leclaude.tableurplus.domain.skyjo.rules.ProgressRound
-import com.leclaude.tableurplus.domain.skyjo.rules.RankedPlayer
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoProgressRound
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoRankedPlayer
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoSavedGame
 import com.leclaude.tableurplus.feature.game.DepartedRow
 import com.leclaude.tableurplus.feature.game.ScoreSeries
@@ -22,7 +22,7 @@ import kotlin.collections.MutableList
 /** État de l'écran d'une partie. [endRequest] : fin de partie à repousser avant de reprendre ou de dupliquer. */
 data class SkyjoGameUiState(
     val loading: Boolean = true,
-    val game: GameUi? = null,
+    val game: SkyjoGameUi? = null,
     val endRequest: SkyjoEndRequest? = null,
 )
 
@@ -36,18 +36,18 @@ data class SkyjoGameUiState(
  * @property changes changements de paramètres, affichés dans le tableau avant leur manche.
  * @property departed joueurs partis en cours de partie, hors classement.
  */
-data class GameUi(
+data class SkyjoGameUi(
     val gameId: Long,
     val createdAt: Long,
     val settings: SkyjoGameSettings,
     val finished: Boolean,
     val players: List<String>,
-    val ranking: List<GameRankingRow>,
+    val ranking: List<SkyjoGameRankingRow>,
     val series: List<ScoreSeries>,
-    val rounds: List<RoundRow>,
+    val rounds: List<SkyjoRoundRow>,
     val winners: List<String>,
     val nextRound: Int,
-    val changes: List<ChangeRow>,
+    val changes: List<SkyjoChangeRow>,
     val departed: List<DepartedRow>,
 )
 
@@ -56,7 +56,7 @@ data class GameUi(
  * [progress] : part de la limite déjà atteinte, entre 0 et 1 ; null sans limite de points.
  * [kitUsed] : kit de secours de la manche en cours, utilisé ou non ; null s'il n'en a pas.
  */
-data class GameRankingRow(
+data class SkyjoGameRankingRow(
     val playerId: PlayerId,
     val name: String,
     val colorIndex: Int,
@@ -69,12 +69,12 @@ data class GameRankingRow(
 )
 
 /** [cells] : résultat de chaque joueur, null s'il n'a pas joué cette manche. */
-data class RoundRow(val number: Int, val cells: List<RoundCell?>)
+data class SkyjoRoundRow(val number: Int, val cells: List<SkyjoRoundCell?>)
 
 /** Résultat d'un joueur ; [milestoneBonus] : bonus de palier obtenu. */
-data class RoundCell(
+data class SkyjoRoundCell(
     val score: Int,
-    val closing: Closing = Closing.NONE,
+    val closing: SkyjoClosing = SkyjoClosing.NONE,
     val rescued: Boolean = false,
     val milestoneBonus: Int? = null,
     val eliminated: Boolean = false,
@@ -84,13 +84,13 @@ data class RoundCell(
 fun limitProgress(total: Int, limit: Int): Float = (total.toFloat() / limit).coerceIn(0f, 1f)
 
 /** Construit l'état de l'écran d'une partie à partir de la partie enregistrée. */
-object GameUiMapper {
+object SkyjoGameUiMapper {
 
-    fun map(game: SkyjoSavedGame, players: List<Player>): GameUi {
+    fun map(game: SkyjoSavedGame, players: List<Player>): SkyjoGameUi {
         val names: Map<PlayerId, String> = players.associate { it.id to it.name }
         val progress = game.progress
         val everyone = progress.allPlayers
-        return GameUi(
+        return SkyjoGameUi(
             gameId = game.id,
             createdAt = game.createdAt,
             settings = progress.setup.settings,
@@ -98,25 +98,29 @@ object GameUiMapper {
             players = everyone.map { names[it].orEmpty() },
             ranking = progress.ranking.map { rankingRow(game, it, names) },
             series = everyone.mapIndexed { index, player -> series(game, player, index, names) },
-            rounds = progress.rounds.map { round -> RoundRow(round.number, everyone.map { cell(round, it) }) },
+            rounds = progress.rounds.map { round -> SkyjoRoundRow(round.number, everyone.map { cell(round, it) }) },
             winners = if (game.isFinished) {
                 everyone.filter { it in progress.winners }.map { names[it].orEmpty() }
             } else {
                 emptyList()
             },
             nextRound = progress.nextRound.number,
-            changes = GameChangesMapper.map(game, names),
+            changes = SkyjoGameChangesMapper.map(game, names),
             departed = progress.departed.map { (player, total) ->
                 DepartedRow(player, names[player].orEmpty(), everyone.indexOf(player), total)
             },
         )
     }
 
-    private fun rankingRow(game: SkyjoSavedGame, ranked: RankedPlayer, names: Map<PlayerId, String>): GameRankingRow {
+    private fun rankingRow(
+        game: SkyjoSavedGame,
+        ranked: SkyjoRankedPlayer,
+        names: Map<PlayerId, String>,
+    ): SkyjoGameRankingRow {
         val progress = game.progress
         val player = ranked.player
         val hasKit = !game.isFinished && player in progress.kitHolders
-        return GameRankingRow(
+        return SkyjoGameRankingRow(
             playerId = player,
             name = names[player].orEmpty(),
             colorIndex = progress.allPlayers.indexOf(player),
@@ -129,16 +133,17 @@ object GameUiMapper {
         )
     }
 
-    private fun cell(round: ProgressRound, player: PlayerId): RoundCell? = round.results[player]?.let { result ->
-        RoundCell(
-            score = result.score,
-            closing = result.closing,
-            rescued = result.adjustment == Adjustment.RESCUE,
-            milestoneBonus = round.rules.settings.variants.milestoneBonus
-                .takeIf { result.adjustment == Adjustment.MILESTONE },
-            eliminated = result.eliminated,
-        )
-    }
+    private fun cell(round: SkyjoProgressRound, player: PlayerId): SkyjoRoundCell? =
+        round.results[player]?.let { result ->
+            SkyjoRoundCell(
+                score = result.score,
+                closing = result.closing,
+                rescued = result.adjustment == SkyjoAdjustment.RESCUE,
+                milestoneBonus = round.rules.settings.variants.milestoneBonus
+                    .takeIf { result.adjustment == SkyjoAdjustment.MILESTONE },
+                eliminated = result.eliminated,
+            )
+        }
 
     private fun series(
         game: SkyjoSavedGame,

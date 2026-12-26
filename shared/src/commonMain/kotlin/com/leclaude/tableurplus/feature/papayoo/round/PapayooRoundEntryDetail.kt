@@ -42,7 +42,7 @@ import org.jetbrains.compose.resources.stringResource
 /** Saisie détaillée : on coche les Payoos du joueur affiché et on lui attribue le Papayoo. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun DetailCard(entry: RoundEntryUi, actions: PapayooRoundEntryActions) {
+internal fun DetailCard(entry: PapayooRoundEntryUi, actions: PapayooRoundEntryActions) {
     val form = entry.form
     val player = form.detailPlayer ?: return
     val points = form.tally.trickPoints(entry.seats.map { it.id })
@@ -128,7 +128,7 @@ private fun PayooButton(payoo: Int, checked: Boolean, enabled: Boolean, onToggle
 }
 
 @Composable
-private fun PapayooToggle(entry: RoundEntryUi, checked: Boolean, onToggle: () -> Unit) {
+private fun PapayooToggle(entry: PapayooRoundEntryUi, checked: Boolean, onToggle: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val suit = entry.papayooSuit?.let { " · 7 ${suitSymbol(it)}" }.orEmpty()
     Surface(

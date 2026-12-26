@@ -96,7 +96,7 @@ fun PapayooEditGameScreen(
 
 /** Manche commencée : ne changer que les variantes ou la cible garde son début ; sinon il sera effacé. */
 @Composable
-private fun startedRound(edit: EditGameUi) = StartedRound(
+private fun startedRound(edit: PapayooEditGameUi) = StartedRound(
     text = stringResource(
         if (edit.erasesDraft) Res.string.edit_game_erases_draft else Res.string.edit_game_round_started,
         edit.nextRound,

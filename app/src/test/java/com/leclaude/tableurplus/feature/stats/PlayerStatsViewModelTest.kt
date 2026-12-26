@@ -2,7 +2,9 @@ package com.leclaude.tableurplus.feature.stats
 
 import androidx.lifecycle.SavedStateHandle
 import com.leclaude.tableurplus.domain.model.PlayerId
-import com.leclaude.tableurplus.domain.skyjo.model.GameMode
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooFinishState
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoFinishState
 import com.leclaude.tableurplus.testing.FakePapayooRepository
 import com.leclaude.tableurplus.testing.FakePlayerRepository
 import com.leclaude.tableurplus.testing.FakeSkyjoRepository
@@ -21,8 +23,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import com.leclaude.tableurplus.domain.papayoo.rules.FinishState as PapayooFinish
-import com.leclaude.tableurplus.domain.skyjo.rules.FinishState as SkyjoFinish
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class PlayerStatsViewModelTest {
@@ -36,14 +36,14 @@ class PlayerStatsViewModelTest {
     /** Papayoo : Camille gagne à la date 1, puis partie en cours. Skyjo : elle finit deuxième à la date 2. */
     private val papayoo = FakePapayooRepository(
         initialGames = listOf(
-            SampleGames.game(rounds, id = 1).copy(lastActivityAt = 1, finish = PapayooFinish(1, manual = true)),
+            SampleGames.game(rounds, id = 1).copy(lastActivityAt = 1, finish = PapayooFinishState(1, manual = true)),
             SampleGames.game(rounds, id = 2).copy(lastActivityAt = 3),
         ),
     )
     private val skyjo = FakeSkyjoRepository(
         listOf(
-            SkyjoGames.game(GameMode.CLASSIC.settings, SkyjoGames.round(20, 5, 30, 40, closer = 1))
-                .copy(lastActivityAt = 2, finish = SkyjoFinish(2, manual = true)),
+            SkyjoGames.game(SkyjoGameMode.CLASSIC.settings, SkyjoGames.round(20, 5, 30, 40, closer = 1))
+                .copy(lastActivityAt = 2, finish = SkyjoFinishState(2, manual = true)),
         ),
     )
 

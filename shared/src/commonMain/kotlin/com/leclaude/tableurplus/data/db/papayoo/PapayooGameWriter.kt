@@ -6,9 +6,9 @@ import com.leclaude.tableurplus.data.db.SetupChangeEntity
 import com.leclaude.tableurplus.data.db.TableurPlusDatabase
 import com.leclaude.tableurplus.domain.model.GameType
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooRoundDraft
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooRoundRecord
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSavedGame
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSetupChange
-import com.leclaude.tableurplus.domain.papayoo.rules.RoundRecord
 import kotlinx.coroutines.flow.map
 
 /** Écrit une partie de Papayoo dans les tables communes et dans celles du jeu ; à appeler dans une transaction. */
@@ -36,7 +36,7 @@ class PapayooGameWriter(database: TableurPlusDatabase) {
         return gameId
     }
 
-    suspend fun insertRound(gameId: Long, number: Int, record: RoundRecord) {
+    suspend fun insertRound(gameId: Long, number: Int, record: PapayooRoundRecord) {
         val roundId = gameDao.insertRound(RoundEntity(gameId = gameId, number = number, inherited = record.inherited))
         papayooDao.insertRound(PapayooMapper.toRoundEntity(roundId, record))
         papayooDao.insertScores(PapayooMapper.toScoreEntities(roundId, record.input))

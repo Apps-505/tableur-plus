@@ -1,8 +1,8 @@
 package com.leclaude.tableurplus.domain.skyjo.rules
 
-import com.leclaude.tableurplus.domain.skyjo.model.GameEnd
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameEnd
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
-import com.leclaude.tableurplus.domain.skyjo.model.Variants
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoVariants
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -15,19 +15,19 @@ class SkyjoGameEditingTest {
 
     private val players = listOf(A, B, C)
 
-    private fun game(settings: SkyjoGameSettings, vararg rounds: RoundRecord) =
-        SkyjoSavedGame(1, createdAt = 0, GameSetup(players, settings), rounds.toList(), finish = null)
+    private fun game(settings: SkyjoGameSettings, vararg rounds: SkyjoRoundRecord) =
+        SkyjoSavedGame(1, createdAt = 0, SkyjoGameSetup(players, settings), rounds.toList(), finish = null)
 
     /** Partie après la modification. */
-    private fun SkyjoSavedGame.edited(edit: GameEdit) =
+    private fun SkyjoSavedGame.edited(edit: SkyjoGameEdit) =
         copy(changes = SkyjoGameEditing.base(this).changes + listOfNotNull(SkyjoGameEditing.change(edit, this)))
 
     private val started = game(CLASSIC, round(A to 10, B to 21, C to 60))
 
     @Test
     fun playedRoundsKeepTheirRules() {
-        val withMilestones = SkyjoGameSettings(variants = Variants(milestoneBonus = -10))
-        val edited = started.edited(GameEdit(players, withMilestones))
+        val withMilestones = SkyjoGameSettings(variants = SkyjoVariants(milestoneBonus = -10))
+        val edited = started.edited(SkyjoGameEdit(players, withMilestones))
         val next = edited.copy(records = edited.records + round(A to 1, B to 4, C to 15))
         assertEquals(mapOf(A to 11, B to 15, C to 65), next.progress.totals)
         assertEquals(CLASSIC, next.progress.rounds[0].rules.settings)
@@ -39,7 +39,7 @@ class SkyjoGameEditingTest {
     @Test
     fun arrivingPlayerStartsAtTheAverageAndDepartedPlayersLeaveTheRanking() {
         assertEquals(30, SkyjoGameEditing.defaultArrivalScore(started.progress))
-        val edited = started.edited(GameEdit(listOf(D, A, B), CLASSIC, mapOf(D to 30))).progress
+        val edited = started.edited(SkyjoGameEdit(listOf(D, A, B), CLASSIC, mapOf(D to 30))).progress
         assertEquals(mapOf(D to 30, A to 10, B to 21), edited.totals)
         assertEquals(mapOf(C to 60), edited.departed)
         assertEquals(listOf(A, B, C, D), edited.allPlayers)
@@ -48,8 +48,8 @@ class SkyjoGameEditingTest {
 
     @Test
     fun arrivalScoreTriggersNoCorrection() {
-        val house = SkyjoGameSettings(variants = Variants(rescue = true, milestoneBonus = -10))
-        val edited = started.edited(GameEdit(players + D, house, mapOf(D to 50)))
+        val house = SkyjoGameSettings(variants = SkyjoVariants(rescue = true, milestoneBonus = -10))
+        val edited = started.edited(SkyjoGameEdit(players + D, house, mapOf(D to 50)))
         assertEquals(50, edited.progress.totals[D])
     }
 
@@ -61,45 +61,51 @@ class SkyjoGameEditingTest {
 
     @Test
     fun aSecondEditReplacesTheFirstAndUndoingItRemovesTheChange() {
-        val once = started.edited(GameEdit(players, SkyjoGameSettings(GameEnd.PointLimit(200))))
-        val twice = once.edited(GameEdit(players, SkyjoGameSettings(GameEnd.PointLimit(150))))
+        val once = started.edited(SkyjoGameEdit(players, SkyjoGameSettings(SkyjoGameEnd.PointLimit(200))))
+        val twice = once.edited(SkyjoGameEdit(players, SkyjoGameSettings(SkyjoGameEnd.PointLimit(150))))
         assertEquals(150, twice.progress.setup.settings.pointLimit)
         assertEquals(1, twice.changes.size)
-        assertEquals(emptyList(), twice.edited(GameEdit(players, CLASSIC)).changes)
+        assertEquals(emptyList(), twice.edited(SkyjoGameEdit(players, CLASSIC)).changes)
     }
 
     @Test
     fun structuralErrorsAreReported() {
-        fun errors(edit: GameEdit) = SkyjoGameEditing.validate(edit, started)
-        assertEquals(listOf<EditError>(EditError.PlayerCount), errors(GameEdit(listOf(A), CLASSIC)))
-        assertEquals(listOf<EditError>(EditError.PlayerCount), errors(GameEdit(listOf(A, A), CLASSIC)))
-        assertEquals(listOf<EditError>(EditError.Arrivals), errors(GameEdit(players + D, CLASSIC)))
-        assertEquals(listOf<EditError>(EditError.Arrivals), errors(GameEdit(players, CLASSIC, mapOf(A to 3))))
-        assertFailsWith<IllegalArgumentException> { SkyjoGameEditing.change(GameEdit(listOf(A), CLASSIC), started) }
+        fun errors(edit: SkyjoGameEdit) = SkyjoGameEditing.validate(edit, started)
+        assertEquals(listOf<SkyjoEditError>(SkyjoEditError.PlayerCount), errors(SkyjoGameEdit(listOf(A), CLASSIC)))
+        assertEquals(listOf<SkyjoEditError>(SkyjoEditError.PlayerCount), errors(SkyjoGameEdit(listOf(A, A), CLASSIC)))
+        assertEquals(listOf<SkyjoEditError>(SkyjoEditError.Arrivals), errors(SkyjoGameEdit(players + D, CLASSIC)))
+        assertEquals(
+            listOf<SkyjoEditError>(SkyjoEditError.Arrivals),
+            errors(SkyjoGameEdit(players, CLASSIC, mapOf(A to 3))),
+        )
+        assertFailsWith<IllegalArgumentException> {
+            SkyjoGameEditing.change(SkyjoGameEdit(listOf(A), CLASSIC), started)
+        }
     }
 
     @Test
     fun theLimitMustLetTheGameGoOn() {
-        fun errors(end: GameEnd, variants: Variants = Variants()) =
-            SkyjoGameEditing.validate(GameEdit(players, SkyjoGameSettings(end, variants)), started)
-        assertEquals(listOf<EditError>(EditError.LimitTooLow(70)), errors(GameEnd.PointLimit(60)))
-        assertEquals(emptyList(), errors(GameEnd.PointLimit(70)))
+        fun errors(end: SkyjoGameEnd, variants: SkyjoVariants = SkyjoVariants()) =
+            SkyjoGameEditing.validate(SkyjoGameEdit(players, SkyjoGameSettings(end, variants)), started)
+        assertEquals(listOf<SkyjoEditError>(SkyjoEditError.LimitTooLow(70)), errors(SkyjoGameEnd.PointLimit(60)))
+        assertEquals(emptyList(), errors(SkyjoGameEnd.PointLimit(70)))
         // Avec Survie, la limite exacte ne fait pas sortir.
-        assertEquals(emptyList(), errors(GameEnd.PointLimit(60), Variants(survival = true)))
-        val tooLow = errors(GameEnd.PointLimit(50), Variants(survival = true))
-        assertEquals(listOf<EditError>(EditError.LimitTooLow(60)), tooLow)
-        assertEquals(listOf<EditError>(EditError.TooFewRounds(2)), errors(GameEnd.RoundCount(1)))
-        assertEquals(emptyList(), errors(GameEnd.RoundCount(2)))
+        assertEquals(emptyList(), errors(SkyjoGameEnd.PointLimit(60), SkyjoVariants(survival = true)))
+        val tooLow = errors(SkyjoGameEnd.PointLimit(50), SkyjoVariants(survival = true))
+        assertEquals(listOf<SkyjoEditError>(SkyjoEditError.LimitTooLow(60)), tooLow)
+        assertEquals(listOf<SkyjoEditError>(SkyjoEditError.TooFewRounds(2)), errors(SkyjoGameEnd.RoundCount(1)))
+        assertEquals(emptyList(), errors(SkyjoGameEnd.RoundCount(2)))
     }
 
     @Test
     fun raisedLimitBringsBackEliminatedPlayers() {
         val finished = game(SURVIVAL_ONLY, round(A to 10, B to 105, C to 125))
         assertTrue(finished.progress.isOver)
-        val tooLow = SkyjoGameEditing.validate(SkyjoGameEditing.withEnd(finished, GameEnd.PointLimit(100)), finished)
-        assertEquals(listOf<EditError>(EditError.LimitTooLow(110)), tooLow)
+        val tooLow =
+            SkyjoGameEditing.validate(SkyjoGameEditing.withEnd(finished, SkyjoGameEnd.PointLimit(100)), finished)
+        assertEquals(listOf<SkyjoEditError>(SkyjoEditError.LimitTooLow(110)), tooLow)
 
-        val resumed = finished.edited(SkyjoGameEditing.withEnd(finished, GameEnd.PointLimit(110))).progress
+        val resumed = finished.edited(SkyjoGameEditing.withEnd(finished, SkyjoGameEnd.PointLimit(110))).progress
         assertFalse(resumed.isOver)
         assertEquals(listOf(A, B), resumed.nextRound.players)
         assertEquals(mapOf(C to 1), resumed.eliminations)
@@ -108,7 +114,7 @@ class SkyjoGameEditingTest {
     @Test
     fun disablingSurvivalBringsEveryoneBack() {
         val survival = game(SURVIVAL_ONLY, round(A to 10, B to 20, C to 105))
-        val edit = GameEdit(players, SkyjoGameSettings(GameEnd.RoundCount(5)))
+        val edit = SkyjoGameEdit(players, SkyjoGameSettings(SkyjoGameEnd.RoundCount(5)))
         assertEquals(players, survival.edited(edit).progress.nextRound.players)
     }
 
@@ -116,30 +122,30 @@ class SkyjoGameEditingTest {
     fun aDepartingPlayerLosesTheKit() {
         val survival = game(SURVIVAL_ONLY, round(A to 10, B to 20, C to 30))
         assertEquals(setOf(C), survival.progress.kitHolders)
-        assertEquals(setOf(C), survival.edited(GameEdit(listOf(C, A, B), SURVIVAL_ONLY)).progress.kitHolders)
-        assertEquals(emptySet(), survival.edited(GameEdit(listOf(A, B), SURVIVAL_ONLY)).progress.kitHolders)
-        assertEquals(emptySet(), survival.edited(GameEdit(players, CLASSIC)).progress.kitHolders)
+        assertEquals(setOf(C), survival.edited(SkyjoGameEdit(listOf(C, A, B), SURVIVAL_ONLY)).progress.kitHolders)
+        assertEquals(emptySet(), survival.edited(SkyjoGameEdit(listOf(A, B), SURVIVAL_ONLY)).progress.kitHolders)
+        assertEquals(emptySet(), survival.edited(SkyjoGameEdit(players, CLASSIC)).progress.kitHolders)
     }
 
     @Test
     fun resumingKeepsAPendingArrival() {
-        val edited = started.edited(GameEdit(players + D, CLASSIC, mapOf(D to 30)))
-        val resumed = edited.edited(SkyjoGameEditing.withEnd(edited, GameEnd.PointLimit(150)))
+        val edited = started.edited(SkyjoGameEdit(players + D, CLASSIC, mapOf(D to 30)))
+        val resumed = edited.edited(SkyjoGameEditing.withEnd(edited, SkyjoGameEnd.PointLimit(150)))
         assertEquals(30, resumed.progress.totals[D])
         assertEquals(150, resumed.progress.setup.settings.pointLimit)
-        assertEquals(70, SkyjoGameEditing.minimumLimit(GameEdit(players, CLASSIC), started))
+        assertEquals(70, SkyjoGameEditing.minimumLimit(SkyjoGameEdit(players, CLASSIC), started))
     }
 
     @Test
     fun changesAreCheckedByTheEngine() {
-        val setup = GameSetup(players, CLASSIC)
-        assertFailsWith<IllegalArgumentException> { SetupChange(0, setup) }
+        val setup = SkyjoGameSetup(players, CLASSIC)
+        assertFailsWith<IllegalArgumentException> { SkyjoSetupChange(0, setup) }
         assertFailsWith<IllegalArgumentException> {
-            SkyjoGameEngine.progress(setup, emptyList(), listOf(SetupChange(2, setup)))
+            SkyjoGameEngine.progress(setup, emptyList(), listOf(SkyjoSetupChange(2, setup)))
         }
-        val twice = listOf(SetupChange(1, setup), SetupChange(1, setup))
+        val twice = listOf(SkyjoSetupChange(1, setup), SkyjoSetupChange(1, setup))
         assertFailsWith<IllegalArgumentException> { SkyjoGameEngine.progress(setup, emptyList(), twice) }
-        val noScore = listOf(SetupChange(1, GameSetup(players + D, CLASSIC)))
+        val noScore = listOf(SkyjoSetupChange(1, SkyjoGameSetup(players + D, CLASSIC)))
         assertFailsWith<IllegalArgumentException> { SkyjoGameEngine.progress(setup, emptyList(), noScore) }
     }
 }

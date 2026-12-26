@@ -1,10 +1,10 @@
 package com.leclaude.tableurplus.feature.skyjo.setup
 
 import androidx.compose.runtime.Composable
-import com.leclaude.tableurplus.domain.skyjo.model.GameEnd
-import com.leclaude.tableurplus.domain.skyjo.model.GameMode
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameEnd
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
-import com.leclaude.tableurplus.domain.skyjo.model.Variants
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoVariants
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.end_limit
 import com.leclaude.tableurplus.resources.end_max_rounds
@@ -22,7 +22,7 @@ import kotlin.String
 
 /** Nom d'une variante, avec le bonus choisi pour les paliers : « Paliers (−10) ». */
 @Composable
-fun variantLabel(info: SkyjoVariantInfo, variants: Variants): String {
+fun variantLabel(info: SkyjoVariantInfo, variants: SkyjoVariants): String {
     val name = stringResource(info.title)
     val bonus = variants.milestoneBonus
     return if (info == SkyjoVariantInfo.MILESTONES && bonus != null) "$name (${score(bonus)})" else name
@@ -36,20 +36,20 @@ fun variantsLabel(settings: SkyjoGameSettings): String? = SkyjoVariantInfo.activ
     ?.joinToString(", ")
 
 @Composable
-fun modeName(mode: GameMode): String = stringResource(
+fun modeName(mode: SkyjoGameMode): String = stringResource(
     when (mode) {
-        GameMode.CLASSIC -> Res.string.mode_classic
-        GameMode.SKYJOBAR -> Res.string.mode_skyjobar
-        GameMode.SURVIVAL -> Res.string.variant_survival
+        SkyjoGameMode.CLASSIC -> Res.string.mode_classic
+        SkyjoGameMode.SKYJOBAR -> Res.string.mode_skyjobar
+        SkyjoGameMode.SURVIVAL -> Res.string.variant_survival
     },
 )
 
 /** Fin de partie à côté d'autres informations : « limite 100 », « limite 100, 15 manches max », « en 5 manches ». */
 @Composable
-fun endLabel(end: GameEnd): String = when (end) {
-    is GameEnd.RoundCount -> pluralStringResource(Res.plurals.end_rounds, end.rounds, end.rounds)
+fun endLabel(end: SkyjoGameEnd): String = when (end) {
+    is SkyjoGameEnd.RoundCount -> pluralStringResource(Res.plurals.end_rounds, end.rounds, end.rounds)
 
-    is GameEnd.PointLimit -> listOfNotNull(
+    is SkyjoGameEnd.PointLimit -> listOfNotNull(
         stringResource(Res.string.end_limit, end.limit),
         end.maxRounds?.let { pluralStringResource(Res.plurals.end_max_rounds, it, it) },
     ).joinToString(", ")
@@ -57,10 +57,10 @@ fun endLabel(end: GameEnd): String = when (end) {
 
 /** Fin de partie seule : « 100 points », « 100 points, 15 manches maximum », « 5 manches ». */
 @Composable
-fun endSummary(end: GameEnd): String = when (end) {
-    is GameEnd.RoundCount -> pluralStringResource(Res.plurals.rounds_count, end.rounds, end.rounds)
+fun endSummary(end: SkyjoGameEnd): String = when (end) {
+    is SkyjoGameEnd.RoundCount -> pluralStringResource(Res.plurals.rounds_count, end.rounds, end.rounds)
 
-    is GameEnd.PointLimit -> listOfNotNull(
+    is SkyjoGameEnd.PointLimit -> listOfNotNull(
         pluralStringResource(Res.plurals.new_game_limit_value, end.limit, end.limit),
         end.maxRounds?.let { pluralStringResource(Res.plurals.new_game_rounds_max_value, it, it) },
     ).joinToString(", ")

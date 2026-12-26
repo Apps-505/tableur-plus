@@ -21,14 +21,14 @@ class PapayooDealerTest {
 
     @Test
     fun by_default_the_first_seated_player_deals_and_it_turns_clockwise() {
-        val setup = GameSetup(FIVE_PLAYERS, PapayooVariants.NONE)
+        val setup = PapayooGameSetup(FIVE_PLAYERS, PapayooVariants.NONE)
         assertEquals(listOf(CAMILLE, PAUL, JULIE, SAM, LEA, CAMILLE), (1..6).map(setup::dealer))
     }
 
     @Test
     fun the_chosen_first_dealer_can_turn_counterclockwise() {
         val setup =
-            GameSetup(
+            PapayooGameSetup(
                 FIVE_PLAYERS,
                 PapayooVariants.NONE,
                 firstDealer = JULIE,
@@ -40,9 +40,9 @@ class PapayooDealerTest {
     @Test
     fun the_first_dealer_must_play_and_rounds_start_at_1() {
         assertFailsWith<IllegalArgumentException> {
-            GameSetup(FIVE_PLAYERS, PapayooVariants.NONE, firstDealer = PlayerId(99))
+            PapayooGameSetup(FIVE_PLAYERS, PapayooVariants.NONE, firstDealer = PlayerId(99))
         }
-        assertFailsWith<IllegalArgumentException> { GameSetup(FIVE_PLAYERS, PapayooVariants.NONE).dealer(0) }
+        assertFailsWith<IllegalArgumentException> { PapayooGameSetup(FIVE_PLAYERS, PapayooVariants.NONE).dealer(0) }
     }
 
     @Test

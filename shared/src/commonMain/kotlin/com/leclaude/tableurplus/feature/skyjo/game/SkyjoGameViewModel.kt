@@ -7,7 +7,7 @@ import com.leclaude.tableurplus.data.repository.GameRepository
 import com.leclaude.tableurplus.data.repository.PlayerRepository
 import com.leclaude.tableurplus.data.repository.SkyjoRepository
 import com.leclaude.tableurplus.domain.model.PlayerId
-import com.leclaude.tableurplus.domain.skyjo.model.GameEnd
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameEnd
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -41,7 +41,11 @@ class SkyjoGameViewModel(
             playerRepository.observePlayers(),
             endRequest,
         ) { game, players, request ->
-            SkyjoGameUiState(loading = false, game = game?.let { GameUiMapper.map(it, players) }, endRequest = request)
+            SkyjoGameUiState(
+                loading = false,
+                game = game?.let { SkyjoGameUiMapper.map(it, players) },
+                endRequest = request,
+            )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), SkyjoGameUiState())
 
     /** Partie supprimée : l'écran se ferme. */
@@ -68,12 +72,12 @@ class SkyjoGameViewModel(
     }
 
     /** Rouvre la partie terminée ; fin déjà atteinte : il faut d'abord la repousser. */
-    fun resume() = request(EndAction.RESUME)
+    fun resume() = request(SkyjoEndAction.RESUME)
 
     /** Copie la partie ; fin déjà atteinte : il faut d'abord la repousser. */
-    fun duplicate() = request(EndAction.DUPLICATE)
+    fun duplicate() = request(SkyjoEndAction.DUPLICATE)
 
-    fun confirmEnd(end: GameEnd) {
+    fun confirmEnd(end: SkyjoGameEnd) {
         val request = endRequest.value ?: return
         endRequest.value = null
         viewModelScope.launch { reopen(request.action, end) }
@@ -87,7 +91,7 @@ class SkyjoGameViewModel(
         _openCopy.value = null
     }
 
-    private fun request(action: EndAction) {
+    private fun request(action: SkyjoEndAction) {
         viewModelScope.launch {
             val game = skyjoRepository.observeGame(gameId).first() ?: return@launch
             val request = SkyjoEndRequest.of(game, action)
@@ -95,9 +99,9 @@ class SkyjoGameViewModel(
         }
     }
 
-    private suspend fun reopen(action: EndAction, end: GameEnd?) = when (action) {
-        EndAction.RESUME -> skyjoRepository.resumeGame(gameId, end)
-        EndAction.DUPLICATE -> _openCopy.value = skyjoRepository.duplicateGame(gameId, end)
+    private suspend fun reopen(action: SkyjoEndAction, end: SkyjoGameEnd?) = when (action) {
+        SkyjoEndAction.RESUME -> skyjoRepository.resumeGame(gameId, end)
+        SkyjoEndAction.DUPLICATE -> _openCopy.value = skyjoRepository.duplicateGame(gameId, end)
     }
 
     companion object {

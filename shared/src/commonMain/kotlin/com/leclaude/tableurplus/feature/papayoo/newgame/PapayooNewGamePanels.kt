@@ -17,14 +17,14 @@ import kotlin.Unit
 
 /** Volet du bas d'un réglage. */
 @Composable
-internal fun NewGameSheet(state: PapayooNewGameUiState, panel: NewGamePanel, actions: PapayooNewGameActions) {
+internal fun NewGameSheet(state: PapayooNewGameUiState, panel: PapayooNewGamePanel, actions: PapayooNewGameActions) {
     FormSheet(onDismiss = actions.onClosePanel) { NewGamePanelContent(state, panel, actions) }
 }
 
 @Composable
-fun NewGamePanelContent(state: PapayooNewGameUiState, panel: NewGamePanel, actions: PapayooNewGameActions) {
+fun NewGamePanelContent(state: PapayooNewGameUiState, panel: PapayooNewGamePanel, actions: PapayooNewGameActions) {
     PanelFrame(onClose = actions.onClosePanel) { modifier ->
-        if (panel == NewGamePanel.PLAYERS) {
+        if (panel == PapayooNewGamePanel.PLAYERS) {
             PlayersPanel(
                 seats = state.seats,
                 available = state.available,
@@ -45,16 +45,16 @@ fun NewGamePanelContent(state: PapayooNewGameUiState, panel: NewGamePanel, actio
 }
 
 @Composable
-private fun SettingPanel(state: PapayooNewGameUiState, panel: NewGamePanel, actions: PapayooNewGameActions) =
+private fun SettingPanel(state: PapayooNewGameUiState, panel: PapayooNewGamePanel, actions: PapayooNewGameActions) =
     when (panel) {
-        NewGamePanel.PLAYERS -> Unit
+        PapayooNewGamePanel.PLAYERS -> Unit
 
-        NewGamePanel.DEALING ->
+        PapayooNewGamePanel.DEALING ->
             PapayooDealingSection(state.seats, state.form.rotation, actions.seats.onDealer, actions.onRotation)
 
-        NewGamePanel.TARGET -> PapayooTargetSection(state.form.target, actions.onTarget)
+        PapayooNewGamePanel.TARGET -> PapayooTargetSection(state.form.target, actions.onTarget)
 
-        NewGamePanel.VARIANTS -> PapayooVariantsSection(
+        PapayooNewGamePanel.VARIANTS -> PapayooVariantsSection(
             choice = state.form.variants,
             playerCount = state.seats.size,
             onEnabled = actions.onVariantsEnabled,

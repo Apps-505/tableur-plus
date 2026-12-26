@@ -18,7 +18,7 @@ import kotlin.math.roundToInt
  */
 data class PapayooSetupChange(
     val beforeRound: Int,
-    val setup: GameSetup,
+    val setup: PapayooGameSetup,
     val arrivals: Map<PlayerId, Int> = emptyMap(),
     val previousTarget: Int? = null,
     val target: Int? = null,
@@ -36,7 +36,7 @@ data class PapayooSetupChange(
  * @property nextDealer donneur de la prochaine manche.
  * @property arrivals score de départ des joueurs qui arrivent ou reviennent.
  */
-data class GameEdit(
+data class PapayooGameEdit(
     val players: List<PlayerId>,
     val variants: PapayooVariants,
     val nextDealer: PlayerId,
@@ -46,19 +46,19 @@ data class GameEdit(
 )
 
 /** Erreurs d'une modification de partie. */
-sealed interface EditError {
-    data object PlayerCount : EditError
+sealed interface PapayooEditError {
+    data object PlayerCount : PapayooEditError
 
-    data object DealerAbsent : EditError
+    data object DealerAbsent : PapayooEditError
 
     /** Un joueur atteint déjà la cible : elle doit valoir au moins [minimum]. */
-    data class TargetTooLow(val minimum: Int) : EditError
+    data class TargetTooLow(val minimum: Int) : PapayooEditError
 
     /** Score d'arrivée manquant, négatif, ou donné à un joueur déjà présent. */
-    data object Arrivals : EditError
+    data object Arrivals : PapayooEditError
 
     /** Partie terminée : elle se reprend depuis l'historique. */
-    data object Finished : EditError
+    data object Finished : PapayooEditError
 }
 
 /**
@@ -68,7 +68,7 @@ sealed interface EditError {
  * (modification précédente, ou variantes et cible changées pendant la manche), la nouvelle modification le remplace :
  * elle se calcule toujours depuis l'état d'avant ce changement, la « base ».
  */
-object GameEditing {
+object PapayooGameEditing {
 
     /** Partie telle qu'avant le changement prévu pour la prochaine manche : base d'une modification. */
     fun base(game: PapayooSavedGame): PapayooSavedGame {
@@ -78,23 +78,23 @@ object GameEditing {
     }
 
     /** Score d'arrivée proposé : moyenne des scores des joueurs présents, arrondie à l'entier le plus proche. */
-    fun defaultArrivalScore(base: GameProgress): Int =
+    fun defaultArrivalScore(base: PapayooGameProgress): Int =
         base.totals.values.takeIf { it.isNotEmpty() }?.average()?.roundToInt() ?: 0
 
-    fun validate(edit: GameEdit, game: PapayooSavedGame): List<EditError> {
+    fun validate(edit: PapayooGameEdit, game: PapayooSavedGame): List<PapayooEditError> {
         val base = base(game).progress
         val arriving = edit.players.filterNot { it in base.setup.players }.toSet()
         return buildList {
-            if (game.isFinished) add(EditError.Finished)
+            if (game.isFinished) add(PapayooEditError.Finished)
             if (!PapayooDealRules.isValidPlayerCount(edit.players.size) ||
                 edit.players.distinct().size != edit.players.size
             ) {
-                add(EditError.PlayerCount)
+                add(PapayooEditError.PlayerCount)
             }
-            if (edit.nextDealer !in edit.players) add(EditError.DealerAbsent)
-            if (edit.arrivals.keys != arriving || edit.arrivals.values.any { it < 0 }) add(EditError.Arrivals)
+            if (edit.nextDealer !in edit.players) add(PapayooEditError.DealerAbsent)
+            if (edit.arrivals.keys != arriving || edit.arrivals.values.any { it < 0 }) add(PapayooEditError.Arrivals)
             val minimum = (edit.players.mapNotNull { edit.arrivals[it] ?: base.totals[it] }.maxOrNull() ?: 0) + 1
-            if (edit.target < minimum) add(EditError.TargetTooLow(minimum))
+            if (edit.target < minimum) add(PapayooEditError.TargetTooLow(minimum))
         }
     }
 
@@ -102,12 +102,12 @@ object GameEditing {
      * Changement à enregistrer pour la prochaine manche, ou null si la modification ne change rien
      * par rapport à la base (le changement prévu est alors supprimé).
      */
-    fun change(edit: GameEdit, game: PapayooSavedGame): PapayooSetupChange? {
+    fun change(edit: PapayooGameEdit, game: PapayooSavedGame): PapayooSetupChange? {
         val errors = validate(edit, game)
         require(errors.isEmpty()) { "Modification invalide : $errors" }
         val baseGame = base(game)
         val base = baseGame.progress
-        val setup = GameSetup(edit.players, edit.variants, edit.nextDealer, edit.dealerRotation)
+        val setup = PapayooGameSetup(edit.players, edit.variants, edit.nextDealer, edit.dealerRotation)
         val unchanged = edit.players == base.setup.players &&
             edit.variants == base.setup.variants &&
             edit.nextDealer == base.nextRound.dealer &&
@@ -128,7 +128,7 @@ object GameEditing {
      * Vrai si la modification garde le début d'une manche commencée : elle ne touche que les variantes et la cible
      * (ni les joueurs, ni leur ordre, ni le donneur, ni le sens).
      */
-    fun keepsDraft(edit: GameEdit, game: PapayooSavedGame): Boolean {
+    fun keepsDraft(edit: PapayooGameEdit, game: PapayooSavedGame): Boolean {
         val base = base(game).progress
         return edit.players == base.setup.players &&
             edit.nextDealer == base.nextRound.dealer &&
@@ -139,13 +139,13 @@ object GameEditing {
      * Début de manche à garder après la modification : intact si seules les variantes ou la cible changent
      * (sans les paris si ceux-ci sont désactivés), sinon effacé.
      */
-    fun draftAfter(edit: GameEdit, game: PapayooSavedGame): PapayooRoundDraft = when {
+    fun draftAfter(edit: PapayooGameEdit, game: PapayooSavedGame): PapayooRoundDraft = when {
         !keepsDraft(edit, game) -> PapayooRoundDraft.EMPTY
         edit.variants.bet == null -> game.draft.copy(bets = emptyMap())
         else -> game.draft
     }
 
     /** Saisie de fin de manche à garder après la modification : même règle que le début de manche. */
-    fun entryAfter(edit: GameEdit, game: PapayooSavedGame): PapayooEntryDraft =
+    fun entryAfter(edit: PapayooGameEdit, game: PapayooSavedGame): PapayooEntryDraft =
         if (keepsDraft(edit, game)) game.entry else PapayooEntryDraft.EMPTY
 }

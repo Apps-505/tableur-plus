@@ -1,10 +1,10 @@
 package com.leclaude.tableurplus.screenshots
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.leclaude.tableurplus.domain.papayoo.rules.FinishState
-import com.leclaude.tableurplus.feature.papayoo.game.GameUiMapper
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooFinishState
 import com.leclaude.tableurplus.feature.papayoo.game.PapayooGameActions
 import com.leclaude.tableurplus.feature.papayoo.game.PapayooGameScreen
+import com.leclaude.tableurplus.feature.papayoo.game.PapayooGameUiMapper
 import com.leclaude.tableurplus.feature.papayoo.game.PapayooGameUiState
 import com.leclaude.tableurplus.feature.papayoo.game.PapayooProgressCard
 import com.leclaude.tableurplus.testing.SampleGames
@@ -26,7 +26,7 @@ class PapayooGameScreenshotTest : ScreenshotTest() {
         round(70, 45, 70, 40, 25, payooOne = 3),
     )
 
-    private val game = GameUiMapper.map(SampleGames.game(records), SampleGames.players)
+    private val game = PapayooGameUiMapper.map(SampleGames.game(records), SampleGames.players)
 
     @Test
     fun inProgress() = capture("papayoo_game_in_progress") {
@@ -47,9 +47,9 @@ class PapayooGameScreenshotTest : ScreenshotTest() {
 
     @Test
     fun finished() = capture("papayoo_game_finished", darkTheme = true) {
-        val finished = SampleGames.game(records, target = 250).copy(finish = FinishState(at = 2, manual = false))
+        val finished = SampleGames.game(records, target = 250).copy(finish = PapayooFinishState(at = 2, manual = false))
         PapayooGameScreen(
-            PapayooGameUiState(loading = false, game = GameUiMapper.map(finished, SampleGames.players)),
+            PapayooGameUiState(loading = false, game = PapayooGameUiMapper.map(finished, SampleGames.players)),
             PapayooGameActions(),
         )
     }
@@ -59,7 +59,7 @@ class PapayooGameScreenshotTest : ScreenshotTest() {
         PapayooGameScreen(
             PapayooGameUiState(
                 loading = false,
-                game = GameUiMapper.map(SampleGames.game(emptyList()), SampleGames.players),
+                game = PapayooGameUiMapper.map(SampleGames.game(emptyList()), SampleGames.players),
             ),
             PapayooGameActions(),
         )

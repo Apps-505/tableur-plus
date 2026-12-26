@@ -2,11 +2,11 @@ package com.leclaude.tableurplus.feature.skyjo.game
 
 import androidx.compose.runtime.Composable
 import com.leclaude.tableurplus.domain.model.PlayerId
-import com.leclaude.tableurplus.domain.skyjo.model.GameEnd
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameEnd
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
-import com.leclaude.tableurplus.domain.skyjo.rules.GameSetup
-import com.leclaude.tableurplus.domain.skyjo.rules.SetupChange
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoGameSetup
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoSavedGame
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoSetupChange
 import com.leclaude.tableurplus.feature.skyjo.setup.endLabel
 import com.leclaude.tableurplus.feature.skyjo.setup.variantsLabel
 import com.leclaude.tableurplus.resources.Res
@@ -25,59 +25,65 @@ import kotlin.collections.List
 import kotlin.collections.Map
 
 /** Changement de paramètres décidé avant la manche [beforeRound]. */
-data class ChangeRow(val beforeRound: Int, val items: List<ChangeItem>)
+data class SkyjoChangeRow(val beforeRound: Int, val items: List<SkyjoChangeItem>)
 
 /** Un élément d'un changement de paramètres, dans l'ordre d'affichage. */
-sealed interface ChangeItem {
-    data class End(val from: GameEnd, val to: GameEnd) : ChangeItem
+sealed interface SkyjoChangeItem {
+    data class End(val from: SkyjoGameEnd, val to: SkyjoGameEnd) : SkyjoChangeItem
 
-    data class Arrival(val name: String, val score: Int) : ChangeItem
+    data class Arrival(val name: String, val score: Int) : SkyjoChangeItem
 
-    data class Departure(val name: String) : ChangeItem
+    data class Departure(val name: String) : SkyjoChangeItem
 
     /** Ordre autour de la table modifié pour les joueurs restés. */
-    data object Seating : ChangeItem
+    data object Seating : SkyjoChangeItem
 
     /** Variantes en vigueur après le changement. */
-    data class NewVariants(val settings: SkyjoGameSettings) : ChangeItem
+    data class NewVariants(val settings: SkyjoGameSettings) : SkyjoChangeItem
 }
 
 /** Décrit chaque changement de paramètres par rapport à ceux qui le précèdent. */
-object GameChangesMapper {
+object SkyjoGameChangesMapper {
 
-    fun map(game: SkyjoSavedGame, names: Map<PlayerId, String>): List<ChangeRow> {
+    fun map(game: SkyjoSavedGame, names: Map<PlayerId, String>): List<SkyjoChangeRow> {
         val changes = game.progress.changes
         val before = listOf(game.setup) + changes.map { it.setup }
-        return changes.zip(before) { change, previous -> ChangeRow(change.beforeRound, items(previous, change, names)) }
+        return changes.zip(before) { change, previous ->
+            SkyjoChangeRow(change.beforeRound, items(previous, change, names))
+        }
     }
 
-    private fun items(previous: GameSetup, change: SetupChange, names: Map<PlayerId, String>): List<ChangeItem> {
+    private fun items(
+        previous: SkyjoGameSetup,
+        change: SkyjoSetupChange,
+        names: Map<PlayerId, String>,
+    ): List<SkyjoChangeItem> {
         val next = change.setup
         val stayed = previous.players.filter { it in next.players }
         return buildList {
             if (next.settings.end != previous.settings.end) {
-                add(ChangeItem.End(previous.settings.end, next.settings.end))
+                add(SkyjoChangeItem.End(previous.settings.end, next.settings.end))
             }
-            change.arrivals.forEach { (player, score) -> add(ChangeItem.Arrival(names[player].orEmpty(), score)) }
-            (previous.players - next.players.toSet()).forEach { add(ChangeItem.Departure(names[it].orEmpty())) }
-            if (next.players.filter { it in stayed } != stayed) add(ChangeItem.Seating)
-            if (next.settings.variants != previous.settings.variants) add(ChangeItem.NewVariants(next.settings))
+            change.arrivals.forEach { (player, score) -> add(SkyjoChangeItem.Arrival(names[player].orEmpty(), score)) }
+            (previous.players - next.players.toSet()).forEach { add(SkyjoChangeItem.Departure(names[it].orEmpty())) }
+            if (next.players.filter { it in stayed } != stayed) add(SkyjoChangeItem.Seating)
+            if (next.settings.variants != previous.settings.variants) add(SkyjoChangeItem.NewVariants(next.settings))
         }
     }
 }
 
 /** Ce qui change, en quelques mots, pour le tableau des manches. */
 @Composable
-internal fun changeText(item: ChangeItem): String = when (item) {
-    is ChangeItem.End -> stringResource(Res.string.change_end, endLabel(item.from), endLabel(item.to))
+internal fun changeText(item: SkyjoChangeItem): String = when (item) {
+    is SkyjoChangeItem.End -> stringResource(Res.string.change_end, endLabel(item.from), endLabel(item.to))
 
-    is ChangeItem.Arrival -> stringResource(Res.string.change_arrival, item.name, score(item.score))
+    is SkyjoChangeItem.Arrival -> stringResource(Res.string.change_arrival, item.name, score(item.score))
 
-    is ChangeItem.Departure -> stringResource(Res.string.change_departure, item.name)
+    is SkyjoChangeItem.Departure -> stringResource(Res.string.change_departure, item.name)
 
-    ChangeItem.Seating -> stringResource(Res.string.change_seating)
+    SkyjoChangeItem.Seating -> stringResource(Res.string.change_seating)
 
-    is ChangeItem.NewVariants -> variantsLabel(item.settings)
+    is SkyjoChangeItem.NewVariants -> variantsLabel(item.settings)
         ?.let { stringResource(Res.string.change_variants, it) }
         ?: stringResource(Res.string.change_variants_none)
 }

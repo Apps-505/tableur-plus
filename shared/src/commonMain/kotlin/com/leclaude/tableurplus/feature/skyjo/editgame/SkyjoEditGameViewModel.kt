@@ -40,7 +40,7 @@ class SkyjoEditGameViewModel(
     private val gameId: Long =
         requireNotNull(savedStateHandle.get<Long>(SkyjoGameViewModel.GAME_ID)) { "gameId manquant" }
 
-    private val form = MutableStateFlow<EditGameForm?>(null)
+    private val form = MutableStateFlow<SkyjoEditGameForm?>(null)
     private val screen = MutableStateFlow(SkyjoEditGameUiState(loading = false))
 
     /** Lue une seule fois : la partie ne change pas pendant que l'écran est ouvert. */
@@ -53,14 +53,14 @@ class SkyjoEditGameViewModel(
                 form,
                 local,
             ->
-            local.copy(edit = EditGameLogic.map(form, current, known))
+            local.copy(edit = SkyjoEditGameLogic.map(form, current, known))
         }.stateIn(viewModelScope, SharingStarted.Eagerly, SkyjoEditGameUiState())
 
     init {
         viewModelScope.launch {
             // Partie terminée : rien à modifier (l'écran de la partie ne propose pas de l'ouvrir).
             val current = skyjoRepository.observeGame(gameId).first()?.takeIf { !it.isFinished } ?: return@launch
-            form.value = EditGameLogic.initialForm(current)
+            form.value = SkyjoEditGameLogic.initialForm(current)
             game.value = current
         }
     }
@@ -79,7 +79,9 @@ class SkyjoEditGameViewModel(
     }
 
     fun setArrival(playerId: PlayerId, text: String) = updateForm {
-        it.copy(arrivals = it.arrivals + (playerId to SkyjoRoundEntryLogic.clean(text, EditGameLogic.ARRIVAL_DIGITS)))
+        it.copy(
+            arrivals = it.arrivals + (playerId to SkyjoRoundEntryLogic.clean(text, SkyjoEditGameLogic.ARRIVAL_DIGITS)),
+        )
     }
 
     fun setSettings(settings: SkyjoGameSettings) = updateForm { it.copy(settings = settings) }
@@ -102,7 +104,7 @@ class SkyjoEditGameViewModel(
     fun save() {
         val state = uiState.value
         if (state.saving || state.edit?.canSave != true) return
-        val edit = EditGameLogic.toEdit(checkNotNull(form.value), checkNotNull(game.value))
+        val edit = SkyjoEditGameLogic.toEdit(checkNotNull(form.value), checkNotNull(game.value))
         screen.update { it.copy(saving = true) }
         viewModelScope.launch {
             val saved = runCatching { skyjoRepository.editGame(gameId, edit) }.isSuccess
@@ -110,5 +112,5 @@ class SkyjoEditGameViewModel(
         }
     }
 
-    private fun updateForm(change: (EditGameForm) -> EditGameForm) = form.update { it?.let(change) }
+    private fun updateForm(change: (SkyjoEditGameForm) -> SkyjoEditGameForm) = form.update { it?.let(change) }
 }

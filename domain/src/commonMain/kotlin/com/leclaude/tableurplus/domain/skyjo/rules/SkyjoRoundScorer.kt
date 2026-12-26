@@ -1,15 +1,15 @@
 package com.leclaude.tableurplus.domain.skyjo.rules
 
 import com.leclaude.tableurplus.domain.model.PlayerId
-import com.leclaude.tableurplus.domain.skyjo.model.Adjustment
-import com.leclaude.tableurplus.domain.skyjo.model.Closing
-import com.leclaude.tableurplus.domain.skyjo.model.PlayerRound
-import com.leclaude.tableurplus.domain.skyjo.model.RoundInput
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoAdjustment
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoClosing
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameLimits
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoPlayerRound
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoRoundInput
 
 /** Pourquoi une saisie de manche est refusée. */
-enum class RoundError {
+enum class SkyjoRoundError {
     /** Il manque le score d'un joueur en jeu. */
     MISSING_SCORE,
 
@@ -27,13 +27,13 @@ enum class RoundError {
 class SkyjoRoundScorer(private val settings: SkyjoGameSettings) {
 
     /** [totals] : total avant la manche de chaque joueur en jeu ; [input] contient un score pour chacun. */
-    fun score(totals: Map<PlayerId, Int>, input: RoundInput): Map<PlayerId, PlayerRound> =
+    fun score(totals: Map<PlayerId, Int>, input: SkyjoRoundInput): Map<PlayerId, SkyjoPlayerRound> =
         totals.mapValues { (player, before) ->
             val cards = input.scores.getValue(player)
             val closing = closing(player, input)
             val score = closedScore(cards, closing)
             val (adjustment, after) = adjust(before, before + score)
-            PlayerRound(
+            SkyjoPlayerRound(
                 cards = cards,
                 score = score,
                 closing = closing,
@@ -45,37 +45,37 @@ class SkyjoRoundScorer(private val settings: SkyjoGameSettings) {
         }
 
     /** Kit de secours : plus haut score retenu parmi les joueurs encore en jeu, ex æquo compris. */
-    fun kitHolders(round: Map<PlayerId, PlayerRound>): Set<PlayerId> {
+    fun kitHolders(round: Map<PlayerId, SkyjoPlayerRound>): Set<PlayerId> {
         if (!settings.variants.rescueKit) return emptySet()
         val remaining = round.filterValues { !it.eliminated }
         val worst = remaining.values.maxOfOrNull { it.score }
         return remaining.filterValues { it.score == worst }.keys
     }
 
-    private fun closing(player: PlayerId, input: RoundInput): Closing {
-        if (player != input.closer) return Closing.NONE
+    private fun closing(player: PlayerId, input: SkyjoRoundInput): SkyjoClosing {
+        if (player != input.closer) return SkyjoClosing.NONE
         val own = input.scores.getValue(player)
         val strictlyLowest = input.scores.all { (other, cards) -> other == player || own < cards }
-        return if (strictlyLowest) Closing.SUCCESS else Closing.FAILURE
+        return if (strictlyLowest) SkyjoClosing.SUCCESS else SkyjoClosing.FAILURE
     }
 
-    private fun closedScore(cards: Int, closing: Closing): Int = when {
-        closing == Closing.FAILURE && cards > 0 -> cards * 2
-        closing == Closing.SUCCESS && settings.variants.closingBonus -> cards + CLOSING_BONUS
+    private fun closedScore(cards: Int, closing: SkyjoClosing): Int = when {
+        closing == SkyjoClosing.FAILURE && cards > 0 -> cards * 2
+        closing == SkyjoClosing.SUCCESS && settings.variants.closingBonus -> cards + CLOSING_BONUS
         else -> cards
     }
 
     /** Une seule correction, sans enchaînement : Sauvetage à la limite exacte, sinon palier. */
-    private fun adjust(before: Int, total: Int): Pair<Adjustment, Int> {
+    private fun adjust(before: Int, total: Int): Pair<SkyjoAdjustment, Int> {
         val limit = settings.pointLimit
         val bonus = settings.variants.milestoneBonus
         return when {
-            settings.rescueActive && total == limit -> Adjustment.RESCUE to total / 2
+            settings.rescueActive && total == limit -> SkyjoAdjustment.RESCUE to total / 2
 
             bonus != null && total != before && isMilestone(total, limit) ->
-                Adjustment.MILESTONE to total + bonus
+                SkyjoAdjustment.MILESTONE to total + bonus
 
-            else -> Adjustment.NONE to total
+            else -> SkyjoAdjustment.NONE to total
         }
     }
 
@@ -84,11 +84,11 @@ class SkyjoRoundScorer(private val settings: SkyjoGameSettings) {
 
     companion object {
         /** Erreurs de [input] pour une manche jouée par [players] ; vide si elle est valable. */
-        fun validate(input: RoundInput, players: Collection<PlayerId>): Set<RoundError> = buildSet {
-            if (!input.scores.keys.containsAll(players)) add(RoundError.MISSING_SCORE)
-            if (!players.containsAll(input.scores.keys)) add(RoundError.UNEXPECTED_SCORE)
-            if (!input.scores.values.all(SkyjoGameLimits::isPossibleScore)) add(RoundError.IMPOSSIBLE_SCORE)
-            if (input.closer !in players) add(RoundError.INVALID_CLOSER)
+        fun validate(input: SkyjoRoundInput, players: Collection<PlayerId>): Set<SkyjoRoundError> = buildSet {
+            if (!input.scores.keys.containsAll(players)) add(SkyjoRoundError.MISSING_SCORE)
+            if (!players.containsAll(input.scores.keys)) add(SkyjoRoundError.UNEXPECTED_SCORE)
+            if (!input.scores.values.all(SkyjoGameLimits::isPossibleScore)) add(SkyjoRoundError.IMPOSSIBLE_SCORE)
+            if (input.closer !in players) add(SkyjoRoundError.INVALID_CLOSER)
         }
 
         const val CLOSING_BONUS = -5

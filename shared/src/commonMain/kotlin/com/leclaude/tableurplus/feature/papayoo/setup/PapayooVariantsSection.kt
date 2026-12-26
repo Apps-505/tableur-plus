@@ -25,11 +25,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import com.leclaude.tableurplus.domain.papayoo.model.BetPenalty
-import com.leclaude.tableurplus.domain.papayoo.model.BetVariant
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooBetPenalty
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooBetVariant
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooPassRotation
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariantChoice
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
-import com.leclaude.tableurplus.domain.papayoo.model.PassRotation
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooDealRules
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooDeck
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooPassPlanner
@@ -145,7 +145,9 @@ private fun BetVariantRow(variants: PapayooVariants, onVariants: (PapayooVariant
             title = stringResource(Res.string.variant_bet),
             description = stringResource(Res.string.variant_bet_desc),
             checked = bet != null,
-            onChecked = { on -> onVariants(variants.copy(bet = if (on) BetVariant(BetPenalty.Fixed()) else null)) },
+            onChecked = { on ->
+                onVariants(variants.copy(bet = if (on) PapayooBetVariant(PapayooBetPenalty.Fixed()) else null))
+            },
         )
         if (bet == null) return@Column
         Column(
@@ -159,15 +161,15 @@ private fun BetVariantRow(variants: PapayooVariants, onVariants: (PapayooVariant
                     false to stringResource(Res.string.variant_bet_penalty_equal),
                     true to stringResource(Res.string.variant_bet_penalty_fixed),
                 ),
-                selected = penalty is BetPenalty.Fixed,
+                selected = penalty is PapayooBetPenalty.Fixed,
                 onSelect = { fixed ->
-                    val newPenalty = if (fixed) BetPenalty.Fixed() else BetPenalty.EqualToBet
-                    onVariants(variants.copy(bet = BetVariant(newPenalty)))
+                    val newPenalty = if (fixed) PapayooBetPenalty.Fixed() else PapayooBetPenalty.EqualToBet
+                    onVariants(variants.copy(bet = PapayooBetVariant(newPenalty)))
                 },
             )
-            if (penalty is BetPenalty.Fixed) {
+            if (penalty is PapayooBetPenalty.Fixed) {
                 PenaltyPointsField(points = penalty.points) { points ->
-                    onVariants(variants.copy(bet = BetVariant(BetPenalty.Fixed(points))))
+                    onVariants(variants.copy(bet = PapayooBetVariant(PapayooBetPenalty.Fixed(points))))
                 }
             }
         }
@@ -199,7 +201,9 @@ private fun RotationVariantRow(variants: PapayooVariants, playerCount: Int, onVa
             title = stringResource(Res.string.variant_rotation),
             description = stringResource(Res.string.variant_rotation_desc),
             checked = rotation != null,
-            onChecked = { on -> onVariants(variants.copy(passRotation = if (on) PassRotation.LeftRight() else null)) },
+            onChecked = { on ->
+                onVariants(variants.copy(passRotation = if (on) PapayooPassRotation.LeftRight() else null))
+            },
         )
         if (rotation == null) return@Column
         Column(
@@ -211,19 +215,20 @@ private fun RotationVariantRow(variants: PapayooVariants, playerCount: Int, onVa
                     false to stringResource(Res.string.variant_rotation_left_right),
                     true to stringResource(Res.string.variant_rotation_progressive),
                 ),
-                selected = rotation == PassRotation.Progressive,
+                selected = rotation == PapayooPassRotation.Progressive,
                 onSelect = { progressive ->
-                    val newRotation = if (progressive) PassRotation.Progressive else PassRotation.LeftRight()
+                    val newRotation =
+                        if (progressive) PapayooPassRotation.Progressive else PapayooPassRotation.LeftRight()
                     onVariants(variants.copy(passRotation = newRotation))
                 },
             )
-            if (rotation is PassRotation.LeftRight) {
+            if (rotation is PapayooPassRotation.LeftRight) {
                 VariantSwitch(
                     title = stringResource(Res.string.variant_rotation_no_pass),
                     description = null,
                     checked = rotation.withNoPassRound,
                     onChecked = {
-                        onVariants(variants.copy(passRotation = PassRotation.LeftRight(withNoPassRound = it)))
+                        onVariants(variants.copy(passRotation = PapayooPassRotation.LeftRight(withNoPassRound = it)))
                     },
                 )
             }
@@ -252,17 +257,17 @@ private fun RotationVariantRow(variants: PapayooVariants, playerCount: Int, onVa
 
 /** Libellés d'un cycle complet de rotation de l'écart (« M1 gauche », « M2 droite »…). */
 @Composable
-private fun cycleLabels(rotation: PassRotation, playerCount: Int): List<String> {
+private fun cycleLabels(rotation: PapayooPassRotation, playerCount: Int): List<String> {
     val cycleLength = when (rotation) {
-        is PassRotation.LeftRight -> if (rotation.withNoPassRound) LEFT_RIGHT_WITH_NO_PASS else LEFT_RIGHT
-        PassRotation.Progressive -> playerCount
+        is PapayooPassRotation.LeftRight -> if (rotation.withNoPassRound) LEFT_RIGHT_WITH_NO_PASS else LEFT_RIGHT
+        PapayooPassRotation.Progressive -> playerCount
     }
     return (1..cycleLength).map { round ->
         val offset = PapayooPassPlanner.seatOffset(round, playerCount, rotation)
         val direction = when {
             offset == null -> stringResource(Res.string.pass_none)
             offset == 1 -> stringResource(Res.string.pass_left)
-            rotation is PassRotation.LeftRight -> stringResource(Res.string.pass_right)
+            rotation is PapayooPassRotation.LeftRight -> stringResource(Res.string.pass_right)
             else -> stringResource(Res.string.pass_left_plus, offset - 1)
         }
         stringResource(Res.string.pass_round, round, direction)

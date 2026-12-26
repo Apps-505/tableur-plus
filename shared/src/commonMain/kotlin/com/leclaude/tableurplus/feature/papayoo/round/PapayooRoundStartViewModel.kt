@@ -32,7 +32,7 @@ class PapayooRoundStartViewModel(
 
     val uiState: StateFlow<PapayooRoundStartUiState> =
         combine(papayooRepository.observeGame(gameId), playerRepository.observePlayers()) { game, players ->
-            PapayooRoundStartUiState(loading = false, round = game?.let { RoundStartUiMapper.map(it, players) })
+            PapayooRoundStartUiState(loading = false, round = game?.let { PapayooRoundStartUiMapper.map(it, players) })
         }.stateIn(viewModelScope, SharingStarted.Eagerly, PapayooRoundStartUiState())
 
     /** Choisit la couleur du Papayoo ; toucher de nouveau la couleur choisie l'efface. */

@@ -15,8 +15,9 @@ import com.leclaude.tableurplus.data.repository.SkyjoRepository
 import com.leclaude.tableurplus.data.settings.SettingsRepository
 import com.leclaude.tableurplus.data.settings.ThemeMode
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
-import com.leclaude.tableurplus.domain.papayoo.rules.GameSetup
-import com.leclaude.tableurplus.domain.skyjo.model.GameMode
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameSetup
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoGameSetup
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.runBlocking
@@ -26,7 +27,6 @@ import org.junit.runner.RunWith
 import org.koin.core.context.GlobalContext
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import com.leclaude.tableurplus.domain.skyjo.rules.GameSetup as SkyjoSetup
 
 /** Parcours dans la vraie application : navigation, injection et base Room. */
 @RunWith(AndroidJUnit4::class)
@@ -73,7 +73,7 @@ class AppFlowTest {
         waitFor("Camille")
         composeRule.onAllNodesWithText("Aucune partie").assertCountEquals(players.size)
 
-        val skyjo = SkyjoSetup(players.map { it.id }, GameMode.CLASSIC.settings)
+        val skyjo = SkyjoGameSetup(players.map { it.id }, SkyjoGameMode.CLASSIC.settings)
         runBlocking { koin.get<SkyjoRepository>().createGame(skyjo) }
         tap("Accueil")
         waitFor("Reprendre")
@@ -86,7 +86,7 @@ class AppFlowTest {
         back()
         waitFor("Reprendre")
 
-        val setup = GameSetup(players.map { it.id }, PapayooVariants.NONE)
+        val setup = PapayooGameSetup(players.map { it.id }, PapayooVariants.NONE)
         runBlocking { koin.get<PapayooRepository>().createGame(setup, target = 420) }
         waitFor("cible 420", substring = true)
         tap("Nouvelle partie")

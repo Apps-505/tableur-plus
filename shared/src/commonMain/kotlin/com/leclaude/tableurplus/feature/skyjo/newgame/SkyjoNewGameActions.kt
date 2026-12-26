@@ -14,7 +14,7 @@ data class SkyjoNewGameActions(
     val onBack: () -> Unit = {},
     val onGame: (PlayableGame) -> Unit = {},
     val onSource: (SettingsSource) -> Unit = {},
-    val onOpenPanel: (NewGamePanel) -> Unit = {},
+    val onOpenPanel: (SkyjoNewGamePanel) -> Unit = {},
     val onClosePanel: () -> Unit = {},
     val onSeat: (PlayerId) -> Unit = {},
     val onMoveSeat: (PlayerId, PlayerId) -> Unit = { _, _ -> },

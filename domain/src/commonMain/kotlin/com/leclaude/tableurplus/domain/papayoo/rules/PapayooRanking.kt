@@ -3,7 +3,7 @@ package com.leclaude.tableurplus.domain.papayoo.rules
 import com.leclaude.tableurplus.domain.model.PlayerId
 
 /** Place d'un joueur au classement ; plusieurs joueurs peuvent partager une place. */
-data class RankedPlayer(val player: PlayerId, val total: Int, val place: Int)
+data class PapayooRankedPlayer(val player: PlayerId, val total: Int, val place: Int)
 
 /** Classement du plus petit au plus grand score. */
 object PapayooRanking {
@@ -11,10 +11,10 @@ object PapayooRanking {
      * Les ex æquo partagent la même place et la place suivante est sautée
      * (deux premiers ex æquo, puis un troisième).
      */
-    fun of(totals: Map<PlayerId, Int>): List<RankedPlayer> = totals.entries
+    fun of(totals: Map<PlayerId, Int>): List<PapayooRankedPlayer> = totals.entries
         .sortedBy { it.value }
         .map { (player, total) ->
-            RankedPlayer(player = player, total = total, place = 1 + totals.values.count { it < total })
+            PapayooRankedPlayer(player = player, total = total, place = 1 + totals.values.count { it < total })
         }
 
     /** Le ou les gagnants : le plus petit score. */

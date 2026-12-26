@@ -9,14 +9,14 @@ import com.leclaude.tableurplus.domain.papayoo.rules.PapayooCardTally
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooDeck
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooMissingPoints
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooRoundError
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooRoundRecord
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooRoundScore
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooRoundScorer
-import com.leclaude.tableurplus.domain.papayoo.rules.RoundRecord
 
 /** Chiffres d'un nombre de points d'une manche ou d'un pari : 250 au plus. */
 internal const val MAX_POINT_DIGITS = 3
 
-enum class EntryMode { TOTAL, DETAIL }
+enum class PapayooEntryMode { TOTAL, DETAIL }
 
 /**
  * Saisie de fin de manche en cours.
@@ -25,8 +25,8 @@ enum class EntryMode { TOTAL, DETAIL }
  * Saisie détaillée : [payoos] cochés par joueur, [detailPapayooHolder], joueur affiché [detailPlayer].
  * Correction : [bets] (texte tapé, vide = pas de pari) remplace les paris du début de manche ; null hors correction.
  */
-data class RoundEntryForm(
-    val mode: EntryMode = EntryMode.TOTAL,
+data class PapayooRoundEntryForm(
+    val mode: PapayooEntryMode = PapayooEntryMode.TOTAL,
     val totals: Map<PlayerId, String> = emptyMap(),
     val papayooHolder: PlayerId? = null,
     val payooOneHolder: PlayerId? = null,
@@ -39,7 +39,7 @@ data class RoundEntryForm(
 
     /** Saisie à enregistrer tant que la manche n'est pas validée. */
     fun toDraft(): PapayooEntryDraft = PapayooEntryDraft(
-        detailed = mode == EntryMode.DETAIL,
+        detailed = mode == PapayooEntryMode.DETAIL,
         trickPoints = parseNumbers(totals),
         papayooHolder = papayooHolder,
         payooOneHolder = payooOneHolder,
@@ -50,8 +50,8 @@ data class RoundEntryForm(
 
     companion object {
         /** Formulaire repris là où la saisie s'est arrêtée. */
-        fun from(draft: PapayooEntryDraft): RoundEntryForm = RoundEntryForm(
-            mode = if (draft.detailed) EntryMode.DETAIL else EntryMode.TOTAL,
+        fun from(draft: PapayooEntryDraft): PapayooRoundEntryForm = PapayooRoundEntryForm(
+            mode = if (draft.detailed) PapayooEntryMode.DETAIL else PapayooEntryMode.TOTAL,
             totals = draft.trickPoints.mapValues { it.value.toString() },
             papayooHolder = draft.papayooHolder,
             payooOneHolder = draft.payooOneHolder,
@@ -61,7 +61,7 @@ data class RoundEntryForm(
         )
 
         /** Formulaire pré-rempli pour corriger une manche enregistrée (saisie rapide). */
-        fun from(record: RoundRecord): RoundEntryForm = RoundEntryForm(
+        fun from(record: PapayooRoundRecord): PapayooRoundEntryForm = PapayooRoundEntryForm(
             totals = record.input.trickPoints.mapValues { it.value.toString() },
             papayooHolder = record.input.papayooHolder,
             payooOneHolder = record.input.payooOneHolder,
@@ -83,7 +83,7 @@ private fun parseNumbers(texts: Map<PlayerId, String>): Map<PlayerId, Int> =
  * @property suggestions points proposés aux joueurs sans total (saisie rapide).
  * @property score résultat de la manche, si la saisie est complète et valide.
  */
-data class RoundEntryEvaluation(
+data class PapayooRoundEntryEvaluation(
     val input: PapayooRoundInput?,
     val remaining: Int,
     val suggestions: Map<PlayerId, Int>,
@@ -95,20 +95,26 @@ data class RoundEntryEvaluation(
 object PapayooRoundEntryLogic {
 
     fun evaluate(
-        form: RoundEntryForm,
+        form: PapayooRoundEntryForm,
         players: List<PlayerId>,
         variants: PapayooVariants,
         papayooSuit: PapayooSuit?,
         bets: Map<PlayerId, Int>,
-    ): RoundEntryEvaluation {
+    ): PapayooRoundEntryEvaluation {
         val points = trickPoints(form, players)
         val complete = points.size == players.size &&
-            (form.mode == EntryMode.TOTAL || form.tally.isComplete)
+            (form.mode == PapayooEntryMode.TOTAL || form.tally.isComplete)
         val input = if (complete) {
             PapayooRoundInput(
                 trickPoints = points,
                 papayooSuit = papayooSuit,
-                papayooHolder = if (form.mode == EntryMode.TOTAL) form.papayooHolder else form.detailPapayooHolder,
+                papayooHolder = if (form.mode ==
+                    PapayooEntryMode.TOTAL
+                ) {
+                    form.papayooHolder
+                } else {
+                    form.detailPapayooHolder
+                },
                 payooOneHolder = payooOneHolder(form, variants),
                 bets = form.bets?.let(::parseNumbers) ?: bets,
             )
@@ -116,11 +122,11 @@ object PapayooRoundEntryLogic {
             null
         }
         val errors = input?.let { PapayooRoundScorer.validate(it, players, variants) }.orEmpty()
-        return RoundEntryEvaluation(
+        return PapayooRoundEntryEvaluation(
             input = input,
             remaining = PapayooMissingPoints.remaining(points),
             suggestions = if (form.mode ==
-                EntryMode.TOTAL
+                PapayooEntryMode.TOTAL
             ) {
                 PapayooMissingPoints.suggest(points, players)
             } else {
@@ -131,25 +137,26 @@ object PapayooRoundEntryLogic {
         )
     }
 
-    private fun trickPoints(form: RoundEntryForm, players: List<PlayerId>): Map<PlayerId, Int> = when (form.mode) {
-        EntryMode.TOTAL -> players.mapNotNull { player ->
-            form.totals[player]?.trim()?.toIntOrNull()?.let { player to it }
-        }.toMap()
+    private fun trickPoints(form: PapayooRoundEntryForm, players: List<PlayerId>): Map<PlayerId, Int> =
+        when (form.mode) {
+            PapayooEntryMode.TOTAL -> players.mapNotNull { player ->
+                form.totals[player]?.trim()?.toIntOrNull()?.let { player to it }
+            }.toMap()
 
-        EntryMode.DETAIL -> form.tally.trickPoints(players)
-    }
+            PapayooEntryMode.DETAIL -> form.tally.trickPoints(players)
+        }
 
-    private fun payooOneHolder(form: RoundEntryForm, variants: PapayooVariants): PlayerId? = when (form.mode) {
-        EntryMode.TOTAL -> form.payooOneHolder.takeIf { variants.payooOneBonus }
-        EntryMode.DETAIL -> form.tally.payooOneHolder
+    private fun payooOneHolder(form: PapayooRoundEntryForm, variants: PapayooVariants): PlayerId? = when (form.mode) {
+        PapayooEntryMode.TOTAL -> form.payooOneHolder.takeIf { variants.payooOneBonus }
+        PapayooEntryMode.DETAIL -> form.tally.payooOneHolder
     }
 
     /** Payoos qu'on peut cocher pour [player] : ceux qui ne sont pas déjà attribués à un autre joueur. */
-    fun isTakenByOther(form: RoundEntryForm, player: PlayerId, payoo: Int): Boolean =
+    fun isTakenByOther(form: PapayooRoundEntryForm, player: PlayerId, payoo: Int): Boolean =
         form.payoos.any { (owner, cards) -> owner != player && payoo in cards }
 
     /** Coche ou décoche [payoo] pour [player], sauf s'il appartient déjà à un autre joueur. */
-    fun togglePayoo(form: RoundEntryForm, player: PlayerId, payoo: Int): RoundEntryForm {
+    fun togglePayoo(form: PapayooRoundEntryForm, player: PlayerId, payoo: Int): PapayooRoundEntryForm {
         if (payoo !in PapayooDeck.PAYOO_MIN..PapayooDeck.PAYOO_MAX || isTakenByOther(form, player, payoo)) return form
         val cards = form.payoos[player].orEmpty()
         val updated = if (payoo in cards) cards - payoo else cards + payoo

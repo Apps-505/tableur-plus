@@ -1,18 +1,18 @@
 package com.leclaude.tableurplus.domain.skyjo.stats
 
-import com.leclaude.tableurplus.domain.skyjo.model.GameEnd
-import com.leclaude.tableurplus.domain.skyjo.model.GameMode
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameEnd
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
-import com.leclaude.tableurplus.domain.skyjo.model.Variants
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoVariants
 import com.leclaude.tableurplus.domain.skyjo.rules.A
 import com.leclaude.tableurplus.domain.skyjo.rules.B
 import com.leclaude.tableurplus.domain.skyjo.rules.C
 import com.leclaude.tableurplus.domain.skyjo.rules.D
-import com.leclaude.tableurplus.domain.skyjo.rules.FinishState
-import com.leclaude.tableurplus.domain.skyjo.rules.GameSetup
-import com.leclaude.tableurplus.domain.skyjo.rules.RoundRecord
-import com.leclaude.tableurplus.domain.skyjo.rules.SetupChange
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoFinishState
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoGameSetup
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoRoundRecord
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoSavedGame
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoSetupChange
 import com.leclaude.tableurplus.domain.skyjo.rules.round
 import com.leclaude.tableurplus.domain.stats.DatedScore
 import kotlin.test.Test
@@ -22,20 +22,20 @@ import kotlin.test.assertTrue
 
 class SkyjoPlayerStatsTest {
 
-    private val house = GameMode.SKYJOBAR.settings
+    private val house = SkyjoGameMode.SKYJOBAR.settings
 
     private fun game(
         settings: SkyjoGameSettings,
-        vararg rounds: RoundRecord,
+        vararg rounds: SkyjoRoundRecord,
         finished: Boolean = true,
         at: Long = 0,
-        changes: List<SetupChange> = emptyList(),
+        changes: List<SkyjoSetupChange> = emptyList(),
     ) = SkyjoSavedGame(
         id = at,
         createdAt = at,
-        setup = GameSetup(listOf(A, B, C), settings),
+        setup = SkyjoGameSetup(listOf(A, B, C), settings),
         records = rounds.toList(),
-        finish = FinishState(at, manual = true).takeIf { finished },
+        finish = SkyjoFinishState(at, manual = true).takeIf { finished },
         changes = changes,
     )
 
@@ -75,7 +75,7 @@ class SkyjoPlayerStatsTest {
 
     @Test
     fun eliminationsAreCountedAndMissedRoundsAreNot() {
-        val survival = SkyjoGameSettings(GameEnd.PointLimit(100), Variants(survival = true))
+        val survival = SkyjoGameSettings(SkyjoGameEnd.PointLimit(100), SkyjoVariants(survival = true))
         val game = game(survival, round(A to 5, B to 9, C to 120), round(A to 1, B to 4), finished = false)
         val stats = SkyjoPlayerStats.of(C, listOf(game))
         assertEquals(1, stats.eliminations)
@@ -104,7 +104,7 @@ class SkyjoPlayerStatsTest {
 
     @Test
     fun arrivalScoresAndDeparturesStayOutOfRoundsAndPlaces() {
-        val change = SetupChange(2, GameSetup(listOf(A, B, D), house), arrivals = mapOf(D to 40))
+        val change = SkyjoSetupChange(2, SkyjoGameSetup(listOf(A, B, D), house), arrivals = mapOf(D to 40))
         val rounds = arrayOf(round(A to 1, B to 2, C to 3), round(A to 1, B to 4, D to 6))
         val games = listOf(game(house, *rounds, changes = listOf(change)))
         assertEquals(6.0, SkyjoPlayerStats.of(D, games).common.roundScores?.mean)

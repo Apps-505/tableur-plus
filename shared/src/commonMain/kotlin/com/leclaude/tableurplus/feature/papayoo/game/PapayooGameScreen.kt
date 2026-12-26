@@ -167,7 +167,7 @@ fun PapayooGameScreen(state: PapayooGameUiState, actions: PapayooGameActions, mo
 }
 
 @Composable
-private fun RankingCard(ranking: List<GameRankingRow>, departed: List<DepartedRow>, finished: Boolean) {
+private fun RankingCard(ranking: List<PapayooGameRankingRow>, departed: List<DepartedRow>, finished: Boolean) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Card(shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)) {
@@ -202,7 +202,7 @@ private fun RankingCard(ranking: List<GameRankingRow>, departed: List<DepartedRo
 }
 
 @Composable
-private fun RoundsCard(game: GameUi, onEditLastRound: () -> Unit) {
+private fun RoundsCard(game: PapayooGameUi, onEditLastRound: () -> Unit) {
     RoundsTable(
         players = game.players,
         rounds = game.rounds.size,
@@ -216,7 +216,12 @@ private fun RoundsCard(game: GameUi, onEditLastRound: () -> Unit) {
 }
 
 @Composable
-private fun NextRoundButtons(game: GameUi, onNextRound: () -> Unit, onFinish: () -> Unit, onDuplicate: () -> Unit) {
+private fun NextRoundButtons(
+    game: PapayooGameUi,
+    onNextRound: () -> Unit,
+    onFinish: () -> Unit,
+    onDuplicate: () -> Unit,
+) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         MainButton(stringResource(Res.string.game_next_round, game.nextRound), onClick = onNextRound)
         DealerLine(game.nextDealer, modifier = Modifier.align(Alignment.CenterHorizontally))
