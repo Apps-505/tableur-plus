@@ -1,0 +1,79 @@
+package com.leclaude.tableurplus.feature.skyjo.round
+
+import com.leclaude.tableurplus.domain.model.PlayerId
+import com.leclaude.tableurplus.domain.skyjo.model.PlayerRound
+import com.leclaude.tableurplus.domain.skyjo.model.RoundInput
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameLimits
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoRoundDraft
+import com.leclaude.tableurplus.domain.skyjo.rules.RoundRules
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoRoundScorer
+import kotlin.Boolean
+import kotlin.Int
+import kotlin.String
+import kotlin.collections.Map
+import kotlin.collections.Set
+
+/** Saisie en cours : texte de chaque champ et joueur qui a fermé. */
+data class RoundEntryForm(val scores: Map<PlayerId, String> = emptyMap(), val closer: PlayerId? = null) {
+    /** Saisie à enregistrer ; un champ vide ou réduit au signe moins n'y figure pas. */
+    fun toDraft() = SkyjoRoundDraft(
+        scores = scores.mapNotNull { (player, text) -> text.toIntOrNull()?.let { player to it } }.toMap(),
+        closer = closer,
+    )
+
+    companion object {
+        fun from(input: RoundInput) = RoundEntryForm(texts(input.scores), input.closer)
+
+        fun from(draft: SkyjoRoundDraft) = RoundEntryForm(texts(draft.scores), draft.closer)
+
+        private fun texts(scores: Map<PlayerId, Int>) = scores.mapValues { it.value.toString() }
+    }
+}
+
+/** Résultat d'un joueur, avec le kit de secours qu'il gagne éventuellement. */
+data class PlayerPreview(val result: PlayerRound, val getsKit: Boolean)
+
+/**
+ * Lecture d'une saisie.
+ *
+ * @property impossible joueurs dont le score est impossible avec 12 cartes.
+ * @property input saisie valable, null tant qu'elle est incomplète ou fausse.
+ * @property previews résultat de chaque joueur si la saisie est valable.
+ */
+data class RoundEvaluation(
+    val impossible: Set<PlayerId> = emptySet(),
+    val input: RoundInput? = null,
+    val previews: Map<PlayerId, PlayerPreview> = emptyMap(),
+)
+
+object SkyjoRoundEntryLogic {
+    private const val MAX_DIGITS = 3
+
+    /** Garde le signe moins de tête et les chiffres, [maxDigits] au plus. */
+    fun clean(text: String, maxDigits: Int = MAX_DIGITS): String {
+        val trimmed = text.trim()
+        val sign = if (trimmed.startsWith('-') || trimmed.startsWith('−')) "-" else ""
+        return sign + trimmed.filter { it in '0'..'9' }.take(maxDigits)
+    }
+
+    /** Change le signe : le clavier numérique de certains téléphones n'a pas de touche moins. */
+    fun toggleSign(text: String): String = if (text.startsWith('-')) text.drop(1) else "-$text"
+
+    /** [totals] : totaux avant la manche des joueurs en jeu. */
+    fun evaluate(form: RoundEntryForm, rules: RoundRules, totals: Map<PlayerId, Int>): RoundEvaluation {
+        val scores = rules.players.mapNotNull { player ->
+            form.scores[player]?.toIntOrNull()?.let { player to it }
+        }.toMap()
+        val impossible = scores.filterValues { !SkyjoGameLimits.isPossibleScore(it) }.keys
+        val input = form.closer?.let { RoundInput(scores, it) }
+            ?.takeIf { SkyjoRoundScorer.validate(it, rules.players).isEmpty() }
+            ?: return RoundEvaluation(impossible)
+        val scorer = SkyjoRoundScorer(rules.settings)
+        val results = scorer.score(totals, input)
+        val kits = scorer.kitHolders(results)
+        return RoundEvaluation(
+            input = input,
+            previews = results.mapValues { (player, result) -> PlayerPreview(result, getsKit = player in kits) },
+        )
+    }
+}

@@ -4,7 +4,7 @@ import com.leclaude.tableurplus.domain.skyjo.model.GameMode
 import com.leclaude.tableurplus.domain.skyjo.rules.GameSetup
 import com.leclaude.tableurplus.feature.newgame.SettingsSource
 import com.leclaude.tableurplus.feature.players.NameError
-import com.leclaude.tableurplus.feature.skyjo.setup.EndChoices
+import com.leclaude.tableurplus.feature.skyjo.setup.SkyjoEndChoices
 import com.leclaude.tableurplus.testing.FakePlayerRepository
 import com.leclaude.tableurplus.testing.FakeSkyjoRepository
 import com.leclaude.tableurplus.testing.MainDispatcherRule
@@ -88,9 +88,9 @@ class SkyjoNewGameViewModelTest {
 
     @Test
     fun `typed limits and rounds are checked`() {
-        assertEquals(120, EndChoices.parseLimit(" 120 "))
-        listOf("", "105", "0", "10000").forEach { assertNull(EndChoices.parseLimit(it)) }
-        assertEquals(99, EndChoices.parseRounds("99"))
-        listOf("0", "100").forEach { assertNull(EndChoices.parseRounds(it)) }
+        assertEquals(120, SkyjoEndChoices.parseLimit(" 120 "))
+        listOf("", "105", "0", "10000").forEach { assertNull(SkyjoEndChoices.parseLimit(it)) }
+        assertEquals(99, SkyjoEndChoices.parseRounds("99"))
+        listOf("0", "100").forEach { assertNull(SkyjoEndChoices.parseRounds(it)) }
     }
 }

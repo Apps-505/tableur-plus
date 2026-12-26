@@ -30,3 +30,5 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 - Papayoo : règles de calcul et enregistrement des parties, schéma version 2.
 - Skyjo : règles de calcul et enregistrement des parties, schéma version 3.
 - Morceaux d'écran communs aux deux jeux (graphe, classement, tableau, joueurs à table).
+- Fichiers propres à un jeu : nom du jeu dans le nom du fichier et de sa classe principale, plus d'homonymes.
+- Fonctions Compose limitées à moins de 100 lignes, vérifié par detekt (`detektCompose`).

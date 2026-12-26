@@ -6,13 +6,13 @@ import androidx.lifecycle.viewModelScope
 import com.leclaude.tableurplus.data.repository.PlayerRepository
 import com.leclaude.tableurplus.data.repository.SkyjoRepository
 import com.leclaude.tableurplus.domain.model.PlayerId
-import com.leclaude.tableurplus.domain.skyjo.model.GameSettings
-import com.leclaude.tableurplus.domain.skyjo.rules.SavedGame
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoSavedGame
 import com.leclaude.tableurplus.feature.players.nameErrorOf
 import com.leclaude.tableurplus.feature.setup.movedTo
 import com.leclaude.tableurplus.feature.setup.shifted
 import com.leclaude.tableurplus.feature.skyjo.game.SkyjoGameViewModel
-import com.leclaude.tableurplus.feature.skyjo.round.RoundEntryLogic
+import com.leclaude.tableurplus.feature.skyjo.round.SkyjoRoundEntryLogic
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -41,12 +41,12 @@ class SkyjoEditGameViewModel(
         requireNotNull(savedStateHandle.get<Long>(SkyjoGameViewModel.GAME_ID)) { "gameId manquant" }
 
     private val form = MutableStateFlow<EditGameForm?>(null)
-    private val screen = MutableStateFlow(EditGameUiState(loading = false))
+    private val screen = MutableStateFlow(SkyjoEditGameUiState(loading = false))
 
     /** Lue une seule fois : la partie ne change pas pendant que l'écran est ouvert. */
-    private val game = MutableStateFlow<SavedGame?>(null)
+    private val game = MutableStateFlow<SkyjoSavedGame?>(null)
 
-    val uiState: StateFlow<EditGameUiState> =
+    val uiState: StateFlow<SkyjoEditGameUiState> =
         combine(game.filterNotNull(), playerRepository.observePlayers(), form.filterNotNull(), screen) {
                 current,
                 known,
@@ -54,7 +54,7 @@ class SkyjoEditGameViewModel(
                 local,
             ->
             local.copy(edit = EditGameLogic.map(form, current, known))
-        }.stateIn(viewModelScope, SharingStarted.Eagerly, EditGameUiState())
+        }.stateIn(viewModelScope, SharingStarted.Eagerly, SkyjoEditGameUiState())
 
     init {
         viewModelScope.launch {
@@ -79,10 +79,10 @@ class SkyjoEditGameViewModel(
     }
 
     fun setArrival(playerId: PlayerId, text: String) = updateForm {
-        it.copy(arrivals = it.arrivals + (playerId to RoundEntryLogic.clean(text, EditGameLogic.ARRIVAL_DIGITS)))
+        it.copy(arrivals = it.arrivals + (playerId to SkyjoRoundEntryLogic.clean(text, EditGameLogic.ARRIVAL_DIGITS)))
     }
 
-    fun setSettings(settings: GameSettings) = updateForm { it.copy(settings = settings) }
+    fun setSettings(settings: SkyjoGameSettings) = updateForm { it.copy(settings = settings) }
 
     fun showNewPlayerDialog(show: Boolean) = screen.update { it.copy(newPlayerDialog = show, nameError = null) }
 

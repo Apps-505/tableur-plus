@@ -4,9 +4,9 @@ import com.leclaude.tableurplus.data.db.GameEntity
 import com.leclaude.tableurplus.data.db.GamePlayerEntity
 import com.leclaude.tableurplus.data.db.RoundEntity
 import com.leclaude.tableurplus.domain.model.PlayerId
-import com.leclaude.tableurplus.domain.papayoo.model.EntryDraft
-import com.leclaude.tableurplus.domain.papayoo.model.Suit
-import com.leclaude.tableurplus.domain.papayoo.model.Variants
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooEntryDraft
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooSuit
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
 import com.leclaude.tableurplus.domain.papayoo.rules.FinishState
 import org.junit.Test
 import kotlin.test.assertEquals
@@ -25,7 +25,7 @@ class PapayooMapperTest {
     private val settings = PapayooGameEntity(
         gameId = 9,
         target = 350,
-        variants = VariantsMapper.toColumns(Variants.NONE),
+        variants = PapayooVariantsMapper.toColumns(PapayooVariants.NONE),
         firstDealerId = 11,
         dealerRotation = "CLOCKWISE",
     )
@@ -59,7 +59,7 @@ class PapayooMapperTest {
         assertEquals(PlayerId(11), saved.setup.firstDealer)
         assertEquals(3L, saved.sourceGameId)
         val first = saved.records.first().input
-        assertEquals(Suit.HEARTS, first.papayooSuit)
+        assertEquals(PapayooSuit.HEARTS, first.papayooSuit)
         assertEquals(PlayerId(12), first.papayooHolder)
         assertEquals(mapOf(PlayerId(10) to 50, PlayerId(11) to 50, PlayerId(12) to 50), first.bets)
     }
@@ -76,7 +76,7 @@ class PapayooMapperTest {
 
     @Test
     fun `an unfinished entry converts to rows and back`() {
-        val entry = EntryDraft(
+        val entry = PapayooEntryDraft(
             detailed = true,
             trickPoints = mapOf(PlayerId(10) to 0, PlayerId(11) to 120),
             papayooHolder = PlayerId(11),
@@ -90,7 +90,7 @@ class PapayooMapperTest {
             settings = settings.copy(draftDetailed = true),
             players = List(3) { GamePlayerEntity(9, it, 10L + it) },
             rounds = emptyList(),
-            draftScores = EntryMapper.toEntities(gameId = 9, entry = entry),
+            draftScores = PapayooEntryMapper.toEntities(gameId = 9, entry = entry),
         )
         assertEquals(entry, PapayooMapper.toDomain(details).entry)
     }

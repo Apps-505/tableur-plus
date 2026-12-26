@@ -11,14 +11,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.leclaude.tableurplus.domain.skyjo.model.GameSettings
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
 import com.leclaude.tableurplus.feature.newgame.NewGameFrame
 import com.leclaude.tableurplus.feature.newgame.NewGameFrameState
 import com.leclaude.tableurplus.feature.newgame.PlayersCard
 import com.leclaude.tableurplus.feature.players.NewPlayerDialog
 import com.leclaude.tableurplus.feature.setup.SeatActions
 import com.leclaude.tableurplus.feature.setup.SettingRow
-import com.leclaude.tableurplus.feature.skyjo.setup.ModeSection
+import com.leclaude.tableurplus.feature.skyjo.setup.SkyjoModeSection
 import com.leclaude.tableurplus.feature.skyjo.setup.SkyjoSeatingInfo
 import com.leclaude.tableurplus.feature.skyjo.setup.endSummary
 import com.leclaude.tableurplus.feature.skyjo.setup.variantsLabel
@@ -45,7 +45,7 @@ fun SkyjoNewGameRoute(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(state.createdGameId) { state.createdGameId?.let(onGameCreated) }
-    val actions = NewGameActions(
+    val actions = SkyjoNewGameActions(
         onBack = onBack,
         onGame = onGame,
         onSource = viewModel::selectSource,
@@ -72,7 +72,7 @@ fun SkyjoNewGameRoute(
 
 /** Nouvelle partie de Skyjo : un résumé des réglages, chacun modifiable dans un volet. */
 @Composable
-fun SkyjoNewGameScreen(state: NewGameUiState, actions: NewGameActions, modifier: Modifier = Modifier) {
+fun SkyjoNewGameScreen(state: SkyjoNewGameUiState, actions: SkyjoNewGameActions, modifier: Modifier = Modifier) {
     NewGameFrame(
         state = NewGameFrameState(PlayableGame.SKYJO, state.loading, state.source, state.canStart),
         onBack = actions.onBack,
@@ -94,9 +94,9 @@ fun SkyjoNewGameScreen(state: NewGameUiState, actions: NewGameActions, modifier:
 }
 
 @Composable
-private fun SettingsCard(settings: GameSettings, actions: NewGameActions) {
+private fun SettingsCard(settings: SkyjoGameSettings, actions: SkyjoNewGameActions) {
     Card(shape = RoundedCornerShape(16.dp)) {
-        ModeSection(settings, actions.onSettings, Modifier.padding(16.dp))
+        SkyjoModeSection(settings, actions.onSettings, Modifier.padding(16.dp))
         HorizontalDivider()
         SettingRow(
             title = stringResource(Res.string.new_game_end),

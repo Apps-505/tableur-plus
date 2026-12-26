@@ -10,17 +10,17 @@ import com.leclaude.tableurplus.data.db.skyjo.SkyjoMapper
 import com.leclaude.tableurplus.domain.model.GameType
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.skyjo.model.GameEnd
-import com.leclaude.tableurplus.domain.skyjo.model.RoundDraft
 import com.leclaude.tableurplus.domain.skyjo.model.RoundInput
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoRoundDraft
 import com.leclaude.tableurplus.domain.skyjo.rules.GameEdit
-import com.leclaude.tableurplus.domain.skyjo.rules.GameEditing
 import com.leclaude.tableurplus.domain.skyjo.rules.GameLifecycle
 import com.leclaude.tableurplus.domain.skyjo.rules.GameSetup
 import com.leclaude.tableurplus.domain.skyjo.rules.RoundRecord
 import com.leclaude.tableurplus.domain.skyjo.rules.RoundRules
-import com.leclaude.tableurplus.domain.skyjo.rules.RoundScorer
-import com.leclaude.tableurplus.domain.skyjo.rules.SavedGame
 import com.leclaude.tableurplus.domain.skyjo.rules.SetupChange
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoGameEditing
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoRoundScorer
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoSavedGame
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -31,16 +31,16 @@ class DefaultSkyjoRepository(private val database: TableurPlusDatabase, private 
     private val gameDao = database.gameDao()
     private val skyjoDao = database.skyjoDao()
 
-    override fun observeGames(): Flow<List<SavedGame>> =
+    override fun observeGames(): Flow<List<SkyjoSavedGame>> =
         skyjoDao.observeAll().map { games -> games.map(SkyjoMapper::toDomain) }
 
-    override fun observeGame(gameId: Long): Flow<SavedGame?> =
+    override fun observeGame(gameId: Long): Flow<SkyjoSavedGame?> =
         skyjoDao.observe(gameId).map { it?.let(SkyjoMapper::toDomain) }
 
     override suspend fun createGame(setup: GameSetup): Long =
         database.withWriteTransaction { insertGame(setup, sourceGameId = null) }
 
-    override suspend fun saveDraft(gameId: Long, draft: RoundDraft) = database.withWriteTransaction {
+    override suspend fun saveDraft(gameId: Long, draft: SkyjoRoundDraft) = database.withWriteTransaction {
         val game = loadRunning(gameId)
         require(game.progress.nextRound.players.containsAll(draft.players)) {
             "Saisie d'un joueur qui n'est pas en jeu"
@@ -54,7 +54,7 @@ class DefaultSkyjoRepository(private val database: TableurPlusDatabase, private 
         requireValid(input, game.progress.nextRound)
         val record = RoundRecord(input)
         insertRound(gameId, game.records.size + 1, record)
-        replaceDraft(gameId, RoundDraft.EMPTY)
+        replaceDraft(gameId, SkyjoRoundDraft.EMPTY)
         skyjoDao.clearUsedKits(gameId)
         saveChanged(game.copy(records = game.records + record))
     }
@@ -121,16 +121,16 @@ class DefaultSkyjoRepository(private val database: TableurPlusDatabase, private 
     }
 
     /** Applique [newEnd] s'il est fourni, puis vérifie que la partie peut continuer. */
-    private suspend fun reopen(game: SavedGame, newEnd: GameEnd?) {
+    private suspend fun reopen(game: SkyjoSavedGame, newEnd: GameEnd?) {
         if (newEnd == null) {
             require(!game.progress.isOver) { "Une nouvelle limite ou un nouveau nombre de manches est nécessaire" }
         } else {
-            applyEdit(game, GameEditing.withEnd(game, newEnd))
+            applyEdit(game, SkyjoGameEditing.withEnd(game, newEnd))
         }
     }
 
-    private suspend fun applyEdit(game: SavedGame, edit: GameEdit) {
-        val change = GameEditing.change(edit, game)
+    private suspend fun applyEdit(game: SkyjoSavedGame, edit: GameEdit) {
+        val change = SkyjoGameEditing.change(edit, game)
         gameDao.deleteChangesFrom(game.id, game.records.size + 1)
         change?.let { insertChange(game.id, it) }
     }
@@ -157,17 +157,17 @@ class DefaultSkyjoRepository(private val database: TableurPlusDatabase, private 
         skyjoDao.insertChange(SkyjoMapper.toChangeEntity(changeId, change))
     }
 
-    private suspend fun replaceDraft(gameId: Long, draft: RoundDraft) =
+    private suspend fun replaceDraft(gameId: Long, draft: SkyjoRoundDraft) =
         skyjoDao.replaceDraft(gameId, draft.closer?.value, SkyjoMapper.toDraftScores(gameId, draft))
 
-    private suspend fun load(gameId: Long): SavedGame =
+    private suspend fun load(gameId: Long): SkyjoSavedGame =
         SkyjoMapper.toDomain(requireNotNull(skyjoDao.get(gameId)) { "Partie $gameId introuvable" })
 
-    private suspend fun loadRunning(gameId: Long): SavedGame =
+    private suspend fun loadRunning(gameId: Long): SkyjoSavedGame =
         load(gameId).also { require(!it.isFinished) { "La partie $gameId est terminée" } }
 
     /** Enregistre l'utilisation et l'état de fin de la partie, d'après les manches de [updated]. */
-    private suspend fun saveChanged(updated: SavedGame) {
+    private suspend fun saveChanged(updated: SkyjoSavedGame) {
         val now = timeSource.now()
         gameDao.touch(updated.id, now)
         val finish = GameLifecycle.finishAfterChange(updated.progress, updated.finish, now)
@@ -175,7 +175,7 @@ class DefaultSkyjoRepository(private val database: TableurPlusDatabase, private 
     }
 
     private fun requireValid(input: RoundInput, rules: RoundRules) {
-        val errors = RoundScorer.validate(input, rules.players)
+        val errors = SkyjoRoundScorer.validate(input, rules.players)
         require(errors.isEmpty()) { "Saisie de manche invalide : $errors" }
     }
 }

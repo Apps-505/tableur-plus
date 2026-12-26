@@ -6,7 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.leclaude.tableurplus.data.repository.PlayerRepository
 import com.leclaude.tableurplus.data.repository.SkyjoRepository
 import com.leclaude.tableurplus.domain.model.PlayerId
-import com.leclaude.tableurplus.domain.skyjo.model.RoundDraft
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoRoundDraft
 import com.leclaude.tableurplus.domain.skyjo.rules.RoundRules
 import com.leclaude.tableurplus.feature.skyjo.game.SkyjoGameViewModel
 import kotlinx.coroutines.Job
@@ -73,7 +73,7 @@ class SkyjoRoundEntryViewModel(
 
     /** Enregistrement au fil de la saisie d'une nouvelle manche ; null en correction. */
     private var autoSave: Job? = null
-    private var savedDraft: RoundDraft = RoundDraft.EMPTY
+    private var savedDraft: SkyjoRoundDraft = SkyjoRoundDraft.EMPTY
 
     val uiState: StateFlow<RoundEntryUiState> =
         combine(target.filterNotNull(), playerRepository.observePlayers(), form, saveState) {
@@ -92,7 +92,7 @@ class SkyjoRoundEntryViewModel(
                         SeatUi(id, names[id].orEmpty(), target.colors.indexOf(id))
                     },
                     form = form,
-                    evaluation = RoundEntryLogic.evaluate(form, target.rules, target.totals),
+                    evaluation = SkyjoRoundEntryLogic.evaluate(form, target.rules, target.totals),
                     saving = save.saving,
                     saved = save.saved,
                 ),
@@ -134,10 +134,10 @@ class SkyjoRoundEntryViewModel(
     }
 
     fun setScore(player: PlayerId, text: String) =
-        form.update { it.copy(scores = it.scores + (player to RoundEntryLogic.clean(text))) }
+        form.update { it.copy(scores = it.scores + (player to SkyjoRoundEntryLogic.clean(text))) }
 
     fun toggleSign(player: PlayerId) = form.update {
-        it.copy(scores = it.scores + (player to RoundEntryLogic.toggleSign(it.scores[player].orEmpty())))
+        it.copy(scores = it.scores + (player to SkyjoRoundEntryLogic.toggleSign(it.scores[player].orEmpty())))
     }
 
     fun setCloser(player: PlayerId) = form.update { it.copy(closer = player) }

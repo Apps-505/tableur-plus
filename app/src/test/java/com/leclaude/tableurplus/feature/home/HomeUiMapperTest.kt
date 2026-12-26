@@ -2,14 +2,14 @@ package com.leclaude.tableurplus.feature.home
 
 import com.leclaude.tableurplus.domain.model.Player
 import com.leclaude.tableurplus.domain.model.PlayerId
-import com.leclaude.tableurplus.domain.papayoo.model.RoundInput
-import com.leclaude.tableurplus.domain.papayoo.model.Variants
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooRoundInput
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
 import com.leclaude.tableurplus.domain.papayoo.rules.FinishState
 import com.leclaude.tableurplus.domain.papayoo.rules.GameSetup
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSavedGame
 import com.leclaude.tableurplus.domain.papayoo.rules.RoundRecord
-import com.leclaude.tableurplus.domain.papayoo.rules.SavedGame
 import com.leclaude.tableurplus.domain.skyjo.model.GameEnd
-import com.leclaude.tableurplus.domain.skyjo.model.GameSettings
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
 import com.leclaude.tableurplus.testing.SampleGames
 import com.leclaude.tableurplus.testing.SkyjoGames
 import com.leclaude.tableurplus.ui.format.score
@@ -32,20 +32,25 @@ class HomeUiMapperTest {
     }
 
     /** Partie des [points].size premiers joueurs, avec une manche de ces points (aucune si [played] est faux). */
-    private fun game(vararg points: Int, id: Long = 1, played: Boolean = true, finished: Boolean = false): SavedGame {
+    private fun game(
+        vararg points: Int,
+        id: Long = 1,
+        played: Boolean = true,
+        finished: Boolean = false,
+    ): PapayooSavedGame {
         val ids = players.take(points.size).map { it.id }
-        val round = RoundRecord(RoundInput(ids.zip(points.toList()).toMap()), TARGET)
-        return SavedGame(
+        val round = RoundRecord(PapayooRoundInput(ids.zip(points.toList()).toMap()), TARGET)
+        return PapayooSavedGame(
             id = id,
             createdAt = id,
-            setup = GameSetup(ids, Variants.NONE),
+            setup = GameSetup(ids, PapayooVariants.NONE),
             records = if (played) listOf(round) else emptyList(),
             target = TARGET,
             finish = if (finished) FinishState(at = id, manual = true) else null,
         )
     }
 
-    private fun map(vararg games: SavedGame) = HomeUiMapper.map(games.toList(), emptyList(), players, now = 99)
+    private fun map(vararg games: PapayooSavedGame) = HomeUiMapper.map(games.toList(), emptyList(), players, now = 99)
 
     @Test
     fun `players are in alphabetical order with their table colour, score and progress`() {
@@ -108,7 +113,7 @@ class HomeUiMapperTest {
         assertEquals(camille.total / 100f, camille.progress)
         assertEquals(listOf(PlayableGame.PAPAYOO), state.recentGames.map { it.game })
 
-        val rounds = SkyjoGames.game(GameSettings(GameEnd.RoundCount(5)), SkyjoGames.round(4, 30, 30, -2))
+        val rounds = SkyjoGames.game(SkyjoGameSettings(GameEnd.RoundCount(5)), SkyjoGames.round(4, 30, 30, -2))
         val withoutLimit = HomeUiMapper.map(emptyList(), listOf(rounds), SampleGames.players, now = 99)
         assertTrue(withoutLimit.currentGame!!.players.all { it.progress == null })
     }

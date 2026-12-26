@@ -6,8 +6,8 @@ import com.leclaude.tableurplus.data.repository.PlayerRepository
 import com.leclaude.tableurplus.data.repository.SkyjoRepository
 import com.leclaude.tableurplus.domain.model.Player
 import com.leclaude.tableurplus.domain.model.PlayerId
-import com.leclaude.tableurplus.domain.skyjo.model.GameSettings
-import com.leclaude.tableurplus.domain.skyjo.rules.NewGameSettings
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoNewGameSettings
 import com.leclaude.tableurplus.feature.newgame.SettingsSource
 import com.leclaude.tableurplus.feature.players.NameError
 import com.leclaude.tableurplus.feature.players.nameErrorOf
@@ -53,13 +53,13 @@ class SkyjoNewGameViewModel(
 
     private val state = MutableStateFlow(State())
 
-    val uiState: StateFlow<NewGameUiState> =
+    val uiState: StateFlow<SkyjoNewGameUiState> =
         combine(playerRepository.observePlayers(), state) { players, current -> current.toUi(players) }
-            .stateIn(viewModelScope, SharingStarted.Eagerly, NewGameUiState())
+            .stateIn(viewModelScope, SharingStarted.Eagerly, SkyjoNewGameUiState())
 
     init {
         viewModelScope.launch {
-            val last = NewGameSettings.fromLast(skyjoRepository.observeGames().first())?.let(NewGameForm::of)
+            val last = SkyjoNewGameSettings.fromLast(skyjoRepository.observeGames().first())?.let(NewGameForm::of)
             state.update { current ->
                 if (last == null) {
                     current.copy(loading = false)
@@ -74,9 +74,9 @@ class SkyjoNewGameViewModel(
         }
     }
 
-    private fun State.toUi(players: List<Player>): NewGameUiState {
+    private fun State.toUi(players: List<Player>): SkyjoNewGameUiState {
         val byId = players.associateBy { it.id }
-        return NewGameUiState(
+        return SkyjoNewGameUiState(
             loading = loading,
             source = source,
             form = form,
@@ -112,7 +112,7 @@ class SkyjoNewGameViewModel(
     fun shiftSeat(playerId: PlayerId, offset: Int) =
         updateForm { it.copy(players = it.players.shifted(playerId, offset)) }
 
-    fun setSettings(settings: GameSettings) = updateForm { it.copy(settings = settings) }
+    fun setSettings(settings: SkyjoGameSettings) = updateForm { it.copy(settings = settings) }
 
     fun showNewPlayerDialog(show: Boolean) = state.update { it.copy(newPlayerDialog = show, nameError = null) }
 

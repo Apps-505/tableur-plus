@@ -1,3 +1,4 @@
+import io.gitlab.arturbosch.detekt.Detekt
 import io.gitlab.arturbosch.detekt.extensions.DetektExtension
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask
 import org.jlleitschuh.gradle.ktlint.KtlintExtension
@@ -47,6 +48,24 @@ subprojects {
         // Tous les jeux de sources, y compris ceux des modules multiplateformes (commonMain, wasmJsMain…).
         source.setFrom(fileTree("src") { include("*/kotlin/**", "*/java/**") })
     }
+
+    // Longueur des écrans Compose : seuil différent, donc seconde passe, lancée par « detekt ».
+    val detektCompose =
+        tasks.register<Detekt>("detektCompose") {
+            description = "Limite la longueur des fonctions Compose."
+            group = "verification"
+            config.setFrom(rootProject.file("config/detekt/detekt-compose.yml"))
+            setSource(fileTree("src") { include("*/kotlin/**", "*/java/**") })
+            // Résultat dans la console : les rapports restent ceux de « detekt ».
+            reports {
+                html.required.set(false)
+                xml.required.set(false)
+                txt.required.set(false)
+                sarif.required.set(false)
+                md.required.set(false)
+            }
+        }
+    tasks.named("detekt") { dependsOn(detektCompose) }
 
     // detekt embarque son propre compilateur Kotlin : on lui fournit la version
     // avec laquelle il a été compilé, et non celle du projet.

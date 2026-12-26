@@ -1,28 +1,28 @@
 package com.leclaude.tableurplus.testing
 
 import com.leclaude.tableurplus.data.repository.PapayooRepository
-import com.leclaude.tableurplus.domain.papayoo.model.EntryDraft
-import com.leclaude.tableurplus.domain.papayoo.model.RoundDraft
-import com.leclaude.tableurplus.domain.papayoo.model.RoundInput
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooEntryDraft
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooRoundDraft
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooRoundInput
 import com.leclaude.tableurplus.domain.papayoo.rules.GameEdit
 import com.leclaude.tableurplus.domain.papayoo.rules.GameEditing
 import com.leclaude.tableurplus.domain.papayoo.rules.GameLifecycle
 import com.leclaude.tableurplus.domain.papayoo.rules.GameSetup
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSavedGame
 import com.leclaude.tableurplus.domain.papayoo.rules.RoundRecord
-import com.leclaude.tableurplus.domain.papayoo.rules.SavedGame
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 
 /** Faux dépôt en mémoire : parties créées, saisie du début de manche, ajout et correction de manches. */
-class FakePapayooRepository(initialGames: List<SavedGame> = emptyList()) : PapayooRepository {
+class FakePapayooRepository(initialGames: List<PapayooSavedGame> = emptyList()) : PapayooRepository {
     val games = MutableStateFlow(initialGames)
     val created = mutableListOf<CreatedGame>()
-    val drafts = mutableMapOf<Long, RoundDraft>()
+    val drafts = mutableMapOf<Long, PapayooRoundDraft>()
 
-    override fun observeGames(): Flow<List<SavedGame>> = games
+    override fun observeGames(): Flow<List<PapayooSavedGame>> = games
 
-    override fun observeGame(gameId: Long): Flow<SavedGame?> = games.map { list ->
+    override fun observeGame(gameId: Long): Flow<PapayooSavedGame?> = games.map { list ->
         list.firstOrNull { it.id == gameId }
     }
 
@@ -31,22 +31,22 @@ class FakePapayooRepository(initialGames: List<SavedGame> = emptyList()) : Papay
         return created.size.toLong()
     }
 
-    override suspend fun saveDraft(gameId: Long, draft: RoundDraft) {
+    override suspend fun saveDraft(gameId: Long, draft: PapayooRoundDraft) {
         drafts[gameId] = draft
         update(gameId) { it.copy(draft = draft) }
     }
 
-    override suspend fun saveEntry(gameId: Long, entry: EntryDraft) = update(gameId) { it.copy(entry = entry) }
+    override suspend fun saveEntry(gameId: Long, entry: PapayooEntryDraft) = update(gameId) { it.copy(entry = entry) }
 
-    override suspend fun addRound(gameId: Long, input: RoundInput) = update(gameId) { game ->
+    override suspend fun addRound(gameId: Long, input: PapayooRoundInput) = update(gameId) { game ->
         game.copy(
             records = game.records + RoundRecord(input, game.target),
-            draft = RoundDraft.EMPTY,
-            entry = EntryDraft.EMPTY,
+            draft = PapayooRoundDraft.EMPTY,
+            entry = PapayooEntryDraft.EMPTY,
         )
     }
 
-    override suspend fun replaceLastRound(gameId: Long, input: RoundInput) = update(gameId) { game ->
+    override suspend fun replaceLastRound(gameId: Long, input: PapayooRoundInput) = update(gameId) { game ->
         game.copy(records = game.records.dropLast(1) + game.records.last().copy(input = input))
     }
 
@@ -79,14 +79,14 @@ class FakePapayooRepository(initialGames: List<SavedGame> = emptyList()) : Papay
             finish = null,
             sourceGameId = gameId,
             records = game.records.map { it.copy(inherited = true) },
-            draft = RoundDraft.EMPTY,
-            entry = EntryDraft.EMPTY,
+            draft = PapayooRoundDraft.EMPTY,
+            entry = PapayooEntryDraft.EMPTY,
         )
         games.value = listOf(copy) + games.value
         return copy.id
     }
 
-    private fun update(gameId: Long, change: (SavedGame) -> SavedGame) {
+    private fun update(gameId: Long, change: (PapayooSavedGame) -> PapayooSavedGame) {
         games.value = games.value.map { if (it.id == gameId) change(it) else it }
     }
 

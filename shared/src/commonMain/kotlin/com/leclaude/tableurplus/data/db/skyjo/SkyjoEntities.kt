@@ -13,7 +13,7 @@ import com.leclaude.tableurplus.data.db.SetupChangeEntity
 
 // Tables propres au Skyjo ; elles complètent les tables communes (docs/adr/0002-base-commune.md).
 
-/** Réglages d'une partie, intégrés dans une partie et dans un changement (voir `SettingsMapper`). */
+/** Réglages d'une partie, intégrés dans une partie et dans un changement (voir `SkyjoSettingsMapper`). */
 data class SettingsColumns(
     /** Limite de points ; null pour une partie en nombre de manches. */
     @ColumnInfo(name = "point_limit") val pointLimit: Int?,

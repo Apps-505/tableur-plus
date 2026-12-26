@@ -3,8 +3,8 @@ package com.leclaude.tableurplus.feature.skyjo.editgame
 import androidx.lifecycle.SavedStateHandle
 import com.leclaude.tableurplus.domain.skyjo.model.GameEnd
 import com.leclaude.tableurplus.domain.skyjo.model.GameMode
-import com.leclaude.tableurplus.domain.skyjo.model.GameSettings
-import com.leclaude.tableurplus.domain.skyjo.model.RoundDraft
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoRoundDraft
 import com.leclaude.tableurplus.domain.skyjo.rules.EditError
 import com.leclaude.tableurplus.feature.players.NameError
 import com.leclaude.tableurplus.feature.skyjo.game.SkyjoGameViewModel
@@ -87,11 +87,11 @@ class SkyjoEditGameTest {
 
     @Test
     fun `an end already reached is refused with the minimum`() {
-        viewModel.setSettings(GameSettings(GameEnd.PointLimit(60)))
+        viewModel.setSettings(SkyjoGameSettings(GameEnd.PointLimit(60)))
         assertEquals(listOf<EditError>(EditError.LimitTooLow(70)), edit.errors)
         viewModel.save()
         assertTrue(saved.changes.isEmpty())
-        viewModel.setSettings(GameSettings(GameEnd.RoundCount(1)))
+        viewModel.setSettings(SkyjoGameSettings(GameEnd.RoundCount(1)))
         assertEquals(listOf<EditError>(EditError.TooFewRounds(2)), edit.errors)
     }
 
@@ -114,7 +114,7 @@ class SkyjoEditGameTest {
 
     @Test
     fun `an entry in progress is erased only when one of its players leaves`() {
-        repository.games.value = listOf(game.copy(draft = RoundDraft(mapOf(ids[0] to 12))))
+        repository.games.value = listOf(game.copy(draft = SkyjoRoundDraft(mapOf(ids[0] to 12))))
         assertTrue(edit.roundStarted)
         viewModel.seat(ids[3])
         viewModel.unseat(ids[1])
