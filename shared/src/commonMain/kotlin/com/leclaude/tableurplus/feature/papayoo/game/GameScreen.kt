@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
@@ -19,7 +20,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -61,11 +61,13 @@ import com.leclaude.tableurplus.resources.ic_undo
 import com.leclaude.tableurplus.resources.points_remaining
 import com.leclaude.tableurplus.resources.rounds_count
 import com.leclaude.tableurplus.ui.components.DealerLine
+import com.leclaude.tableurplus.ui.components.DestructiveTextButton
 import com.leclaude.tableurplus.ui.components.HeaderInfo
 import com.leclaude.tableurplus.ui.components.MainButton
 import com.leclaude.tableurplus.ui.components.PenButton
 import com.leclaude.tableurplus.ui.components.PlayerAvatar
 import com.leclaude.tableurplus.ui.components.ScreenHeader
+import com.leclaude.tableurplus.ui.components.SecondaryButton
 import com.leclaude.tableurplus.ui.components.SectionTitle
 import com.leclaude.tableurplus.ui.format.shortDate
 import com.leclaude.tableurplus.ui.format.winnersText
@@ -120,9 +122,12 @@ fun GameScreen(state: GameUiState, actions: GameActions, modifier: Modifier = Mo
     var confirmUndo by rememberSaveable { mutableStateOf(false) }
     var selected by rememberSaveable { mutableStateOf<Int?>(null) }
     val game = state.game
+    val listState = rememberLazyListState()
+    if (game != null) ShowWinnerOnFinish(game.finished, listState)
     Scaffold(modifier = modifier.fillMaxSize()) { innerPadding ->
         if (game == null) return@Scaffold
         LazyColumn(
+            state = listState,
             contentPadding = PaddingValues(
                 start = 20.dp,
                 end = 20.dp,
@@ -166,25 +171,30 @@ fun GameScreen(state: GameUiState, actions: GameActions, modifier: Modifier = Mo
         ConfirmDialog(
             title = stringResource(Res.string.game_finish_confirm_title),
             text = stringResource(Res.string.game_finish_confirm_text),
-            confirm = stringResource(Res.string.action_finish),
-            onConfirm = {
-                confirmFinish = false
-                actions.onFinish()
-            },
             onDismiss = { confirmFinish = false },
-        )
+        ) {
+            TextButton(
+                onClick = {
+                    confirmFinish = false
+                    actions.onFinish()
+                },
+            ) { Text(stringResource(Res.string.action_finish)) }
+        }
     }
     if (confirmUndo && game != null) {
         ConfirmDialog(
             title = stringResource(Res.string.game_undo),
             text = stringResource(Res.string.game_undo_confirm_text, game.rounds.size),
-            confirm = stringResource(Res.string.action_delete),
-            onConfirm = {
-                confirmUndo = false
-                actions.onDeleteLastRound()
-            },
             onDismiss = { confirmUndo = false },
-        )
+        ) {
+            DestructiveTextButton(
+                label = stringResource(Res.string.action_delete),
+                onClick = {
+                    confirmUndo = false
+                    actions.onDeleteLastRound()
+                },
+            )
+        }
     }
 }
 
@@ -343,29 +353,19 @@ private fun NextRoundButtons(game: GameUi, onNextRound: () -> Unit, onFinish: ()
         MainButton(stringResource(Res.string.game_next_round, game.nextRound), onClick = onNextRound)
         DealerLine(game.nextDealer, modifier = Modifier.align(Alignment.CenterHorizontally))
         if (game.rounds.isNotEmpty()) {
-            OutlinedButton(
-                onClick = onFinish,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 52.dp),
-                shape = RoundedCornerShape(16.dp),
-            ) {
-                Text(stringResource(Res.string.game_finish_now))
-            }
-            TextButton(onClick = onDuplicate, modifier = Modifier.align(Alignment.CenterHorizontally)) {
-                Text(stringResource(Res.string.history_duplicate))
-            }
+            SecondaryButton(stringResource(Res.string.game_finish_now), onFinish, Modifier.fillMaxWidth())
+            SecondaryButton(stringResource(Res.string.history_duplicate), onDuplicate, Modifier.fillMaxWidth())
         }
     }
 }
 
 @Composable
-private fun ConfirmDialog(title: String, text: String, confirm: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+private fun ConfirmDialog(title: String, text: String, onDismiss: () -> Unit, confirmButton: @Composable () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = { Text(text) },
-        confirmButton = { TextButton(onClick = onConfirm) { Text(confirm) } },
+        confirmButton = confirmButton,
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) } },
     )
 }

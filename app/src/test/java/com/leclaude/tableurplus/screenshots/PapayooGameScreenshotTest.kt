@@ -33,6 +33,13 @@ class PapayooGameScreenshotTest : ScreenshotTest() {
         GameScreen(GameUiState(loading = false, game = game), GameActions())
     }
 
+    /** Écran assez haut pour montrer les boutons du bas. */
+    @Test
+    @Config(sdk = [35], qualifiers = "fr-w411dp-h1500dp-xxhdpi")
+    fun inProgressWithButtons() = capture("papayoo_game_buttons") {
+        GameScreen(GameUiState(loading = false, game = game), GameActions())
+    }
+
     @Test
     fun progressWithSelectedPlayer() = capture("papayoo_game_progress_selected") {
         ProgressCard(game, selected = 2, onSelect = {})

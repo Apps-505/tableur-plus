@@ -62,6 +62,15 @@ Référence vivante des règles appliquées par l'application ; ce fichier fait 
 
 - Barre du bas : Accueil, Historique, Joueurs. L'onglet Historique apparaîtra avec son écran (étape 4).
 
+### Boutons
+
+Les mêmes sur tous les écrans ([ADR 0003](adr/0003-boutons-communs.md)) :
+
+- orange, grand, sur toute la largeur : l'action principale, une seule par écran ;
+- bleu canard : l'action la plus utile d'une carte ou d'un volet (« Reprendre », « Terminé ») ;
+- contour : les autres actions (« Dupliquer », « Terminer la partie maintenant ») ;
+- rouge : ce qui supprime des données, toujours après confirmation.
+
 ## 5. Papayoo
 
 ### Distribution
@@ -100,6 +109,7 @@ Référence vivante des règles appliquées par l'application ; ce fichier fait 
 
 - La partie s'arrête dès qu'un joueur atteint ou dépasse la cible ; le plus petit score gagne.
 - Ex æquo : ils partagent la place, la suivante est sautée (1, 1, 3).
+- Quand la partie se termine, l'écran remonte en haut pour montrer le gagnant.
 - Une partie peut être déclarée terminée avant la cible : le classement est celui du moment.
 - Une partie terminée peut être **reprise** :
   - arrêtée avant la cible, elle reprend telle quelle ;
