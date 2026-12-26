@@ -10,5 +10,27 @@
     <string name="icons_plants">Plants</string>
     <string name="icons_objects">Objects</string>
     <string name="icons_none">No icon found</string>
-    <string name="icons_change_of">Change the icon of %1$s</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_players">Players</string>
+    <string name="action_add">Add</string>
+    <string name="action_save">Save</string>
+    <string name="action_delete">Delete</string>
+    <string name="players_title">Players</string>
+    <string name="players_empty_title">No players yet</string>
+    <string name="players_empty_text">Players are shared by all the games.</string>
+    <string name="players_add">Add a player</string>
+    <string name="players_no_game">No games</string>
+    <string name="players_edit">Edit %1$s</string>
+    <string name="players_new">New player</string>
+    <string name="players_name">Name</string>
+    <string name="players_name_blank">The name is empty</string>
+    <string name="players_name_taken">The name “%1$s” is already taken</string>
+    <string name="players_delete">Delete this player</string>
+    <string name="players_delete_title">Delete %1$s?</string>
+    <string name="players_delete_text">This player has no games. Deleting cannot be undone.</string>
+    <string name="icons_change">Change the icon</string>
+    <plurals name="games_count">
+        <item quantity="one">%1$d game</item>
+        <item quantity="other">%1$d games</item>
+    </plurals>
 </resources>

@@ -16,6 +16,10 @@ Le module `web` viendra à l'étape 5. D'ici là, la CI vérifie que `shared` co
 
 Écran Compose → ViewModel → dépôt (interface) → DAO Room. Les ViewModels ne connaissent que des interfaces ; Koin assemble le tout (`di/`, et `data/di/` pour ce qui est propre à Android).
 
+## Navigation
+
+`shared/ui/navigation` : une destination par écran, et une barre du bas (`BottomBar`) sur les écrans de premier niveau (`TopLevel`). Les noms de série des destinations serviront d'adresses à la version web.
+
 ## Base de données
 
 Une seule base, `tableur-plus.db`.
@@ -32,7 +36,7 @@ Une seule base, `tableur-plus.db`.
 Ce qui est propre à un jeu ira dans des tables `papayoo_*` et `skyjo_*`, qui référencent `games`, `rounds` et `setup_changes`.
 
 - Supprimer une partie supprime ses manches et ses changements, jamais ses joueurs ; ses copies restent.
-- Un joueur assis à une table ne peut pas être supprimé de la base.
+- Un joueur assis à une table, au départ ou après un changement, ne peut pas être supprimé de la base.
 
 ### Versions du schéma
 
