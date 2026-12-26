@@ -3,21 +3,27 @@ package com.leclaude.tableurplus.feature.papayoo.game
 import androidx.lifecycle.SavedStateHandle
 import com.leclaude.tableurplus.domain.papayoo.rules.FinishState
 import com.leclaude.tableurplus.feature.papayoo.game.TargetAction
+import com.leclaude.tableurplus.testing.FakeGameRepository
 import com.leclaude.tableurplus.testing.FakePapayooRepository
 import com.leclaude.tableurplus.testing.FakePlayerRepository
 import com.leclaude.tableurplus.testing.MainDispatcherRule
 import com.leclaude.tableurplus.testing.SampleGames
 import com.leclaude.tableurplus.testing.SampleGames.round
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
+import kotlin.Int
+import kotlin.OptIn
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class PapayooGameViewModelTest {
@@ -31,9 +37,11 @@ class PapayooGameViewModelTest {
         initialGames = listOf(SampleGames.game(records, target = target, id = 1).copy(finish = finish)),
     )
 
+    private val games = FakeGameRepository()
+
     private fun TestScope.viewModel(repository: FakePapayooRepository): PapayooGameViewModel {
         val handle = SavedStateHandle(mapOf(PapayooGameViewModel.GAME_ID to 1L))
-        val viewModel = PapayooGameViewModel(handle, FakePlayerRepository(SampleGames.players), repository)
+        val viewModel = PapayooGameViewModel(handle, FakePlayerRepository(SampleGames.players), games, repository)
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
         return viewModel
     }
@@ -78,5 +86,14 @@ class PapayooGameViewModelTest {
         assertEquals(350, repository.games.value.first { it.id == 1L }.target)
         viewModel.onNavigated()
         assertNull(viewModel.openCopy.value)
+    }
+
+    @Test
+    fun `deleting the game closes its screen`() = runTest {
+        val viewModel = viewModel(repository(target = 350, finish = null))
+        assertFalse(viewModel.deleted.value)
+        viewModel.deleteGame()
+        assertEquals(listOf(1L), games.deleted)
+        assertTrue(viewModel.deleted.value)
     }
 }

@@ -5,14 +5,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.leclaude.tableurplus.feature.gamelist.GameListItem
+import com.leclaude.tableurplus.feature.gamelist.GameSettingsUi
+import com.leclaude.tableurplus.feature.gamelist.LeaderUi
 import com.leclaude.tableurplus.feature.home.CurrentGameUi
-import com.leclaude.tableurplus.feature.home.HomeEnd
 import com.leclaude.tableurplus.feature.home.HomePlayerUi
 import com.leclaude.tableurplus.feature.home.HomeScreen
 import com.leclaude.tableurplus.feature.home.HomeUiMapper
 import com.leclaude.tableurplus.feature.home.HomeUiState
-import com.leclaude.tableurplus.feature.home.LeaderUi
-import com.leclaude.tableurplus.feature.home.RecentGameUi
 import com.leclaude.tableurplus.testing.SampleGames
 import com.leclaude.tableurplus.testing.SkyjoGames
 import com.leclaude.tableurplus.ui.games.PlayableGame
@@ -45,7 +45,7 @@ class HomeScreenshotTest : ScreenshotTest() {
         finished: Boolean,
         vararg leaders: LeaderUi,
         game: PlayableGame = PlayableGame.PAPAYOO,
-    ) = RecentGameUi(game, id, leaders.toList(), finished, 5, if (leaders.isEmpty()) 0 else 7, at(date))
+    ) = GameListItem(game, id, leaders.toList(), finished, 5, if (leaders.isEmpty()) 0 else 7, at(date))
 
     private val state = HomeUiState(
         loading = false,
@@ -61,13 +61,12 @@ class HomeScreenshotTest : ScreenshotTest() {
                 player("Maximilien-Alexandre", 1, 340),
             ),
             savedAt = at("2026-12-26T14:05"),
-            end = HomeEnd.Papayoo(350),
+            settings = GameSettingsUi.Papayoo(350, emptyList()),
         ),
         recentGames = listOf(
             recent(2, "2026-12-25T22:40", true, LeaderUi("Paul", 1), game = PlayableGame.SKYJO),
             recent(3, "2026-12-22T21:15", false, LeaderUi("Camille", 0)),
             recent(4, "2026-12-12T20:00", true, LeaderUi("Inès", 2), LeaderUi("Sam", 3)),
-            recent(5, "2025-12-06T20:00", false),
         ),
     )
 
@@ -89,6 +88,19 @@ class HomeScreenshotTest : ScreenshotTest() {
         val home = HomeUiMapper.map(emptyList(), games, SampleGames.players, now = games.single().createdAt)
         Home(home.copy(recentGames = state.recentGames))
     }
+
+    /** Huit joueurs : seules les parties qui tiennent sans défiler sont listées. */
+    @Test
+    fun eightPlayers() = capture("home_8_players") {
+        val more = listOf(player("Paul", 3, 96), player("Sam", 6, 150), player("Zoé", 7, 210))
+        val current = state.currentGame!!
+        Home(state.copy(currentGame = current.copy(players = current.players + more)))
+    }
+
+    /** Petit téléphone : la partie en cours et « Nouvelle partie » défilent, sans liste. */
+    @Test
+    @Config(sdk = [35], qualifiers = "fr-w360dp-h640dp-xhdpi")
+    fun smallPhone() = capture("home_small") { Home(state) }
 
     @Test
     fun recentGames() = capture("home_recent") { Home(state.copy(currentGame = null)) }

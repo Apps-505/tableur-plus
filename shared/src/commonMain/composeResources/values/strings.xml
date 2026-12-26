@@ -386,4 +386,16 @@
     </plurals>
     <string name="skyjo_round_started">Round %1$d is started: the scores already entered are kept.</string>
     <string name="skyjo_erases_draft">This change erases the scores already entered for round %1$d.</string>
+    <string name="nav_history">History</string>
+    <string name="history_search">Search for a player</string>
+    <string name="history_status_all">All</string>
+    <string name="history_status_finished">Finished</string>
+    <string name="history_open">Open</string>
+    <string name="history_expanded">Details shown</string>
+    <string name="history_collapsed">Details hidden</string>
+    <string name="history_empty">Played games will be listed here.</string>
+    <string name="history_no_match">No matching game.</string>
+    <string name="game_delete">Delete the game</string>
+    <string name="game_delete_confirm_title">Delete the game?</string>
+    <string name="game_delete_confirm_text">The game, its rounds and its statistics will be erased for good.</string>
 </resources>

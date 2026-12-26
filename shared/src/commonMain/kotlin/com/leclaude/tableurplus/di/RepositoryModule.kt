@@ -3,9 +3,11 @@ package com.leclaude.tableurplus.di
 import com.leclaude.tableurplus.core.SystemTimeSource
 import com.leclaude.tableurplus.core.TimeSource
 import com.leclaude.tableurplus.data.db.TableurPlusDatabase
+import com.leclaude.tableurplus.data.repository.DefaultGameRepository
 import com.leclaude.tableurplus.data.repository.DefaultPapayooRepository
 import com.leclaude.tableurplus.data.repository.DefaultPlayerRepository
 import com.leclaude.tableurplus.data.repository.DefaultSkyjoRepository
+import com.leclaude.tableurplus.data.repository.GameRepository
 import com.leclaude.tableurplus.data.repository.PapayooRepository
 import com.leclaude.tableurplus.data.repository.PlayerRepository
 import com.leclaude.tableurplus.data.repository.SkyjoRepository
@@ -25,6 +27,7 @@ val repositoryModule = module {
 
     singleOf(::SystemTimeSource) { bind<TimeSource>() }
     singleOf(::DefaultPlayerRepository) { bind<PlayerRepository>() }
+    singleOf(::DefaultGameRepository) { bind<GameRepository>() }
     singleOf(::DefaultPapayooRepository) { bind<PapayooRepository>() }
     singleOf(::DefaultSkyjoRepository) { bind<SkyjoRepository>() }
     singleOf(::DefaultSettingsRepository) { bind<SettingsRepository>() }

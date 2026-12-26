@@ -1,6 +1,7 @@
 package com.leclaude.tableurplus.di
 
 import com.leclaude.tableurplus.MainViewModel
+import com.leclaude.tableurplus.feature.history.HistoryViewModel
 import com.leclaude.tableurplus.feature.home.HomeViewModel
 import com.leclaude.tableurplus.feature.newgame.GameChoiceViewModel
 import com.leclaude.tableurplus.feature.papayoo.editgame.PapayooEditGameViewModel
@@ -20,6 +21,7 @@ import org.koin.dsl.module
 val viewModelModule = module {
     viewModelOf(::MainViewModel)
     viewModelOf(::HomeViewModel)
+    viewModelOf(::HistoryViewModel)
     viewModelOf(::PlayersViewModel)
     viewModelOf(::GameChoiceViewModel)
     viewModelOf(::PapayooNewGameViewModel)

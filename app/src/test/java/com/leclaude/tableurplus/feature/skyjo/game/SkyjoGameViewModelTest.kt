@@ -5,6 +5,7 @@ import com.leclaude.tableurplus.domain.skyjo.model.GameEnd
 import com.leclaude.tableurplus.domain.skyjo.model.GameMode
 import com.leclaude.tableurplus.domain.skyjo.rules.FinishState
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoSavedGame
+import com.leclaude.tableurplus.testing.FakeGameRepository
 import com.leclaude.tableurplus.testing.FakePlayerRepository
 import com.leclaude.tableurplus.testing.FakeSkyjoRepository
 import com.leclaude.tableurplus.testing.MainDispatcherRule
@@ -38,9 +39,11 @@ class SkyjoGameViewModelTest {
 
     private fun repository(game: SkyjoSavedGame) = FakeSkyjoRepository(listOf(game))
 
+    private val games = FakeGameRepository()
+
     private fun TestScope.viewModel(repository: FakeSkyjoRepository): SkyjoGameViewModel {
         val handle = SavedStateHandle(mapOf(SkyjoGameViewModel.GAME_ID to 1L))
-        val viewModel = SkyjoGameViewModel(handle, FakePlayerRepository(SampleGames.players), repository)
+        val viewModel = SkyjoGameViewModel(handle, FakePlayerRepository(SampleGames.players), games, repository)
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
         return viewModel
     }
@@ -90,5 +93,14 @@ class SkyjoGameViewModelTest {
         assertFalse(copy.isFinished)
         viewModel.onNavigated()
         assertNull(viewModel.openCopy.value)
+    }
+
+    @Test
+    fun `deleting the game closes its screen`() = runTest {
+        val viewModel = viewModel(repository(running))
+        assertFalse(viewModel.deleted.value)
+        viewModel.deleteGame()
+        assertEquals(listOf(1L), games.deleted)
+        assertTrue(viewModel.deleted.value)
     }
 }

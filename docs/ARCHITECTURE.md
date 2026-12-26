@@ -35,6 +35,7 @@ Reprendre aussi l'essai court dans Safari avant publication ([ADR 0030 de papayo
 ## Écrans des jeux
 
 - `feature/home` et `feature/newgame` : communs à tous les jeux. `PlayableGame` liste les jeux jouables.
+- `feature/history` : l'historique de tous les jeux. `feature/gamelist` : ce que l'accueil et l'historique ont en commun. `GameSummary` résume une partie quel que soit le jeu ; un nouveau jeu y ajoute sa conversion et ses réglages (`GameSettingsUi`).
 - `feature/game`, `feature/setup` et `feature/editgame` : morceaux d'écran communs, sans règle de jeu (en-tête, classement, graphe, tableau des manches, joueurs à table, cadre de « Modifier la partie »).
 - `feature/papayoo` et `feature/skyjo` : un paquet par jeu, avec `newgame`, `setup` (réglages), `game`, `round` et `editgame`. Un jeu n'utilise jamais le paquet de l'autre.
 - Fichiers propres à un jeu, dans tous les modules : le nom du jeu figure dans le nom du fichier et de sa classe principale (`PapayooGameScreen`, `SkyjoGameScreen`), selon la règle commune de découpage (`regles/code.md`, § 4).
@@ -75,7 +76,7 @@ Skyjo :
 
 Le dépôt d'un jeu (`PapayooRepository`, `SkyjoRepository`) écrit les deux familles de tables en une seule transaction. Les réglages proposés à « Nouvelle partie » se déduisent des parties enregistrées (`PapayooNewGameSettings`, `SkyjoNewGameSettings`) : aucune table ne les garde.
 
-- Supprimer une partie supprime ses manches et ses changements, jamais ses joueurs ; ses copies restent.
+- Supprimer une partie supprime ses manches et ses changements, jamais ses joueurs ; ses copies restent. `GameRepository.deleteGame`, commun aux jeux, donne d'abord les manches de la partie à sa plus ancienne copie (`inherited` passe à faux), pour les garder dans les statistiques.
 - Un joueur assis à une table, au départ ou après un changement, ne peut pas être supprimé de la base.
 
 ### Versions du schéma

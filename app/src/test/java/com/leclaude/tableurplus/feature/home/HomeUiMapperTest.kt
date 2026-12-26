@@ -10,6 +10,8 @@ import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSavedGame
 import com.leclaude.tableurplus.domain.papayoo.rules.RoundRecord
 import com.leclaude.tableurplus.domain.skyjo.model.GameEnd
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
+import com.leclaude.tableurplus.feature.gamelist.GameSettingsUi
+import com.leclaude.tableurplus.feature.gamelist.LeaderUi
 import com.leclaude.tableurplus.testing.SampleGames
 import com.leclaude.tableurplus.testing.SkyjoGames
 import com.leclaude.tableurplus.ui.format.score
@@ -75,7 +77,7 @@ class HomeUiMapperTest {
     }
 
     @Test
-    fun `the current game is the unfinished one used last, all others are listed by last use`() {
+    fun `the current game is the unfinished one used last, others are listed by last use`() {
         val state = map(
             game(50, 100, 100, id = 1).copy(lastActivityAt = 50),
             game(50, 100, 100, id = 2).copy(lastActivityAt = 10),
@@ -85,6 +87,13 @@ class HomeUiMapperTest {
         assertEquals(50L, state.currentGame?.savedAt)
         assertEquals(listOf(3L, 2L), state.recentGames.map { it.gameId })
         assertEquals(99L, state.now)
+    }
+
+    @Test
+    fun `only three other games are listed`() {
+        val state = map(*(1L..5L).map { game(50, 100, 100, id = it) }.toTypedArray())
+        assertEquals(5L, state.currentGame?.gameId)
+        assertEquals(listOf(4L, 3L, 2L), state.recentGames.map { it.gameId })
     }
 
     @Test
@@ -108,7 +117,7 @@ class HomeUiMapperTest {
         val state = HomeUiMapper.map(listOf(papayoo), listOf(skyjo), SampleGames.players, now = 99)
         val current = state.currentGame!!
         assertEquals(PlayableGame.SKYJO, current.game)
-        assertEquals(HomeEnd.Skyjo(GameEnd.PointLimit(100)), current.end)
+        assertEquals(GameSettingsUi.Skyjo(skyjo.progress.setup.settings), current.settings)
         val camille = current.players.first()
         assertEquals(camille.total / 100f, camille.progress)
         assertEquals(listOf(PlayableGame.PAPAYOO), state.recentGames.map { it.game })

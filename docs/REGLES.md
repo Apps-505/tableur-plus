@@ -45,8 +45,10 @@ Référence vivante des règles appliquées par l'application ; ce fichier fait 
 - À gauche : l'icône du jeu, sans son nom.
 - Première ligne : « Camille en tête » si la partie est en cours, « Paul a gagné » si elle est terminée, « Inès et Sam ont gagné » en cas d'égalité, « Pas encore de manche » si aucune manche n'est jouée.
 - À droite : « En cours », ou l'icône du ou des gagnants, avec une petite couronne.
-- Puis le nombre de joueurs et de manches, et la date.
-- Tant que l'historique n'existe pas (étape 4), toutes les autres parties sont listées.
+- Dessous : la date.
+- Une ligne par partie, dans une seule carte. Toucher une ligne ouvre la partie.
+- **Trois parties au plus**, celles utilisées en dernier. Les autres sont dans l'onglet Historique, sans lien depuis l'accueil.
+- **Page sans défilement** : si la place manque, seules les parties qui tiennent à l'écran sont affichées (2, 1 ou aucune). La page ne défile que si la partie en cours et « Nouvelle partie » ne tiennent pas à elles seules.
 
 ### Dates
 
@@ -60,7 +62,7 @@ Référence vivante des règles appliquées par l'application ; ce fichier fait 
 
 ## 4. Navigation
 
-- Barre du bas : Accueil, Historique, Joueurs. L'onglet Historique apparaîtra avec son écran (étape 4).
+- Barre du bas : Accueil, Historique, Joueurs.
 
 ### Boutons
 
@@ -70,6 +72,23 @@ Les mêmes sur tous les écrans ([ADR 0003](adr/0003-boutons-communs.md)) :
 - bleu canard : l'action la plus utile d'une carte ou d'un volet (« Reprendre », « Terminé ») ;
 - contour : les autres actions (« Dupliquer », « Terminer la partie ») ;
 - rouge : ce qui supprime des données, toujours après confirmation.
+
+### Historique
+
+Toutes les parties, tous jeux confondus, de la dernière utilisée à la plus ancienne, groupées par mois. L'année n'est écrite que si ce n'est pas l'année en cours.
+
+- **Recherche** par nom de joueur, sans tenir compte des majuscules ni des accents. Plusieurs mots : la partie doit les contenir tous. Un joueur parti en cours de partie compte aussi.
+- **Icônes des jeux** : toucher une icône ne montre que ce jeu ; la toucher de nouveau montre tous les jeux.
+- **Toutes / En cours / Terminées**. Les filtres et la recherche s'ajoutent.
+- **Une partie** : icône du jeu, « Paul a gagné » ou « Camille en tête », joueurs et manches, date, puis « En cours » ou l'icône couronnée du gagnant.
+- **Toucher une partie** déplie son détail : score de chaque joueur dans l'ordre du classement, fin de partie, variantes, « Ouvrir » et « Dupliquer ». Une seule partie est dépliée à la fois.
+- « Dupliquer » suit les règles de chaque jeu, puis ouvre la copie.
+
+### Supprimer une partie
+
+- « Supprimer la partie », en rouge, en bas de l'écran de la partie, pour tous les jeux et après confirmation. Pas de suppression depuis l'historique.
+- La partie, ses manches et ses statistiques sont effacées ; les joueurs restent.
+- **Partie dupliquée** : ses manches restent comptées une seule fois. Celles que la partie supprimée avait jouées comptent dans sa plus ancienne copie qui les a encore ; cette copie prend sa place pour les autres copies.
 
 ## 5. Papayoo
 
@@ -321,5 +340,6 @@ Un total **exactement égal à la limite** est divisé par deux (100 → 50). Il
 ## 7. Prévu
 
 - Étape 4 : choix du thème (comme le téléphone, clair ou sombre) dans le menu ⋮ de l'accueil, avec la sauvegarde. D'ici là, le thème suit le téléphone.
+- Le menu ⋮ ouvrira un volet « Réglages ». S'il doit recevoir plus de réglages, il deviendra une page.
 - Étape 5, version web : reprendre les corrections de papayo-reloaded pour Safari et l'écran blanc, listées dans [ARCHITECTURE.md](ARCHITECTURE.md#à-reprendre-avec-le-module-web-étape-5).
 - Évolution possible, non décidée : calculer les points d'une manche de Papayoo à partir d'une photo des cartes.

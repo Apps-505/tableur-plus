@@ -25,6 +25,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.leclaude.tableurplus.feature.game.ChangeLine
+import com.leclaude.tableurplus.feature.game.CloseWhenDeleted
+import com.leclaude.tableurplus.feature.game.DeleteGameButton
 import com.leclaude.tableurplus.feature.game.DepartedCard
 import com.leclaude.tableurplus.feature.game.DepartedRow
 import com.leclaude.tableurplus.feature.game.FinishDialog
@@ -69,6 +71,8 @@ fun PapayooGameRoute(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val openCopy by viewModel.openCopy.collectAsStateWithLifecycle()
+    val deleted by viewModel.deleted.collectAsStateWithLifecycle()
+    CloseWhenDeleted(deleted, onBack)
     LaunchedEffect(openCopy) {
         openCopy?.let {
             viewModel.onNavigated()
@@ -83,6 +87,7 @@ fun PapayooGameRoute(
             onEditLastRound = onEditLastRound,
             onEditGame = onEditGame,
             onFinish = viewModel::finishGame,
+            onDelete = viewModel::deleteGame,
             onDeleteLastRound = viewModel::deleteLastRound,
             onResume = viewModel::resume,
             onDuplicate = viewModel::duplicate,
@@ -149,6 +154,7 @@ fun PapayooGameScreen(state: PapayooGameUiState, actions: PapayooGameActions, mo
                     )
                 }
             }
+            item(key = "delete") { DeleteGameButton(actions.onDelete) }
         }
     }
     state.targetRequest?.let { request ->

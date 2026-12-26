@@ -1,6 +1,8 @@
 package com.leclaude.tableurplus
 
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -13,6 +15,7 @@ import com.leclaude.tableurplus.data.repository.SkyjoRepository
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
 import com.leclaude.tableurplus.domain.papayoo.rules.GameSetup
 import com.leclaude.tableurplus.domain.skyjo.model.GameMode
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.Test
@@ -20,6 +23,8 @@ import org.junit.runner.RunWith
 import org.koin.core.context.GlobalContext
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import kotlin.Boolean
+import kotlin.String
 import com.leclaude.tableurplus.domain.skyjo.rules.GameSetup as SkyjoSetup
 
 /** Parcours dans la vraie application : navigation, injection et base Room. */
@@ -82,6 +87,19 @@ class AppFlowTest {
         waitFor("Donneur : Paul")
         tap("Lancer la manche 1")
         waitFor("Lancer le dé")
+        back()
+        waitFor("Lancer la manche 1")
+        back()
+
+        waitFor("Historique")
+        tap("Historique")
+        waitFor("Terminées")
+        // Les deux parties de Papayoo sont cachées : il ne reste que celle de Skyjo, dépliée puis ouverte.
+        composeRule.onNode(isToggleable() and hasContentDescription("Skyjo")).performClick()
+        tap("Pas encore de manche")
+        waitFor("Ouvrir")
+        tap("Ouvrir")
+        waitFor("Saisir la manche 1")
     }
 
     private companion object {

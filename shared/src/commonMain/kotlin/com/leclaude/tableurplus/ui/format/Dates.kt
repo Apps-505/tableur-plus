@@ -19,6 +19,10 @@ import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.StringArrayResource
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
+import kotlin.Int
+import kotlin.Long
+import kotlin.OptIn
+import kotlin.String
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 
@@ -62,6 +66,10 @@ fun shortDate(millis: Long): String {
     val date = Dates.local(millis)
     return "${date.day} ${nameAt(Res.array.months_short, date.month.ordinal)}"
 }
+
+/** Nom d'un mois, de 1 à 12 : « décembre ». */
+@Composable
+fun monthName(month: Int): String = nameAt(Res.array.months, month - 1)
 
 /** Vide tant que la liste n'est pas chargée : sur le web, les ressources arrivent après le premier affichage. */
 @Composable

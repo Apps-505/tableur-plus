@@ -23,6 +23,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.leclaude.tableurplus.feature.game.ChartLimitTexts
+import com.leclaude.tableurplus.feature.game.CloseWhenDeleted
+import com.leclaude.tableurplus.feature.game.DeleteGameButton
 import com.leclaude.tableurplus.feature.game.DepartedCard
 import com.leclaude.tableurplus.feature.game.FinishDialog
 import com.leclaude.tableurplus.feature.game.FinishedBanner
@@ -62,6 +64,8 @@ fun SkyjoGameRoute(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val openCopy by viewModel.openCopy.collectAsStateWithLifecycle()
+    val deleted by viewModel.deleted.collectAsStateWithLifecycle()
+    CloseWhenDeleted(deleted, onBack)
     LaunchedEffect(openCopy) {
         openCopy?.let {
             viewModel.onNavigated()
@@ -77,6 +81,7 @@ fun SkyjoGameRoute(
             onEditGame = onEditGame,
             onKitUsed = viewModel::setKitUsed,
             onFinish = viewModel::finishGame,
+            onDelete = viewModel::deleteGame,
             onDeleteLastRound = viewModel::deleteLastRound,
             onResume = viewModel::resume,
             onDuplicate = viewModel::duplicate,
@@ -124,6 +129,7 @@ fun SkyjoGameScreen(state: SkyjoGameUiState, actions: SkyjoGameActions, modifier
                 item(key = "chart") { ProgressCard(game, selected, onSelect = { selected = it }) }
                 item(key = "rounds") { SkyjoRoundsCard(game, actions.onCorrectLastRound) }
             }
+            item(key = "delete") { DeleteGameButton(actions.onDelete) }
         }
     }
     state.endRequest?.let { SkyjoEndDialog(it, onConfirm = actions.onConfirmEnd, onDismiss = actions.onDismissEnd) }

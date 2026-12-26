@@ -7,6 +7,11 @@ import androidx.room3.Query
 import androidx.room3.Relation
 import androidx.room3.Transaction
 import kotlinx.coroutines.flow.Flow
+import kotlin.Boolean
+import kotlin.Int
+import kotlin.Long
+import kotlin.Suppress
+import kotlin.collections.List
 
 /** Partie d'un jeu quelconque et ses places, sans ce qui est propre au jeu. */
 data class GameWithPlayers(
@@ -37,6 +42,22 @@ abstract class GameDao {
 
     @Insert
     abstract suspend fun insertChangePlayers(players: List<SetupChangePlayerEntity>)
+
+    @Query("SELECT * FROM games WHERE id = :gameId")
+    abstract suspend fun get(gameId: Long): GameEntity?
+
+    /** Copies directes d'une partie, de la plus ancienne à la plus récente. */
+    @Query("SELECT * FROM games WHERE source_game_id = :gameId ORDER BY created_at, id")
+    abstract suspend fun copiesOf(gameId: Long): List<GameEntity>
+
+    @Query("UPDATE games SET source_game_id = :sourceGameId WHERE id = :gameId")
+    abstract suspend fun setSource(gameId: Long, sourceGameId: Long?)
+
+    @Query("SELECT * FROM rounds WHERE game_id = :gameId ORDER BY number")
+    abstract suspend fun roundsOf(gameId: Long): List<RoundEntity>
+
+    @Query("UPDATE rounds SET inherited = :inherited WHERE id = :roundId")
+    abstract suspend fun setRoundInherited(roundId: Long, inherited: Boolean)
 
     @Query("DELETE FROM games WHERE id = :gameId")
     abstract suspend fun deleteGame(gameId: Long)
