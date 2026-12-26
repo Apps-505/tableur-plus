@@ -134,6 +134,7 @@ dependencies {
     testImplementation(libs.roborazzi.junit.rule)
     testImplementation(libs.androidx.test.ext.junit)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.kotlinx.datetime)
     testImplementation(libs.koin.test)
     // Lecture des ressources Compose (icônes) dans les tests.
     testImplementation(libs.compose.mp.resources)

@@ -20,6 +20,12 @@ Le module `web` viendra à l'étape 5. D'ici là, la CI vérifie que `shared` co
 
 `shared/ui/navigation` : une destination par écran, et une barre du bas (`BottomBar`) sur les écrans de premier niveau (`TopLevel`). Les noms de série des destinations serviront d'adresses à la version web.
 
+## Écrans des jeux
+
+- `feature/home` et `feature/newgame` : communs à tous les jeux. `PlayableGame` liste les jeux jouables.
+- `feature/papayoo` : `setup` (réglages, partagés avec « Nouvelle partie »), `game`, `round`, `editgame`.
+- Le contenu de chaque volet est séparé de sa fenêtre, pour être capturé par les tests d'écran.
+
 ## Base de données
 
 Une seule base, `tableur-plus.db`.

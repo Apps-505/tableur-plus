@@ -51,6 +51,7 @@ kotlin {
             implementation(libs.jetbrains.navigation.compose)
             implementation(libs.kotlinx.serialization.core)
             implementation(libs.kotlinx.datetime)
+            implementation(libs.reorderable)
             implementation(libs.compose.mp.runtime)
             implementation(libs.compose.mp.foundation)
             implementation(libs.compose.mp.ui)

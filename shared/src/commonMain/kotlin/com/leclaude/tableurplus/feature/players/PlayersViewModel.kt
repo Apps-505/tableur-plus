@@ -2,7 +2,6 @@ package com.leclaude.tableurplus.feature.players
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.leclaude.tableurplus.data.repository.PlayerNameError
 import com.leclaude.tableurplus.data.repository.PlayerRepository
 import com.leclaude.tableurplus.domain.model.PlayerId
 import kotlinx.coroutines.Job
@@ -50,16 +49,8 @@ class PlayersViewModel(private val playerRepository: PlayerRepository) : ViewMod
         saving = viewModelScope.launch {
             action()
                 .onSuccess { closeEditor() }
-                .onFailure { error ->
-                    editorState.value =
-                        editorState.value.copy(nameError = (error as? PlayerNameError)?.toUi() ?: throw error)
-                }
+                .onFailure { editorState.value = editorState.value.copy(nameError = nameErrorOf(it)) }
         }
-    }
-
-    private fun PlayerNameError.toUi(): NameError = when (this) {
-        is PlayerNameError.Blank -> NameError.Blank
-        is PlayerNameError.AlreadyUsed -> NameError.Taken(name)
     }
 
     private companion object {

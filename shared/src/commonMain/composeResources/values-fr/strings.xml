@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="welcome_text">Compte les points au Papayoo et au Skyjo. Les écrans arrivent.</string>
     <string name="action_cancel">Annuler</string>
     <string name="icon_language">fr</string>
     <string name="icons_title">Choisir une icône</string>
@@ -33,4 +32,247 @@
         <item quantity="many">%1$d parties</item>
         <item quantity="other">%1$d parties</item>
     </plurals>
+
+    <!-- Accueil, nouvelle partie, dates -->
+    <string name="home_new_game">Nouvelle partie</string>
+    <string name="home_recent_games">Dernières parties</string>
+    <string name="home_resume">Reprendre</string>
+    <string name="home_first_title">Prêts à jouer ?</string>
+    <string name="home_first_text">Les scores de chaque manche sont comptés ici, et les parties gardées.</string>
+    <string name="home_in_progress">En cours</string>
+    <string name="home_no_round">Pas encore de manche</string>
+    <plurals name="home_leaders">
+        <item quantity="one">%1$s en tête</item>
+        <item quantity="many">%1$s en tête</item>
+        <item quantity="other">%1$s en tête</item>
+    </plurals>
+    <plurals name="home_winners">
+        <item quantity="one">%1$s a gagné</item>
+        <item quantity="many">%1$s ont gagné</item>
+        <item quantity="other">%1$s ont gagné</item>
+    </plurals>
+    <string name="names_and">%1$s et %2$s</string>
+    <string name="game_target">cible %1$d</string>
+    <string name="home_rank">rang %1$d</string>
+    <string name="game_papayoo_name">Papayoo</string>
+    <string name="new_game_last">Dernière partie</string>
+    <string name="new_game_blank">Réglages vierges</string>
+    <string name="new_game_players">Joueurs</string>
+    <string name="new_game_players_edit">Modifier les joueurs</string>
+    <string name="new_game_players_title">Joueurs autour de la table</string>
+    <string name="new_game_players_hint">À placer dans le sens des aiguilles d’une montre : l’appli en déduit à qui chacun donne ses cartes.</string>
+    <string name="new_game_players_missing">De 3 à 8 joueurs à choisir</string>
+    <string name="papayoo_player_count">De 3 à 8 joueurs</string>
+    <string name="new_game_dealer_title">Distribution</string>
+    <string name="new_game_dealer_edit">Modifier la distribution</string>
+    <string name="new_game_dealer_tap">Toucher le joueur qui distribue en premier</string>
+    <string name="new_game_dealer_after_players">Les joueurs d’abord : le donneur est l’un d’eux.</string>
+    <string name="new_game_dealing_first">%1$s commence, %2$s</string>
+    <string name="new_game_dealing_missing">Premier donneur à choisir, %1$s</string>
+    <string name="rotation_clockwise_short">sens horaire</string>
+    <string name="rotation_counterclockwise_short">sens anti-horaire</string>
+    <string name="new_game_target_edit">Modifier le score cible</string>
+    <plurals name="new_game_target_value">
+        <item quantity="one">%1$d point</item>
+        <item quantity="many">%1$d points</item>
+        <item quantity="other">%1$d points</item>
+    </plurals>
+    <string name="new_game_variants">Variantes</string>
+    <string name="new_game_variants_edit">Modifier les variantes</string>
+    <string name="new_game_variants_none">Aucune</string>
+    <string name="new_game_start">Commencer la partie</string>
+    <string name="action_done">Terminé</string>
+    <string name="game_last_round_hint">Toucher la dernière manche pour la corriger</string>
+    <string name="game_correct_last_round">Corriger la dernière manche</string>
+    <string name="date_time">%1$d h %2$s</string>
+    <string name="date_today">Aujourd’hui à %1$s</string>
+    <string name="date_yesterday">Hier à %1$s</string>
+    <string name="date_weekday">%1$s à %2$s</string>
+    <string name="date_day">%1$s %2$d %3$s</string>
+    <string name="date_day_year">%1$s %2$d %3$s %4$d</string>
+    <string-array name="weekdays">
+        <item>Lundi</item><item>Mardi</item><item>Mercredi</item><item>Jeudi</item><item>Vendredi</item><item>Samedi</item><item>Dimanche</item>
+    </string-array>
+    <string-array name="months">
+        <item>janvier</item><item>février</item><item>mars</item><item>avril</item><item>mai</item><item>juin</item><item>juillet</item><item>août</item><item>septembre</item><item>octobre</item><item>novembre</item><item>décembre</item>
+    </string-array>
+    <string-array name="months_short">
+        <item>janv.</item><item>févr.</item><item>mars</item><item>avr.</item><item>mai</item><item>juin</item><item>juil.</item><item>août</item><item>sept.</item><item>oct.</item><item>nov.</item><item>déc.</item>
+    </string-array>
+
+    <!-- Papayoo -->
+    <string name="back">Retour</string>
+    <string name="variant_grand_slam">Grand Chelem</string>
+    <string name="variant_grand_slam_desc">Tous les Payoos et le Papayoo : 0 pour lui, 250 pour chacun des autres.</string>
+    <string name="variant_payoo_one">Payoo 1 bonus</string>
+    <string name="variant_payoo_one_desc">Le 1 garde sa valeur et donne −10 à qui le ramasse.</string>
+    <string name="variant_bet">Pari</string>
+    <string name="variant_bet_desc">Facultatif à chaque manche. Annonce juste : autant de points en moins.</string>
+    <string name="variant_bet_penalty">Pénalité si l’annonce est ratée</string>
+    <string name="variant_bet_penalty_equal">= annonce</string>
+    <string name="variant_bet_penalty_fixed">Fixe</string>
+    <string name="variant_bet_penalty_points">Points de pénalité</string>
+    <string name="variant_rotation">Écart tournant</string>
+    <string name="variant_rotation_desc">Le destinataire de l’écart change à chaque manche.</string>
+    <string name="variant_rotation_left_right">Gauche ↔ droite</string>
+    <string name="variant_rotation_progressive">Rotation</string>
+    <string name="variant_rotation_no_pass">Manche sans écart en fin de cycle</string>
+    <string name="variant_exact_score">Score exact</string>
+    <string name="variant_exact_score_desc">Tomber pile sur la cible divise le score par deux (arrondi inférieur).</string>
+    <string name="pass_left">gauche</string>
+    <string name="pass_right">droite</string>
+    <string name="pass_left_plus">gauche +%1$d</string>
+    <string name="pass_none">sans écart</string>
+    <string name="pass_round">M%1$d %2$s</string>
+    <string name="new_game_remove_player">Retirer %1$s</string>
+    <string name="new_game_move_player">Déplacer %1$s</string>
+    <string name="new_game_move_up">Monter</string>
+    <string name="new_game_move_down">Descendre</string>
+    <string name="new_game_seat_player">Ajouter %1$s à la table</string>
+    <string name="action_ok">OK</string>
+    <string name="new_game_target">Score cible</string>
+    <string name="new_game_target_other">Autre…</string>
+    <string name="new_game_target_hint">La partie s’arrête dès qu’un joueur atteint ou dépasse la cible. Le plus petit score gagne.</string>
+    <string name="new_game_target_points">Points</string>
+    <string name="new_game_target_error">Un nombre de 1 à 9999</string>
+    <string name="new_game_variants_on">Activées : au choix pour cette partie</string>
+    <string name="new_game_variants_off">Désactivées : règles de base uniquement</string>
+    <string name="new_game_dealer_button">Premier donneur : %1$s</string>
+    <string name="rotation_clockwise">Sens horaire</string>
+    <string name="rotation_counterclockwise">Sens anti-horaire</string>
+    <plurals name="rounds_count">
+        <item quantity="one">%1$d manche</item>
+        <item quantity="many">%1$d manches</item>
+        <item quantity="other">%1$d manches</item>
+    </plurals>
+    <plurals name="players_count">
+        <item quantity="one">%1$d joueur</item>
+        <item quantity="many">%1$d joueurs</item>
+        <item quantity="other">%1$d joueurs</item>
+    </plurals>
+    <plurals name="cards_each">
+        <item quantity="one">%1$d carte chacun</item>
+        <item quantity="many">%1$d cartes chacun</item>
+        <item quantity="other">%1$d cartes chacun</item>
+    </plurals>
+    <plurals name="pass_cards">
+        <item quantity="one">écart de %1$d carte</item>
+        <item quantity="many">écart de %1$d cartes</item>
+        <item quantity="other">écart de %1$d cartes</item>
+    </plurals>
+    <string name="game_title">Partie du %1$s</string>
+    <string name="game_progression">Progression</string>
+    <string name="game_tap_hint">Toucher une courbe ou un nom pour voir le détail.</string>
+    <string name="game_series_detail">%1$s : score après chaque manche</string>
+    <string name="game_round_short">M%1$d</string>
+    <string name="game_rounds">Manches</string>
+    <string name="game_next_round">Lancer la manche %1$d</string>
+    <string name="game_finish_now">Terminer la partie maintenant</string>
+    <string name="game_finish_confirm_title">Terminer la partie ?</string>
+    <string name="game_finish_confirm_text">La partie est close avec les scores actuels.</string>
+    <string name="game_undo">Supprimer la dernière manche</string>
+    <string name="game_undo_confirm_text">La manche %1$d sera supprimée.</string>
+    <string name="game_finished">Partie terminée</string>
+    <string name="dealer">Donneur</string>
+    <string name="game_dealer">Donneur : %1$s</string>
+    <string name="game_chart_description">Scores cumulés après chaque manche</string>
+    <string name="action_finish">Terminer</string>
+    <string name="start_title">Manche %1$d</string>
+    <string name="start_pass">Écart</string>
+    <string name="start_no_pass">Pas d’écart à cette manche</string>
+    <string name="start_next_pass">Prochaine manche : %1$s</string>
+    <string name="start_papayoo">Papayoo</string>
+    <string name="start_roll">Lancer le dé</string>
+    <string name="start_papayoo_value">Le 7 de %1$s vaut 40 points</string>
+    <string name="start_papayoo_optional">Facultatif : toucher la couleur donnée par le dé.</string>
+    <string name="suit_spades">pique</string>
+    <string name="suit_hearts">cœur</string>
+    <string name="suit_diamonds">carreau</string>
+    <string name="suit_clubs">trèfle</string>
+    <string name="start_bets">Paris</string>
+    <string name="start_bets_hint">Facultatifs : les points annoncés par chaque joueur.</string>
+    <string name="start_bet_place">Parier</string>
+    <string name="start_bet_remove">Retirer le pari de %1$s</string>
+    <string name="start_bet_points">Points</string>
+    <string name="start_continue">Manche jouée : saisir les points</string>
+    <string name="entry_title">Fin de manche %1$d</string>
+    <string name="entry_edit_title">Corriger la manche %1$d</string>
+    <string name="entry_mode_total">Total</string>
+    <string name="entry_mode_detail">Détail</string>
+    <string name="entry_points_label">Points des plis</string>
+    <string name="entry_result_label">Résultat de la manche</string>
+    <string name="entry_who_took">Qui a ramassé…</string>
+    <string name="entry_papayoo">le Papayoo</string>
+    <string name="entry_payoo_one">le Payoo 1 (bonus −10)</string>
+    <string name="entry_remaining">Reste : %1$d</string>
+    <plurals name="entry_excess">
+        <item quantity="one">%1$d point de trop</item>
+        <item quantity="many">%1$d points de trop</item>
+        <item quantity="other">%1$d points de trop</item>
+    </plurals>
+    <string name="entry_accept_suggestion">%1$s : mettre %2$d</string>
+    <string name="entry_error_payoo_one">Il manque le joueur qui a ramassé le Payoo 1</string>
+    <string name="entry_error_holder">%1$s n’a pas assez de points pour cette carte</string>
+    <string name="entry_error_negative">Les points ne peuvent pas être négatifs</string>
+    <string name="entry_bet_won">Pari %1$d réussi</string>
+    <string name="entry_bet_lost">Pari %1$d raté : +%2$d</string>
+    <string name="entry_payoo_one_bonus">Payoo 1 : −10</string>
+    <string name="entry_grand_slam">Grand Chelem !</string>
+    <string name="entry_validate">Valider la manche</string>
+    <string name="entry_detail_title">Payoos de %1$s</string>
+    <string name="entry_detail_hint">Toucher pour cocher. Grisé : déjà attribué à un autre joueur.</string>
+    <string name="entry_papayoo_button">Papayoo · 40</string>
+    <string name="entry_all_assigned">Toutes les cartes sont attribuées</string>
+    <string name="entry_papayoo_missing">Papayoo non attribué</string>
+    <string name="entry_payoo_item">Payoo %1$d</string>
+    <plurals name="points_remaining">
+        <item quantity="one">%1$d point avant la cible</item>
+        <item quantity="many">%1$d points avant la cible</item>
+        <item quantity="other">%1$d points avant la cible</item>
+    </plurals>
+    <plurals name="entry_unassigned">
+        <item quantity="one">%1$d Payoo non attribué</item>
+        <item quantity="many">%1$d Payoos non attribués</item>
+        <item quantity="other">%1$d Payoos non attribués</item>
+    </plurals>
+    <string name="entry_bets_title">Paris</string>
+    <string name="entry_bets_hint">Laisser vide si le joueur n’a pas parié.</string>
+    <string name="entry_error_bet">Le pari de %1$s doit être entre 0 et 250.</string>
+    <string name="history_resume">Reprendre</string>
+    <string name="history_duplicate">Dupliquer</string>
+    <string name="target_resume_title">Nouvelle cible</string>
+    <string name="target_duplicate_title">Cible de la copie</string>
+    <string name="target_minimum">La cible doit dépasser tous les scores (minimum %1$d).</string>
+    <string name="target_keep">Garder %1$d</string>
+    <string name="target_step">%1$d (+%2$d)</string>
+    <string name="target_other">Autre</string>
+    <string name="target_other_label">Cible</string>
+    <string name="edit_game">Modifier la partie</string>
+    <string name="edit_game_from_round">S’applique à partir de la manche %1$d</string>
+    <string name="edit_game_round_started">La manche %1$d est commencée. Ne changer que les variantes ou la cible garde ce qui a été saisi (couleur du Papayoo, paris, points).</string>
+    <string name="edit_game_erases_draft">Ce changement efface ce qui a été saisi pour la manche %1$d (couleur du Papayoo, paris, points).</string>
+    <string name="edit_game_players_hint">Dans le sens des aiguilles d’une montre. Un joueur qui arrive démarre avec le score indiqué (proposé : la moyenne, %1$d).</string>
+    <string name="edit_game_arrival">Score d’arrivée</string>
+    <string name="edit_game_arrival_label">Score d’arrivée de %1$s</string>
+    <string name="edit_game_arrival_error">Un score de 0 ou plus</string>
+    <string name="edit_game_dealer_next">%1$s distribue la manche %2$d</string>
+    <string name="edit_game_dealer_missing">Il manque le joueur qui distribue la manche %1$d</string>
+    <string name="edit_game_dealer_hint">Toucher l’icône cartes du prochain donneur.</string>
+    <string name="edit_game_dealer_button">Prochain donneur : %1$s</string>
+    <string name="edit_game_target_min">Au moins %1$d : aucun joueur ne doit avoir déjà atteint la cible.</string>
+    <string name="edit_game_save">Enregistrer les changements</string>
+    <string name="edit_game_erase_title">Effacer le début de manche ?</string>
+    <string name="change_before_round">Avant la manche %1$d</string>
+    <string name="change_target">cible %1$d → %2$d</string>
+    <string name="change_arrival">%1$s arrive (%2$d pts)</string>
+    <string name="change_departure">%1$s part</string>
+    <string name="change_seating">nouvel ordre autour de la table</string>
+    <string name="change_variants">variantes : %1$s</string>
+    <string name="change_variants_none">sans variantes</string>
+    <string name="change_dealer">%1$s distribue</string>
+    <string name="game_departed">Partis en cours de partie</string>
+    <string name="game_departed_row">%1$s · %2$d pts au départ</string>
+    <string name="game_chart_target_above">Cible %1$d ↑</string>
+    <string name="game_chart_zoom_target">Voir la cible</string>
+    <string name="game_chart_zoom_scores">Zoomer sur les scores</string>
 </resources>

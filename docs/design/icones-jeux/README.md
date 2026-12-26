@@ -8,4 +8,4 @@ Dessins originaux, inspirés du jeu, sans logo de l'éditeur.
 | `skyjo-reserve.svg` | Version de réserve, à trois cartes, non utilisée |
 | `skyjo-reserve-simple.svg` | Version de réserve simplifiée, plus lisible en petit, non utilisée |
 
-L'icône du Papayoo sera reprise de papayo-reloaded. Les couleurs et les motifs restent proches du jeu : à revoir avant une publication.
+L'icône du Papayoo (`game_papayoo.xml`, dans les ressources de `shared`) est reprise de papayo-reloaded. Les couleurs et les motifs restent proches du jeu : à revoir avant une publication.

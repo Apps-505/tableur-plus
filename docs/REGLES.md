@@ -46,6 +46,7 @@ Référence vivante des règles appliquées par l'application ; ce fichier fait 
 - Première ligne : « Camille en tête » si la partie est en cours, « Paul a gagné » si elle est terminée, « Inès et Sam ont gagné » en cas d'égalité, « Pas encore de manche » si aucune manche n'est jouée.
 - À droite : « En cours », ou l'icône du ou des gagnants.
 - Puis le nombre de joueurs et de manches, et la date.
+- Tant que l'historique n'existe pas (étape 4), toutes les autres parties sont listées.
 
 ### Dates
 
@@ -83,6 +84,8 @@ Référence vivante des règles appliquées par l'application ; ce fichier fait 
 - **Dernière partie** (choisi d'avance) : joueurs dans l'ordre autour de la table, sens, cible et variantes de la partie de Papayoo utilisée en dernier, tels qu'ils étaient à la fin.
 - **Réglages vierges** : aucun joueur, sens horaire, cible 350, aucune variante.
 - Dans les deux cas, le premier donneur reste à choisir.
+- Chaque point de départ garde ses changements quand on passe de l'un à l'autre.
+- « Commencer la partie » reste grisé tant qu'il manque des joueurs ou le premier donneur.
 - Sans aucune partie de Papayoo, le choix n'est pas affiché et les réglages sont vierges.
 
 ### Points d'une manche
