@@ -1,0 +1,90 @@
+package com.leclaude.tableurplus.feature.home
+
+import com.leclaude.tableurplus.domain.model.Player
+import com.leclaude.tableurplus.domain.model.PlayerId
+import com.leclaude.tableurplus.domain.papayoo.model.RoundInput
+import com.leclaude.tableurplus.domain.papayoo.model.Variants
+import com.leclaude.tableurplus.domain.papayoo.rules.FinishState
+import com.leclaude.tableurplus.domain.papayoo.rules.GameSetup
+import com.leclaude.tableurplus.domain.papayoo.rules.RoundRecord
+import com.leclaude.tableurplus.domain.papayoo.rules.SavedGame
+import org.junit.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class HomeUiMapperTest {
+
+    private val players = listOf("Paul", "Élodie", "Fanny", "Camille").mapIndexed { index, name ->
+        Player(PlayerId(index + 1L), name, "fox")
+    }
+
+    /** Partie des [points].size premiers joueurs, avec une manche de ces points (aucune si [played] est faux). */
+    private fun game(vararg points: Int, id: Long = 1, played: Boolean = true, finished: Boolean = false): SavedGame {
+        val ids = players.take(points.size).map { it.id }
+        val round = RoundRecord(RoundInput(ids.zip(points.toList()).toMap()), TARGET)
+        return SavedGame(
+            id = id,
+            createdAt = id,
+            setup = GameSetup(ids, Variants.NONE),
+            records = if (played) listOf(round) else emptyList(),
+            target = TARGET,
+            finish = if (finished) FinishState(at = id, manual = true) else null,
+        )
+    }
+
+    private fun map(vararg games: SavedGame) = HomeUiMapper.map(games.toList(), players, now = 99)
+
+    @Test
+    fun `players are in alphabetical order with their table colour, score and progress`() {
+        val shown = map(game(100, 50, 40, 60)).currentGame!!.players
+        assertEquals(listOf("Camille", "Élodie", "Fanny", "Paul"), shown.map { it.name })
+        assertEquals(listOf(3, 1, 2, 0), shown.map { it.colorIndex })
+        assertEquals(listOf(60, 50, 40, 100), shown.map { it.total })
+        assertEquals(0.5f, shown.last().progress)
+    }
+
+    @Test
+    fun `the three first ranks are shown, ties share one and skip the next`() {
+        assertEquals(listOf(3, 2, 1, null), map(game(100, 50, 40, 60)).currentGame!!.players.map { it.badge })
+        assertEquals(listOf(1, 1, 3, null), map(game(120, 30, 70, 30)).currentGame!!.players.map { it.badge })
+    }
+
+    @Test
+    fun `only the first rank is shown for three players, none before the first round`() {
+        assertEquals(listOf(null, 1, null), map(game(100, 90, 60)).currentGame!!.players.map { it.badge })
+        val notPlayed = map(game(0, 0, 0, 0, played = false)).currentGame!!.players
+        assertTrue(notPlayed.all { it.badge == null })
+    }
+
+    @Test
+    fun `the current game is the unfinished one used last, all others are listed by last use`() {
+        val state = map(
+            game(50, 100, 100, id = 1).copy(lastActivityAt = 50),
+            game(50, 100, 100, id = 2).copy(lastActivityAt = 10),
+            game(50, 50, 150, id = 3, finished = true).copy(lastActivityAt = 80),
+        )
+        assertEquals(1L, state.currentGame?.gameId)
+        assertEquals(50L, state.currentGame?.savedAt)
+        assertEquals(listOf(3L, 2L), state.recentGames.map { it.gameId })
+        assertEquals(99L, state.now)
+    }
+
+    @Test
+    fun `listed games name every leader or winner, or nobody before the first round`() {
+        val state = map(
+            game(50, 50, 150, id = 1, finished = true),
+            game(0, 0, 0, id = 2, played = false, finished = true),
+        )
+        assertNull(state.currentGame)
+        val (notPlayed, won) = state.recentGames
+        assertTrue(notPlayed.leaders.isEmpty())
+        assertEquals(listOf(LeaderUi("Élodie", 1), LeaderUi("Paul", 0)), won.leaders)
+        assertEquals(listOf(3, 1), listOf(won.playerCount, won.roundsPlayed))
+        assertTrue(won.finished)
+    }
+
+    private companion object {
+        const val TARGET = 200
+    }
+}

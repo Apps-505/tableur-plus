@@ -1,0 +1,37 @@
+package com.leclaude.tableurplus.ui.games
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.leclaude.tableurplus.domain.model.GameType
+import com.leclaude.tableurplus.resources.Res
+import com.leclaude.tableurplus.resources.game_papayoo
+import com.leclaude.tableurplus.resources.game_papayoo_name
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
+
+/** Jeux qui ont leurs écrans, dans l'ordre proposé à « Nouvelle partie », avec leur nom et leur icône. */
+enum class PlayableGame(val type: GameType, val label: StringResource, val icon: DrawableResource) {
+    PAPAYOO(GameType.PAPAYOO, Res.string.game_papayoo_name, Res.drawable.game_papayoo),
+}
+
+/** Icône du jeu. [described] : lire son nom à voix haute, quand il n'est pas écrit à côté. */
+@Composable
+fun GameIcon(game: PlayableGame, modifier: Modifier = Modifier, size: Dp = 44.dp, described: Boolean = true) {
+    Image(
+        painter = painterResource(game.icon),
+        contentDescription = if (described) stringResource(game.label) else null,
+        modifier = modifier
+            .size(size)
+            .clip(RoundedCornerShape(size * CORNER_RATIO)),
+    )
+}
+
+private const val CORNER_RATIO = 0.27f

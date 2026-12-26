@@ -1,9 +1,7 @@
 package com.leclaude.tableurplus.feature.players
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,11 +10,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,7 +28,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.games_count
 import com.leclaude.tableurplus.resources.ic_add
-import com.leclaude.tableurplus.resources.ic_edit
 import com.leclaude.tableurplus.resources.players_add
 import com.leclaude.tableurplus.resources.players_edit
 import com.leclaude.tableurplus.resources.players_empty_text
@@ -41,6 +35,7 @@ import com.leclaude.tableurplus.resources.players_empty_title
 import com.leclaude.tableurplus.resources.players_no_game
 import com.leclaude.tableurplus.resources.players_title
 import com.leclaude.tableurplus.ui.components.MainButton
+import com.leclaude.tableurplus.ui.components.PenButton
 import com.leclaude.tableurplus.ui.components.PlayerAvatar
 import com.leclaude.tableurplus.ui.icons.PlayerIcons
 import org.jetbrains.compose.resources.painterResource
@@ -127,21 +122,7 @@ private fun PlayerCard(player: PlayerRowUi, onEdit: () -> Unit) {
                     color = colors.onSurfaceVariant,
                 )
             }
-            IconButton(onClick = onEdit) {
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .background(colors.primaryContainer, CircleShape),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        painter = painterResource(Res.drawable.ic_edit),
-                        contentDescription = stringResource(Res.string.players_edit, player.name),
-                        tint = colors.onPrimaryContainer,
-                        modifier = Modifier.size(20.dp),
-                    )
-                }
-            }
+            PenButton(stringResource(Res.string.players_edit, player.name), onClick = onEdit)
         }
     }
 }

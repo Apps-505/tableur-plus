@@ -1,0 +1,101 @@
+package com.leclaude.tableurplus.screenshots
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.leclaude.tableurplus.domain.model.Player
+import com.leclaude.tableurplus.domain.model.PlayerId
+import com.leclaude.tableurplus.domain.papayoo.model.BetPenalty
+import com.leclaude.tableurplus.domain.papayoo.model.BetVariant
+import com.leclaude.tableurplus.domain.papayoo.model.DealerRotation
+import com.leclaude.tableurplus.domain.papayoo.model.PassRotation
+import com.leclaude.tableurplus.domain.papayoo.model.VariantChoice
+import com.leclaude.tableurplus.domain.papayoo.model.Variants
+import com.leclaude.tableurplus.feature.newgame.NewGameActions
+import com.leclaude.tableurplus.feature.newgame.NewGameForm
+import com.leclaude.tableurplus.feature.newgame.NewGamePanel
+import com.leclaude.tableurplus.feature.newgame.NewGamePanelContent
+import com.leclaude.tableurplus.feature.newgame.NewGameScreen
+import com.leclaude.tableurplus.feature.newgame.NewGameUiState
+import com.leclaude.tableurplus.feature.newgame.SettingsSource
+import com.leclaude.tableurplus.feature.papayoo.setup.SeatedPlayer
+import com.leclaude.tableurplus.testing.SampleGames
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+
+/** Volets capturés par leur contenu, sans la fenêtre. */
+@RunWith(AndroidJUnit4::class)
+@Config(sdk = [35], qualifiers = "fr-w411dp-h891dp-xxhdpi")
+class NewGameScreenshotTest : ScreenshotTest() {
+
+    private val everyone = listOf("Camille", "Paul", "Julie", "Sam", "Léa", "Hugo", "Inès", "Max")
+        .mapIndexed { index, name -> Player(PlayerId(index + 1L), name, SampleGames.icons.getValue(name)) }
+
+    private fun state(count: Int, dealer: Int? = null, source: SettingsSource? = SettingsSource.LAST_GAME) =
+        NewGameUiState(
+            loading = false,
+            source = source,
+            form = NewGameForm(
+                players = everyone.take(count).map { it.id },
+                target = 500,
+                variants = VariantChoice(enabled = true, SampleGames.variants),
+                rotation = DealerRotation.CLOCKWISE,
+                firstDealer = dealer?.let { everyone[it].id },
+            ),
+            seats = everyone.take(count).mapIndexed { index, player ->
+                SeatedPlayer(player, index, colorIndex = index, isDealer = index == dealer)
+            },
+            available = everyone.drop(count),
+        )
+
+    @Composable
+    private fun Panel(state: NewGameUiState, panel: NewGamePanel) = Box(Modifier.padding(top = 20.dp)) {
+        NewGamePanelContent(state, panel, NewGameActions())
+    }
+
+    @Test
+    fun lastGame() = capture("new_game_last") { NewGameScreen(state(5), NewGameActions()) }
+
+    @Test
+    fun readyDark() = capture("new_game_ready_dark", darkTheme = true) {
+        NewGameScreen(state(5, dealer = 2), NewGameActions())
+    }
+
+    @Test
+    @Config(sdk = [35], qualifiers = "en-w411dp-h891dp-xxhdpi")
+    fun eightPlayers() = capture("new_game_eight_players_en") {
+        NewGameScreen(state(8, dealer = 6), NewGameActions())
+    }
+
+    @Test
+    fun blank() = capture("new_game_blank") {
+        NewGameScreen(NewGameUiState(loading = false, source = SettingsSource.BLANK), NewGameActions())
+    }
+
+    @Test
+    fun players() = capture("new_game_panel_players") { Panel(state(5, dealer = 2), NewGamePanel.PLAYERS) }
+
+    @Test
+    fun dealing() = capture("new_game_panel_dealing") { Panel(state(5, dealer = 2), NewGamePanel.DEALING) }
+
+    @Test
+    fun target() = capture("new_game_panel_target") { Panel(state(5), NewGamePanel.TARGET) }
+
+    @Test
+    fun variants() = capture("new_game_panel_variants") { Panel(state(5), NewGamePanel.VARIANTS) }
+
+    @Test
+    fun otherVariantsDark() = capture("new_game_panel_variants_dark", darkTheme = true) {
+        val other = Variants(
+            bet = BetVariant(BetPenalty.EqualToBet),
+            passRotation = PassRotation.LeftRight(withNoPassRound = true),
+            exactScore = true,
+        )
+        val base = state(4)
+        Panel(base.copy(form = base.form.copy(variants = VariantChoice(enabled = true, other))), NewGamePanel.VARIANTS)
+    }
+}

@@ -19,17 +19,13 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -61,6 +57,7 @@ import com.leclaude.tableurplus.resources.players_name
 import com.leclaude.tableurplus.resources.players_name_blank
 import com.leclaude.tableurplus.resources.players_name_taken
 import com.leclaude.tableurplus.resources.players_new
+import com.leclaude.tableurplus.ui.components.FormSheet
 import com.leclaude.tableurplus.ui.components.PlayerAvatar
 import com.leclaude.tableurplus.ui.icons.LocalPlayerIcons
 import com.leclaude.tableurplus.ui.icons.PlayerIconCategory
@@ -130,7 +127,6 @@ fun NewPlayerForm(
 }
 
 /** Volet du bas pour changer le nom et l'icône d'un joueur, ou le supprimer s'il n'a aucune partie. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EditPlayerSheet(
     player: PlayerRowUi,
@@ -142,15 +138,7 @@ fun EditPlayerSheet(
     var name by rememberSaveable { mutableStateOf(player.name) }
     var icon by rememberSaveable { mutableStateOf(player.icon) }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberBottomSheetState(
-            initialValue = SheetValue.Hidden,
-            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
-        ),
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-        containerColor = MaterialTheme.colorScheme.background,
-    ) {
+    FormSheet(onDismiss) {
         EditPlayerForm(
             player = player,
             name = name,

@@ -1,0 +1,80 @@
+package com.leclaude.tableurplus.screenshots
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.leclaude.tableurplus.feature.home.CurrentGameUi
+import com.leclaude.tableurplus.feature.home.HomePlayerUi
+import com.leclaude.tableurplus.feature.home.HomeScreen
+import com.leclaude.tableurplus.feature.home.HomeUiState
+import com.leclaude.tableurplus.feature.home.LeaderUi
+import com.leclaude.tableurplus.feature.home.RecentGameUi
+import com.leclaude.tableurplus.ui.games.PlayableGame
+import com.leclaude.tableurplus.ui.navigation.BottomBar
+import com.leclaude.tableurplus.ui.navigation.TopLevel
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import java.time.LocalDateTime
+import java.time.ZoneId
+
+@RunWith(AndroidJUnit4::class)
+@Config(sdk = [35], qualifiers = "fr-w411dp-h891dp-xxhdpi")
+class HomeScreenshotTest : ScreenshotTest() {
+
+    private fun at(date: String) = LocalDateTime.parse(date).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+
+    private fun player(name: String, colorIndex: Int, total: Int, badge: Int? = null) =
+        HomePlayerUi(name, colorIndex, total, total / 350f, badge)
+
+    private fun recent(id: Long, date: String, finished: Boolean, vararg leaders: LeaderUi) =
+        RecentGameUi(PlayableGame.PAPAYOO, id, leaders.toList(), finished, 5, if (leaders.isEmpty()) 0 else 7, at(date))
+
+    private val state = HomeUiState(
+        loading = false,
+        now = at("2026-12-26T18:00"),
+        currentGame = CurrentGameUi(
+            game = PlayableGame.PAPAYOO,
+            gameId = 1,
+            players = listOf(
+                player("Camille", 0, 118, 2),
+                player("Hugo", 4, 0, 1),
+                player("Inès", 5, 288),
+                player("Léa", 2, 196, 3),
+                player("Maximilien-Alexandre", 1, 340),
+            ),
+            savedAt = at("2026-12-26T14:05"),
+            target = 350,
+        ),
+        recentGames = listOf(
+            recent(2, "2026-12-25T22:40", true, LeaderUi("Paul", 1)),
+            recent(3, "2026-12-22T21:15", false, LeaderUi("Camille", 0)),
+            recent(4, "2026-12-12T20:00", true, LeaderUi("Inès", 2), LeaderUi("Sam", 3)),
+            recent(5, "2025-12-06T20:00", false),
+        ),
+    )
+
+    @Composable
+    private fun Home(state: HomeUiState) = Column {
+        Box(Modifier.weight(1f)) { HomeScreen(state, onNewGame = {}, onOpenGame = {}) }
+        BottomBar(TopLevel.HOME, onSelect = {})
+    }
+
+    @Test
+    fun currentGame() = capture("home") { Home(state) }
+
+    @Test
+    fun currentGameDark() = capture("home_dark", darkTheme = true) { Home(state) }
+
+    @Test
+    fun recentGames() = capture("home_recent") { Home(state.copy(currentGame = null)) }
+
+    @Test
+    @Config(sdk = [35], qualifiers = "en-w411dp-h891dp-xxhdpi")
+    fun recentGamesEnglish() = capture("home_recent_en") { Home(state.copy(currentGame = null)) }
+
+    @Test
+    fun noGame() = capture("home_empty") { Home(HomeUiState(loading = false)) }
+}

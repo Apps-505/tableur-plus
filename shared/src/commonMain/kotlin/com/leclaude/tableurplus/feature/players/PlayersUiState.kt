@@ -1,5 +1,6 @@
 package com.leclaude.tableurplus.feature.players
 
+import com.leclaude.tableurplus.data.repository.PlayerNameError
 import com.leclaude.tableurplus.domain.model.Player
 import com.leclaude.tableurplus.domain.model.PlayerId
 
@@ -27,6 +28,13 @@ sealed interface NameError {
     data object Blank : NameError
 
     data class Taken(val name: String) : NameError
+}
+
+/** Message à afficher pour un ajout ou un renommage refusé ; toute autre erreur est relancée. */
+fun nameErrorOf(error: Throwable): NameError = when (error) {
+    is PlayerNameError.Blank -> NameError.Blank
+    is PlayerNameError.AlreadyUsed -> NameError.Taken(error.name)
+    else -> throw error
 }
 
 data class PlayersUiState(

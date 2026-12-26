@@ -16,6 +16,9 @@ private fun ColorScheme.unreadable(): List<String> = listOf(
     Triple("onPrimary", onPrimary, listOf(primary)),
     Triple("onPrimaryContainer", onPrimaryContainer, listOf(primaryContainer)),
     Triple("onSecondaryContainer", onSecondaryContainer, listOf(secondaryContainer)),
+    Triple("secondary", secondary, listOf(surface, surfaceContainerHighest)),
+    Triple("error", error, listOf(surface, surfaceContainerHighest)),
+    Triple("onErrorContainer", onErrorContainer, listOf(errorContainer)),
     Triple("onSecondary", onSecondary, listOf(secondary)),
 ).flatMap { (name, text, backgrounds) ->
     backgrounds.map { contrast(text, it) }.filter { it < MIN_CONTRAST }.map { "$name: $it" }

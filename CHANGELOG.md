@@ -8,9 +8,12 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 
 - Joueurs communs à tous les jeux : liste, ajout, changement de nom et d'icône, suppression d'un joueur sans partie.
 - Barre du bas : Accueil et Joueurs.
+- Accueil : partie en cours et dernières parties.
+- « Nouvelle partie » : à partir de la dernière partie ou de réglages vierges.
+- Papayoo : manches, paris, saisie rapide ou détaillée, graphe, modification en cours de partie, reprise et copie. Seule la dernière manche peut être corrigée.
 
 ### Projet
 
 - Socle technique : modules `domain`, `shared` et `app`, CI, thème provisoire, textes français et anglais (ADR 0001).
 - Base commune à tous les jeux, schéma version 1 (ADR 0002).
-- Papayoo : règles de calcul et enregistrement des parties, schéma version 2. Les écrans suivent.
+- Papayoo : règles de calcul et enregistrement des parties, schéma version 2.

@@ -13,12 +13,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.leclaude.tableurplus.feature.home.WelcomeScreen
+import androidx.navigation.toRoute
+import com.leclaude.tableurplus.feature.home.HomeRoute
+import com.leclaude.tableurplus.feature.newgame.NewGameRoute
+import com.leclaude.tableurplus.feature.papayoo.editgame.EditGameRoute
+import com.leclaude.tableurplus.feature.papayoo.game.GameRoute
+import com.leclaude.tableurplus.feature.papayoo.round.RoundEntryRoute
+import com.leclaude.tableurplus.feature.papayoo.round.RoundStartRoute
 import com.leclaude.tableurplus.feature.players.PlayersRoute
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.ic_home
@@ -39,6 +46,28 @@ data object HomeDestination
 @Serializable
 @SerialName("joueurs")
 data object PlayersDestination
+
+@Serializable
+@SerialName("nouvelle-partie")
+data object NewGameDestination
+
+// Les noms des propriétés sont ceux que lisent les ViewModels.
+@Serializable
+@SerialName("papayoo")
+data class PapayooGameDestination(val gameId: Long)
+
+@Serializable
+@SerialName("papayoo-manche")
+data class PapayooRoundStartDestination(val gameId: Long)
+
+/** [correction] : corriger la dernière manche au lieu d'en saisir une nouvelle. */
+@Serializable
+@SerialName("papayoo-saisie")
+data class PapayooRoundEntryDestination(val gameId: Long, val correction: Boolean = false)
+
+@Serializable
+@SerialName("papayoo-modifier")
+data class PapayooEditGameDestination(val gameId: Long)
 
 /** Onglets de la barre du bas, affichée sur ces seuls écrans. */
 enum class TopLevel(val route: Any, val routeClass: KClass<*>, val label: StringResource, val icon: DrawableResource) {
@@ -72,10 +101,66 @@ fun TableurPlusNavHost(modifier: Modifier = Modifier) {
                     .widthIn(max = MaxContentWidth)
                     .fillMaxSize(),
             ) {
-                composable<HomeDestination> { WelcomeScreen() }
-                composable<PlayersDestination> { PlayersRoute() }
+                topLevelScreens(navController)
+                papayooScreens(navController)
             }
         }
+    }
+}
+
+private fun NavGraphBuilder.topLevelScreens(navController: NavHostController) {
+    composable<HomeDestination> {
+        HomeRoute(
+            onNewGame = { navController.navigate(NewGameDestination) },
+            onOpenGame = { navController.navigate(PapayooGameDestination(it)) },
+        )
+    }
+    composable<PlayersDestination> { PlayersRoute() }
+    composable<NewGameDestination> {
+        NewGameRoute(
+            onBack = { navController.popBackStack() },
+            onGameCreated = { gameId ->
+                navController.navigate(PapayooGameDestination(gameId)) { popUpTo(HomeDestination) }
+            },
+        )
+    }
+}
+
+private fun NavGraphBuilder.papayooScreens(navController: NavHostController) {
+    composable<PapayooGameDestination> { entry ->
+        val gameId = entry.toRoute<PapayooGameDestination>().gameId
+        GameRoute(
+            onBack = { navController.popBackStack() },
+            onNextRound = { navController.navigate(PapayooRoundStartDestination(gameId)) },
+            onEditLastRound = { navController.navigate(PapayooRoundEntryDestination(gameId, correction = true)) },
+            onEditGame = { navController.navigate(PapayooEditGameDestination(gameId)) },
+            // La copie remplace l'originale : Retour revient à l'écran d'où la partie a été ouverte.
+            onOpenCopy = { copyId ->
+                navController.navigate(PapayooGameDestination(copyId)) {
+                    popUpTo(PapayooGameDestination(gameId)) { inclusive = true }
+                }
+            },
+        )
+    }
+    composable<PapayooEditGameDestination> { EditGameRoute(onBack = { navController.popBackStack() }) }
+    composable<PapayooRoundStartDestination> { entry ->
+        val gameId = entry.toRoute<PapayooRoundStartDestination>().gameId
+        RoundStartRoute(
+            onBack = { navController.popBackStack() },
+            onContinue = { navController.navigate(PapayooRoundEntryDestination(gameId)) },
+        )
+    }
+    composable<PapayooRoundEntryDestination> { entry ->
+        val gameId = entry.toRoute<PapayooRoundEntryDestination>().gameId
+        RoundEntryRoute(
+            onBack = { navController.popBackStack() },
+            onSaved = {
+                // Page rechargée sur cet écran (version web) : la partie n'est pas dans la pile, il faut l'ouvrir.
+                if (!navController.popBackStack(PapayooGameDestination(gameId), inclusive = false)) {
+                    navController.navigate(PapayooGameDestination(gameId)) { popUpTo(HomeDestination) }
+                }
+            },
+        )
     }
 }
 

@@ -8,8 +8,8 @@ Application pour **compter les points au Papayoo et au Skyjo**, avec les mêmes 
 
 | Étape | Contenu | État |
 |---|---|---|
-| 1. Socle | Structure, CI, base commune, joueurs | Base et écrans des joueurs en place ; accueil provisoire, construit avec la première partie jouable (étape 2) |
-| 2. Papayoo | Règles, saisie et parties | À faire |
+| 1. Socle | Structure, CI, base commune, joueurs | Fait |
+| 2. Papayoo | Règles, saisie et parties | Fait |
 | 3. Skyjo | Règles, saisie et parties | À faire |
 | 4. Commun | Historique et statistiques communs, sauvegarde | À faire |
 | 5. Web | Version web, essais sur téléphones simulés, arrêt des anciennes applis | À faire |
