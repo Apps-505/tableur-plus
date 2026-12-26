@@ -184,4 +184,5 @@ Bouton ✎ de l'écran de la partie (pas sur une partie terminée : elle se repr
 - Étape 3, Skyjo : « Réglages vierges » propose le mode Classique, sans variante, avec les trois modes prêts à jouer à portée de main. Les boutons communs s'appliquent à ses écrans.
 - Étape 4 : choix du thème (comme le téléphone, clair ou sombre) dans le menu ⋮ de l'accueil, avec la sauvegarde. D'ici là, le thème suit le téléphone.
 - Skyjo : la saisie d'une manche non validée sera gardée, comme au Papayoo.
+- Étape 5, version web : reprendre les corrections de papayo-reloaded pour Safari et l'écran blanc, listées dans [ARCHITECTURE.md](ARCHITECTURE.md#à-reprendre-avec-le-module-web-étape-5).
 - Évolution possible, non décidée : calculer les points d'une manche de Papayoo à partir d'une photo des cartes.

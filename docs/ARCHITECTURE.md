@@ -12,6 +12,18 @@ Kotlin Multiplatform et Compose Multiplatform, comme papayo-reloaded et skyjobar
 
 Le module `web` viendra à l'étape 5. D'ici là, la CI vérifie que `shared` compile pour WebAssembly.
 
+### À reprendre avec le module `web` (étape 5)
+
+Corrections de papayo-reloaded, à ne pas perdre en recopiant son module `web` :
+
+| Défaut | Correction | Source |
+|---|---|---|
+| Safari 27.2 : écran vide, plantage à « Nouveau joueur » | Appels à Skiko protégés à l'assemblage du site : `web/webpack.config.d/safari-27-2.js` et `web/webpack/skiko-sans-appel-terminal.js`. À retirer quand Safari 27.2 ne sera plus utilisé | [PR 67](https://github.com/Apps-505/papayo-reloaded/pull/67) |
+| Affichage coupé par le navigateur (surtout sur iPhone) : écran blanc | Rechargement de la page par le script du site (`papayoo-web.js`), coupure simulée par le test de fumée | [PR 54](https://github.com/Apps-505/papayo-reloaded/pull/54) |
+| Rechargement trop rapide : retour sur « Nouvelle partie » | Attente de 3 secondes avant de recharger | [PR 57](https://github.com/Apps-505/papayo-reloaded/pull/57) |
+
+Reprendre aussi l'essai court dans Safari avant publication ([ADR 0030 de papayo-reloaded](https://github.com/Apps-505/papayo-reloaded/blob/main/docs/adr/0030-test-safari-minimal.md)) : sur Mac, il échoue si l'écran est vide.
+
 ## Couches
 
 Écran Compose → ViewModel → dépôt (interface) → DAO Room. Les ViewModels ne connaissent que des interfaces ; Koin assemble le tout (`di/`, et `data/di/` pour ce qui est propre à Android).
