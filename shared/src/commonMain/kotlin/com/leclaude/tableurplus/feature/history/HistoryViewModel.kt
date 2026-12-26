@@ -9,10 +9,10 @@ import com.leclaude.tableurplus.data.repository.SkyjoRepository
 import com.leclaude.tableurplus.domain.papayoo.rules.GameLifecycle
 import com.leclaude.tableurplus.domain.skyjo.model.GameEnd
 import com.leclaude.tableurplus.feature.gamelist.GameSummaries
+import com.leclaude.tableurplus.feature.papayoo.game.PapayooTargetRequest
 import com.leclaude.tableurplus.feature.papayoo.game.TargetAction
-import com.leclaude.tableurplus.feature.papayoo.game.TargetRequest
 import com.leclaude.tableurplus.feature.skyjo.game.EndAction
-import com.leclaude.tableurplus.feature.skyjo.game.EndRequest
+import com.leclaude.tableurplus.feature.skyjo.game.SkyjoEndRequest
 import com.leclaude.tableurplus.ui.games.PlayableGame
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -74,12 +74,12 @@ class HistoryViewModel(
             when (game) {
                 PlayableGame.PAPAYOO -> papayooRepository.observeGame(gameId).first()?.let {
                     val minimum = GameLifecycle.minimumTarget(it.progress)
-                    val request = TargetRequest(gameId, TargetAction.DUPLICATE, it.target, minimum)
+                    val request = PapayooTargetRequest(gameId, TargetAction.DUPLICATE, it.target, minimum)
                     copyRequest.value = CopyRequest(target = request)
                 }
 
                 PlayableGame.SKYJO -> skyjoRepository.observeGame(gameId).first()?.let {
-                    val request = EndRequest.of(it, EndAction.DUPLICATE)
+                    val request = SkyjoEndRequest.of(it, EndAction.DUPLICATE)
                     if (request ==
                         null
                     ) {
@@ -119,7 +119,7 @@ class HistoryViewModel(
     }
 
     /** Question à poser avant de copier une partie, selon le jeu. */
-    private data class CopyRequest(val target: TargetRequest? = null, val end: EndRequest? = null)
+    private data class CopyRequest(val target: PapayooTargetRequest? = null, val end: SkyjoEndRequest? = null)
 
     private companion object {
         const val STOP_TIMEOUT_MS = 5_000L

@@ -1,11 +1,11 @@
 package com.leclaude.tableurplus.testing
 
 import com.leclaude.tableurplus.domain.skyjo.model.GameMode
-import com.leclaude.tableurplus.domain.skyjo.model.GameSettings
 import com.leclaude.tableurplus.domain.skyjo.model.RoundInput
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
 import com.leclaude.tableurplus.domain.skyjo.rules.GameSetup
 import com.leclaude.tableurplus.domain.skyjo.rules.RoundRecord
-import com.leclaude.tableurplus.domain.skyjo.rules.SavedGame
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoSavedGame
 import com.leclaude.tableurplus.testing.SampleGames.ids
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.toList
@@ -16,7 +16,7 @@ object SkyjoGames {
     /** Scores dans l'ordre des joueurs ; [closer] : place du joueur qui a fermé. */
     fun round(vararg scores: Int, closer: Int = 0) = RoundInput(ids.zip(scores.toList()).toMap(), ids[closer])
 
-    fun game(settings: GameSettings, vararg rounds: RoundInput, playerCount: Int = 4) = SavedGame(
+    fun game(settings: SkyjoGameSettings, vararg rounds: RoundInput, playerCount: Int = 4) = SkyjoSavedGame(
         id = 1,
         createdAt = 1_766_200_000_000,
         setup = GameSetup(ids.take(playerCount), settings),

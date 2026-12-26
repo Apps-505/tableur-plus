@@ -6,21 +6,21 @@ import com.leclaude.tableurplus.data.db.GameEntity
 import com.leclaude.tableurplus.data.db.RoundEntity
 import com.leclaude.tableurplus.data.db.SetupChangeEntity
 import com.leclaude.tableurplus.data.db.TableurPlusDatabase
-import com.leclaude.tableurplus.data.db.papayoo.EntryMapper
+import com.leclaude.tableurplus.data.db.papayoo.PapayooEntryMapper
 import com.leclaude.tableurplus.data.db.papayoo.PapayooMapper
 import com.leclaude.tableurplus.domain.model.GameType
-import com.leclaude.tableurplus.domain.papayoo.model.EntryDraft
-import com.leclaude.tableurplus.domain.papayoo.model.RoundDraft
-import com.leclaude.tableurplus.domain.papayoo.model.RoundInput
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooEntryDraft
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooRoundDraft
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooRoundInput
 import com.leclaude.tableurplus.domain.papayoo.rules.GameEdit
 import com.leclaude.tableurplus.domain.papayoo.rules.GameEditing
 import com.leclaude.tableurplus.domain.papayoo.rules.GameLifecycle
 import com.leclaude.tableurplus.domain.papayoo.rules.GameSetup
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooRoundScorer
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSavedGame
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSetupChange
 import com.leclaude.tableurplus.domain.papayoo.rules.RoundRecord
 import com.leclaude.tableurplus.domain.papayoo.rules.RoundRules
-import com.leclaude.tableurplus.domain.papayoo.rules.RoundScorer
-import com.leclaude.tableurplus.domain.papayoo.rules.SavedGame
-import com.leclaude.tableurplus.domain.papayoo.rules.SetupChange
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -31,10 +31,10 @@ class DefaultPapayooRepository(private val database: TableurPlusDatabase, privat
     private val gameDao = database.gameDao()
     private val papayooDao = database.papayooDao()
 
-    override fun observeGames(): Flow<List<SavedGame>> =
+    override fun observeGames(): Flow<List<PapayooSavedGame>> =
         papayooDao.observeAll().map { games -> games.map(PapayooMapper::toDomain) }
 
-    override fun observeGame(gameId: Long): Flow<SavedGame?> =
+    override fun observeGame(gameId: Long): Flow<PapayooSavedGame?> =
         papayooDao.observe(gameId).map { it?.let(PapayooMapper::toDomain) }
 
     override suspend fun createGame(setup: GameSetup, target: Int): Long {
@@ -42,31 +42,31 @@ class DefaultPapayooRepository(private val database: TableurPlusDatabase, privat
         return database.withWriteTransaction { insertGame(setup, target, sourceGameId = null) }
     }
 
-    override suspend fun saveDraft(gameId: Long, draft: RoundDraft) = database.withWriteTransaction {
+    override suspend fun saveDraft(gameId: Long, draft: PapayooRoundDraft) = database.withWriteTransaction {
         val game = loadRunning(gameId)
         require(game.progress.nextRound.players.containsAll(draft.bets.keys)) { "Pari d'un joueur absent de la partie" }
         replaceDraft(gameId, draft)
         gameDao.touch(gameId, timeSource.now())
     }
 
-    override suspend fun saveEntry(gameId: Long, entry: EntryDraft) = database.withWriteTransaction {
+    override suspend fun saveEntry(gameId: Long, entry: PapayooEntryDraft) = database.withWriteTransaction {
         val game = loadRunning(gameId)
         require(game.progress.nextRound.players.containsAll(entry.players)) { "Saisie d'un joueur absent de la partie" }
         replaceEntry(gameId, entry)
         gameDao.touch(gameId, timeSource.now())
     }
 
-    override suspend fun addRound(gameId: Long, input: RoundInput) = database.withWriteTransaction {
+    override suspend fun addRound(gameId: Long, input: PapayooRoundInput) = database.withWriteTransaction {
         val game = loadRunning(gameId)
         requireValid(input, game.progress.nextRound)
         val record = RoundRecord(input = input, target = game.target)
         insertRound(gameId, game.records.size + 1, record)
-        replaceDraft(gameId, RoundDraft.EMPTY)
-        replaceEntry(gameId, EntryDraft.EMPTY)
+        replaceDraft(gameId, PapayooRoundDraft.EMPTY)
+        replaceEntry(gameId, PapayooEntryDraft.EMPTY)
         saveChanged(game.copy(records = game.records + record))
     }
 
-    override suspend fun replaceLastRound(gameId: Long, input: RoundInput) = database.withWriteTransaction {
+    override suspend fun replaceLastRound(gameId: Long, input: PapayooRoundInput) = database.withWriteTransaction {
         val game = load(gameId)
         val last = requireNotNull(game.progress.rounds.lastOrNull()) { "La partie $gameId n'a aucune manche" }
         // Une manche corrigée garde ses propres règles (joueurs, variantes) et sa cible.
@@ -90,8 +90,8 @@ class DefaultPapayooRepository(private val database: TableurPlusDatabase, privat
         )
         // Les joueurs ont pu changer avec le changement supprimé : la saisie en cours ne vaut plus.
         val players = updated.progress.nextRound.players
-        if (!players.containsAll(game.entry.players)) replaceEntry(gameId, EntryDraft.EMPTY)
-        if (!players.containsAll(game.draft.bets.keys)) replaceDraft(gameId, RoundDraft.EMPTY)
+        if (!players.containsAll(game.entry.players)) replaceEntry(gameId, PapayooEntryDraft.EMPTY)
+        if (!players.containsAll(game.draft.bets.keys)) replaceDraft(gameId, PapayooRoundDraft.EMPTY)
         saveChanged(updated)
     }
 
@@ -151,34 +151,34 @@ class DefaultPapayooRepository(private val database: TableurPlusDatabase, privat
         papayooDao.insertScores(PapayooMapper.toScoreEntities(roundId, record.input))
     }
 
-    private suspend fun insertChange(gameId: Long, change: SetupChange) {
+    private suspend fun insertChange(gameId: Long, change: PapayooSetupChange) {
         val changeId = gameDao.insertChange(SetupChangeEntity(gameId = gameId, beforeRound = change.beforeRound))
         gameDao.insertChangePlayers(PapayooMapper.toChangePlayerEntities(changeId, change))
         papayooDao.insertChange(PapayooMapper.toChangeEntity(changeId, change))
     }
 
-    private suspend fun replaceDraft(gameId: Long, draft: RoundDraft) =
+    private suspend fun replaceDraft(gameId: Long, draft: PapayooRoundDraft) =
         papayooDao.replaceDraft(gameId, draft.papayooSuit?.name, PapayooMapper.toDraftBets(gameId, draft))
 
-    private suspend fun replaceEntry(gameId: Long, entry: EntryDraft) =
-        papayooDao.replaceEntry(gameId, entry.detailed, EntryMapper.toEntities(gameId, entry))
+    private suspend fun replaceEntry(gameId: Long, entry: PapayooEntryDraft) =
+        papayooDao.replaceEntry(gameId, entry.detailed, PapayooEntryMapper.toEntities(gameId, entry))
 
-    private suspend fun load(gameId: Long): SavedGame =
+    private suspend fun load(gameId: Long): PapayooSavedGame =
         PapayooMapper.toDomain(requireNotNull(papayooDao.get(gameId)) { "Partie $gameId introuvable" })
 
-    private suspend fun loadRunning(gameId: Long): SavedGame =
+    private suspend fun loadRunning(gameId: Long): PapayooSavedGame =
         load(gameId).also { require(!it.isFinished) { "La partie $gameId est terminée" } }
 
     /** Enregistre l'utilisation et l'état de fin de la partie, d'après les manches de [updated]. */
-    private suspend fun saveChanged(updated: SavedGame) {
+    private suspend fun saveChanged(updated: PapayooSavedGame) {
         val now = timeSource.now()
         gameDao.touch(updated.id, now)
         val finish = GameLifecycle.finishAfterChange(updated.progress, updated.finish, now)
         if (finish != updated.finish) gameDao.setFinish(updated.id, finish?.at, finish?.manual ?: false)
     }
 
-    private fun requireValid(input: RoundInput, rules: RoundRules) {
-        val errors = RoundScorer.validate(input, rules.players, rules.variants)
+    private fun requireValid(input: PapayooRoundInput, rules: RoundRules) {
+        val errors = PapayooRoundScorer.validate(input, rules.players, rules.variants)
         require(errors.isEmpty()) { "Saisie de manche invalide : $errors" }
     }
 }

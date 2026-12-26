@@ -4,12 +4,12 @@ import com.leclaude.tableurplus.domain.model.Player
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.papayoo.model.BetPenalty
 import com.leclaude.tableurplus.domain.papayoo.model.BetVariant
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooRoundInput
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
 import com.leclaude.tableurplus.domain.papayoo.model.PassRotation
-import com.leclaude.tableurplus.domain.papayoo.model.RoundInput
-import com.leclaude.tableurplus.domain.papayoo.model.Variants
 import com.leclaude.tableurplus.domain.papayoo.rules.GameSetup
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSavedGame
 import com.leclaude.tableurplus.domain.papayoo.rules.RoundRecord
-import com.leclaude.tableurplus.domain.papayoo.rules.SavedGame
 
 /** Joueurs et parties d'exemple pour les tests de l'application. */
 object SampleGames {
@@ -31,7 +31,7 @@ object SampleGames {
     }
     val ids = players.map { it.id }
 
-    val variants = Variants(
+    val variants = PapayooVariants(
         grandSlam = true,
         payooOneBonus = true,
         bet = BetVariant(BetPenalty.Fixed()),
@@ -40,14 +40,14 @@ object SampleGames {
 
     /** Points des plis dans l'ordre des joueurs. */
     fun round(vararg points: Int, payooOne: Int = 0, papayoo: Int? = null, bets: Map<Int, Int> = emptyMap()) =
-        RoundInput(
+        PapayooRoundInput(
             trickPoints = ids.zip(points.toList()).toMap(),
             payooOneHolder = ids[payooOne],
             papayooHolder = papayoo?.let { ids[it] },
             bets = bets.mapKeys { ids[it.key] },
         )
 
-    fun game(records: List<RoundInput>, target: Int = 350, id: Long = 1) = SavedGame(
+    fun game(records: List<PapayooRoundInput>, target: Int = 350, id: Long = 1) = PapayooSavedGame(
         id = id,
         createdAt = 1_766_200_000_000,
         setup = GameSetup(ids, variants, firstDealer = ids[2]),

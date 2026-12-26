@@ -2,11 +2,11 @@ package com.leclaude.tableurplus.data.repository
 
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.skyjo.model.GameEnd
-import com.leclaude.tableurplus.domain.skyjo.model.RoundDraft
 import com.leclaude.tableurplus.domain.skyjo.model.RoundInput
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoRoundDraft
 import com.leclaude.tableurplus.domain.skyjo.rules.GameEdit
 import com.leclaude.tableurplus.domain.skyjo.rules.GameSetup
-import com.leclaude.tableurplus.domain.skyjo.rules.SavedGame
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoSavedGame
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -16,15 +16,15 @@ import kotlinx.coroutines.flow.Flow
 @Suppress("TooManyFunctions") // Une fonction par opération sur une partie.
 interface SkyjoRepository {
     /** Toutes les parties, de la plus récente à la plus ancienne. */
-    fun observeGames(): Flow<List<SavedGame>>
+    fun observeGames(): Flow<List<SkyjoSavedGame>>
 
-    fun observeGame(gameId: Long): Flow<SavedGame?>
+    fun observeGame(gameId: Long): Flow<SkyjoSavedGame?>
 
     /** Crée une partie et renvoie son identifiant. */
     suspend fun createGame(setup: GameSetup): Long
 
     /** Enregistre la saisie de la manche en cours, pas encore validée. */
-    suspend fun saveDraft(gameId: Long, draft: RoundDraft)
+    suspend fun saveDraft(gameId: Long, draft: SkyjoRoundDraft)
 
     /** Ajoute la manche suivante et efface sa saisie ; la partie se termine si une règle de fin est remplie. */
     suspend fun addRound(gameId: Long, input: RoundInput)

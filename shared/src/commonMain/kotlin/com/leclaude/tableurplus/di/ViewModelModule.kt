@@ -4,11 +4,11 @@ import com.leclaude.tableurplus.MainViewModel
 import com.leclaude.tableurplus.feature.history.HistoryViewModel
 import com.leclaude.tableurplus.feature.home.HomeViewModel
 import com.leclaude.tableurplus.feature.newgame.GameChoiceViewModel
-import com.leclaude.tableurplus.feature.papayoo.editgame.EditGameViewModel
-import com.leclaude.tableurplus.feature.papayoo.game.GameViewModel
-import com.leclaude.tableurplus.feature.papayoo.newgame.NewGameViewModel
-import com.leclaude.tableurplus.feature.papayoo.round.RoundEntryViewModel
-import com.leclaude.tableurplus.feature.papayoo.round.RoundStartViewModel
+import com.leclaude.tableurplus.feature.papayoo.editgame.PapayooEditGameViewModel
+import com.leclaude.tableurplus.feature.papayoo.game.PapayooGameViewModel
+import com.leclaude.tableurplus.feature.papayoo.newgame.PapayooNewGameViewModel
+import com.leclaude.tableurplus.feature.papayoo.round.PapayooRoundEntryViewModel
+import com.leclaude.tableurplus.feature.papayoo.round.PapayooRoundStartViewModel
 import com.leclaude.tableurplus.feature.players.PlayersViewModel
 import com.leclaude.tableurplus.feature.skyjo.editgame.SkyjoEditGameViewModel
 import com.leclaude.tableurplus.feature.skyjo.game.SkyjoGameViewModel
@@ -24,11 +24,11 @@ val viewModelModule = module {
     viewModelOf(::HistoryViewModel)
     viewModelOf(::PlayersViewModel)
     viewModelOf(::GameChoiceViewModel)
-    viewModelOf(::NewGameViewModel)
-    viewModelOf(::GameViewModel)
-    viewModelOf(::EditGameViewModel)
-    viewModelOf(::RoundStartViewModel)
-    viewModelOf(::RoundEntryViewModel)
+    viewModelOf(::PapayooNewGameViewModel)
+    viewModelOf(::PapayooGameViewModel)
+    viewModelOf(::PapayooEditGameViewModel)
+    viewModelOf(::PapayooRoundStartViewModel)
+    viewModelOf(::PapayooRoundEntryViewModel)
     viewModelOf(::SkyjoNewGameViewModel)
     viewModelOf(::SkyjoGameViewModel)
     viewModelOf(::SkyjoEditGameViewModel)

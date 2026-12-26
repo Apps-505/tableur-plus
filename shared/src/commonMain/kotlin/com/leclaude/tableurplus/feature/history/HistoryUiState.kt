@@ -6,8 +6,8 @@ import com.leclaude.tableurplus.domain.model.PlayerNames
 import com.leclaude.tableurplus.feature.gamelist.GameListItem
 import com.leclaude.tableurplus.feature.gamelist.GameSettingsUi
 import com.leclaude.tableurplus.feature.gamelist.GameSummary
-import com.leclaude.tableurplus.feature.papayoo.game.TargetRequest
-import com.leclaude.tableurplus.feature.skyjo.game.EndRequest
+import com.leclaude.tableurplus.feature.papayoo.game.PapayooTargetRequest
+import com.leclaude.tableurplus.feature.skyjo.game.SkyjoEndRequest
 import com.leclaude.tableurplus.ui.format.Dates
 import com.leclaude.tableurplus.ui.games.PlayableGame
 import kotlinx.coroutines.flow.map
@@ -53,8 +53,8 @@ data class HistoryUiState(
     val filter: HistoryFilter = HistoryFilter(),
     val hasGames: Boolean = false,
     val months: List<HistoryMonthUi> = emptyList(),
-    val targetRequest: TargetRequest? = null,
-    val endRequest: EndRequest? = null,
+    val targetRequest: PapayooTargetRequest? = null,
+    val endRequest: SkyjoEndRequest? = null,
 )
 
 /** Construit la liste de l'historique (docs/REGLES.md, § 4). */

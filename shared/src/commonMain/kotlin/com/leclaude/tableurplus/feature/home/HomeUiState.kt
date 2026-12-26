@@ -15,8 +15,8 @@ import kotlin.Long
 import kotlin.String
 import kotlin.collections.List
 import kotlin.collections.Map
-import com.leclaude.tableurplus.domain.papayoo.rules.SavedGame as PapayooGame
-import com.leclaude.tableurplus.domain.skyjo.rules.SavedGame as SkyjoGame
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSavedGame as PapayooGame
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoSavedGame as SkyjoGame
 
 /**
  * État de l'accueil.

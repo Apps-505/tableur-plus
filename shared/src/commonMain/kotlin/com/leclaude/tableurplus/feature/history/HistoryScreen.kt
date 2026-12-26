@@ -18,8 +18,8 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.leclaude.tableurplus.feature.papayoo.game.TargetDialog
-import com.leclaude.tableurplus.feature.skyjo.game.EndDialog
+import com.leclaude.tableurplus.feature.papayoo.game.PapayooTargetDialog
+import com.leclaude.tableurplus.feature.skyjo.game.SkyjoEndDialog
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.history_empty
 import com.leclaude.tableurplus.resources.history_no_match
@@ -103,8 +103,8 @@ fun HistoryScreen(
             }
         }
     }
-    state.targetRequest?.let { TargetDialog(it, actions.onConfirmTarget, onDismiss = actions.onDismissCopy) }
-    state.endRequest?.let { EndDialog(it, onConfirm = actions.onConfirmEnd, onDismiss = actions.onDismissCopy) }
+    state.targetRequest?.let { PapayooTargetDialog(it, actions.onConfirmTarget, onDismiss = actions.onDismissCopy) }
+    state.endRequest?.let { SkyjoEndDialog(it, onConfirm = actions.onConfirmEnd, onDismiss = actions.onDismissCopy) }
 }
 
 @Composable

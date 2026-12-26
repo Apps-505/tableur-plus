@@ -4,7 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import com.leclaude.tableurplus.domain.skyjo.model.GameEnd
 import com.leclaude.tableurplus.domain.skyjo.model.GameMode
 import com.leclaude.tableurplus.domain.skyjo.rules.FinishState
-import com.leclaude.tableurplus.domain.skyjo.rules.SavedGame
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoSavedGame
 import com.leclaude.tableurplus.testing.FakeGameRepository
 import com.leclaude.tableurplus.testing.FakePlayerRepository
 import com.leclaude.tableurplus.testing.FakeSkyjoRepository
@@ -37,7 +37,7 @@ class SkyjoGameViewModelTest {
     private val over = SkyjoGames.game(GameMode.CLASSIC.settings, round(4, 110, 20, 18))
         .copy(finish = FinishState(at = 2, manual = false))
 
-    private fun repository(game: SavedGame) = FakeSkyjoRepository(listOf(game))
+    private fun repository(game: SkyjoSavedGame) = FakeSkyjoRepository(listOf(game))
 
     private val games = FakeGameRepository()
 

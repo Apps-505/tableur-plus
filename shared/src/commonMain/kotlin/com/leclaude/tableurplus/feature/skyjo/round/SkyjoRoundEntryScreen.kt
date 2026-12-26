@@ -83,7 +83,7 @@ fun SkyjoRoundEntryRoute(
     }
     SkyjoRoundEntryScreen(
         state = state,
-        actions = RoundEntryActions(
+        actions = SkyjoRoundEntryActions(
             onBack = onBack,
             onCloser = viewModel::setCloser,
             onScore = viewModel::setScore,
@@ -96,7 +96,7 @@ fun SkyjoRoundEntryRoute(
 
 /** Saisie d'une manche : qui a fermé, le score de chacun, le résultat calculé et la validation. */
 @Composable
-fun SkyjoRoundEntryScreen(state: RoundEntryUiState, actions: RoundEntryActions, modifier: Modifier = Modifier) {
+fun SkyjoRoundEntryScreen(state: RoundEntryUiState, actions: SkyjoRoundEntryActions, modifier: Modifier = Modifier) {
     val entry = state.entry
     Scaffold(modifier = modifier.fillMaxSize()) { innerPadding ->
         if (entry == null) return@Scaffold
@@ -154,7 +154,7 @@ private fun CloserCard(entry: RoundEntryUi, onCloser: (PlayerId) -> Unit) {
 }
 
 @Composable
-private fun ScoresCard(entry: RoundEntryUi, actions: RoundEntryActions) {
+private fun ScoresCard(entry: RoundEntryUi, actions: SkyjoRoundEntryActions) {
     Card(shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
             Text(stringResource(Res.string.entry_scores), style = MaterialTheme.typography.titleSmall)
@@ -169,7 +169,7 @@ private fun ScoresCard(entry: RoundEntryUi, actions: RoundEntryActions) {
 }
 
 @Composable
-private fun ScoreLine(entry: RoundEntryUi, seat: SeatUi, actions: RoundEntryActions) {
+private fun ScoreLine(entry: RoundEntryUi, seat: SeatUi, actions: SkyjoRoundEntryActions) {
     val impossible = seat.id in entry.evaluation.impossible
     val preview = entry.evaluation.previews[seat.id]
     val isLast = seat == entry.seats.last()

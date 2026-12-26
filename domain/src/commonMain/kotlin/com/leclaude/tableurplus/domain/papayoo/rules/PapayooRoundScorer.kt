@@ -1,0 +1,104 @@
+package com.leclaude.tableurplus.domain.papayoo.rules
+
+import com.leclaude.tableurplus.domain.model.PlayerId
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooRoundInput
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
+
+/** Vérifie et calcule le score d'une manche selon les variantes de la partie. */
+object PapayooRoundScorer {
+
+    private const val PAYOO_ONE_BONUS = -10
+
+    /** Liste des erreurs de saisie ; vide si la manche peut être validée. */
+    fun validate(
+        input: PapayooRoundInput,
+        players: List<PlayerId>,
+        variants: PapayooVariants,
+    ): List<PapayooRoundError> {
+        if (input.trickPoints.keys != players.toSet()) return listOf(PapayooRoundError.PlayersMismatch)
+        return buildList {
+            input.trickPoints.filterValues { it < 0 }.keys.forEach { add(PapayooRoundError.NegativePoints(it)) }
+            val total = input.trickPoints.values.sum()
+            if (total != PapayooDeck.ROUND_TOTAL) add(PapayooRoundError.WrongTotal(total))
+            addAll(holderErrors(input, variants))
+            addAll(betErrors(input, players, variants))
+        }
+    }
+
+    /**
+     * Score de la manche. La saisie doit être valide (voir [validate]).
+     *
+     * Grand Chelem : le joueur qui a ramassé les 250 points marque 0 et chacun des autres 250.
+     * Il garde le bonus du Payoo 1, puisqu'il l'a forcément ramassé.
+     *
+     * Paris : un pari est réussi si les points des plis égalent l'annonce ; il rapporte alors l'annonce en négatif.
+     * Pendant un Grand Chelem, les paris sont jugés sur les points des plis réellement ramassés
+     * (voir docs/REGLES.md).
+     */
+    fun score(input: PapayooRoundInput, players: List<PlayerId>, variants: PapayooVariants): PapayooRoundScore {
+        val errors = validate(input, players, variants)
+        require(errors.isEmpty()) { "Saisie de manche invalide : $errors" }
+        val grandSlam = if (variants.grandSlam) {
+            players.firstOrNull { input.trickPoints.getValue(it) == PapayooDeck.ROUND_TOTAL }
+        } else {
+            null
+        }
+        val scores = players.associateWith { player ->
+            val trickPoints = input.trickPoints.getValue(player)
+            PlayerRoundScore(
+                trickPoints = trickPoints,
+                basePoints = basePoints(player, trickPoints, grandSlam),
+                payooOneBonus = if (variants.payooOneBonus && input.payooOneHolder == player) PAYOO_ONE_BONUS else 0,
+                bet = betOutcome(input.bets[player], trickPoints, variants),
+            )
+        }
+        return PapayooRoundScore(players = scores, grandSlam = grandSlam)
+    }
+
+    private fun basePoints(player: PlayerId, trickPoints: Int, grandSlam: PlayerId?): Int = when (grandSlam) {
+        null -> trickPoints
+        player -> 0
+        else -> PapayooDeck.ROUND_TOTAL
+    }
+
+    private fun betOutcome(announced: Int?, trickPoints: Int, variants: PapayooVariants): BetOutcome? {
+        val betVariant = variants.bet
+        return when {
+            betVariant == null || announced == null -> null
+            announced == trickPoints -> BetOutcome.Won(announced)
+            else -> BetOutcome.Lost(announced, betVariant.missPenalty.pointsFor(announced))
+        }
+    }
+
+    private fun holderErrors(input: PapayooRoundInput, variants: PapayooVariants): List<PapayooRoundError> = buildList {
+        val payooOneHolder = input.payooOneHolder
+        if (variants.payooOneBonus && payooOneHolder == null) add(PapayooRoundError.PayooOneHolderMissing)
+        if (payooOneHolder != null && input.pointsOf(payooOneHolder) < PapayooDeck.PAYOO_ONE) {
+            add(PapayooRoundError.HolderWithoutPoints(payooOneHolder))
+        }
+        val papayooHolder = input.papayooHolder
+        if (papayooHolder != null && input.pointsOf(papayooHolder) < PapayooDeck.PAPAYOO_VALUE) {
+            add(PapayooRoundError.HolderWithoutPoints(papayooHolder))
+        }
+    }
+
+    private fun betErrors(
+        input: PapayooRoundInput,
+        players: List<PlayerId>,
+        variants: PapayooVariants,
+    ): List<PapayooRoundError> = when {
+        input.bets.isEmpty() -> emptyList()
+
+        variants.bet == null -> listOf(PapayooRoundError.BetsNotAllowed)
+
+        !players.containsAll(input.bets.keys) -> listOf(PapayooRoundError.PlayersMismatch)
+
+        else ->
+            input.bets
+                .filterValues { it !in 0..PapayooDeck.ROUND_TOTAL }
+                .keys
+                .map { PapayooRoundError.InvalidBet(it) }
+    }
+
+    private fun PapayooRoundInput.pointsOf(player: PlayerId): Int = trickPoints[player] ?: 0
+}

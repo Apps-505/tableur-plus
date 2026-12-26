@@ -74,7 +74,7 @@ fun SkyjoGameRoute(
     }
     SkyjoGameScreen(
         state = state,
-        actions = GameActions(
+        actions = SkyjoGameActions(
             onBack = onBack,
             onEnterRound = onEnterRound,
             onCorrectLastRound = onCorrectLastRound,
@@ -96,7 +96,7 @@ private enum class OpenDialog { RULES, FINISH, UNDO }
 
 /** Partie : classement, manche suivante ou reprise, progression et manches. */
 @Composable
-fun SkyjoGameScreen(state: GameUiState, actions: GameActions, modifier: Modifier = Modifier) {
+fun SkyjoGameScreen(state: SkyjoGameUiState, actions: SkyjoGameActions, modifier: Modifier = Modifier) {
     var dialog by rememberSaveable { mutableStateOf<OpenDialog?>(null) }
     var selected by rememberSaveable { mutableStateOf<Int?>(null) }
     val game = state.game
@@ -116,7 +116,7 @@ fun SkyjoGameScreen(state: GameUiState, actions: GameActions, modifier: Modifier
         ) {
             item(key = "header") { Header(game, actions, onDialog = { dialog = it }) }
             if (game.finished) item(key = "finished") { FinishedBanner(game.winners) }
-            item(key = "ranking") { RankingCard(game, actions.onKitUsed) }
+            item(key = "ranking") { SkyjoRankingCard(game, actions.onKitUsed) }
             if (game.departed.isNotEmpty()) item(key = "departed") { DepartedCard(game.departed) }
             if (game.finished) {
                 item(key = "replay") { ReplayButtons(actions.onResume, actions.onDuplicate) }
@@ -127,16 +127,16 @@ fun SkyjoGameScreen(state: GameUiState, actions: GameActions, modifier: Modifier
             }
             if (game.rounds.isNotEmpty()) {
                 item(key = "chart") { ProgressCard(game, selected, onSelect = { selected = it }) }
-                item(key = "rounds") { RoundsCard(game, actions.onCorrectLastRound) }
+                item(key = "rounds") { SkyjoRoundsCard(game, actions.onCorrectLastRound) }
             }
             item(key = "delete") { DeleteGameButton(actions.onDelete) }
         }
     }
-    state.endRequest?.let { EndDialog(it, onConfirm = actions.onConfirmEnd, onDismiss = actions.onDismissEnd) }
+    state.endRequest?.let { SkyjoEndDialog(it, onConfirm = actions.onConfirmEnd, onDismiss = actions.onDismissEnd) }
     if (game != null) {
         val close = { dialog = null }
         when (dialog) {
-            OpenDialog.RULES -> RulesDialog(game.settings, onDismiss = close)
+            OpenDialog.RULES -> SkyjoRulesDialog(game.settings, onDismiss = close)
             OpenDialog.FINISH -> FinishDialog(actions.onFinish, onDismiss = close)
             OpenDialog.UNDO -> UndoDialog(game.rounds.size, actions.onDeleteLastRound, onDismiss = close)
             null -> Unit
@@ -145,7 +145,7 @@ fun SkyjoGameScreen(state: GameUiState, actions: GameActions, modifier: Modifier
 }
 
 @Composable
-private fun Header(game: GameUi, actions: GameActions, onDialog: (OpenDialog) -> Unit) {
+private fun Header(game: GameUi, actions: SkyjoGameActions, onDialog: (OpenDialog) -> Unit) {
     GameHeader(
         game = PlayableGame.SKYJO,
         createdAt = game.createdAt,

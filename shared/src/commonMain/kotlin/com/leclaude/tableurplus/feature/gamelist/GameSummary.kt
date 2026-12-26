@@ -2,7 +2,9 @@ package com.leclaude.tableurplus.feature.gamelist
 
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.model.PlayerNames
-import com.leclaude.tableurplus.feature.papayoo.setup.VariantTag
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSavedGame
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoSavedGame
+import com.leclaude.tableurplus.feature.papayoo.setup.PapayooVariantTag
 import com.leclaude.tableurplus.feature.skyjo.game.limitProgress
 import com.leclaude.tableurplus.ui.games.PlayableGame
 import kotlinx.coroutines.flow.map
@@ -12,8 +14,6 @@ import kotlin.Long
 import kotlin.String
 import kotlin.collections.List
 import kotlin.collections.Map
-import com.leclaude.tableurplus.domain.papayoo.rules.SavedGame as PapayooGame
-import com.leclaude.tableurplus.domain.skyjo.rules.SavedGame as SkyjoGame
 
 /**
  * Ce que l'accueil et l'historique lisent d'une partie, quel que soit le jeu.
@@ -55,11 +55,11 @@ data class RankedPlayer(val player: PlayerId, val total: Int, val place: Int, va
 
 object GameSummaries {
     /** Les parties de tous les jeux, de la dernière utilisée à la plus ancienne. */
-    fun of(papayoo: List<PapayooGame>, skyjo: List<SkyjoGame>): List<GameSummary> =
+    fun of(papayoo: List<PapayooSavedGame>, skyjo: List<SkyjoSavedGame>): List<GameSummary> =
         (papayoo.map(::summary) + skyjo.map(::summary))
             .sortedWith(compareByDescending<GameSummary> { it.lastActivityAt }.thenByDescending { it.createdAt })
 
-    private fun summary(game: PapayooGame) = GameSummary(
+    private fun summary(game: PapayooSavedGame) = GameSummary(
         game = PlayableGame.PAPAYOO,
         id = game.id,
         createdAt = game.createdAt,
@@ -72,10 +72,10 @@ object GameSummaries {
             RankedPlayer(it.player, it.total, it.place, (it.total.toFloat() / game.target).coerceIn(0f, 1f))
         },
         winners = game.progress.winners,
-        settings = GameSettingsUi.Papayoo(game.target, VariantTag.of(game.progress.setup.variants)),
+        settings = GameSettingsUi.Papayoo(game.target, PapayooVariantTag.of(game.progress.setup.variants)),
     )
 
-    private fun summary(game: SkyjoGame): GameSummary {
+    private fun summary(game: SkyjoSavedGame): GameSummary {
         val settings = game.progress.setup.settings
         return GameSummary(
             game = PlayableGame.SKYJO,

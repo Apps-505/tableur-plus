@@ -29,20 +29,20 @@ class SkyjoGameViewModel(
 
     private val gameId: Long = requireNotNull(savedStateHandle.get<Long>(GAME_ID)) { "gameId manquant" }
 
-    private val endRequest = MutableStateFlow<EndRequest?>(null)
+    private val endRequest = MutableStateFlow<SkyjoEndRequest?>(null)
 
     /** Copie à ouvrir après une duplication ; remise à null par [onNavigated]. */
     private val _openCopy = MutableStateFlow<Long?>(null)
     val openCopy: StateFlow<Long?> = _openCopy.asStateFlow()
 
-    val uiState: StateFlow<GameUiState> =
+    val uiState: StateFlow<SkyjoGameUiState> =
         combine(
             skyjoRepository.observeGame(gameId),
             playerRepository.observePlayers(),
             endRequest,
         ) { game, players, request ->
-            GameUiState(loading = false, game = game?.let { GameUiMapper.map(it, players) }, endRequest = request)
-        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), GameUiState())
+            SkyjoGameUiState(loading = false, game = game?.let { GameUiMapper.map(it, players) }, endRequest = request)
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), SkyjoGameUiState())
 
     /** Partie supprimée : l'écran se ferme. */
     private val _deleted = MutableStateFlow(false)
@@ -90,7 +90,7 @@ class SkyjoGameViewModel(
     private fun request(action: EndAction) {
         viewModelScope.launch {
             val game = skyjoRepository.observeGame(gameId).first() ?: return@launch
-            val request = EndRequest.of(game, action)
+            val request = SkyjoEndRequest.of(game, action)
             if (request == null) reopen(action, end = null) else endRequest.value = request
         }
     }

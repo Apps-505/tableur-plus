@@ -12,7 +12,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.leclaude.tableurplus.data.repository.PapayooRepository
 import com.leclaude.tableurplus.data.repository.PlayerRepository
 import com.leclaude.tableurplus.data.repository.SkyjoRepository
-import com.leclaude.tableurplus.domain.papayoo.model.Variants
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
 import com.leclaude.tableurplus.domain.papayoo.rules.GameSetup
 import com.leclaude.tableurplus.domain.skyjo.model.GameMode
 import kotlinx.coroutines.flow.map
@@ -71,7 +71,7 @@ class AppFlowTest {
         back()
         waitFor("Reprendre")
 
-        val setup = GameSetup(players.map { it.id }, Variants.NONE)
+        val setup = GameSetup(players.map { it.id }, PapayooVariants.NONE)
         runBlocking { koin.get<PapayooRepository>().createGame(setup, target = 420) }
         waitFor("cible 420", substring = true)
         tap("Nouvelle partie")
