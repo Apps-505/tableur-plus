@@ -7,14 +7,17 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 ### Ajouté
 
 - Joueurs communs à tous les jeux : liste, ajout, changement de nom et d'icône, suppression d'un joueur sans partie.
-- Barre du bas : Accueil et Joueurs.
+- Barre du bas : Accueil, Historique et Joueurs.
 - Accueil : partie en cours et dernières parties.
+- Historique commun à tous les jeux : recherche par joueur, filtres par jeu et par avancement, scores à déplier, ouverture et copie.
+- Suppression d'une partie depuis son écran, après confirmation. Les manches reprises par une copie y restent comptées.
 - « Nouvelle partie » : à partir de la dernière partie ou de réglages vierges.
 - Papayoo : manches, paris, saisie rapide ou détaillée, graphe, modification en cours de partie, reprise et copie. Seule la dernière manche peut être corrigée.
 - Skyjo : modes Classique, Skyjobar et Survie, variantes, saisie avec explication des résultats, kit de secours, rappel des règles, modification en cours de partie, reprise et copie.
 
 ### Modifié
 
+- Accueil : trois dernières parties au plus, dans une seule carte, sans défilement.
 - Partie terminée : petite couronne sur l'icône du gagnant, sur l'accueil et dans le classement.
 - Accueil : le nom du jeu se distingue mieux de la liste des joueurs.
 - Boutons identiques sur tous les écrans, suppressions en rouge (repris de papayo-reloaded, ADR 0003).

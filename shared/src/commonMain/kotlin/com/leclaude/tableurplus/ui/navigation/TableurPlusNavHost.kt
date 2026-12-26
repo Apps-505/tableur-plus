@@ -21,6 +21,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.leclaude.tableurplus.feature.history.HistoryRoute
 import com.leclaude.tableurplus.feature.home.HomeRoute
 import com.leclaude.tableurplus.feature.newgame.NewGameRoute
 import com.leclaude.tableurplus.feature.papayoo.editgame.EditGameRoute
@@ -32,8 +33,10 @@ import com.leclaude.tableurplus.feature.skyjo.editgame.SkyjoEditGameRoute
 import com.leclaude.tableurplus.feature.skyjo.game.SkyjoGameRoute
 import com.leclaude.tableurplus.feature.skyjo.round.SkyjoRoundEntryRoute
 import com.leclaude.tableurplus.resources.Res
+import com.leclaude.tableurplus.resources.ic_history
 import com.leclaude.tableurplus.resources.ic_home
 import com.leclaude.tableurplus.resources.ic_players
+import com.leclaude.tableurplus.resources.nav_history
 import com.leclaude.tableurplus.resources.nav_home
 import com.leclaude.tableurplus.resources.nav_players
 import com.leclaude.tableurplus.ui.games.PlayableGame
@@ -49,6 +52,10 @@ import kotlin.reflect.KClass
 @Serializable
 @SerialName("accueil")
 data object HomeDestination
+
+@Serializable
+@SerialName("historique")
+data object HistoryDestination
 
 @Serializable
 @SerialName("joueurs")
@@ -98,6 +105,7 @@ private fun gameDestination(game: PlayableGame, gameId: Long): Any = when (game)
 /** Onglets de la barre du bas, affichée sur ces seuls écrans. */
 enum class TopLevel(val route: Any, val routeClass: KClass<*>, val label: StringResource, val icon: DrawableResource) {
     HOME(HomeDestination, HomeDestination::class, Res.string.nav_home, Res.drawable.ic_home),
+    HISTORY(HistoryDestination, HistoryDestination::class, Res.string.nav_history, Res.drawable.ic_history),
     PLAYERS(PlayersDestination, PlayersDestination::class, Res.string.nav_players, Res.drawable.ic_players),
 }
 
@@ -141,6 +149,9 @@ private fun NavGraphBuilder.topLevelScreens(navController: NavHostController) {
             onNewGame = { navController.navigate(NewGameDestination) },
             onOpenGame = { game, gameId -> navController.navigate(gameDestination(game, gameId)) },
         )
+    }
+    composable<HistoryDestination> {
+        HistoryRoute(onOpenGame = { game, gameId -> navController.navigate(gameDestination(game, gameId)) })
     }
     composable<PlayersDestination> { PlayersRoute() }
     composable<NewGameDestination> {

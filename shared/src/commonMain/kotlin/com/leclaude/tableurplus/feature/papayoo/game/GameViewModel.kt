@@ -3,6 +3,7 @@ package com.leclaude.tableurplus.feature.papayoo.game
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.leclaude.tableurplus.data.repository.GameRepository
 import com.leclaude.tableurplus.data.repository.PapayooRepository
 import com.leclaude.tableurplus.data.repository.PlayerRepository
 import com.leclaude.tableurplus.feature.papayoo.game.TargetAction
@@ -12,12 +13,17 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlin.Boolean
+import kotlin.Int
+import kotlin.Long
 
 class GameViewModel(
     savedStateHandle: SavedStateHandle,
     playerRepository: PlayerRepository,
+    private val gameRepository: GameRepository,
     private val papayooRepository: PapayooRepository,
 ) : ViewModel() {
 
@@ -37,6 +43,17 @@ class GameViewModel(
         ) { game, players, request ->
             GameUiState(loading = false, game = game?.let { GameUiMapper.map(it, players) }, targetRequest = request)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), GameUiState())
+
+    /** Partie supprimée : l'écran se ferme. */
+    private val _deleted = MutableStateFlow(false)
+    val deleted: StateFlow<Boolean> = _deleted.asStateFlow()
+
+    fun deleteGame() {
+        viewModelScope.launch {
+            gameRepository.deleteGame(gameId)
+            _deleted.value = true
+        }
+    }
 
     fun finishGame() {
         viewModelScope.launch { papayooRepository.finishGame(gameId) }

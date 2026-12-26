@@ -1,0 +1,40 @@
+package com.leclaude.tableurplus.feature.gamelist
+
+import androidx.compose.runtime.Composable
+import com.leclaude.tableurplus.domain.skyjo.model.GameSettings
+import com.leclaude.tableurplus.feature.papayoo.setup.VariantTag
+import com.leclaude.tableurplus.feature.papayoo.setup.variantLabel
+import com.leclaude.tableurplus.feature.skyjo.setup.endLabel
+import com.leclaude.tableurplus.feature.skyjo.setup.variantsLabel
+import com.leclaude.tableurplus.resources.Res
+import com.leclaude.tableurplus.resources.game_target
+import kotlinx.coroutines.flow.map
+import org.jetbrains.compose.resources.stringResource
+import kotlin.Int
+import kotlin.String
+import kotlin.collections.List
+
+/** Fin de partie et variantes, propres à chaque jeu. */
+sealed interface GameSettingsUi {
+    data class Papayoo(val target: Int, val variants: List<VariantTag>) : GameSettingsUi
+
+    data class Skyjo(val settings: GameSettings) : GameSettingsUi
+}
+
+/** Fin de partie : « cible 350 », « limite 100 », « en 5 manches ». */
+@Composable
+internal fun endText(settings: GameSettingsUi): String = when (settings) {
+    is GameSettingsUi.Papayoo -> stringResource(Res.string.game_target, settings.target)
+    is GameSettingsUi.Skyjo -> endLabel(settings.settings.end)
+}
+
+/** Fin de partie et variantes : « Cible 350 · Grand Chelem, Pari ». */
+@Composable
+internal fun settingsText(settings: GameSettingsUi): String {
+    val variants = when (settings) {
+        is GameSettingsUi.Papayoo -> settings.variants.map { variantLabel(it) }.joinToString(", ")
+        is GameSettingsUi.Skyjo -> variantsLabel(settings.settings).orEmpty()
+    }
+    val end = endText(settings).replaceFirstChar(Char::uppercase)
+    return listOf(end, variants).filter { it.isNotEmpty() }.joinToString(" · ")
+}

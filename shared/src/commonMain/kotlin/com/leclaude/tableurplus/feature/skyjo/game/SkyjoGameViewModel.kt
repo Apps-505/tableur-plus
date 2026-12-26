@@ -3,6 +3,7 @@ package com.leclaude.tableurplus.feature.skyjo.game
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.leclaude.tableurplus.data.repository.GameRepository
 import com.leclaude.tableurplus.data.repository.PlayerRepository
 import com.leclaude.tableurplus.data.repository.SkyjoRepository
 import com.leclaude.tableurplus.domain.model.PlayerId
@@ -22,6 +23,7 @@ import kotlin.Long
 class SkyjoGameViewModel(
     savedStateHandle: SavedStateHandle,
     playerRepository: PlayerRepository,
+    private val gameRepository: GameRepository,
     private val skyjoRepository: SkyjoRepository,
 ) : ViewModel() {
 
@@ -41,6 +43,17 @@ class SkyjoGameViewModel(
         ) { game, players, request ->
             GameUiState(loading = false, game = game?.let { GameUiMapper.map(it, players) }, endRequest = request)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), GameUiState())
+
+    /** Partie supprimée : l'écran se ferme. */
+    private val _deleted = MutableStateFlow(false)
+    val deleted: StateFlow<Boolean> = _deleted.asStateFlow()
+
+    fun deleteGame() {
+        viewModelScope.launch {
+            gameRepository.deleteGame(gameId)
+            _deleted.value = true
+        }
+    }
 
     fun finishGame() {
         viewModelScope.launch { skyjoRepository.finishGame(gameId) }

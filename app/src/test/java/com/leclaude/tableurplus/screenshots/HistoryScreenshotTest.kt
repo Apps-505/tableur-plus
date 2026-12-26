@@ -1,0 +1,102 @@
+package com.leclaude.tableurplus.screenshots
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.leclaude.tableurplus.domain.papayoo.rules.FinishState
+import com.leclaude.tableurplus.domain.skyjo.model.GameMode
+import com.leclaude.tableurplus.feature.game.DeleteGameButton
+import com.leclaude.tableurplus.feature.gamelist.GameSummaries
+import com.leclaude.tableurplus.feature.history.HistoryActions
+import com.leclaude.tableurplus.feature.history.HistoryFilter
+import com.leclaude.tableurplus.feature.history.HistoryScreen
+import com.leclaude.tableurplus.feature.history.HistoryStatus
+import com.leclaude.tableurplus.feature.history.HistoryUiMapper
+import com.leclaude.tableurplus.feature.history.HistoryUiState
+import com.leclaude.tableurplus.testing.SampleGames
+import com.leclaude.tableurplus.testing.SkyjoGames
+import com.leclaude.tableurplus.ui.games.PlayableGame
+import com.leclaude.tableurplus.ui.navigation.BottomBar
+import com.leclaude.tableurplus.ui.navigation.TopLevel
+import kotlinx.coroutines.flow.map
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import java.time.LocalDateTime
+import java.time.ZoneId
+import kotlin.Long
+import kotlin.String
+import com.leclaude.tableurplus.domain.skyjo.rules.FinishState as SkyjoFinish
+
+/** Historique : liste, partie dépliée, filtres et suppression d'une partie. */
+@RunWith(AndroidJUnit4::class)
+@Config(sdk = [35], qualifiers = "fr-w411dp-h891dp-xxhdpi")
+class HistoryScreenshotTest : ScreenshotTest() {
+
+    private fun at(date: String) = LocalDateTime.parse(date).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+
+    private val now = at("2026-12-26T18:00")
+    private val rounds = listOf(SampleGames.round(100, 20, 60, 40, 30), SampleGames.round(50, 50, 50, 10, 90))
+
+    private val games = GameSummaries.of(
+        papayoo = listOf(
+            SampleGames.game(rounds, id = 1).copy(
+                lastActivityAt = at("2026-12-25T22:40"),
+                finish = FinishState(at = 1, manual = true),
+            ),
+            SampleGames.game(rounds.take(1), id = 3).copy(lastActivityAt = at("2026-12-12T21:15")),
+            SampleGames.game(emptyList(), id = 5).copy(lastActivityAt = at("2025-11-08T20:00")),
+        ),
+        skyjo = listOf(
+            SkyjoGames.skyjobar().copy(id = 2, lastActivityAt = at("2026-12-26T14:05")),
+            SkyjoGames.game(GameMode.CLASSIC.settings, SkyjoGames.round(4, 4, 31, 18))
+                .copy(id = 4, lastActivityAt = at("2026-11-21T20:00"), finish = SkyjoFinish(at = 1, manual = true)),
+        ),
+    )
+
+    private fun state(filter: HistoryFilter = HistoryFilter()) = HistoryUiState(
+        loading = false,
+        now = now,
+        filter = filter,
+        hasGames = true,
+        months = HistoryUiMapper.map(games, SampleGames.players, filter, now),
+    )
+
+    @Composable
+    private fun History(state: HistoryUiState, open: Long? = null) = Column {
+        Box(Modifier.weight(1f)) { HistoryScreen(state, HistoryActions(), initiallyOpen = open) }
+        BottomBar(TopLevel.HISTORY, onSelect = {})
+    }
+
+    @Test
+    fun list() = capture("history") { History(state()) }
+
+    @Test
+    fun openGame() = capture("history_open") { History(state(), open = 1) }
+
+    @Test
+    fun openGameDark() = capture("history_open_dark", darkTheme = true) { History(state(), open = 2) }
+
+    @Test
+    @Config(sdk = [35], qualifiers = "en-w360dp-h640dp-xhdpi")
+    fun filteredSmallPhone() = capture("history_filtered_en") {
+        History(state(HistoryFilter(query = "lea", game = PlayableGame.PAPAYOO, status = HistoryStatus.IN_PROGRESS)))
+    }
+
+    @Test
+    fun noMatch() = capture("history_no_match") { History(state(HistoryFilter(query = "Zoé"))) }
+
+    @Test
+    fun empty() = capture("history_empty") { History(HistoryUiState(loading = false)) }
+
+    @Test
+    fun deleteGame() = capture(
+        "game_delete",
+        screen = true,
+        prepare = { onNodeWithText("Supprimer la partie").performClick() },
+    ) { DeleteGameButton(onDelete = {}) }
+}

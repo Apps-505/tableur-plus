@@ -6,7 +6,15 @@ L'application est en construction : le Papayoo et le Skyjo sont jouables. Ce gui
 
 - La dernière partie en cours est en haut : « Reprendre » l'ouvre.
 - « Nouvelle partie » prépare une partie.
-- « Dernières parties » liste les autres parties, terminées ou non. En toucher une l'ouvre.
+- « Dernières parties » montre les trois autres parties utilisées en dernier, ou moins si la place manque. En toucher une l'ouvre.
+
+## Historique
+
+Onglet **Historique** : toutes les parties, mois par mois.
+
+- **Retrouver une partie** : saisir le nom d'un joueur, toucher l'icône d'un jeu pour ne voir que lui, ou choisir « En cours » ou « Terminées ».
+- **Voir les scores** : toucher la partie. « Ouvrir » l'affiche en entier, « Dupliquer » en crée une copie à continuer.
+- **Supprimer une partie** : l'ouvrir, puis « Supprimer la partie » tout en bas.
 
 ## Nouvelle partie
 

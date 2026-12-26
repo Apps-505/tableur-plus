@@ -1,0 +1,101 @@
+package com.leclaude.tableurplus.feature.gamelist
+
+import com.leclaude.tableurplus.domain.model.PlayerId
+import com.leclaude.tableurplus.domain.model.PlayerNames
+import com.leclaude.tableurplus.feature.papayoo.setup.VariantTag
+import com.leclaude.tableurplus.feature.skyjo.game.limitProgress
+import com.leclaude.tableurplus.ui.games.PlayableGame
+import kotlinx.coroutines.flow.map
+import kotlin.Boolean
+import kotlin.Int
+import kotlin.Long
+import kotlin.String
+import kotlin.collections.List
+import kotlin.collections.Map
+import com.leclaude.tableurplus.domain.papayoo.rules.SavedGame as PapayooGame
+import com.leclaude.tableurplus.domain.skyjo.rules.SavedGame as SkyjoGame
+
+/**
+ * Ce que l'accueil et l'historique lisent d'une partie, quel que soit le jeu.
+ *
+ * @property everyone tous les joueurs ayant pris part à la partie ; leur place donne leur couleur.
+ * @property playerCount joueurs présents à la dernière manche ou pour la prochaine.
+ * @property winners gagnants, ou joueurs en tête si la partie n'est pas terminée.
+ */
+data class GameSummary(
+    val game: PlayableGame,
+    val id: Long,
+    val createdAt: Long,
+    val lastActivityAt: Long,
+    val finished: Boolean,
+    val everyone: List<PlayerId>,
+    val playerCount: Int,
+    val roundsPlayed: Int,
+    val ranking: List<RankedPlayer>,
+    val winners: Collection<PlayerId>,
+    val settings: GameSettingsUi,
+) {
+    fun toListItem(names: Map<PlayerId, String>) = GameListItem(
+        game = game,
+        gameId = id,
+        leaders = winners
+            .takeIf { roundsPlayed > 0 }
+            .orEmpty()
+            .map { LeaderUi(names[it].orEmpty(), everyone.indexOf(it)) }
+            .sortedBy { PlayerNames.sortKey(it.name) },
+        finished = finished,
+        playerCount = playerCount,
+        roundsPlayed = roundsPlayed,
+        savedAt = lastActivityAt,
+    )
+}
+
+/** [progress] : part de la cible ou de la limite déjà atteinte, entre 0 et 1 ; null dans une partie sans limite. */
+data class RankedPlayer(val player: PlayerId, val total: Int, val place: Int, val progress: Float?)
+
+object GameSummaries {
+    /** Les parties de tous les jeux, de la dernière utilisée à la plus ancienne. */
+    fun of(papayoo: List<PapayooGame>, skyjo: List<SkyjoGame>): List<GameSummary> =
+        (papayoo.map(::summary) + skyjo.map(::summary))
+            .sortedWith(compareByDescending<GameSummary> { it.lastActivityAt }.thenByDescending { it.createdAt })
+
+    private fun summary(game: PapayooGame) = GameSummary(
+        game = PlayableGame.PAPAYOO,
+        id = game.id,
+        createdAt = game.createdAt,
+        lastActivityAt = game.lastActivityAt,
+        finished = game.isFinished,
+        everyone = game.progress.allPlayers,
+        playerCount = game.progress.setup.players.size,
+        roundsPlayed = game.progress.rounds.size,
+        ranking = game.progress.ranking.map {
+            RankedPlayer(it.player, it.total, it.place, (it.total.toFloat() / game.target).coerceIn(0f, 1f))
+        },
+        winners = game.progress.winners,
+        settings = GameSettingsUi.Papayoo(game.target, VariantTag.of(game.progress.setup.variants)),
+    )
+
+    private fun summary(game: SkyjoGame): GameSummary {
+        val settings = game.progress.setup.settings
+        return GameSummary(
+            game = PlayableGame.SKYJO,
+            id = game.id,
+            createdAt = game.createdAt,
+            lastActivityAt = game.lastActivityAt,
+            finished = game.isFinished,
+            everyone = game.progress.allPlayers,
+            playerCount = game.progress.setup.players.size,
+            roundsPlayed = game.progress.rounds.size,
+            ranking = game.progress.ranking.map { ranked ->
+                RankedPlayer(
+                    ranked.player,
+                    ranked.total,
+                    ranked.place,
+                    settings.pointLimit?.let { limitProgress(ranked.total, it) },
+                )
+            },
+            winners = game.progress.winners,
+            settings = GameSettingsUi.Skyjo(settings),
+        )
+    }
+}

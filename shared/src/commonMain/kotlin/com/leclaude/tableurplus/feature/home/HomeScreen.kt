@@ -5,17 +5,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
@@ -40,42 +36,31 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.leclaude.tableurplus.feature.skyjo.setup.endLabel
+import com.leclaude.tableurplus.feature.gamelist.endText
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.app_name
-import com.leclaude.tableurplus.resources.game_target
 import com.leclaude.tableurplus.resources.home_first_text
 import com.leclaude.tableurplus.resources.home_first_title
-import com.leclaude.tableurplus.resources.home_in_progress
 import com.leclaude.tableurplus.resources.home_new_game
-import com.leclaude.tableurplus.resources.home_no_round
 import com.leclaude.tableurplus.resources.home_rank
-import com.leclaude.tableurplus.resources.home_recent_games
 import com.leclaude.tableurplus.resources.home_resume
 import com.leclaude.tableurplus.resources.ic_add
-import com.leclaude.tableurplus.resources.players_count
-import com.leclaude.tableurplus.resources.rounds_count
 import com.leclaude.tableurplus.ui.components.ActionButton
 import com.leclaude.tableurplus.ui.components.MainButton
 import com.leclaude.tableurplus.ui.components.PlayerAvatar
 import com.leclaude.tableurplus.ui.components.ScoreBar
 import com.leclaude.tableurplus.ui.components.playerColor
-import com.leclaude.tableurplus.ui.format.leadersText
 import com.leclaude.tableurplus.ui.format.relativeDate
 import com.leclaude.tableurplus.ui.format.score
-import com.leclaude.tableurplus.ui.format.winnersText
 import com.leclaude.tableurplus.ui.games.GameIcon
 import com.leclaude.tableurplus.ui.games.PlayableGame
 import com.leclaude.tableurplus.ui.icons.PlayerIcons
 import com.leclaude.tableurplus.ui.theme.ScoreTextStyle
 import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.Long
-import kotlin.String
 import kotlin.Unit
 
 @Composable
@@ -97,38 +82,37 @@ fun HomeScreen(
     onOpenGame: (PlayableGame, Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    LazyColumn(
-        modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(20.dp),
+    val recent = state.recentGames
+    Box(modifier = modifier) {
+        FittingPage(
+            rows = recent.size,
+            main = { MainPart(state, onNewGame, onOpenGame) },
+            lines = { count ->
+                RecentGames(recent.take(count), state.now, onOpen = { onOpenGame(it.game, it.gameId) })
+            },
+        )
+    }
+}
+
+/** Titre, partie en cours et « Nouvelle partie », ou invitation à jouer s'il n'y a aucune partie. */
+@Composable
+private fun MainPart(state: HomeUiState, onNewGame: () -> Unit, onOpenGame: (PlayableGame, Long) -> Unit) {
+    Column(
+        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 14.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        item(key = "title") {
-            Text(
-                text = stringResource(Res.string.app_name),
-                style = MaterialTheme.typography.headlineLarge,
-                modifier = Modifier.semantics { heading() },
-            )
-        }
-        if (state.loading) return@LazyColumn
-        if (state.currentGame == null && state.recentGames.isEmpty()) {
-            item(key = "first") { FirstGame(onNewGame) }
-            return@LazyColumn
-        }
-        state.currentGame?.let { game ->
-            item(key = "current") { CurrentGameCard(game, state.now, onOpen = { onOpenGame(game.game, game.gameId) }) }
-        }
-        item(key = "new") { NewGameButton(onNewGame) }
-        if (state.recentGames.isNotEmpty()) {
-            item(key = "recentTitle") {
-                Text(
-                    text = stringResource(Res.string.home_recent_games),
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.semantics { heading() },
-                )
-            }
-            items(state.recentGames, key = { it.gameId }) { game ->
-                RecentGameCard(game, state.now, onOpen = { onOpenGame(game.game, game.gameId) })
-            }
+        Text(
+            text = stringResource(Res.string.app_name),
+            style = MaterialTheme.typography.headlineLarge,
+            modifier = Modifier.semantics { heading() },
+        )
+        if (state.loading) return@Column
+        val current = state.currentGame
+        if (current == null && state.recentGames.isEmpty()) {
+            FirstGame(onNewGame)
+        } else {
+            current?.let { CurrentGameCard(it, state.now, onOpen = { onOpenGame(it.game, it.gameId) }) }
+            NewGameButton(onNewGame)
         }
     }
 }
@@ -187,18 +171,12 @@ private fun CurrentGameCard(game: CurrentGameUi, now: Long, onOpen: () -> Unit) 
             HorizontalDivider(color = colors.onPrimaryContainer.copy(alpha = 0.25f))
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { game.players.forEach { PlayerLine(it) } }
             Text(
-                text = relativeDate(game.savedAt, now) + " · " + endText(game.end),
+                text = relativeDate(game.savedAt, now) + " · " + endText(game.settings),
                 style = MaterialTheme.typography.bodyMedium,
             )
             ActionButton(stringResource(Res.string.home_resume), onOpen, Modifier.fillMaxWidth())
         }
     }
-}
-
-@Composable
-private fun endText(end: HomeEnd): String = when (end) {
-    is HomeEnd.Papayoo -> stringResource(Res.string.game_target, end.target)
-    is HomeEnd.Skyjo -> endLabel(end.end)
 }
 
 /** Joueur de la partie en cours : icône et rang, nom, barre vers la cible ou la limite, score. */
@@ -257,62 +235,6 @@ private fun RankBadge(rank: Int, modifier: Modifier = Modifier) {
     }
 }
 
-@Composable
-private fun RecentGameCard(game: RecentGameUi, now: Long, onOpen: () -> Unit) {
-    val colors = MaterialTheme.colorScheme
-    val names = game.leaders.map { it.name }
-    Card(onClick = onOpen, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            GameIcon(game.game)
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = when {
-                        names.isEmpty() -> stringResource(Res.string.home_no_round)
-                        game.finished -> winnersText(names)
-                        else -> leadersText(names)
-                    },
-                    style = MaterialTheme.typography.titleSmall,
-                )
-                Text(
-                    text = pluralStringResource(Res.plurals.players_count, game.playerCount, game.playerCount) +
-                        " · " + pluralStringResource(Res.plurals.rounds_count, game.roundsPlayed, game.roundsPlayed),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.onSurfaceVariant,
-                )
-                Text(
-                    text = relativeDate(game.savedAt, now),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.onSurfaceVariant,
-                )
-            }
-            if (game.finished) {
-                Row(horizontalArrangement = Arrangement.spacedBy(-WinnersOverlap)) {
-                    game.leaders.forEachIndexed { index, winner ->
-                        // Chaque pastille passe devant la suivante : les couronnes restent entières.
-                        val front = Modifier.zIndex(-index.toFloat())
-                        PlayerAvatar(winner.name, winner.colorIndex, front, size = 44.dp, winner = true)
-                    }
-                }
-            } else {
-                Text(
-                    text = stringResource(Res.string.home_in_progress),
-                    color = colors.onPrimary,
-                    style = MaterialTheme.typography.labelMedium,
-                    modifier = Modifier
-                        .background(colors.primary, CircleShape)
-                        .padding(horizontal = 10.dp, vertical = 3.dp),
-                )
-            }
-        }
-    }
-}
-
 private val rankColors = listOf(Color(0xFFF5C542), Color(0xFFC9D1D9), Color(0xFFD9945B))
 
-/** Recouvrement des pastilles quand plusieurs joueurs gagnent. */
-private val WinnersOverlap = 10.dp
 private val RankText = Color(0xFF1B1F1D)

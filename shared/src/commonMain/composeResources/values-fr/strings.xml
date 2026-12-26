@@ -404,4 +404,16 @@
     </plurals>
     <string name="skyjo_round_started">La manche %1$d est commencée : les scores déjà saisis sont gardés.</string>
     <string name="skyjo_erases_draft">Ce changement efface les scores déjà saisis pour la manche %1$d.</string>
+    <string name="nav_history">Historique</string>
+    <string name="history_search">Rechercher un joueur</string>
+    <string name="history_status_all">Toutes</string>
+    <string name="history_status_finished">Terminées</string>
+    <string name="history_open">Ouvrir</string>
+    <string name="history_expanded">Détail affiché</string>
+    <string name="history_collapsed">Détail masqué</string>
+    <string name="history_empty">Les parties jouées seront listées ici.</string>
+    <string name="history_no_match">Aucune partie ne correspond.</string>
+    <string name="game_delete">Supprimer la partie</string>
+    <string name="game_delete_confirm_title">Supprimer la partie ?</string>
+    <string name="game_delete_confirm_text">La partie, ses manches et ses statistiques seront effacées pour de bon.</string>
 </resources>

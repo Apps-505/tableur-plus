@@ -13,6 +13,7 @@ data class GameActions(
     val onEditGame: () -> Unit = {},
     val onKitUsed: (PlayerId, Boolean) -> Unit = { _, _ -> },
     val onFinish: () -> Unit = {},
+    val onDelete: () -> Unit = {},
     val onDeleteLastRound: () -> Unit = {},
     val onResume: () -> Unit = {},
     val onDuplicate: () -> Unit = {},
