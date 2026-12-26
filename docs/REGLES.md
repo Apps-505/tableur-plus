@@ -44,7 +44,7 @@ Référence vivante des règles appliquées par l'application ; ce fichier fait 
 
 - À gauche : l'icône du jeu, sans son nom.
 - Première ligne : « Camille en tête » si la partie est en cours, « Paul a gagné » si elle est terminée, « Inès et Sam ont gagné » en cas d'égalité, « Pas encore de manche » si aucune manche n'est jouée.
-- À droite : « En cours », ou l'icône du ou des gagnants.
+- À droite : « En cours », ou l'icône du ou des gagnants, avec une petite couronne.
 - Puis le nombre de joueurs et de manches, et la date.
 - Tant que l'historique n'existe pas (étape 4), toutes les autres parties sont listées.
 
@@ -109,7 +109,7 @@ Les mêmes sur tous les écrans ([ADR 0003](adr/0003-boutons-communs.md)) :
 
 - La partie s'arrête dès qu'un joueur atteint ou dépasse la cible ; le plus petit score gagne.
 - Ex æquo : ils partagent la place, la suivante est sautée (1, 1, 3).
-- Quand la partie se termine, l'écran remonte en haut pour montrer le gagnant.
+- Quand la partie se termine, l'écran remonte en haut pour montrer le gagnant. Dans le classement, une petite couronne marque l'icône du ou des gagnants.
 - Une partie peut être déclarée terminée avant la cible : le classement est celui du moment.
 - Une partie terminée peut être **reprise** :
   - arrêtée avant la cible, elle reprend telle quelle ;

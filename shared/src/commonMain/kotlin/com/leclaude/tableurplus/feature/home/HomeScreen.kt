@@ -42,6 +42,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.app_name
@@ -279,7 +280,11 @@ private fun RecentGameCard(game: RecentGameUi, now: Long, onOpen: () -> Unit) {
             }
             if (game.finished) {
                 Row(horizontalArrangement = Arrangement.spacedBy(-WinnersOverlap)) {
-                    game.leaders.forEach { PlayerAvatar(it.name, it.colorIndex, size = 44.dp) }
+                    game.leaders.forEachIndexed { index, winner ->
+                        // Chaque pastille passe devant la suivante : les couronnes restent entières.
+                        val front = Modifier.zIndex(-index.toFloat())
+                        PlayerAvatar(winner.name, winner.colorIndex, front, size = 44.dp, winner = true)
+                    }
                 }
             } else {
                 Text(

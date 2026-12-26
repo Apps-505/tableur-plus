@@ -140,7 +140,7 @@ fun GameScreen(state: GameUiState, actions: GameActions, modifier: Modifier = Mo
                 Header(game, onBack = actions.onBack, onUndo = { confirmUndo = true }, onEdit = actions.onEditGame)
             }
             if (game.finished) item(key = "finished") { FinishedBanner(game.winners) }
-            item(key = "ranking") { RankingCard(game.ranking, game.departed) }
+            item(key = "ranking") { RankingCard(game.ranking, game.departed, game.finished) }
             if (game.finished) {
                 item(key = "replay") {
                     ReplayButtons(onResume = actions.onResume, onDuplicate = actions.onDuplicate)
@@ -246,7 +246,7 @@ private fun FinishedBanner(winners: List<String>) {
 }
 
 @Composable
-private fun RankingCard(ranking: List<GameRankingRow>, departed: List<DepartedRow>) {
+private fun RankingCard(ranking: List<GameRankingRow>, departed: List<DepartedRow>, finished: Boolean) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Card(shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)) {
@@ -258,7 +258,7 @@ private fun RankingCard(ranking: List<GameRankingRow>, departed: List<DepartedRo
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         Text("${row.place}.", style = ScoreTextStyle, modifier = Modifier.width(22.dp))
-                        PlayerAvatar(name = row.name, colorIndex = row.colorIndex, size = 34.dp)
+                        PlayerAvatar(row.name, row.colorIndex, size = 34.dp, winner = finished && row.place == 1)
                         Column(modifier = Modifier.weight(1f)) {
                             Text(row.name, style = MaterialTheme.typography.titleSmall)
                             if (row.remaining > 0) {
