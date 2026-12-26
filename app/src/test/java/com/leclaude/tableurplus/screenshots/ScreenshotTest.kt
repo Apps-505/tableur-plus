@@ -12,7 +12,6 @@ import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
-import com.leclaude.tableurplus.testing.SampleGames
 import com.leclaude.tableurplus.ui.icons.LocalPlayerIcons
 import com.leclaude.tableurplus.ui.theme.TableurPlusTheme
 import org.junit.Rule
@@ -24,6 +23,8 @@ import org.robolectric.annotation.GraphicsMode
  */
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 abstract class ScreenshotTest {
+
+    private val sampleIcons = mapOf("Camille" to "fox", "Paul" to "octopus", "Léa" to "sunflower")
 
     @get:Rule
     val composeRule = createComposeRule()
@@ -42,7 +43,7 @@ abstract class ScreenshotTest {
     ) {
         composeRule.setContent {
             TableurPlusTheme(darkTheme = darkTheme) {
-                CompositionLocalProvider(LocalPlayerIcons provides SampleGames.icons) {
+                CompositionLocalProvider(LocalPlayerIcons provides sampleIcons) {
                     Surface(color = MaterialTheme.colorScheme.background, content = content)
                 }
             }

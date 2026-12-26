@@ -1,0 +1,8 @@
+# Décisions d'architecture (ADR)
+
+Chaque décision structurante est notée dans un fichier numéroté. Une décision remplacée n'est pas effacée : on ajoute un nouvel ADR qui la remplace.
+
+| N° | Décision | Statut |
+|---|---|---|
+| [0001](0001-une-seule-appli.md) | Une seule appli pour le Papayoo et le Skyjo | Acceptée |
+| [0002](0002-base-commune.md) | Base commune à tous les jeux | Acceptée |

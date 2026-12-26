@@ -1,6 +1,7 @@
 package com.leclaude.tableurplus.ui.icons
 
 import androidx.compose.runtime.compositionLocalOf
+import com.leclaude.tableurplus.domain.text.PlainText
 import org.jetbrains.compose.resources.DrawableResource
 import kotlin.random.Random
 
@@ -52,20 +53,9 @@ object PlayerIcons {
     }
 
     /** Minuscules sans accents ni ponctuation. */
-    fun normalize(text: String): String = text.lowercase()
-        .map { accents[it] ?: it.toString() }
-        .joinToString("")
+    fun normalize(text: String): String = PlainText.of(text)
         .map { if (it.isLetterOrDigit()) it else ' ' }
         .joinToString("")
-
-    private val accents: Map<Char, String> = mapOf(
-        'à' to "a", 'â' to "a", 'ä' to "a", 'á' to "a", 'ã' to "a",
-        'é' to "e", 'è' to "e", 'ê' to "e", 'ë' to "e",
-        'î' to "i", 'ï' to "i", 'í' to "i",
-        'ô' to "o", 'ö' to "o", 'ó' to "o", 'õ' to "o",
-        'ù' to "u", 'û' to "u", 'ü' to "u", 'ú' to "u",
-        'ç' to "c", 'ñ' to "n", 'ÿ' to "y", 'œ' to "oe", 'æ' to "ae",
-    )
 }
 
 /** Icône de chaque joueur, par nom (les noms sont uniques) : fournie par l'application à toutes les pastilles. */

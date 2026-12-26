@@ -6,32 +6,8 @@ plugins {
     alias(libs.plugins.android.kotlin.multiplatform.library)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.compose.multiplatform)
-    alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
     alias(libs.plugins.room3)
-}
-
-/** Génère AppInfo.kt : la version (`tableurplus.version` de gradle.properties), affichée dans « À propos ». */
-val generateAppInfo = tasks.register("generateAppInfo") {
-    val version = providers.gradleProperty("tableurplus.version")
-    val output = layout.buildDirectory.dir("generated/appinfo/commonMain/kotlin")
-    inputs.property("version", version)
-    outputs.dir(output)
-    doLast {
-        val file = output.get().file("com/leclaude/tableurplus/AppInfo.kt").asFile
-        file.parentFile.mkdirs()
-        file.writeText(
-            """
-            |package com.leclaude.tableurplus
-            |
-            |/** Fichier généré par la tâche Gradle generateAppInfo : ne pas modifier. */
-            |object AppInfo {
-            |    const val VERSION = "${version.get()}"
-            |}
-            |
-            """.trimMargin(),
-        )
-    }
 }
 
 kotlin {
@@ -61,18 +37,6 @@ kotlin {
     }
 
     sourceSets {
-        // Version de l'application, générée depuis gradle.properties (AppInfo.VERSION).
-        commonMain {
-            kotlin.srcDir(generateAppInfo)
-        }
-        wasmJsMain.dependencies {
-            implementation(libs.kotlinx.browser)
-        }
-        androidMain.dependencies {
-            // Sélecteurs de documents et feuille de partage (sauvegarde).
-            implementation(libs.androidx.activity.compose)
-            implementation(libs.androidx.core.ktx)
-        }
         commonMain.dependencies {
             api(project(":domain"))
             api(libs.androidx.room3.runtime)
@@ -81,12 +45,9 @@ kotlin {
             implementation(libs.koin.core)
             implementation(libs.koin.compose)
             implementation(libs.koin.compose.viewmodel)
-            implementation(libs.jetbrains.navigation.compose)
             implementation(libs.jetbrains.lifecycle.viewmodel.compose)
             implementation(libs.jetbrains.lifecycle.runtime.compose)
-            implementation(libs.kotlinx.serialization.json)
             implementation(libs.kotlinx.datetime)
-            implementation(libs.reorderable)
             implementation(libs.compose.mp.runtime)
             implementation(libs.compose.mp.foundation)
             implementation(libs.compose.mp.ui)
