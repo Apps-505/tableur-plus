@@ -12,7 +12,7 @@ private const val MIN_CONTRAST = 4.5f
 private fun ColorScheme.unreadable(): List<String> = listOf(
     Triple("onSurface", onSurface, listOf(surface, surfaceVariant, surfaceContainerHighest)),
     Triple("onSurfaceVariant", onSurfaceVariant, listOf(surface, surfaceVariant, surfaceContainerHighest)),
-    Triple("primary", primary, listOf(surface, surfaceContainerHighest)),
+    Triple("primary", primary, listOf(surface, surfaceContainerHighest, primaryContainer)),
     Triple("onPrimary", onPrimary, listOf(primary)),
     Triple("onPrimaryContainer", onPrimaryContainer, listOf(primaryContainer)),
     Triple("onSecondaryContainer", onSecondaryContainer, listOf(secondaryContainer)),
