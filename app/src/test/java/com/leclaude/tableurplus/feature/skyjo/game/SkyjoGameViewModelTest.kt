@@ -1,0 +1,94 @@
+package com.leclaude.tableurplus.feature.skyjo.game
+
+import androidx.lifecycle.SavedStateHandle
+import com.leclaude.tableurplus.domain.skyjo.model.GameEnd
+import com.leclaude.tableurplus.domain.skyjo.model.GameMode
+import com.leclaude.tableurplus.domain.skyjo.rules.FinishState
+import com.leclaude.tableurplus.domain.skyjo.rules.SavedGame
+import com.leclaude.tableurplus.testing.FakePlayerRepository
+import com.leclaude.tableurplus.testing.FakeSkyjoRepository
+import com.leclaude.tableurplus.testing.MainDispatcherRule
+import com.leclaude.tableurplus.testing.SampleGames
+import com.leclaude.tableurplus.testing.SampleGames.ids
+import com.leclaude.tableurplus.testing.SkyjoGames
+import com.leclaude.tableurplus.testing.SkyjoGames.round
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runTest
+import org.junit.Rule
+import org.junit.Test
+import kotlin.OptIn
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class SkyjoGameViewModelTest {
+
+    @get:Rule
+    val mainDispatcherRule = MainDispatcherRule()
+
+    private val running = SkyjoGames.game(GameMode.SKYJOBAR.settings, round(4, 30, 20, 18))
+    private val over = SkyjoGames.game(GameMode.CLASSIC.settings, round(4, 110, 20, 18))
+        .copy(finish = FinishState(at = 2, manual = false))
+
+    private fun repository(game: SavedGame) = FakeSkyjoRepository(listOf(game))
+
+    private fun TestScope.viewModel(repository: FakeSkyjoRepository): SkyjoGameViewModel {
+        val handle = SavedStateHandle(mapOf(SkyjoGameViewModel.GAME_ID to 1L))
+        val viewModel = SkyjoGameViewModel(handle, FakePlayerRepository(SampleGames.players), repository)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+        return viewModel
+    }
+
+    @Test
+    fun `kits, early finish and deletion reach the repository`() = runTest {
+        val repository = repository(running)
+        val viewModel = viewModel(repository)
+        viewModel.setKitUsed(ids[1], true)
+        assertEquals(setOf(ids[1]), repository.games.value.single().usedKits)
+        viewModel.finishGame()
+        assertTrue(repository.games.value.single().isFinished)
+        viewModel.resume()
+        assertNull(viewModel.uiState.value.endRequest)
+        assertFalse(repository.games.value.single().isFinished)
+        viewModel.deleteLastRound()
+        assertTrue(repository.games.value.single().records.isEmpty())
+    }
+
+    @Test
+    fun `resuming a game whose limit is reached asks for a new end`() = runTest {
+        val repository = repository(over)
+        val viewModel = viewModel(repository)
+        viewModel.resume()
+        assertEquals(EndAction.RESUME, viewModel.uiState.value.endRequest?.action)
+        viewModel.dismissEnd()
+        assertTrue(repository.games.value.single().isFinished)
+
+        viewModel.resume()
+        viewModel.confirmEnd(GameEnd.PointLimit(200))
+        assertNull(viewModel.uiState.value.endRequest)
+        val resumed = repository.games.value.single()
+        assertFalse(resumed.isFinished)
+        assertEquals(200, resumed.progress.setup.settings.pointLimit)
+    }
+
+    @Test
+    fun `duplicating keeps the original and opens the copy`() = runTest {
+        val repository = repository(over)
+        val viewModel = viewModel(repository)
+        viewModel.duplicate()
+        viewModel.confirmEnd(GameEnd.PointLimit(150))
+        val copyId = assertNotNull(viewModel.openCopy.value)
+        val (original, copy) = repository.games.value
+        assertTrue(original.isFinished)
+        assertEquals(copyId, copy.id)
+        assertFalse(copy.isFinished)
+        viewModel.onNavigated()
+        assertNull(viewModel.openCopy.value)
+    }
+}

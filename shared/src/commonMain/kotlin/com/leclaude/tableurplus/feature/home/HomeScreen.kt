@@ -7,10 +7,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -30,9 +28,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -44,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.leclaude.tableurplus.feature.skyjo.setup.endLabel
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.app_name
 import com.leclaude.tableurplus.resources.game_target
@@ -61,22 +60,28 @@ import com.leclaude.tableurplus.resources.rounds_count
 import com.leclaude.tableurplus.ui.components.ActionButton
 import com.leclaude.tableurplus.ui.components.MainButton
 import com.leclaude.tableurplus.ui.components.PlayerAvatar
+import com.leclaude.tableurplus.ui.components.ScoreBar
 import com.leclaude.tableurplus.ui.components.playerColor
 import com.leclaude.tableurplus.ui.format.leadersText
 import com.leclaude.tableurplus.ui.format.relativeDate
+import com.leclaude.tableurplus.ui.format.score
 import com.leclaude.tableurplus.ui.format.winnersText
 import com.leclaude.tableurplus.ui.games.GameIcon
+import com.leclaude.tableurplus.ui.games.PlayableGame
 import com.leclaude.tableurplus.ui.icons.PlayerIcons
 import com.leclaude.tableurplus.ui.theme.ScoreTextStyle
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import kotlin.Long
+import kotlin.String
+import kotlin.Unit
 
 @Composable
 fun HomeRoute(
     onNewGame: () -> Unit,
-    onOpenGame: (Long) -> Unit,
+    onOpenGame: (PlayableGame, Long) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = koinViewModel(),
 ) {
@@ -86,7 +91,12 @@ fun HomeRoute(
 
 /** Accueil : partie en cours, nouvelle partie, dernières parties. */
 @Composable
-fun HomeScreen(state: HomeUiState, onNewGame: () -> Unit, onOpenGame: (Long) -> Unit, modifier: Modifier = Modifier) {
+fun HomeScreen(
+    state: HomeUiState,
+    onNewGame: () -> Unit,
+    onOpenGame: (PlayableGame, Long) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(20.dp),
@@ -105,7 +115,7 @@ fun HomeScreen(state: HomeUiState, onNewGame: () -> Unit, onOpenGame: (Long) -> 
             return@LazyColumn
         }
         state.currentGame?.let { game ->
-            item(key = "current") { CurrentGameCard(game, state.now, onOpen = { onOpenGame(game.gameId) }) }
+            item(key = "current") { CurrentGameCard(game, state.now, onOpen = { onOpenGame(game.game, game.gameId) }) }
         }
         item(key = "new") { NewGameButton(onNewGame) }
         if (state.recentGames.isNotEmpty()) {
@@ -117,7 +127,7 @@ fun HomeScreen(state: HomeUiState, onNewGame: () -> Unit, onOpenGame: (Long) -> 
                 )
             }
             items(state.recentGames, key = { it.gameId }) { game ->
-                RecentGameCard(game, state.now, onOpen = { onOpenGame(game.gameId) })
+                RecentGameCard(game, state.now, onOpen = { onOpenGame(game.game, game.gameId) })
             }
         }
     }
@@ -177,7 +187,7 @@ private fun CurrentGameCard(game: CurrentGameUi, now: Long, onOpen: () -> Unit) 
             HorizontalDivider(color = colors.onPrimaryContainer.copy(alpha = 0.25f))
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { game.players.forEach { PlayerLine(it) } }
             Text(
-                text = relativeDate(game.savedAt, now) + " · " + stringResource(Res.string.game_target, game.target),
+                text = relativeDate(game.savedAt, now) + " · " + endText(game.end),
                 style = MaterialTheme.typography.bodyMedium,
             )
             ActionButton(stringResource(Res.string.home_resume), onOpen, Modifier.fillMaxWidth())
@@ -185,12 +195,20 @@ private fun CurrentGameCard(game: CurrentGameUi, now: Long, onOpen: () -> Unit) 
     }
 }
 
-/** Joueur de la partie en cours : icône et rang, nom, barre vers la cible, score. */
+@Composable
+private fun endText(end: HomeEnd): String = when (end) {
+    is HomeEnd.Papayoo -> stringResource(Res.string.game_target, end.target)
+    is HomeEnd.Skyjo -> endLabel(end.end)
+}
+
+/** Joueur de la partie en cours : icône et rang, nom, barre vers la cible ou la limite, score. */
 @Composable
 private fun PlayerLine(player: HomePlayerUi) {
     val rank = player.badge?.let { ", " + stringResource(Res.string.home_rank, it) }.orEmpty()
     Row(
-        modifier = Modifier.clearAndSetSemantics { contentDescription = "${player.name} : ${player.total}$rank" },
+        modifier = Modifier.clearAndSetSemantics {
+            contentDescription = "${player.name} : ${score(player.total)}$rank"
+        },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -206,23 +224,16 @@ private fun PlayerLine(player: HomePlayerUi) {
             overflow = TextOverflow.Ellipsis,
             autoSize = TextAutoSize.StepBased(minFontSize = 12.sp, maxFontSize = 20.sp, stepSize = 0.5.sp),
         )
-        Box(
-            modifier = Modifier
-                .width(76.dp)
-                .height(6.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.surface),
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxHeight()
-                    .fillMaxWidth(player.progress)
-                    .clip(CircleShape)
-                    .background(playerColor(player.colorIndex)),
+        player.progress?.let {
+            ScoreBar(
+                progress = it,
+                color = playerColor(player.colorIndex),
+                track = MaterialTheme.colorScheme.surface,
+                modifier = Modifier.width(76.dp),
             )
         }
         Text(
-            text = player.total.toString(),
+            text = score(player.total),
             style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.End,
             modifier = Modifier.widthIn(min = 34.dp),

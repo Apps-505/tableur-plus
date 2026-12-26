@@ -1,0 +1,96 @@
+package com.leclaude.tableurplus.feature.skyjo.newgame
+
+import com.leclaude.tableurplus.domain.skyjo.model.GameMode
+import com.leclaude.tableurplus.domain.skyjo.rules.GameSetup
+import com.leclaude.tableurplus.feature.newgame.SettingsSource
+import com.leclaude.tableurplus.feature.players.NameError
+import com.leclaude.tableurplus.feature.skyjo.setup.EndChoices
+import com.leclaude.tableurplus.testing.FakePlayerRepository
+import com.leclaude.tableurplus.testing.FakeSkyjoRepository
+import com.leclaude.tableurplus.testing.MainDispatcherRule
+import com.leclaude.tableurplus.testing.SampleGames
+import com.leclaude.tableurplus.testing.SampleGames.ids
+import com.leclaude.tableurplus.testing.SkyjoGames
+import kotlinx.coroutines.flow.map
+import org.junit.Rule
+import org.junit.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class SkyjoNewGameViewModelTest {
+
+    @get:Rule
+    val mainDispatcherRule = MainDispatcherRule()
+
+    private val players = FakePlayerRepository(SampleGames.players)
+    private val noGame = FakeSkyjoRepository()
+    private val oneGame = FakeSkyjoRepository(listOf(SkyjoGames.game(GameMode.SURVIVAL.settings)))
+
+    private fun viewModel(games: FakeSkyjoRepository = noGame) = SkyjoNewGameViewModel(players, games)
+
+    private val SkyjoNewGameViewModel.state get() = uiState.value
+
+    @Test
+    fun `without a previous game the settings are blank, in Classic mode`() {
+        val state = viewModel().state
+        assertNull(state.source)
+        assertEquals(GameMode.CLASSIC.settings, state.form.settings)
+        assertFalse(state.canStart)
+    }
+
+    @Test
+    fun `the last game can start again at once`() {
+        val viewModel = viewModel(oneGame)
+        assertEquals(SettingsSource.LAST_GAME, viewModel.state.source)
+        assertEquals(GameMode.SURVIVAL.settings, viewModel.state.form.settings)
+        assertTrue(viewModel.state.canStart)
+        viewModel.selectSource(SettingsSource.BLANK)
+        assertEquals(NewGameForm.BLANK, viewModel.state.form)
+    }
+
+    @Test
+    fun `players are seated once, reordered and removed`() {
+        val viewModel = viewModel()
+        (ids.take(3) + ids[0]).forEach(viewModel::seat)
+        viewModel.moveSeat(ids[2], ids[0])
+        viewModel.shiftSeat(ids[2], 1)
+        assertEquals(listOf(ids[0], ids[2], ids[1]), viewModel.state.form.players)
+        viewModel.unseat(ids[2])
+        assertEquals(listOf(ids[0], ids[1]), viewModel.state.seats.map { it.player.id })
+    }
+
+    @Test
+    fun `starting creates the game with the chosen settings, once`() {
+        val viewModel = viewModel()
+        viewModel.seat(ids[0])
+        viewModel.start()
+        assertTrue(noGame.created.isEmpty())
+        viewModel.seat(ids[1])
+        viewModel.setSettings(GameMode.SKYJOBAR.settings)
+        viewModel.start()
+        viewModel.start()
+        assertEquals(listOf(GameSetup(ids.take(2), GameMode.SKYJOBAR.settings)), noGame.created)
+        assertEquals(1L, viewModel.state.createdGameId)
+    }
+
+    @Test
+    fun `a new player is seated, a refused name keeps the dialog open`() {
+        val viewModel = viewModel()
+        viewModel.showNewPlayerDialog(true)
+        viewModel.addNewPlayer("Paul", "fox")
+        assertEquals(NameError.Taken("Paul"), viewModel.state.nameError)
+        viewModel.addNewPlayer("Hugo", "penguin")
+        assertEquals("Hugo", viewModel.state.seats.single().player.name)
+        assertFalse(viewModel.state.newPlayerDialog)
+    }
+
+    @Test
+    fun `typed limits and rounds are checked`() {
+        assertEquals(120, EndChoices.parseLimit(" 120 "))
+        listOf("", "105", "0", "10000").forEach { assertNull(EndChoices.parseLimit(it)) }
+        assertEquals(99, EndChoices.parseRounds("99"))
+        listOf("0", "100").forEach { assertNull(EndChoices.parseRounds(it)) }
+    }
+}

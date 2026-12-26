@@ -1,0 +1,95 @@
+package com.leclaude.tableurplus.feature.skyjo.game
+
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.leclaude.tableurplus.data.repository.PlayerRepository
+import com.leclaude.tableurplus.data.repository.SkyjoRepository
+import com.leclaude.tableurplus.domain.model.PlayerId
+import com.leclaude.tableurplus.domain.skyjo.model.GameEnd
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import kotlin.Boolean
+import kotlin.Long
+
+class SkyjoGameViewModel(
+    savedStateHandle: SavedStateHandle,
+    playerRepository: PlayerRepository,
+    private val skyjoRepository: SkyjoRepository,
+) : ViewModel() {
+
+    private val gameId: Long = requireNotNull(savedStateHandle.get<Long>(GAME_ID)) { "gameId manquant" }
+
+    private val endRequest = MutableStateFlow<EndRequest?>(null)
+
+    /** Copie à ouvrir après une duplication ; remise à null par [onNavigated]. */
+    private val _openCopy = MutableStateFlow<Long?>(null)
+    val openCopy: StateFlow<Long?> = _openCopy.asStateFlow()
+
+    val uiState: StateFlow<GameUiState> =
+        combine(
+            skyjoRepository.observeGame(gameId),
+            playerRepository.observePlayers(),
+            endRequest,
+        ) { game, players, request ->
+            GameUiState(loading = false, game = game?.let { GameUiMapper.map(it, players) }, endRequest = request)
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), GameUiState())
+
+    fun finishGame() {
+        viewModelScope.launch { skyjoRepository.finishGame(gameId) }
+    }
+
+    fun deleteLastRound() {
+        viewModelScope.launch { skyjoRepository.deleteLastRound(gameId) }
+    }
+
+    fun setKitUsed(player: PlayerId, used: Boolean) {
+        viewModelScope.launch { skyjoRepository.setKitUsed(gameId, player, used) }
+    }
+
+    /** Rouvre la partie terminée ; fin déjà atteinte : il faut d'abord la repousser. */
+    fun resume() = request(EndAction.RESUME)
+
+    /** Copie la partie ; fin déjà atteinte : il faut d'abord la repousser. */
+    fun duplicate() = request(EndAction.DUPLICATE)
+
+    fun confirmEnd(end: GameEnd) {
+        val request = endRequest.value ?: return
+        endRequest.value = null
+        viewModelScope.launch { reopen(request.action, end) }
+    }
+
+    fun dismissEnd() {
+        endRequest.value = null
+    }
+
+    fun onNavigated() {
+        _openCopy.value = null
+    }
+
+    private fun request(action: EndAction) {
+        viewModelScope.launch {
+            val game = skyjoRepository.observeGame(gameId).first() ?: return@launch
+            val request = EndRequest.of(game, action)
+            if (request == null) reopen(action, end = null) else endRequest.value = request
+        }
+    }
+
+    private suspend fun reopen(action: EndAction, end: GameEnd?) = when (action) {
+        EndAction.RESUME -> skyjoRepository.resumeGame(gameId, end)
+        EndAction.DUPLICATE -> _openCopy.value = skyjoRepository.duplicateGame(gameId, end)
+    }
+
+    companion object {
+        /** Nom de l'argument de navigation (propriété de la destination). */
+        const val GAME_ID = "gameId"
+        private const val STOP_TIMEOUT_MS = 5_000L
+    }
+}

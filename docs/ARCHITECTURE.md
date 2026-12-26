@@ -35,7 +35,8 @@ Reprendre aussi l'essai court dans Safari avant publication ([ADR 0030 de papayo
 ## Écrans des jeux
 
 - `feature/home` et `feature/newgame` : communs à tous les jeux. `PlayableGame` liste les jeux jouables.
-- `feature/papayoo` : `setup` (réglages, partagés avec « Nouvelle partie »), `game`, `round`, `editgame`.
+- `feature/game`, `feature/setup` et `feature/editgame` : morceaux d'écran communs, sans règle de jeu (en-tête, classement, graphe, tableau des manches, joueurs à table, cadre de « Modifier la partie »).
+- `feature/papayoo` et `feature/skyjo` : un paquet par jeu, avec `newgame`, `setup` (réglages), `game`, `round` et `editgame`. Un jeu n'utilise jamais le paquet de l'autre.
 - Le contenu de chaque volet est séparé de sa fenêtre, pour être capturé par les tests d'écran.
 - Boutons : toujours ceux de `ui/components/Buttons.kt` ([ADR 0003](adr/0003-boutons-communs.md)).
 

@@ -6,19 +6,29 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.leclaude.tableurplus.feature.home.CurrentGameUi
+import com.leclaude.tableurplus.feature.home.HomeEnd
 import com.leclaude.tableurplus.feature.home.HomePlayerUi
 import com.leclaude.tableurplus.feature.home.HomeScreen
+import com.leclaude.tableurplus.feature.home.HomeUiMapper
 import com.leclaude.tableurplus.feature.home.HomeUiState
 import com.leclaude.tableurplus.feature.home.LeaderUi
 import com.leclaude.tableurplus.feature.home.RecentGameUi
+import com.leclaude.tableurplus.testing.SampleGames
+import com.leclaude.tableurplus.testing.SkyjoGames
 import com.leclaude.tableurplus.ui.games.PlayableGame
 import com.leclaude.tableurplus.ui.navigation.BottomBar
 import com.leclaude.tableurplus.ui.navigation.TopLevel
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.toList
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import java.time.LocalDateTime
 import java.time.ZoneId
+import kotlin.Boolean
+import kotlin.Int
+import kotlin.Long
+import kotlin.String
 
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [35], qualifiers = "fr-w411dp-h891dp-xxhdpi")
@@ -29,8 +39,13 @@ class HomeScreenshotTest : ScreenshotTest() {
     private fun player(name: String, colorIndex: Int, total: Int, badge: Int? = null) =
         HomePlayerUi(name, colorIndex, total, total / 350f, badge)
 
-    private fun recent(id: Long, date: String, finished: Boolean, vararg leaders: LeaderUi) =
-        RecentGameUi(PlayableGame.PAPAYOO, id, leaders.toList(), finished, 5, if (leaders.isEmpty()) 0 else 7, at(date))
+    private fun recent(
+        id: Long,
+        date: String,
+        finished: Boolean,
+        vararg leaders: LeaderUi,
+        game: PlayableGame = PlayableGame.PAPAYOO,
+    ) = RecentGameUi(game, id, leaders.toList(), finished, 5, if (leaders.isEmpty()) 0 else 7, at(date))
 
     private val state = HomeUiState(
         loading = false,
@@ -46,10 +61,10 @@ class HomeScreenshotTest : ScreenshotTest() {
                 player("Maximilien-Alexandre", 1, 340),
             ),
             savedAt = at("2026-12-26T14:05"),
-            target = 350,
+            end = HomeEnd.Papayoo(350),
         ),
         recentGames = listOf(
-            recent(2, "2026-12-25T22:40", true, LeaderUi("Paul", 1)),
+            recent(2, "2026-12-25T22:40", true, LeaderUi("Paul", 1), game = PlayableGame.SKYJO),
             recent(3, "2026-12-22T21:15", false, LeaderUi("Camille", 0)),
             recent(4, "2026-12-12T20:00", true, LeaderUi("Inès", 2), LeaderUi("Sam", 3)),
             recent(5, "2025-12-06T20:00", false),
@@ -58,7 +73,7 @@ class HomeScreenshotTest : ScreenshotTest() {
 
     @Composable
     private fun Home(state: HomeUiState) = Column {
-        Box(Modifier.weight(1f)) { HomeScreen(state, onNewGame = {}, onOpenGame = {}) }
+        Box(Modifier.weight(1f)) { HomeScreen(state, onNewGame = {}, onOpenGame = { _, _ -> }) }
         BottomBar(TopLevel.HOME, onSelect = {})
     }
 
@@ -67,6 +82,13 @@ class HomeScreenshotTest : ScreenshotTest() {
 
     @Test
     fun currentGameDark() = capture("home_dark", darkTheme = true) { Home(state) }
+
+    @Test
+    fun skyjo() = capture("home_skyjo") {
+        val games = listOf(SkyjoGames.skyjobar())
+        val home = HomeUiMapper.map(emptyList(), games, SampleGames.players, now = games.single().createdAt)
+        Home(home.copy(recentGames = state.recentGames))
+    }
 
     @Test
     fun recentGames() = capture("home_recent") { Home(state.copy(currentGame = null)) }

@@ -2,15 +2,11 @@ package com.leclaude.tableurplus.feature.papayoo.game
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -18,9 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.action_cancel
@@ -33,8 +27,13 @@ import com.leclaude.tableurplus.resources.target_other
 import com.leclaude.tableurplus.resources.target_other_label
 import com.leclaude.tableurplus.resources.target_resume_title
 import com.leclaude.tableurplus.resources.target_step
+import com.leclaude.tableurplus.ui.components.ChoiceLine
 import com.leclaude.tableurplus.ui.components.numberKeyboard
 import org.jetbrains.compose.resources.stringResource
+import kotlin.Int
+import kotlin.String
+import kotlin.Unit
+import kotlin.collections.List
 
 /** Choix de la cible pour reprendre ou dupliquer : actuelle (si valable), +50, +100, +250 ou libre. */
 @Composable
@@ -120,24 +119,6 @@ private fun TargetChoicesContent(
                 modifier = Modifier.fillMaxWidth(),
             )
         }
-    }
-}
-
-@Composable
-private fun ChoiceLine(label: String, selected: Boolean, enabled: Boolean, onSelect: () -> Unit) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 44.dp)
-            .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onSelect),
-    ) {
-        RadioButton(selected = selected, onClick = null, enabled = enabled)
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyLarge,
-            color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
 

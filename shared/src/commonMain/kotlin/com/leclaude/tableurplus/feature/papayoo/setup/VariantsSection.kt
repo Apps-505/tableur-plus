@@ -33,6 +33,7 @@ import com.leclaude.tableurplus.domain.papayoo.model.Variants
 import com.leclaude.tableurplus.domain.papayoo.rules.DealRules
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooDeck
 import com.leclaude.tableurplus.domain.papayoo.rules.PassPlanner
+import com.leclaude.tableurplus.feature.setup.VariantSwitch
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.new_game_variants
 import com.leclaude.tableurplus.resources.new_game_variants_off
@@ -63,7 +64,14 @@ import com.leclaude.tableurplus.ui.components.ChoiceRow
 import com.leclaude.tableurplus.ui.components.SectionTitle
 import com.leclaude.tableurplus.ui.components.digitsOnly
 import com.leclaude.tableurplus.ui.components.numberKeyboard
+import kotlinx.coroutines.flow.map
 import org.jetbrains.compose.resources.stringResource
+import kotlin.Boolean
+import kotlin.Int
+import kotlin.OptIn
+import kotlin.String
+import kotlin.Unit
+import kotlin.collections.List
 
 /** Variantes : interrupteur général, puis le réglage de chacune. */
 @Composable
@@ -126,29 +134,6 @@ private fun VariantsCard(variants: Variants, playerCount: Int, onVariants: (Vari
                 onChecked = { onVariants(variants.copy(exactScore = it)) },
             )
         }
-    }
-}
-
-@Composable
-private fun VariantSwitch(title: String, description: String?, checked: Boolean, onChecked: (Boolean) -> Unit) {
-    Row(
-        modifier = Modifier
-            .toggleable(value = checked, role = Role.Switch, onValueChange = onChecked)
-            .padding(14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(text = title, style = MaterialTheme.typography.titleSmall)
-            description?.let {
-                Text(
-                    text = it,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-        Switch(checked = checked, onCheckedChange = null)
     }
 }
 

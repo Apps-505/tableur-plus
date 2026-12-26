@@ -37,7 +37,6 @@ import androidx.compose.ui.unit.sp
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.papayoo.rules.BetOutcome
 import com.leclaude.tableurplus.domain.papayoo.rules.RoundError
-import com.leclaude.tableurplus.feature.papayoo.game.signed
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.entry_accept_suggestion
 import com.leclaude.tableurplus.resources.entry_bet_lost
@@ -57,6 +56,7 @@ import com.leclaude.tableurplus.resources.entry_result_label
 import com.leclaude.tableurplus.resources.entry_who_took
 import com.leclaude.tableurplus.ui.components.PlayerAvatar
 import com.leclaude.tableurplus.ui.components.numberKeyboard
+import com.leclaude.tableurplus.ui.format.signed
 import com.leclaude.tableurplus.ui.theme.ScoreTextStyle
 import org.jetbrains.compose.resources.stringResource
 

@@ -1,6 +1,6 @@
 # Guide utilisateur
 
-L'application est en construction : seul le Papayoo est jouable. Ce guide est complété à chaque étape.
+L'application est en construction : le Papayoo et le Skyjo sont jouables. Ce guide est complété à chaque étape.
 
 ## Accueil
 
@@ -10,12 +10,13 @@ L'application est en construction : seul le Papayoo est jouable. Ce guide est co
 
 ## Nouvelle partie
 
-1. Choisir le point de départ : « Dernière partie » reprend les joueurs et les réglages de la précédente, « Réglages vierges » repart de zéro.
-2. Toucher le joueur qui distribue en premier : c'est obligatoire à chaque partie.
-3. Pour changer les joueurs, la distribution, la cible ou les variantes, toucher le stylo de la ligne.
-4. « Commencer la partie ».
+1. Choisir le jeu.
+2. Choisir le point de départ : « Dernière partie » reprend les joueurs et les réglages de la précédente, « Réglages vierges » repart de zéro.
+3. Papayoo : toucher le joueur qui distribue en premier, c'est obligatoire à chaque partie. Skyjo : choisir le mode.
+4. Pour changer les joueurs ou un réglage, toucher le stylo de la ligne.
+5. « Commencer la partie ».
 
-Les joueurs se placent dans l'ordre autour de la table, dans le sens des aiguilles d'une montre : l'application en déduit à qui chacun donne ses cartes.
+Les joueurs se placent dans l'ordre autour de la table. Au Papayoo, dans le sens des aiguilles d'une montre : l'application en déduit à qui chacun donne ses cartes.
 
 ## Papayoo
 
@@ -24,6 +25,16 @@ Les joueurs se placent dans l'ordre autour de la table, dans le sens des aiguill
 - **Corriger ou supprimer** : seule la dernière manche peut être corrigée, en la touchant dans le tableau, ou supprimée, avec la flèche en haut.
 - **Modifier la partie** : le stylo en haut change les joueurs, le donneur, la cible ou les variantes à partir de la manche suivante.
 - **Partie terminée** : « Reprendre » la continue, « Dupliquer » en crée une copie.
+
+## Skyjo
+
+- **Modes** : Classique (règles de base), Skyjobar (avec les variantes de la maison), Survie (dépasser 100 points élimine). Tout réglage modifié donne un mode « Personnalisé ».
+- **Pendant la manche** : le joueur qui a le kit de secours a une case « Utilisé » sous son nom. Le « ? » en haut rappelle les règles et les variantes de la partie.
+- **Fin de manche** : « Saisir la manche », toucher le joueur qui a fermé, puis saisir le score des cartes de chacun. Le bouton « ± » rend un score négatif. Bonus, doublement, paliers et sauvetage sont calculés et expliqués.
+- **Quitter en cours de saisie** : les scores déjà saisis sont retrouvés au retour.
+- **Corriger ou supprimer** : seule la dernière manche peut être corrigée, en la touchant dans le tableau, ou supprimée, avec la flèche en haut.
+- **Modifier la partie** : le stylo en haut change les joueurs, la fin de partie ou les variantes à partir de la manche suivante.
+- **Partie terminée** : « Reprendre » la continue, « Dupliquer » en crée une copie. Si la limite est atteinte, il faut d'abord la relever.
 
 ## Joueurs
 

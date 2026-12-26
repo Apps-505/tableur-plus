@@ -9,8 +9,10 @@ import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.leclaude.tableurplus.data.repository.PapayooRepository
 import com.leclaude.tableurplus.data.repository.PlayerRepository
+import com.leclaude.tableurplus.data.repository.SkyjoRepository
 import com.leclaude.tableurplus.domain.papayoo.model.Variants
 import com.leclaude.tableurplus.domain.papayoo.rules.GameSetup
+import com.leclaude.tableurplus.domain.skyjo.model.GameMode
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.Test
@@ -18,6 +20,7 @@ import org.junit.runner.RunWith
 import org.koin.core.context.GlobalContext
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import com.leclaude.tableurplus.domain.skyjo.rules.GameSetup as SkyjoSetup
 
 /** Parcours dans la vraie application : navigation, injection et base Room. */
 @RunWith(AndroidJUnit4::class)
@@ -30,8 +33,11 @@ class AppFlowTest {
 
     private fun tap(text: String) = composeRule.onNodeWithText(text).performClick()
 
-    private fun waitFor(text: String) =
-        composeRule.waitUntil(TIMEOUT_MS) { composeRule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
+    private fun back() = composeRule.onNodeWithContentDescription("Retour").performClick()
+
+    private fun waitFor(text: String, substring: Boolean = false) = composeRule.waitUntil(TIMEOUT_MS) {
+        composeRule.onAllNodesWithText(text, substring).fetchSemanticsNodes().isNotEmpty()
+    }
 
     /** Un seul parcours : la base est gardée d'un test à l'autre. */
     @Test
@@ -47,11 +53,28 @@ class AppFlowTest {
         waitFor("Camille")
         composeRule.onAllNodesWithText("Aucune partie").assertCountEquals(players.size)
 
-        val setup = GameSetup(players.map { it.id }, Variants.NONE)
-        runBlocking { koin.get<PapayooRepository>().createGame(setup, target = 420) }
+        val skyjo = SkyjoSetup(players.map { it.id }, GameMode.CLASSIC.settings)
+        runBlocking { koin.get<SkyjoRepository>().createGame(skyjo) }
         tap("Accueil")
         waitFor("Reprendre")
+        tap("Reprendre")
+        waitFor("Saisir la manche 1")
+        tap("Saisir la manche 1")
+        waitFor("Qui a fermé ?")
+        back()
+        waitFor("Saisir la manche 1")
+        back()
+        waitFor("Reprendre")
+
+        val setup = GameSetup(players.map { it.id }, Variants.NONE)
+        runBlocking { koin.get<PapayooRepository>().createGame(setup, target = 420) }
+        waitFor("cible 420", substring = true)
         tap("Nouvelle partie")
+        waitFor("420 points")
+        // Les réglages de chaque jeu restent en place quand on passe d'un jeu à l'autre.
+        tap("Skyjo")
+        waitFor("100 points, sans variante")
+        tap("Papayoo")
         waitFor("420 points")
         composeRule.onNodeWithContentDescription("Premier donneur : Paul").performClick()
         waitFor("Paul commence, sens horaire")
