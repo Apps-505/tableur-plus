@@ -15,6 +15,7 @@ data class GameWithPlayers(
 )
 
 /** Requêtes communes à tous les jeux ; celles d'un jeu vont dans son propre DAO. */
+@Suppress("TooManyFunctions") // Un DAO regroupe naturellement beaucoup de requêtes.
 @Dao
 abstract class GameDao {
     /** Toutes les parties, tous jeux confondus, de la plus récente à la plus ancienne. */
@@ -39,6 +40,22 @@ abstract class GameDao {
 
     @Query("DELETE FROM games WHERE id = :gameId")
     abstract suspend fun deleteGame(gameId: Long)
+
+    /** Note que la partie vient d'être utilisée : elle devient la partie en cours de l'accueil. */
+    @Query("UPDATE games SET last_activity_at = :at WHERE id = :gameId")
+    abstract suspend fun touch(gameId: Long, at: Long)
+
+    /** [at] null : la partie est en cours. */
+    @Query("UPDATE games SET finished_at = :at, finished_manually = :manually WHERE id = :gameId")
+    abstract suspend fun setFinish(gameId: Long, at: Long?, manually: Boolean)
+
+    /** Supprime une manche ; ses scores suivent. */
+    @Query("DELETE FROM rounds WHERE game_id = :gameId AND number = :number")
+    abstract suspend fun deleteRound(gameId: Long, number: Int)
+
+    /** Supprime les changements prévus à partir de la manche [fromRound]. */
+    @Query("DELETE FROM setup_changes WHERE game_id = :gameId AND before_round >= :fromRound")
+    abstract suspend fun deleteChangesFrom(gameId: Long, fromRound: Int)
 
     /** Crée une partie et place ses joueurs, en une transaction. */
     @Transaction

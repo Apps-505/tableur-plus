@@ -3,7 +3,9 @@ package com.leclaude.tableurplus.di
 import com.leclaude.tableurplus.core.SystemTimeSource
 import com.leclaude.tableurplus.core.TimeSource
 import com.leclaude.tableurplus.data.db.TableurPlusDatabase
+import com.leclaude.tableurplus.data.repository.DefaultPapayooRepository
 import com.leclaude.tableurplus.data.repository.DefaultPlayerRepository
+import com.leclaude.tableurplus.data.repository.PapayooRepository
 import com.leclaude.tableurplus.data.repository.PlayerRepository
 import com.leclaude.tableurplus.data.settings.DefaultSettingsRepository
 import com.leclaude.tableurplus.data.settings.SettingsRepository
@@ -15,9 +17,11 @@ import org.koin.dsl.module
 val repositoryModule = module {
     single { get<TableurPlusDatabase>().playerDao() }
     single { get<TableurPlusDatabase>().gameDao() }
+    single { get<TableurPlusDatabase>().papayooDao() }
     single { get<TableurPlusDatabase>().settingsDao() }
 
     singleOf(::SystemTimeSource) { bind<TimeSource>() }
     singleOf(::DefaultPlayerRepository) { bind<PlayerRepository>() }
+    singleOf(::DefaultPapayooRepository) { bind<PapayooRepository>() }
     singleOf(::DefaultSettingsRepository) { bind<SettingsRepository>() }
 }

@@ -6,7 +6,7 @@ Kotlin Multiplatform et Compose Multiplatform, comme papayo-reloaded et skyjobar
 
 | Module | Contenu | Dépend de |
 |---|---|---|
-| `domain` | Règles des noms de joueurs, types de jeux ; bientôt les règles de chaque jeu. Kotlin pur | rien |
+| `domain` | Règles des noms de joueurs, types de jeux, et un paquet par jeu (`papayoo`) avec ses règles. Kotlin pur | rien |
 | `shared` | Base Room, dépôts, ViewModels, écrans, thème, textes, icônes | `domain` |
 | `app` | Point d'entrée Android, base sur Android, tests d'écran et tests sur émulateur | `shared` |
 
@@ -33,7 +33,16 @@ Une seule base, `tableur-plus.db`.
 | `setup_changes`, `setup_change_players` | Changements en cours de partie et joueurs présents ensuite |
 | `app_settings` | Réglages de l'appli, une seule ligne |
 
-Ce qui est propre à un jeu ira dans des tables `papayoo_*` et `skyjo_*`, qui référencent `games`, `rounds` et `setup_changes`.
+Ce qui est propre à un jeu est dans des tables à son nom, qui complètent `games`, `rounds` et `setup_changes`. Papayoo :
+
+| Table | Contenu |
+|---|---|
+| `papayoo_games` | Cible, variantes, premier donneur, sens ; couleur et mode de la saisie en cours |
+| `papayoo_rounds`, `papayoo_scores` | Cible de la manche, couleur et détenteurs ; points des plis et paris |
+| `papayoo_setup_changes` | Réglages après un changement en cours de partie |
+| `papayoo_draft_bets`, `papayoo_draft_scores` | Saisie de la manche en cours, pas encore validée |
+
+Le dépôt d'un jeu (`PapayooRepository`) écrit les deux familles de tables en une seule transaction. Les réglages proposés à « Nouvelle partie » se déduisent des parties enregistrées (`NewGameSettings`) : aucune table ne les garde.
 
 - Supprimer une partie supprime ses manches et ses changements, jamais ses joueurs ; ses copies restent.
 - Un joueur assis à une table, au départ ou après un changement, ne peut pas être supprimé de la base.
@@ -43,6 +52,7 @@ Ce qui est propre à un jeu ira dans des tables `papayoo_*` et `skyjo_*`, qui r�
 | Version | Contenu |
 |---|---|
 | 1 | Tables communes |
+| 2 | Tables du Papayoo |
 
 ## Tests
 
