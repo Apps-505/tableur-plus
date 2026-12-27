@@ -21,7 +21,8 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.leclaude.tableurplus"
+        // Identifiant public, définitif une fois publié ; le code garde le paquet com.leclaude.tableurplus (ADR 0008).
+        applicationId = "com.apps505.sansrancune"
         minSdk = 31
         targetSdk = 37
         // versionCode : nombre de commits, calculé par la CI (-Ptableurplus.versionCode) ; 1 en compilation locale.
