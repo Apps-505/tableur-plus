@@ -4,6 +4,14 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 
 ## [Non publié]
 
+### Corrigé
+
+- Valider une manche ou modifier une partie : si l'enregistrement échoue, un message le dit et la saisie reste à l'écran. Avant, rien ne se passait.
+
+### Projet
+
+- Un test pour chaque ViewModel, échec de l'enregistrement compris.
+
 ## [0.5.0] - 2026-12-27
 
 ### Ajouté

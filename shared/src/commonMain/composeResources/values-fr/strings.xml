@@ -219,6 +219,7 @@
     <string name="entry_payoo_one_bonus">Payoo 1 : −10</string>
     <string name="entry_grand_slam">Grand Chelem !</string>
     <string name="entry_validate">Valider la manche</string>
+    <string name="save_failed">Enregistrement impossible. Réessayer.</string>
     <string name="entry_detail_title">Payoos de %1$s</string>
     <string name="entry_detail_hint">Toucher pour cocher. Grisé : déjà attribué à un autre joueur.</string>
     <string name="entry_papayoo_button">Papayoo · 40</string>

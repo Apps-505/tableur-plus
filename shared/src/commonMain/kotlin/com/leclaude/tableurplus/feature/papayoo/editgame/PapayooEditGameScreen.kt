@@ -65,6 +65,7 @@ fun PapayooEditGameScreen(
         nextRound = edit?.nextRound,
         started = edit?.takeIf { it.roundStarted }?.let { startedRound(it) },
         canSave = edit?.canSave == true && !state.saving,
+        saveFailed = state.saveFailed,
         onBack = actions.onBack,
         onMoveSeat = actions.onMoveSeat,
         onSave = actions.onSave,

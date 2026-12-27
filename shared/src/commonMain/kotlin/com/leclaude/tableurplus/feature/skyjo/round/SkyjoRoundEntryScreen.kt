@@ -46,9 +46,9 @@ import com.leclaude.tableurplus.resources.entry_scores
 import com.leclaude.tableurplus.resources.entry_scores_hint
 import com.leclaude.tableurplus.resources.entry_title
 import com.leclaude.tableurplus.resources.entry_validate
-import com.leclaude.tableurplus.ui.components.MainButton
 import com.leclaude.tableurplus.ui.components.PlayerAvatar
 import com.leclaude.tableurplus.ui.components.PlayerName
+import com.leclaude.tableurplus.ui.components.SaveButton
 import com.leclaude.tableurplus.ui.components.ScreenHeader
 import com.leclaude.tableurplus.ui.format.score
 import com.leclaude.tableurplus.ui.format.signed
@@ -114,10 +114,11 @@ fun SkyjoRoundEntryScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    MainButton(
+                    SaveButton(
                         label = stringResource(Res.string.entry_validate),
                         onClick = actions.onSave,
                         enabled = entry.evaluation.input != null && !entry.saving,
+                        failed = entry.saveFailed,
                     )
                 }
             }

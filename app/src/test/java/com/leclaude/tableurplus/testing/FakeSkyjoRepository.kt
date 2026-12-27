@@ -26,6 +26,9 @@ class FakeSkyjoRepository(initialGames: List<SkyjoSavedGame> = emptyList()) : Sk
     val games = MutableStateFlow(initialGames)
     val created = mutableListOf<SkyjoGameSetup>()
 
+    /** Fait échouer les enregistrements d'une manche ou d'une modification. */
+    var failing = false
+
     override fun observeGames(): Flow<List<SkyjoSavedGame>> = games
 
     override fun observeGame(gameId: Long): Flow<SkyjoSavedGame?> = games.map { list ->
@@ -39,11 +42,11 @@ class FakeSkyjoRepository(initialGames: List<SkyjoSavedGame> = emptyList()) : Sk
 
     override suspend fun saveDraft(gameId: Long, draft: SkyjoRoundDraft) = update(gameId) { it.copy(draft = draft) }
 
-    override suspend fun addRound(gameId: Long, input: SkyjoRoundInput) = update(gameId) {
+    override suspend fun addRound(gameId: Long, input: SkyjoRoundInput) = save(gameId) {
         it.copy(records = it.records + SkyjoRoundRecord(input), draft = SkyjoRoundDraft.EMPTY, usedKits = emptySet())
     }
 
-    override suspend fun replaceLastRound(gameId: Long, input: SkyjoRoundInput) = update(gameId) {
+    override suspend fun replaceLastRound(gameId: Long, input: SkyjoRoundInput) = save(gameId) {
         it.copy(records = it.records.dropLast(1) + it.records.last().copy(input = input))
     }
 
@@ -53,7 +56,7 @@ class FakeSkyjoRepository(initialGames: List<SkyjoSavedGame> = emptyList()) : Sk
         it.copy(usedKits = if (used) it.usedKits + player else it.usedKits - player)
     }
 
-    override suspend fun editGame(gameId: Long, edit: SkyjoGameEdit) = update(gameId) { it.edited(edit) }
+    override suspend fun editGame(gameId: Long, edit: SkyjoGameEdit) = save(gameId) { it.edited(edit) }
 
     override suspend fun finishGame(gameId: Long) =
         update(gameId) { it.copy(finish = SkyjoFinishState(1, manual = true)) }
@@ -75,6 +78,11 @@ class FakeSkyjoRepository(initialGames: List<SkyjoSavedGame> = emptyList()) : Sk
 
     private fun SkyjoSavedGame.reopened(newEnd: SkyjoGameEnd?) =
         (newEnd?.let { edited(SkyjoGameEditing.withEnd(this, it)) } ?: this).copy(finish = null)
+
+    private fun save(gameId: Long, change: (SkyjoSavedGame) -> SkyjoSavedGame) {
+        check(!failing) { "Enregistrement refusé par le test" }
+        update(gameId, change)
+    }
 
     private fun update(gameId: Long, change: (SkyjoSavedGame) -> SkyjoSavedGame) {
         games.value = games.value.map { if (it.id == gameId) change(it) else it }

@@ -16,6 +16,7 @@ import org.junit.Rule
 import org.junit.Test
 import kotlin.Boolean
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
@@ -56,6 +57,28 @@ class SkyjoRoundEntryViewModelTest {
         assertEquals(round(-7, 7, 7), games.games.value.single().records.last().input)
         // Un second appui n'ajoute rien.
         viewModel.save()
+        assertEquals(2, games.games.value.single().records.size)
+    }
+
+    @Test
+    fun `a failed save is reported, keeps the entry and can be retried`() {
+        val viewModel = viewModel(correction = false)
+        viewModel.setCloser(ids[0])
+        ids.take(3).forEach { viewModel.setScore(it, "7") }
+        games.failing = true
+        viewModel.save()
+        assertTrue(viewModel.entry.saveFailed)
+        assertFalse(viewModel.entry.saved || viewModel.entry.saving)
+        assertEquals("7", viewModel.entry.form.scores[ids[0]])
+        assertEquals(1, games.games.value.single().records.size)
+        // La saisie continue d'être gardée au fil de la frappe.
+        viewModel.setScore(ids[0], "8")
+        assertEquals(8, games.games.value.single().draft.scores[ids[0]])
+
+        games.failing = false
+        viewModel.save()
+        assertTrue(viewModel.entry.saved)
+        assertFalse(viewModel.entry.saveFailed)
         assertEquals(2, games.games.value.single().records.size)
     }
 

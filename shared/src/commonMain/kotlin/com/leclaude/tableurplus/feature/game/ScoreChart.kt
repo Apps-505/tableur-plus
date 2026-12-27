@@ -169,7 +169,7 @@ private fun Density.frame(width: Float, height: Float, rounds: Int, minValue: In
 private fun distance(points: List<Offset?>, tap: Offset): Float =
     points.filterNotNull().minOfOrNull { hypot(it.x - tap.x, it.y - tap.y) } ?: Float.MAX_VALUE
 
-@Suppress("LongParameterList")
+@Suppress("LongParameterList") // Tout ce que le tracé utilise.
 private fun DrawScope.drawGrid(
     frame: ChartFrame,
     limit: Int?,

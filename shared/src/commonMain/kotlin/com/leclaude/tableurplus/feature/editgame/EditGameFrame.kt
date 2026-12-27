@@ -30,7 +30,7 @@ import com.leclaude.tableurplus.resources.edit_game_erase_title
 import com.leclaude.tableurplus.resources.edit_game_from_round
 import com.leclaude.tableurplus.resources.edit_game_save
 import com.leclaude.tableurplus.ui.components.HeaderInfo
-import com.leclaude.tableurplus.ui.components.MainButton
+import com.leclaude.tableurplus.ui.components.SaveButton
 import com.leclaude.tableurplus.ui.components.ScreenHeader
 import org.jetbrains.compose.resources.stringResource
 import sh.calvin.reorderable.ReorderableLazyListState
@@ -50,6 +50,7 @@ internal fun EditGameFrame(
     nextRound: Int?,
     started: StartedRound?,
     canSave: Boolean,
+    saveFailed: Boolean,
     onBack: () -> Unit,
     onMoveSeat: (PlayerId, PlayerId) -> Unit,
     onSave: () -> Unit,
@@ -75,10 +76,11 @@ internal fun EditGameFrame(
             if (started != null) item(key = "started") { StartedBanner(started) }
             content(reorderState)
             item(key = "save") {
-                MainButton(
+                SaveButton(
                     label = stringResource(Res.string.edit_game_save),
                     onClick = { if (started?.erases == true) confirmErase = true else onSave() },
                     enabled = canSave,
+                    failed = saveFailed,
                 )
             }
         }
