@@ -69,6 +69,7 @@ class PapayooRoundScreenshotTest : ScreenshotTest() {
 
     /** Enregistrement impossible : le message, juste au-dessus du bouton. */
     @Test
+    @Config(sdk = [35], qualifiers = "fr-w411dp-h1100dp-xhdpi")
     fun saveFailed() = capture("papayoo_round_entry_save_failed_dark", darkTheme = true) {
         val form = PapayooRoundEntryForm(
             totals = ids.zip(listOf("15", "52", "6", "169", "8")).toMap(),
