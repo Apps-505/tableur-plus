@@ -25,6 +25,7 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 - Papayoo : supprimer la dernière manche annule aussi la cible modifiée après elle. Avant, la nouvelle cible restait, sans trace dans le tableau.
 - Valider une manche ou modifier une partie : si l'enregistrement échoue, un message le dit et la saisie reste à l'écran. Avant, rien ne se passait.
 - Version web, Safari : « Nouvelle version disponible » ne s'affiche plus à tort à la première visite.
+- Version web : une page rechargée ou ouverte une seconde fois pendant la toute première installation profite aussitôt de la version hors ligne. Avant, elle dépendait du réseau et n'annonçait pas les nouvelles versions, jusqu'à la prochaine ouverture.
 - Version web : « Recharger » ouvre toujours la nouvelle version, et les textes ne deviennent plus illisibles quand une nouvelle version arrive pendant l'utilisation.
 - Toute autre action qui échoue (créer, copier, terminer ou supprimer une partie, série, joueur, thème) affiche un message au lieu de fermer l'application.
 

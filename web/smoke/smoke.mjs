@@ -11,6 +11,8 @@
 // - une nouvelle version du site est annoncée, et « Recharger » l'ouvre, même si une requête sans réponse retient
 //   l'ancienne ; une page restée sur l'ancienne garde ses propres fichiers (visites à part) ;
 // - la première installation n'est pas prise pour une nouvelle version (visite à part) ;
+// - une page demandée pendant cette installation est prise en charge par la version hors ligne, mais jamais par celle
+//   d'une autre version du site (visite à part) ;
 // - le service worker est installé, tous les fichiers listés pour le hors ligne ;
 // - le site se recharge sans réseau (version hors ligne), base comprise.
 // Capture d'écran : smoke-screenshot.png.
@@ -41,6 +43,13 @@ let slow = false
 let slowRequests = 0
 let broken = false
 let newVersion = false
+// Requêtes gardées sans réponse tant que [release] n'est pas appelé : adresse → promesse.
+const held = new Map()
+function hold(url) {
+    let release
+    held.set(url, new Promise((resolve) => { release = resolve }))
+    return () => { held.delete(url); release() }
+}
 const version = JSON.parse(await readFile(join(root, 'offline-files.json'), 'utf8')).version
 const versioned = ['/sw.js', '/index.html', '/', '/offline-files.json', '/offline-icons.json']
 const server = createServer(async (req, res) => {
@@ -54,6 +63,7 @@ const server = createServer(async (req, res) => {
         await new Promise((resolve) => setTimeout(resolve, 6000))
     }
     if (req.url === '/sans-reponse') return
+    await held.get(req.url)
     const path = decodeURIComponent(new URL(req.url, 'http://localhost').pathname)
     const file = join(root, normalize(path === '/' ? '/index.html' : path))
     try {
@@ -237,6 +247,50 @@ async function checkFirstVisit() {
     await firstContext.close()
 }
 
+// Page demandée pendant la première installation, et reçue juste après : l'activation ne l'a pas vue.
+async function checkPageDuringInstall() {
+    const installContext = await browser.newContext({ locale: 'en-US' })
+    const installPage = await installContext.newPage()
+    const controlled = (timeout) => installPage.waitForFunction(() => navigator.serviceWorker.controller !== null, null, { timeout })
+        .then(() => true, () => false)
+    let release = hold('/?retenue')
+    try {
+        const installing = installContext.waitForEvent('serviceworker', { timeout: 30000 })
+        await installPage.goto(`http://localhost:${port}/`)
+        const again = installPage.goto(`http://localhost:${port}/?retenue`)
+        const worker = await installing
+        const deadline = Date.now() + 30000
+        while (!(await worker.evaluate(() => self.registration.active?.state === 'activated'))) {
+            if (Date.now() > deadline) throw new Error('installation jamais finie')
+            await new Promise((resolve) => setTimeout(resolve, 50))
+        }
+        release()
+        await again
+        if (!(await controlled(10000))) problems.push('Page demandée pendant l\'installation : non prise en charge')
+
+        // Rechargement complet (Maj + Recharger) : la page vient du réseau, d'une version pas encore installée.
+        release = hold('/offline-files.json')
+        newVersion = true
+        // Le serveur ne change pas ce fichier, vérifié par son empreinte à l'installation ; la page y lit sa version.
+        await installPage.route('**/tableur-plus-web.js*', async (route) => {
+            const response = await route.fetch()
+            await route.fulfill({ response, body: (await response.text()).replaceAll(version, 'nouvelle') })
+        })
+        const session = await installContext.newCDPSession(installPage)
+        const reloaded = installPage.waitForEvent('load', { timeout: 30000 })
+        await session.send('Page.reload', { ignoreCache: true })
+        await reloaded
+        const site = await installPage.evaluate(() => fetch('styles.css').then((r) => r.headers.get('X-Site')))
+        if (site !== 'nouvelle') problems.push(`Rechargement complet non simulé : version « ${site} »`)
+        if (await controlled(3000)) problems.push('Rechargement complet : page prise en charge par une autre version')
+    } catch (error) {
+        problems.push(`Page demandée pendant l'installation : ${error.message}`)
+    }
+    release()
+    newVersion = false
+    await installContext.close()
+}
+
 // Nouvelle version mise en ligne pendant que l'appli est ouverte. [blocked] : une requête sans réponse retient l'ancienne.
 async function checkUpdate(blocked) {
     const label = `Nouvelle version${blocked ? ', ancienne retenue' : ''}`
@@ -283,6 +337,7 @@ try {
     await checkDisplayLost()
     await Promise.all([checkBackup(), checkFirstVisit(), checkUpdate(false)])
     await checkUpdate(true)
+    await checkPageDuringInstall()
     await page.goto(`http://localhost:${port}/`)
     if (!(await page.evaluate(() => crossOriginIsolated))) problems.push('Page non isolée (en-têtes COOP/COEP)')
     if (!(await waitForDatabase())) problems.push('Base tableur-plus.db absente de l\'OPFS')
