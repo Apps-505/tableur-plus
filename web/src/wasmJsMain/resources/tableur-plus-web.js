@@ -133,6 +133,11 @@
         window.addEventListener('load', async () => {
             try {
                 registration = await navigator.serviceWorker.register('sw.js')
+                // Page demandée pendant la première installation (rechargement, second onglet) et arrivée juste après :
+                // la prise en charge faite à l'activation l'a manquée, et rien ne la referait avant un rechargement.
+                navigator.serviceWorker.ready.then(({ active }) => {
+                    if (!navigator.serviceWorker.controller) active.postMessage('claim-__TABLEUR_PLUS_VERSION__')
+                })
                 const watch = (worker) => worker && worker.addEventListener('statechange', () => {
                     if (worker.state === 'installed' && navigator.serviceWorker.controller) markUpdate()
                 })

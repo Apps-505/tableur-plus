@@ -33,6 +33,9 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('message', (event) => {
     if (event.data === 'skipWaiting') self.skipWaiting()
+    // Page non prise en charge (voir tableur-plus-web.js). Une page d'une autre version y lirait des fichiers qui ne sont
+    // pas les siens : elle attend sa propre version.
+    if (event.data === 'claim-' + VERSION) event.waitUntil(self.clients.claim())
 })
 
 self.addEventListener('activate', (event) => {
