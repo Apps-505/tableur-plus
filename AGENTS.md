@@ -22,7 +22,7 @@ Avant tout travail, lire les règles communes des projets Apps-505 : le sommaire
   - avant chaque publication : sur `main`, avec la case « Avant publication » (`-F inputs[safari]=true`), et rappeler au propriétaire l'essai sur un vrai iPhone (`README.md`) ;
   - « Safari sur Mac » annulé faute de machine : relancer une fois, puis continuer et le signaler au propriétaire. Essai en échec : corriger d'abord ;
   - avertissement « panne du simulateur, partie rejouée » : lire l'échec du premier essai et le signaler au propriétaire.
-- Nom et identifiant Android provisoires : ne pas publier avant le choix du nom officiel ([ADR 0001](docs/adr/0001-une-seule-appli.md)).
+- Nom de l'appli : **Sans rancune** ; `tableur-plus` et `tableurplus` restent les noms du dépôt et du code. Identifiant Android encore provisoire : ne pas publier sur le Play Store avant son remplacement par `com.apps505.sansrancune` ([ADR 0008](docs/adr/0008-nom-et-identifiant.md)).
 - Modèles à suivre : papayo-reloaded pour le Papayoo, skyjobar pour le Skyjo.
 
 ## Où trouver quoi

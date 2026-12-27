@@ -1,6 +1,6 @@
 # Guide utilisateur
 
-L'application est en construction : le Papayoo et le Skyjo sont jouables. Ce guide est complété à chaque étape.
+**Sans rancune** est en construction : le Papayoo et le Skyjo sont jouables. Ce guide est complété à chaque étape.
 
 ## Accueil
 
