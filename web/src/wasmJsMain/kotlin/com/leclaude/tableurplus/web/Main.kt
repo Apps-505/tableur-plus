@@ -17,11 +17,13 @@ import com.leclaude.tableurplus.data.db.TableurPlusDatabase
 import com.leclaude.tableurplus.di.repositoryModule
 import com.leclaude.tableurplus.di.viewModelModule
 import com.leclaude.tableurplus.feature.startup.DatabaseGate
+import com.leclaude.tableurplus.platform.tableurPlusWeb
 import com.leclaude.tableurplus.web.resources.Res
 import com.leclaude.tableurplus.web.resources.symbols
 import kotlinx.browser.document
 import kotlinx.browser.window
 import org.jetbrains.compose.resources.ExperimentalResourceApi
+import org.jetbrains.compose.resources.configureWebResources
 import org.jetbrains.compose.resources.preloadFont
 import org.koin.core.context.startKoin
 
@@ -29,8 +31,10 @@ import org.koin.core.context.startKoin
  * Point d'entrée de la version web : injection de dépendances, puis l'interface commune ([App]), ou un message si la
  * base ne s'ouvre pas ([DatabaseGate]) ; « Réessayer » recharge la page, seul moyen de relancer le worker de SQLite.
  */
-@OptIn(ExperimentalComposeUiApi::class, ExperimentalBrowserHistoryApi::class)
+@OptIn(ExperimentalComposeUiApi::class, ExperimentalBrowserHistoryApi::class, ExperimentalResourceApi::class)
 fun main() {
+    // Textes, polices et images de la version de cette page, même si une nouvelle s'installe pendant ce temps (sw.js).
+    configureWebResources { resourcePathMapping { path -> "./$path?v=${tableurPlusWeb.siteVersion}" } }
     val koin = startKoin { modules(webDataModule, repositoryModule, viewModelModule) }.koin
     val body = document.body ?: return
     ComposeViewport(body) {

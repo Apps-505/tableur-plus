@@ -13,11 +13,12 @@
     <link rel="icon" type="image/png" href="icons/favicon-32.png">
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <link type="text/css" rel="stylesheet" href="styles.css">
+    <!-- « ?v= » : tous les fichiers viennent de la même version du site (voir sw.js). -->
     <!-- Pont vers les API du navigateur (affichage, hors ligne) : chargé avant l'appli. -->
-    <script type="application/javascript" src="tableur-plus-web.js"></script>
+    <script type="application/javascript" src="tableur-plus-web.js?v=__TABLEUR_PLUS_VERSION__"></script>
 </head>
 <body>
 <div id="loading" role="status">Chargement…</div>
-<script type="application/javascript" src="tableur-plus.js"></script>
+<script type="application/javascript" src="tableur-plus.js?v=__TABLEUR_PLUS_VERSION__"></script>
 </body>
 </html>

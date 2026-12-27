@@ -46,7 +46,9 @@ class WebPlatformFeatures(private val scope: CoroutineScope = MainScope()) : Pla
         show(notice, visible = false)
     }
 
-    override fun applyUpdate() = tableurPlusWeb.applyUpdate()
+    override fun applyUpdate() {
+        scope.launch { tableurPlusWeb.applyUpdate().await<JsAny?>() }
+    }
 
     private fun onInstallOption(value: String) {
         val option = when (value) {

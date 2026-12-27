@@ -7,6 +7,8 @@ import kotlin.js.Promise
 /** Pont vers le navigateur, défini dans `tableur-plus-web.js` (module `web`), chargé avant l'appli. */
 @Suppress("TooManyFunctions") // Reflet exact de l'objet JavaScript.
 external interface TableurPlusWebApi : JsAny {
+    val siteVersion: String
+
     fun canAutoSave(): Boolean
 
     fun pickExport(name: String): Promise<JsString?>
@@ -35,7 +37,7 @@ external interface TableurPlusWebApi : JsAny {
 
     fun waitForUpdate(): Promise<JsBoolean>
 
-    fun applyUpdate()
+    fun applyUpdate(): Promise<JsAny?>
 
     fun persist(): Promise<JsString>
 

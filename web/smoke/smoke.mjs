@@ -8,7 +8,8 @@
 // - si le navigateur coupe l'affichage graphique (visite à part), la page se recharge et rouvre le même écran ;
 // - une sauvegarde s'importe, puis s'enregistre en téléchargement si le navigateur n'a pas de fenêtre d'enregistrement,
 //   comme Safari et Firefox (visite à part) ;
-// - une nouvelle version du site est annoncée, et « Recharger » l'ouvre (visite à part) ;
+// - une nouvelle version du site est annoncée, et « Recharger » l'ouvre, même si une requête sans réponse retient
+//   l'ancienne ; une page restée sur l'ancienne garde ses propres fichiers (visites à part) ;
 // - le service worker est installé, tous les fichiers listés pour le hors ligne ;
 // - le site se recharge sans réseau (version hors ligne), base comprise.
 // Capture d'écran : smoke-screenshot.png.
@@ -39,6 +40,8 @@ let slow = false
 let slowRequests = 0
 let broken = false
 let newVersion = false
+const version = JSON.parse(await readFile(join(root, 'offline-files.json'), 'utf8')).version
+const versioned = ['/sw.js', '/index.html', '/', '/offline-files.json', '/offline-icons.json']
 const server = createServer(async (req, res) => {
     if (broken && req.url.includes('vfs=opfs')) {
         res.writeHead(404)
@@ -49,15 +52,18 @@ const server = createServer(async (req, res) => {
         slowRequests++
         await new Promise((resolve) => setTimeout(resolve, 6000))
     }
+    if (req.url === '/sans-reponse') return
     const path = decodeURIComponent(new URL(req.url, 'http://localhost').pathname)
     const file = join(root, normalize(path === '/' ? '/index.html' : path))
     try {
         let body = await readFile(file)
-        if (newVersion && path === '/sw.js') body = body.toString().replace(/const VERSION = '/, "const VERSION = 'nouvelle-")
+        // Même site sous une autre empreinte.
+        if (newVersion && versioned.includes(path)) body = body.toString().replaceAll(version, 'nouvelle')
         res.writeHead(200, {
             'Content-Type': types[extname(file)] ?? 'application/octet-stream',
             'Cross-Origin-Opener-Policy': 'same-origin',
             'Cross-Origin-Embedder-Policy': 'require-corp',
+            'X-Site': newVersion ? 'nouvelle' : 'ancienne',
         })
         res.end(body)
     } catch {
@@ -203,17 +209,22 @@ async function checkBackup() {
     await backupContext.close()
 }
 
-// Nouvelle version mise en ligne pendant que l'appli est ouverte.
-async function checkUpdate() {
+// Nouvelle version mise en ligne pendant que l'appli est ouverte. [blocked] : une requête sans réponse retient l'ancienne.
+async function checkUpdate(blocked) {
+    const label = `Nouvelle version${blocked ? ', ancienne retenue' : ''}`
     const updateContext = await browser.newContext({ locale: 'en-US' })
     const updatePage = await updateContext.newPage()
-    const versions = () => updatePage.evaluate(async () => {
-        return (await caches.keys()).filter((key) => key.startsWith('tableur-plus-')).join()
-    })
+    const ready = (target) => target.waitForFunction(() => navigator.serviceWorker.controller !== null, null, { timeout: 30000 })
     try {
         await updatePage.goto(`http://localhost:${port}/`)
         await updatePage.evaluate(async () => { await navigator.serviceWorker.ready })
-        await updatePage.waitForFunction(() => navigator.serviceWorker.controller !== null, null, { timeout: 30000 })
+        await ready(updatePage)
+        // Autre onglet, avec une saisie en cours : il ne doit pas se recharger.
+        const otherPage = await updateContext.newPage()
+        await otherPage.goto(`http://localhost:${port}/`)
+        await waitForDatabase(otherPage)
+        await updatePage.bringToFront()
+        if (blocked) await updatePage.evaluate(() => { fetch('sans-reponse').catch(() => {}) })
         newVersion = true
         await updatePage.evaluate(async () => (await navigator.serviceWorker.ready).update())
         const reload = updatePage.getByRole('button', { name: 'Reload' })
@@ -222,10 +233,17 @@ async function checkUpdate() {
         const reloaded = updatePage.waitForEvent('load', { timeout: 30000 })
         await tap(updatePage, reload)
         await reloaded
-        if (!(await waitForDatabase(updatePage))) problems.push('Nouvelle version : base absente')
-        if (!/^tableur-plus-nouvelle-[^,]*$/.test(await versions())) problems.push(`Nouvelle version : cache ${await versions()}`)
+        await ready(updatePage)
+        if (!(await waitForDatabase(updatePage))) problems.push(`${label} : base absente`)
+        const site = await updatePage.evaluate(() => tableurPlusWeb.siteVersion)
+        const source = await updatePage.evaluate(async () => (await fetch('styles.css?v=nouvelle')).headers.get('X-Site'))
+        if (source !== 'nouvelle') problems.push(`${label} : la page rechargée lit la version « ${source} » (${site})`)
+        if (await updatePage.getByRole('button', { name: 'Reload' }).count()) problems.push(`${label} : bandeau encore affiché`)
+        const kept = await otherPage.evaluate(async () =>
+            (await fetch(`styles.css?v=${tableurPlusWeb.siteVersion}`)).headers.get('X-Site'))
+        if (kept !== 'ancienne') problems.push(`${label} : l'autre onglet lit la version « ${kept} »`)
     } catch (error) {
-        problems.push(`Nouvelle version : ${error.message}`)
+        problems.push(`${label} : ${error.message}`)
     }
     newVersion = false
     await updateContext.close()
@@ -235,7 +253,8 @@ try {
     await checkSlowNetwork()
     await checkDatabaseError()
     await checkDisplayLost()
-    await Promise.all([checkBackup(), checkUpdate()])
+    await Promise.all([checkBackup(), checkUpdate(false)])
+    await checkUpdate(true)
     await page.goto(`http://localhost:${port}/`)
     if (!(await page.evaluate(() => crossOriginIsolated))) problems.push('Page non isolée (en-têtes COOP/COEP)')
     if (!(await waitForDatabase())) problems.push('Base tableur-plus.db absente de l\'OPFS')
@@ -249,11 +268,11 @@ try {
     console.log(`Adresse après chargement : ${page.url()}`)
 
     // Version hors ligne : service worker actif et fichiers en cache.
-    const files = JSON.parse(await readFile(join(root, 'offline-files.json'), 'utf8'))
+    const files = Object.keys(JSON.parse(await readFile(join(root, 'offline-files.json'), 'utf8')).files)
     if (!files.includes('index.html') || !files.some((f) => f.endsWith('.wasm')) || !files.some((f) => f.includes('icon_'))) {
         problems.push(`Liste hors ligne incomplète (${files.length} fichiers)`)
     }
-    const icons = JSON.parse(await readFile(join(root, 'offline-icons.json'), 'utf8'))
+    const icons = JSON.parse(await readFile(join(root, 'offline-icons.json'), 'utf8')).files
     const separate = files.filter((f) => f.includes('/icon_') && !icons[f])
     if (separate.length) problems.push(`Icônes absentes de offline-icons.json : ${separate.length}`)
     if ((await readFile(join(root, 'sw.js'), 'utf8')).includes('__TABLEUR_PLUS_VERSION__')) problems.push('sw.js sans version')
