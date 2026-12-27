@@ -6,7 +6,7 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 
 ### Ajouté
 
-- Version web, en construction : l'application dans le navigateur, installable et utilisable hors ligne. La sauvegarde dans un fichier n'y fonctionne pas encore.
+- Version web, en construction : l'application dans le navigateur, installable et utilisable hors ligne. Sauvegarde dans un fichier : automatique dans Chrome et Edge, proposée dans la partie terminée ailleurs. Installation, protection des données et nouvelle version annoncées dans l'application.
 
 ### Corrigé
 

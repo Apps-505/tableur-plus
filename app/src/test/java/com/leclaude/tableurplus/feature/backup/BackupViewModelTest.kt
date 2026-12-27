@@ -40,7 +40,7 @@ class BackupViewModelTest {
     private val game = SkyjoGames.skyjobar()
     private val fileText = BackupMapper.encode(SampleGames.players, emptyList(), listOf(game), exportedAt = 1)
     private val settings = FakeSettingsRepository()
-    private val files = FakeBackupFileStore(mapOf("file" to fileText, "bad" to "?"))
+    private var files = FakeBackupFileStore(mapOf("file" to fileText, "bad" to "?"))
 
     private fun TestScope.viewModel(
         backups: FakeBackupRepository = FakeBackupRepository(),
@@ -73,6 +73,16 @@ class BackupViewModelTest {
         vm.exportTo("refused")
         assertEquals(BackupMessage.SaveFailed, vm.uiState.value.message)
         assertFalse(vm.uiState.value.busy)
+    }
+
+    @Test
+    fun `the screen knows when no automatic backup is possible`() = runTest {
+        assertTrue(viewModel().uiState.value.canAutoSave)
+        files = FakeBackupFileStore(canAutoSave = false)
+        val vm = viewModel()
+        vm.exportTo("download")
+        assertFalse(vm.uiState.value.canAutoSave)
+        assertEquals(NOW, vm.uiState.value.lastBackupAt)
     }
 
     @Test

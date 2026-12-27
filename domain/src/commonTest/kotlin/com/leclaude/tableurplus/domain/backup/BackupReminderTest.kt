@@ -29,6 +29,14 @@ class BackupReminderTest {
     }
 
     @Test
+    fun `where no automatic backup is possible, it waits 7 days`() {
+        fun manual(today: Int) =
+            BackupReminder.check(today * day, BackupSettings(lastBackupAt = 5 * day), games, canAutoSave = false)
+        assertNull(manual(11))
+        assertEquals(Reminder(7), manual(12))
+    }
+
+    @Test
     fun `it can be postponed, and never shows with the automatic backup`() {
         assertNull(check(40, BackupSettings(reminderSnoozedUntil = 41 * day)))
         assertEquals(Reminder(null), check(41, BackupSettings(reminderSnoozedUntil = 41 * day)))

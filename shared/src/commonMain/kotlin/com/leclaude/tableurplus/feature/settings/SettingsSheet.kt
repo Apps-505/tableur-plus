@@ -29,6 +29,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.leclaude.tableurplus.domain.settings.ThemeMode
 import com.leclaude.tableurplus.feature.backup.BackupActions
 import com.leclaude.tableurplus.feature.backup.BackupUiState
+import com.leclaude.tableurplus.feature.platform.InstallLine
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.about
 import com.leclaude.tableurplus.resources.about_licenses
@@ -55,6 +56,7 @@ internal fun SettingsSheet(
     backup: BackupUiState,
     actions: BackupActions,
     onDismiss: () -> Unit,
+    onInstall: (() -> Unit)? = null,
     viewModel: SettingsViewModel = koinViewModel(),
 ) {
     val theme by viewModel.themeMode.collectAsStateWithLifecycle()
@@ -77,12 +79,13 @@ internal fun SettingsSheet(
             ),
             version = viewModel.version,
             onAbout = { about = true },
+            onInstall = onInstall?.let(::closing),
         )
     }
     if (about) AboutDialog(viewModel.version, onDismiss = { about = false })
 }
 
-/** Contenu du volet : thème, sauvegarde, à propos. */
+/** Contenu du volet : installation si elle est possible, thème, sauvegarde, à propos. */
 @Composable
 fun SettingsForm(
     theme: ThemeMode,
@@ -91,6 +94,7 @@ fun SettingsForm(
     actions: BackupActions,
     version: String,
     onAbout: () -> Unit,
+    onInstall: (() -> Unit)? = null,
 ) {
     Column(
         modifier = Modifier
@@ -103,6 +107,7 @@ fun SettingsForm(
             style = MaterialTheme.typography.headlineSmall,
             modifier = Modifier.semantics { heading() },
         )
+        onInstall?.let { InstallLine(it) }
         SettingsHeading(stringResource(Res.string.settings_theme))
         ChoiceRow(
             options = listOf(

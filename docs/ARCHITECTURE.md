@@ -110,14 +110,16 @@ Module `web`, repris de skyjobar et de papayo-reloaded : [ADR 0006](adr/0006-ver
 - **Polices** : le navigateur ne fournit pas de police de secours à Compose. `symbols.ttf`, extraite de Noto Sans Math, contient ♠ ♦ ♣ ; un nouveau signe absent d'Inter et de Space Grotesk doit y être ajouté, sinon il s'affiche en carré vide.
 - **Affichage coupé par le navigateur**, surtout sur iPhone : Compose ne le rétablit pas et l'écran resterait blanc. `tableur-plus-web.js` recharge la page après 3 secondes, le temps de finir l'action en cours.
 - **Safari 27.2** : un défaut de ce navigateur fausse les mesures de texte (écran vide, plantage à « Nouveau joueur »). `web/webpack/skiko-sans-appel-terminal.js` protège les appels à Skiko à l'assemblage du site. À retirer quand Safari 27.2 ne sera plus utilisé.
-- **Hors ligne** : `sw.js` met tout le site en cache ; `offline-files.json` et `offline-icons.json` sont produits à la compilation. Une nouvelle version sert une fois tous les onglets de l'appli fermés.
+- **Hors ligne** : `sw.js` met tout le site en cache ; `offline-files.json` et `offline-icons.json` sont produits à la compilation. Une nouvelle version sert une fois tous les onglets de l'appli fermés, ou dès que « Recharger » est touché.
+- **Pont avec le navigateur** : `tableur-plus-web.js` (objet `tableurPlusWeb`), déclaré en Kotlin dans `TableurPlusWebApi.kt`. Toute fonction ajoutée d'un côté l'est de l'autre.
+- **Fichiers** (`WebBackupFiles`, `BackupLaunchers.wasmJs.kt`) : `BackupFileStore.canAutoSave` est vrai si le navigateur sait réécrire un fichier choisi (`showSaveFilePicker`), sinon chaque sauvegarde est un téléchargement. Le fichier automatique est gardé dans IndexedDB. Les fenêtres de fichiers doivent s'ouvrir directement à l'appui, sinon le navigateur les bloque.
+- **Installation, protection des données, nouvelle version** : `PlatformFeatures` (`WebPlatformFeatures` sur le web, `NoPlatformFeatures` sur Android). Les messages déjà vus sont notés dans le stockage local du navigateur, pas dans la base.
 - **Navigation** : l'adresse suit l'écran ouvert (`#skyjo/12`), les boutons du navigateur fonctionnent.
 - **Mise en ligne** (`web.yml`) : Cloudflare Pages, projet `tableur-plus`. Release normale : `tableur-plus.pages.dev` ; `main` : `main.tableur-plus.pages.dev` ; PR : `pr-<numéro>.tableur-plus.pages.dev`. Une version d'essai est construite et testée, sans aller sur l'adresse principale. Sans les secrets `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID`, rien n'est mis en ligne.
 
 ### Reste à faire (étape 5)
 
-- **Sauvegarde** : les boutons de fichiers sont sans effet (`BackupLaunchers.wasmJs.kt`, `NoBackupFiles`). À reprendre de skyjobar : choix du fichier, téléchargement à la place du fichier automatique dans Safari et Firefox, autorisation à redemander, protection du stockage.
-- **Installation et mise à jour** proposées dans l'appli.
+- **Sauvegarde sur iPhone** : enregistrement, partage et import à essayer dans Safari et dans l'application installée.
 - **Téléphones simulés** (`web/smoke/phones`) et essai court dans Safari avant publication ([ADR 0030 de papayo-reloaded](https://github.com/Apps-505/papayo-reloaded/blob/main/docs/adr/0030-test-safari-minimal.md)) : sur Mac, il échoue si l'écran est vide.
 
 ## Tests
@@ -125,4 +127,4 @@ Module `web`, repris de skyjobar et de papayo-reloaded : [ADR 0006](adr/0006-ver
 - `domain` : tests sur JVM et WebAssembly, couverture d'au moins 90 %.
 - Écrans : captures Roborazzi comparées à `app/src/test/snapshots`.
 - Base : tests sur émulateur (`app/src/androidTest`).
-- Version web : `web/smoke/smoke.mjs` dans Chrome, à chaque passage de `web.yml` (démarrage, base gardée, hors ligne, réseau lent, base refusée, affichage coupé).
+- Version web : `web/smoke/smoke.mjs` dans Chrome, à chaque passage de `web.yml` (démarrage, base gardée, hors ligne, réseau lent, base refusée, affichage coupé, import et téléchargement d'une sauvegarde, nouvelle version).

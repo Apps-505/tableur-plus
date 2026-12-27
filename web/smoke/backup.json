@@ -1,0 +1,22 @@
+{
+  "format": "tableur-plus",
+  "version": 1,
+  "exportedAt": 1766000000000,
+  "players": [
+    { "id": 1, "name": "Alice", "icon": "fox" },
+    { "id": 2, "name": "Bruno", "icon": "octopus" }
+  ],
+  "skyjo": [
+    {
+      "id": 1,
+      "createdAt": 1766000000000,
+      "lastActivityAt": 1766000100000,
+      "finishedAt": 1766000100000,
+      "seats": [1, 2],
+      "settings": { "maxRounds": 1 },
+      "rounds": [
+        { "closer": 1, "scores": [{ "player": 1, "cards": 12 }, { "player": 2, "cards": 30 }] }
+      ]
+    }
+  ]
+}

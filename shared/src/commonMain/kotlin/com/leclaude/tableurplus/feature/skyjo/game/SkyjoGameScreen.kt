@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.leclaude.tableurplus.feature.backup.GameBackup
 import com.leclaude.tableurplus.feature.game.ChartLimitTexts
 import com.leclaude.tableurplus.feature.game.CloseWhenDeleted
 import com.leclaude.tableurplus.feature.game.DeleteGameButton
@@ -50,6 +51,8 @@ import com.leclaude.tableurplus.ui.games.PlayableGame
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import kotlin.Int
+import kotlin.Long
 
 @Composable
 fun SkyjoGameRoute(
@@ -90,17 +93,22 @@ fun SkyjoGameRoute(
         ),
         modifier = modifier,
         series = { GameSeriesLinks(onOpenSeries) },
+        backup = { GameBackup() },
     )
 }
 
 private enum class OpenDialog { RULES, FINISH, UNDO }
 
-/** Partie : [series] sous le titre, classement, manche suivante ou reprise, progression et manches. */
+/**
+ * Partie : [series] sous le titre, [backup] sous le gagnant,
+ * classement, manche suivante ou reprise, progression et manches.
+ */
 @Composable
 fun SkyjoGameScreen(
     state: SkyjoGameUiState,
     actions: SkyjoGameActions,
     modifier: Modifier = Modifier,
+    backup: @Composable () -> Unit = {},
     series: @Composable () -> Unit = {},
 ) {
     var dialog by rememberSaveable { mutableStateOf<OpenDialog?>(null) }
@@ -124,7 +132,14 @@ fun SkyjoGameScreen(
                 Header(game, actions, onDialog = { dialog = it })
                 series()
             }
-            if (game.finished) item(key = "finished") { FinishedBanner(game.winners) }
+            if (game.finished) {
+                item(key = "finished") {
+                    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        FinishedBanner(game.winners)
+                        backup()
+                    }
+                }
+            }
             item(key = "ranking") { SkyjoRankingCard(game, actions.onKitUsed) }
             if (game.departed.isNotEmpty()) item(key = "departed") { DepartedCard(game.departed) }
             if (game.finished) {

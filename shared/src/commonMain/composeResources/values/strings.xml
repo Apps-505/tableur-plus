@@ -545,4 +545,24 @@
     <string name="database_error_text">The data saved in this browser can’t be opened. The app stays closed, because nothing entered would be saved.</string>
     <string name="database_error_help">Check the connection, close the app’s other tabs, then try again. If the problem persists, leave private browsing or update the browser.</string>
     <string name="database_error_retry">Try again</string>
+
+    <!-- Version web : installation, protection des données, mise à jour, sauvegarde à la demande -->
+    <string name="backup_game">Back up</string>
+    <string name="backup_manual">No automatic backup</string>
+    <string name="backup_manual_text">This browser doesn’t allow it.</string>
+    <string name="backup_manual_save">Save a backup</string>
+    <string name="backup_download_detail">Download</string>
+    <string name="backup_permission_text">The browser asks again for permission to write to the backup file.</string>
+    <string name="backup_permission">Allow</string>
+    <string name="install_title">Install the app</string>
+    <string name="install_text">Home screen icon, full screen, works offline.</string>
+    <string name="install_action">Install</string>
+    <string name="install_ios_title">Install on iPhone or iPad</string>
+    <string name="install_ios_text">In Safari, tap the Share button, then “Add to Home Screen”.</string>
+    <string name="install_ios_data">The installed app opens without the games saved in Safari. To get them back: export a backup first, then import it in the installed app.</string>
+    <string name="storage_title">Backup recommended</string>
+    <string name="storage_text">This browser may erase the games, for example when space runs low. A regular backup makes it possible to get them back, and installing the app lowers the risk.</string>
+    <string name="update_title">New version available</string>
+    <string name="update_reload">Reload</string>
+    <string name="update_close">Close</string>
 </resources>

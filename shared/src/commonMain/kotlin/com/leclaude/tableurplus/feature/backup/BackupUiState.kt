@@ -30,6 +30,7 @@ data class AutoBackupUi(val name: String?, val savedAt: Long?)
  * @property shareUri copie prête à partager : l'écran ouvre la feuille de partage, puis appelle `onShared`.
  * @property restoreOffer proposer de restaurer une sauvegarde (application vide, proposition jamais répondue).
  * @property autoBackup sauvegarde automatique, null tant qu'aucun fichier n'est choisi.
+ * @property canAutoSave la sauvegarde automatique est possible ; sinon, [lastBackupAt] date la dernière sauvegarde.
  */
 data class BackupUiState(
     val now: Long = 0,
@@ -40,6 +41,8 @@ data class BackupUiState(
     val shareUri: String? = null,
     val restoreOffer: Boolean = false,
     val autoBackup: AutoBackupUi? = null,
+    val canAutoSave: Boolean = true,
+    val lastBackupAt: Long? = null,
 )
 
 /** Actions de sauvegarde, depuis l'accueil ou les réglages. */

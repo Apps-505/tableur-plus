@@ -7,6 +7,8 @@ import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoVariants
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoFinishState
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoSavedGame
+import com.leclaude.tableurplus.feature.backup.GameBackupLine
+import com.leclaude.tableurplus.feature.backup.GameBackupUiState
 import com.leclaude.tableurplus.feature.series.SeriesLinks
 import com.leclaude.tableurplus.feature.series.SeriesPlaceUi
 import com.leclaude.tableurplus.feature.skyjo.game.SkyjoEndAction
@@ -49,6 +51,22 @@ class SkyjoGameScreenshotTest : ScreenshotTest() {
         val rounds =
             SkyjoGames.game(SkyjoGameSettings(SkyjoGameEnd.RoundCount(2)), round(4, 25, 31, 18), round(27, 38, 9, 13))
         SkyjoGameScreen(state(rounds.copy(finish = SkyjoFinishState(at = 1, manual = false))), SkyjoGameActions())
+    }
+
+    /** Navigateur sans sauvegarde automatique : proposée sous le gagnant. */
+    @Test
+    fun finishedWithBackup() = capture("skyjo_game_finished_backup") {
+        val game = SkyjoGames.game(SkyjoGameSettings(SkyjoGameEnd.RoundCount(1)), round(4, 25, 31, 18))
+        SkyjoGameScreen(
+            state(game.copy(finish = SkyjoFinishState(at = 1, manual = false))),
+            SkyjoGameActions(),
+            backup = { GameBackupLine(GameBackupUiState(now = 0, lastBackupAt = null), onSave = {}) },
+        )
+    }
+
+    @Test
+    fun backupDone() = capture("backup_game_saved") {
+        GameBackupLine(GameBackupUiState(now = 0, lastBackupAt = 0, saved = true), onSave = {})
     }
 
     @Test

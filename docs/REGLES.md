@@ -408,11 +408,18 @@ Comme le téléphone (par défaut), clair ou sombre.
 - Le fichier se choisit à la première fin de partie, ou dans les réglages ; une sauvegarde y est alors faite tout de suite. « Plus tard » repose la question à la fin de partie suivante.
 - Écriture impossible : proposition de choisir un autre fichier.
 - Le volet indique le nom du fichier et la date de la dernière sauvegarde automatique.
+- Version web : possible dans Chrome et Edge. Après une réouverture, le navigateur peut redemander l'autorisation d'écrire dans le fichier : l'application la demande à la fin de partie.
+
+### Sans sauvegarde automatique (Safari, Firefox)
+
+- Une partie terminée propose « Enregistrer » sous le gagnant, tant que la dernière sauvegarde ne la contient pas. Chaque sauvegarde est un nouveau fichier téléchargé.
+- Rien ne s'ouvre tout seul en fin de partie.
+- Le volet l'indique et propose « Enregistrer une sauvegarde ».
 
 ### À la demande
 
 - **Exporter** : dans un fichier, au nom proposé daté du jour. **Partager** : par mail, Drive, etc.
-- **Rappel** sur l'accueil, seulement sans sauvegarde automatique, s'il y a du nouveau et que la dernière sauvegarde (ou, à défaut, la première partie) a au moins 30 jours. « Plus tard » le reporte de 7 jours.
+- **Rappel** sur l'accueil, seulement sans sauvegarde automatique, s'il y a du nouveau et que la dernière sauvegarde (ou, à défaut, la première partie) a au moins 30 jours (7 jours si l'appareil ne permet pas la sauvegarde automatique). « Plus tard » le reporte de 7 jours.
 
 ### Import
 
@@ -453,8 +460,17 @@ Une série regroupe des parties d'un même jeu sous un nom et cumule leurs score
 - Le stylo renomme la série. Supprimer la série, ou en retirer la seule partie, demande une confirmation.
 - L'écran d'une partie montre ses séries sous le titre ; en toucher une l'ouvre.
 
-## 10. Prévu
+## 10. Version web
+
+L'application s'ouvre aussi dans un navigateur, avec les mêmes écrans, et fonctionne sans réseau après la première ouverture. Les parties restent dans ce navigateur : passer à un autre appareil se fait par une sauvegarde.
+
+- **Installation** : proposée une fois sur l'accueil, au-dessus de « Nouvelle partie ». Ensuite, une ligne reste dans les réglages tant que l'application n'est pas installée. Rien si le navigateur ne le permet pas.
+- **iPhone et iPad** : une fenêtre donne le geste à faire dans Safari. L'application installée a ses propres données : elle s'ouvre sans les parties de Safari, à reprendre par une sauvegarde.
+- **Protection des données** : l'application demande au navigateur de ne pas les effacer. S'il refuse, un message sur l'accueil le dit une fois, dès qu'il y a une partie.
+- **Nouvelle version** : bandeau en haut de l'écran, avec « Recharger ». La croix le ferme jusqu'à la prochaine ouverture. Il ne s'affiche pas sur les écrans de saisie (nouvelle partie, manche, modification), car recharger effacerait la saisie.
+- L'accueil montre un seul message à la fois : l'installation, puis la protection des données, puis le rappel de sauvegarde.
+
+## 11. Prévu
 
 - Volet « Réglages » : s'il doit recevoir plus de réglages, il deviendra une page.
-- Version web : sauvegarde dans un fichier, installation et mise à jour proposées dans l'application.
 - Évolution possible, non décidée : calculer les points d'une manche de Papayoo à partir d'une photo des cartes.
