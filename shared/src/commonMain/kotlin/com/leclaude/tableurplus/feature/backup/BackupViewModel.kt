@@ -3,20 +3,18 @@ package com.leclaude.tableurplus.feature.backup
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.leclaude.tableurplus.core.TimeSource
-import com.leclaude.tableurplus.data.backup.BackupException
-import com.leclaude.tableurplus.data.backup.BackupExporter
-import com.leclaude.tableurplus.data.backup.BackupFile
-import com.leclaude.tableurplus.data.backup.BackupFileException
-import com.leclaude.tableurplus.data.backup.BackupFileStore
-import com.leclaude.tableurplus.data.backup.BackupMapper
-import com.leclaude.tableurplus.data.backup.BackupReminder
-import com.leclaude.tableurplus.data.backup.BackupReminder.GameDates
-import com.leclaude.tableurplus.data.backup.BackupRepository
-import com.leclaude.tableurplus.data.backup.ImportMode
-import com.leclaude.tableurplus.data.repository.PapayooRepository
-import com.leclaude.tableurplus.data.repository.PlayerRepository
-import com.leclaude.tableurplus.data.repository.SkyjoRepository
-import com.leclaude.tableurplus.data.settings.SettingsRepository
+import com.leclaude.tableurplus.domain.backup.BackupException
+import com.leclaude.tableurplus.domain.backup.BackupFileException
+import com.leclaude.tableurplus.domain.backup.BackupFileStore
+import com.leclaude.tableurplus.domain.backup.BackupReminder
+import com.leclaude.tableurplus.domain.backup.BackupReminder.GameDates
+import com.leclaude.tableurplus.domain.backup.BackupRepository
+import com.leclaude.tableurplus.domain.backup.CheckedBackup
+import com.leclaude.tableurplus.domain.backup.ImportMode
+import com.leclaude.tableurplus.domain.repository.PapayooRepository
+import com.leclaude.tableurplus.domain.repository.PlayerRepository
+import com.leclaude.tableurplus.domain.repository.SkyjoRepository
+import com.leclaude.tableurplus.domain.settings.SettingsRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -94,11 +92,11 @@ class BackupViewModel(
     @Suppress("SwallowedException") // L'erreur est montrée par un message.
     fun importFrom(uri: String) = work {
         try {
-            val file = BackupMapper.decode(files.read(uri))
+            val backup = backupRepository.check(files.read(uri))
             if (backupRepository.hasData()) {
-                local.update { it.copy(importRequest = file) }
+                local.update { it.copy(importRequest = backup) }
             } else {
-                runImport(file, ImportMode.MERGE)
+                runImport(backup, ImportMode.MERGE)
             }
         } catch (e: BackupException) {
             show(BackupMessage.ImportFailed(e.error))
@@ -109,9 +107,9 @@ class BackupViewModel(
 
     /** Réponse à la fenêtre d'import ; [mode] null : import abandonné. */
     fun answerImport(mode: ImportMode?) {
-        val file = local.value.importRequest ?: return
+        val backup = local.value.importRequest ?: return
         local.update { it.copy(importRequest = null) }
-        if (mode != null) work { runImport(file, mode) }
+        if (mode != null) work { runImport(backup, mode) }
     }
 
     fun snoozeReminder() {
@@ -125,8 +123,8 @@ class BackupViewModel(
 
     fun messageShown() = local.update { it.copy(message = null) }
 
-    private suspend fun runImport(file: BackupFile, mode: ImportMode) {
-        val result = backupRepository.import(file, mode)
+    private suspend fun runImport(backup: CheckedBackup, mode: ImportMode) {
+        val result = backupRepository.import(backup, mode)
         settingsRepository.setRestoreOfferDone()
         show(BackupMessage.Imported(result))
     }

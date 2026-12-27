@@ -6,8 +6,8 @@ import com.leclaude.tableurplus.data.db.SetupChangeEntity
 import com.leclaude.tableurplus.data.db.SetupChangePlayerEntity
 import com.leclaude.tableurplus.data.db.TableurPlusDatabase
 import com.leclaude.tableurplus.data.repository.DefaultPlayerRepository
-import com.leclaude.tableurplus.data.repository.PlayerNameError
 import com.leclaude.tableurplus.domain.model.GameType
+import com.leclaude.tableurplus.domain.repository.PlayerNameError
 import com.leclaude.tableurplus.ui.icons.PlayerIcons
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest

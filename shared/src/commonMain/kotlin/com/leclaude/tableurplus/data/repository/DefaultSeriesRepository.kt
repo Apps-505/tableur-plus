@@ -6,6 +6,8 @@ import com.leclaude.tableurplus.data.db.SeriesGameEntity
 import com.leclaude.tableurplus.data.db.SeriesWithGames
 import com.leclaude.tableurplus.data.db.TableurPlusDatabase
 import com.leclaude.tableurplus.domain.model.PlayerNames
+import com.leclaude.tableurplus.domain.repository.SeriesNameError
+import com.leclaude.tableurplus.domain.repository.SeriesRepository
 import com.leclaude.tableurplus.domain.series.Series
 import com.leclaude.tableurplus.domain.series.SeriesChoice
 import kotlinx.coroutines.flow.Flow

@@ -1,7 +1,7 @@
 package com.leclaude.tableurplus.feature.settings
 
 import com.leclaude.tableurplus.core.AppInfo
-import com.leclaude.tableurplus.data.settings.ThemeMode
+import com.leclaude.tableurplus.domain.settings.ThemeMode
 import com.leclaude.tableurplus.testing.FakeSettingsRepository
 import com.leclaude.tableurplus.testing.MainDispatcherRule
 import kotlinx.coroutines.flow.first

@@ -9,7 +9,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.leclaude.tableurplus.data.backup.AUTO_BACKUP_FILE_NAME
+import com.leclaude.tableurplus.domain.backup.AUTO_BACKUP_FILE_NAME
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.backup_auto_text
 import com.leclaude.tableurplus.resources.backup_auto_title

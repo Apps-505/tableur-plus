@@ -1,6 +1,6 @@
 package com.leclaude.tableurplus
 
-import com.leclaude.tableurplus.data.settings.ThemeMode
+import com.leclaude.tableurplus.domain.settings.ThemeMode
 import com.leclaude.tableurplus.testing.FakePlayerRepository
 import com.leclaude.tableurplus.testing.FakeSettingsRepository
 import com.leclaude.tableurplus.testing.MainDispatcherRule

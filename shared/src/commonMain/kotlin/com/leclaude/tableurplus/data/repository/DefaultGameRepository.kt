@@ -3,6 +3,7 @@ package com.leclaude.tableurplus.data.repository
 import androidx.room3.withWriteTransaction
 import com.leclaude.tableurplus.data.db.GameEntity
 import com.leclaude.tableurplus.data.db.TableurPlusDatabase
+import com.leclaude.tableurplus.domain.repository.GameRepository
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlin.Long

@@ -9,7 +9,6 @@ import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSavedGame
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSetupChange
 import com.leclaude.tableurplus.feature.game.DepartedRow
 import com.leclaude.tableurplus.feature.game.ScoreSeries
-import com.leclaude.tableurplus.feature.papayoo.game.PapayooTargetRequest
 import com.leclaude.tableurplus.feature.papayoo.setup.PapayooVariantTag
 import kotlinx.coroutines.flow.map
 import kotlin.Boolean

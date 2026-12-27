@@ -2,11 +2,10 @@ package com.leclaude.tableurplus.feature.backup
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.leclaude.tableurplus.data.backup.BackupExporter
-import com.leclaude.tableurplus.data.backup.BackupFileException
-import com.leclaude.tableurplus.data.repository.PapayooRepository
-import com.leclaude.tableurplus.data.repository.SkyjoRepository
-import com.leclaude.tableurplus.data.settings.SettingsRepository
+import com.leclaude.tableurplus.domain.backup.BackupFileException
+import com.leclaude.tableurplus.domain.repository.PapayooRepository
+import com.leclaude.tableurplus.domain.repository.SkyjoRepository
+import com.leclaude.tableurplus.domain.settings.SettingsRepository
 import com.leclaude.tableurplus.feature.gamelist.GameSummaries
 import com.leclaude.tableurplus.feature.gamelist.GameSummary
 import kotlinx.coroutines.flow.Flow

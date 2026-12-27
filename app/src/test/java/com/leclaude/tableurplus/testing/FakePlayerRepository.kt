@@ -1,9 +1,9 @@
 package com.leclaude.tableurplus.testing
 
-import com.leclaude.tableurplus.data.repository.PlayerNameError
-import com.leclaude.tableurplus.data.repository.PlayerRepository
 import com.leclaude.tableurplus.domain.model.Player
 import com.leclaude.tableurplus.domain.model.PlayerId
+import com.leclaude.tableurplus.domain.repository.PlayerNameError
+import com.leclaude.tableurplus.domain.repository.PlayerRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.yield

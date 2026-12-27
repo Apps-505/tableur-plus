@@ -1,9 +1,8 @@
-package com.leclaude.tableurplus.data.backup
+package com.leclaude.tableurplus.domain.backup
 
-import com.leclaude.tableurplus.data.backup.BackupReminder.GameDates
-import com.leclaude.tableurplus.data.backup.BackupReminder.Reminder
-import com.leclaude.tableurplus.data.settings.BackupSettings
-import org.junit.Test
+import com.leclaude.tableurplus.domain.backup.BackupReminder.GameDates
+import com.leclaude.tableurplus.domain.backup.BackupReminder.Reminder
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 

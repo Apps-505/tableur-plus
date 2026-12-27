@@ -2,7 +2,6 @@ package com.leclaude.tableurplus.feature.papayoo.game
 
 import androidx.lifecycle.SavedStateHandle
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooFinishState
-import com.leclaude.tableurplus.feature.papayoo.game.PapayooTargetAction
 import com.leclaude.tableurplus.testing.FakeGameRepository
 import com.leclaude.tableurplus.testing.FakePapayooRepository
 import com.leclaude.tableurplus.testing.FakePlayerRepository

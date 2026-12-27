@@ -14,7 +14,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.leclaude.tableurplus.data.backup.AUTO_BACKUP_FILE_NAME
+import com.leclaude.tableurplus.domain.backup.AUTO_BACKUP_FILE_NAME
 import com.leclaude.tableurplus.feature.backup.BackupActions
 import com.leclaude.tableurplus.feature.backup.BackupLaunchers
 import com.leclaude.tableurplus.feature.backup.BackupUiState

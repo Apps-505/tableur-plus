@@ -3,13 +3,13 @@ package com.leclaude.tableurplus.data
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.leclaude.tableurplus.data.backup.BackupMapper
 import com.leclaude.tableurplus.data.backup.DefaultBackupRepository
-import com.leclaude.tableurplus.data.backup.ImportMode
-import com.leclaude.tableurplus.data.backup.ImportResult
 import com.leclaude.tableurplus.data.db.TableurPlusDatabase
 import com.leclaude.tableurplus.data.repository.DefaultPapayooRepository
 import com.leclaude.tableurplus.data.repository.DefaultPlayerRepository
 import com.leclaude.tableurplus.data.repository.DefaultSeriesRepository
 import com.leclaude.tableurplus.data.repository.DefaultSkyjoRepository
+import com.leclaude.tableurplus.domain.backup.ImportMode
+import com.leclaude.tableurplus.domain.backup.ImportResult
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooRoundInput
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameSetup
@@ -73,7 +73,7 @@ class BackupRepositoryTest {
 
     @Test
     fun mergeAddsMissingGamesOnceAndMatchesPlayersByName() = runTest {
-        val file = BackupMapper.decode(source.seed("Camille", "Élodie", "Julie").backup.export())
+        val file = target.backup.check(source.seed("Camille", "Élodie", "Julie").backup.export())
         // Même joueuse : les majuscules accentuées ne comptent pas. Son icône reste la sienne.
         val _ = target.players.addPlayer("élodie", "trumpet").getOrThrow()
 
@@ -104,7 +104,7 @@ class BackupRepositoryTest {
 
     @Test
     fun replaceDeletesTheCurrentDataFirst() = runTest {
-        val file = BackupMapper.decode(source.seed("Camille", "Paul", "Julie").backup.export())
+        val file = target.backup.check(source.seed("Camille", "Paul", "Julie").backup.export())
         target.seed("Hugo", "Inès", "Paul")
         assertEquals(ImportResult(3, 0, 3), target.backup.import(file, ImportMode.REPLACE))
         assertEquals(listOf("Camille", "Julie", "Paul"), target.names().values.toList())
@@ -118,7 +118,7 @@ class BackupRepositoryTest {
         assertFalse(target.backup.hasData())
         val text = source.seed("Camille", "Paul", "Julie").backup.export()
         val withoutIcons = text.replace(Regex("\"icon\": \"[a-z_]+\""), "\"icon\": null")
-        target.backup.import(BackupMapper.decode(withoutIcons), ImportMode.MERGE)
+        target.backup.import(target.backup.check(withoutIcons), ImportMode.MERGE)
         assertTrue(target.players.observePlayers().first().all { PlayerIcons.find(it.icon) != null })
         assertTrue(target.backup.hasData())
     }

@@ -1,5 +1,7 @@
 package com.leclaude.tableurplus.data.backup
 
+import com.leclaude.tableurplus.domain.backup.BackupError
+import com.leclaude.tableurplus.domain.backup.BackupException
 import com.leclaude.tableurplus.domain.model.GameType
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooRoundDraft

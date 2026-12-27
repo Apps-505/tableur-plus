@@ -3,10 +3,10 @@ package com.leclaude.tableurplus.feature.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.leclaude.tableurplus.core.TimeSource
-import com.leclaude.tableurplus.data.repository.PapayooRepository
-import com.leclaude.tableurplus.data.repository.PlayerRepository
-import com.leclaude.tableurplus.data.repository.SeriesRepository
-import com.leclaude.tableurplus.data.repository.SkyjoRepository
+import com.leclaude.tableurplus.domain.repository.PapayooRepository
+import com.leclaude.tableurplus.domain.repository.PlayerRepository
+import com.leclaude.tableurplus.domain.repository.SeriesRepository
+import com.leclaude.tableurplus.domain.repository.SkyjoRepository
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine

@@ -6,6 +6,8 @@ import com.leclaude.tableurplus.data.db.PlayerEntity
 import com.leclaude.tableurplus.domain.model.Player
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.model.PlayerNames
+import com.leclaude.tableurplus.domain.repository.PlayerNameError
+import com.leclaude.tableurplus.domain.repository.PlayerRepository
 import com.leclaude.tableurplus.ui.icons.PlayerIcons
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map

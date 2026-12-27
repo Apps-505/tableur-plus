@@ -3,9 +3,9 @@ package com.leclaude.tableurplus.feature.newgame
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.leclaude.tableurplus.data.repository.PapayooRepository
-import com.leclaude.tableurplus.data.repository.SeriesRepository
-import com.leclaude.tableurplus.data.repository.SkyjoRepository
+import com.leclaude.tableurplus.domain.repository.PapayooRepository
+import com.leclaude.tableurplus.domain.repository.SeriesRepository
+import com.leclaude.tableurplus.domain.repository.SkyjoRepository
 import com.leclaude.tableurplus.ui.games.PlayableGame
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

@@ -20,6 +20,10 @@ kotlin {
     }
 
     sourceSets {
+        commonMain.dependencies {
+            // Les interfaces des dépôts exposent des Flow.
+            api(libs.kotlinx.coroutines.core)
+        }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
         }

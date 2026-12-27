@@ -5,10 +5,10 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import com.leclaude.tableurplus.data.backup.BackupError
-import com.leclaude.tableurplus.data.backup.BackupFile
-import com.leclaude.tableurplus.data.backup.ImportMode
-import com.leclaude.tableurplus.data.backup.ImportResult
+import com.leclaude.tableurplus.domain.backup.BackupError
+import com.leclaude.tableurplus.domain.backup.CheckedBackup
+import com.leclaude.tableurplus.domain.backup.ImportMode
+import com.leclaude.tableurplus.domain.backup.ImportResult
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.action_cancel
 import com.leclaude.tableurplus.resources.backup_import_choice
@@ -29,8 +29,8 @@ import org.jetbrains.compose.resources.stringResource
 
 /** Fichier valable et données déjà présentes : fusionner ou remplacer. */
 @Composable
-fun ImportDialog(file: BackupFile, onConfirm: (ImportMode) -> Unit, onDismiss: () -> Unit) {
-    val games = file.papayoo.size + file.skyjo.size
+fun ImportDialog(backup: CheckedBackup, onConfirm: (ImportMode) -> Unit, onDismiss: () -> Unit) {
+    val games = backup.gameCount
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(pluralStringResource(Res.plurals.backup_import_title, games, games)) },

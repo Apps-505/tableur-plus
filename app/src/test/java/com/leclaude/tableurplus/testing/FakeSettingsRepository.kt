@@ -1,8 +1,8 @@
 package com.leclaude.tableurplus.testing
 
-import com.leclaude.tableurplus.data.settings.BackupSettings
-import com.leclaude.tableurplus.data.settings.SettingsRepository
-import com.leclaude.tableurplus.data.settings.ThemeMode
+import com.leclaude.tableurplus.domain.backup.BackupSettings
+import com.leclaude.tableurplus.domain.settings.SettingsRepository
+import com.leclaude.tableurplus.domain.settings.ThemeMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
