@@ -4,9 +4,9 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.leclaude.tableurplus.core.trySave
-import com.leclaude.tableurplus.data.repository.PlayerRepository
-import com.leclaude.tableurplus.data.repository.SkyjoRepository
 import com.leclaude.tableurplus.domain.model.PlayerId
+import com.leclaude.tableurplus.domain.repository.PlayerRepository
+import com.leclaude.tableurplus.domain.repository.SkyjoRepository
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoRoundDraft
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoRoundRules
 import com.leclaude.tableurplus.feature.skyjo.game.SkyjoGameViewModel

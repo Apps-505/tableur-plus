@@ -4,11 +4,11 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.leclaude.tableurplus.core.TimeSource
-import com.leclaude.tableurplus.data.repository.PapayooRepository
-import com.leclaude.tableurplus.data.repository.PlayerRepository
-import com.leclaude.tableurplus.data.repository.SkyjoRepository
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.papayoo.stats.PapayooPlayerStats
+import com.leclaude.tableurplus.domain.repository.PapayooRepository
+import com.leclaude.tableurplus.domain.repository.PlayerRepository
+import com.leclaude.tableurplus.domain.repository.SkyjoRepository
 import com.leclaude.tableurplus.domain.skyjo.stats.SkyjoPlayerStats
 import com.leclaude.tableurplus.feature.players.playerRows
 import com.leclaude.tableurplus.ui.games.PlayableGame

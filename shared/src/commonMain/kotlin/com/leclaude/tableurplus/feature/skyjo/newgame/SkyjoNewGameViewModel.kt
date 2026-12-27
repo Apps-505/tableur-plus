@@ -3,12 +3,12 @@ package com.leclaude.tableurplus.feature.skyjo.newgame
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.leclaude.tableurplus.data.repository.PlayerRepository
-import com.leclaude.tableurplus.data.repository.SeriesRepository
-import com.leclaude.tableurplus.data.repository.SkyjoRepository
 import com.leclaude.tableurplus.domain.model.GameType
 import com.leclaude.tableurplus.domain.model.Player
 import com.leclaude.tableurplus.domain.model.PlayerId
+import com.leclaude.tableurplus.domain.repository.PlayerRepository
+import com.leclaude.tableurplus.domain.repository.SeriesRepository
+import com.leclaude.tableurplus.domain.repository.SkyjoRepository
 import com.leclaude.tableurplus.domain.series.Series
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoNewGameSettings

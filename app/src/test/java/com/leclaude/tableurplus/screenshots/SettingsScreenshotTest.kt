@@ -2,8 +2,8 @@ package com.leclaude.tableurplus.screenshots
 
 import androidx.compose.runtime.Composable
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.leclaude.tableurplus.data.backup.BackupMapper
-import com.leclaude.tableurplus.data.settings.ThemeMode
+import com.leclaude.tableurplus.domain.backup.CheckedBackup
+import com.leclaude.tableurplus.domain.settings.ThemeMode
 import com.leclaude.tableurplus.feature.backup.AutoBackupUi
 import com.leclaude.tableurplus.feature.backup.BackupActions
 import com.leclaude.tableurplus.feature.backup.BackupUiState
@@ -57,8 +57,7 @@ class SettingsScreenshotTest : ScreenshotTest() {
 
     @Test
     fun importChoice() = capture("backup_import", screen = true) {
-        val text = BackupMapper.encode(SampleGames.players, emptyList(), listOf(SkyjoGames.skyjobar()), exportedAt = 1)
-        ImportDialog(BackupMapper.decode(text), onConfirm = {}, onDismiss = {})
+        ImportDialog(CheckedBackup(text = "", gameCount = 1), onConfirm = {}, onDismiss = {})
     }
 
     @Test

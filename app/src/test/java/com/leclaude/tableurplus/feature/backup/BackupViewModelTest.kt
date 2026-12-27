@@ -1,12 +1,11 @@
 package com.leclaude.tableurplus.feature.backup
 
-import com.leclaude.tableurplus.data.backup.BackupError
-import com.leclaude.tableurplus.data.backup.BackupExporter
 import com.leclaude.tableurplus.data.backup.BackupMapper
-import com.leclaude.tableurplus.data.backup.BackupReminder
-import com.leclaude.tableurplus.data.backup.ImportMode
-import com.leclaude.tableurplus.data.backup.ImportResult
-import com.leclaude.tableurplus.data.settings.BackupSettings
+import com.leclaude.tableurplus.domain.backup.BackupError
+import com.leclaude.tableurplus.domain.backup.BackupReminder
+import com.leclaude.tableurplus.domain.backup.BackupSettings
+import com.leclaude.tableurplus.domain.backup.ImportMode
+import com.leclaude.tableurplus.domain.backup.ImportResult
 import com.leclaude.tableurplus.domain.model.Player
 import com.leclaude.tableurplus.testing.FakeBackupFileStore
 import com.leclaude.tableurplus.testing.FakeBackupRepository
@@ -107,7 +106,7 @@ class BackupViewModelTest {
         val backups = FakeBackupRepository()
         val vm = viewModel(backups)
         vm.importFrom("file")
-        assertEquals(1, vm.uiState.value.importRequest?.skyjo?.size)
+        assertEquals(1, vm.uiState.value.importRequest?.gameCount)
         assertTrue(backups.imports.isEmpty())
         vm.answerImport(ImportMode.REPLACE)
         assertEquals(ImportMode.REPLACE, backups.imports.single().second)

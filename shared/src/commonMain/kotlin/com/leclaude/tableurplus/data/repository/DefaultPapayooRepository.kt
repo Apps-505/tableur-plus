@@ -17,6 +17,7 @@ import com.leclaude.tableurplus.domain.papayoo.rules.PapayooRoundRecord
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooRoundRules
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooRoundScorer
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSavedGame
+import com.leclaude.tableurplus.domain.repository.PapayooRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 

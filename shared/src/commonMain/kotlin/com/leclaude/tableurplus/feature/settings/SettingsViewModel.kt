@@ -3,8 +3,8 @@ package com.leclaude.tableurplus.feature.settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.leclaude.tableurplus.core.AppInfo
-import com.leclaude.tableurplus.data.settings.SettingsRepository
-import com.leclaude.tableurplus.data.settings.ThemeMode
+import com.leclaude.tableurplus.domain.settings.SettingsRepository
+import com.leclaude.tableurplus.domain.settings.ThemeMode
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn

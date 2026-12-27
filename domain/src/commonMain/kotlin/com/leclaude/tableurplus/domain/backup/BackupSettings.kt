@@ -1,4 +1,4 @@
-package com.leclaude.tableurplus.data.settings
+package com.leclaude.tableurplus.domain.backup
 
 /**
  * Réglages et dates de la sauvegarde (docs/REGLES.md, § 8).

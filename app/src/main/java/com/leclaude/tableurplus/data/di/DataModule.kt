@@ -4,8 +4,8 @@ import androidx.room3.Room
 import androidx.sqlite.driver.AndroidSQLiteDriver
 import com.leclaude.tableurplus.core.AppInfo
 import com.leclaude.tableurplus.data.backup.AndroidBackupFiles
-import com.leclaude.tableurplus.data.backup.BackupFileStore
 import com.leclaude.tableurplus.data.db.TableurPlusDatabase
+import com.leclaude.tableurplus.domain.backup.BackupFileStore
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 

@@ -1,6 +1,4 @@
-package com.leclaude.tableurplus.data.backup
-
-import com.leclaude.tableurplus.ui.format.Dates
+package com.leclaude.tableurplus.domain.backup
 
 /**
  * Fichiers de sauvegarde : documents choisis sur l'appareil, désignés par une adresse propre à la plateforme
@@ -26,6 +24,3 @@ const val BACKUP_MIME_TYPE = "application/json"
 
 /** Nom proposé pour la sauvegarde automatique, toujours réécrite dans le même fichier. */
 const val AUTO_BACKUP_FILE_NAME = "tableur-plus.json"
-
-/** Nom proposé pour un export ou un partage fait à [now] : `tableur-plus-2026-12-21.json` (date locale). */
-fun backupFileName(now: Long): String = "tableur-plus-${Dates.local(now).date}.json"

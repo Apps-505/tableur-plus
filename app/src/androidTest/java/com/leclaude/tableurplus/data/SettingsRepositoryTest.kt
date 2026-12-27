@@ -2,9 +2,9 @@ package com.leclaude.tableurplus.data
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.leclaude.tableurplus.data.db.TableurPlusDatabase
-import com.leclaude.tableurplus.data.settings.BackupSettings
 import com.leclaude.tableurplus.data.settings.DefaultSettingsRepository
-import com.leclaude.tableurplus.data.settings.ThemeMode
+import com.leclaude.tableurplus.domain.backup.BackupSettings
+import com.leclaude.tableurplus.domain.settings.ThemeMode
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After

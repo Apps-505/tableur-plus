@@ -1,8 +1,8 @@
 package com.leclaude.tableurplus.feature.players
 
-import com.leclaude.tableurplus.data.repository.PlayerNameError
 import com.leclaude.tableurplus.domain.model.Player
 import com.leclaude.tableurplus.domain.model.PlayerId
+import com.leclaude.tableurplus.domain.repository.PlayerNameError
 import kotlinx.coroutines.flow.map
 import kotlin.Boolean
 import kotlin.Int

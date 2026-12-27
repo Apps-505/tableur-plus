@@ -11,6 +11,7 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 ### Projet
 
 - Un test pour chaque ViewModel, échec de l'enregistrement compris.
+- Interfaces des dépôts dans le module `domain` : un écran n'utilise plus la couche `data`, sans changement de comportement. Contrôlé par la CI (`verifier-robustesse`).
 
 ## [0.5.0] - 2026-12-27
 

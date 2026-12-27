@@ -1,8 +1,8 @@
 package com.leclaude.tableurplus.testing
 
-import com.leclaude.tableurplus.data.repository.SeriesNameError
-import com.leclaude.tableurplus.data.repository.SeriesRepository
 import com.leclaude.tableurplus.domain.model.GameType
+import com.leclaude.tableurplus.domain.repository.SeriesNameError
+import com.leclaude.tableurplus.domain.repository.SeriesRepository
 import com.leclaude.tableurplus.domain.series.Series
 import com.leclaude.tableurplus.domain.series.SeriesChoice
 import kotlinx.coroutines.flow.Flow

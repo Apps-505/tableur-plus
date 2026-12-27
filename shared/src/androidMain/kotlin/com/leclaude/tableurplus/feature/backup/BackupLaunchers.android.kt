@@ -9,7 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.net.toUri
-import com.leclaude.tableurplus.data.backup.BACKUP_MIME_TYPE
+import com.leclaude.tableurplus.domain.backup.BACKUP_MIME_TYPE
 
 /**
  * Sélecteurs de documents Android, sans aucune permission, et feuille de partage. Le fichier de la sauvegarde

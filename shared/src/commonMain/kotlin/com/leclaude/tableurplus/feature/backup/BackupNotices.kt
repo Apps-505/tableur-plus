@@ -12,7 +12,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.leclaude.tableurplus.data.backup.BackupReminder
+import com.leclaude.tableurplus.domain.backup.BackupReminder
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.backup_export
 import com.leclaude.tableurplus.resources.backup_later
