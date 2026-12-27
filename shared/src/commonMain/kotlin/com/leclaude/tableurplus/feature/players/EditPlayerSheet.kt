@@ -1,7 +1,6 @@
 package com.leclaude.tableurplus.feature.players
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,15 +13,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -34,99 +27,22 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import com.leclaude.tableurplus.resources.Res
-import com.leclaude.tableurplus.resources.action_add
 import com.leclaude.tableurplus.resources.action_cancel
 import com.leclaude.tableurplus.resources.action_delete
 import com.leclaude.tableurplus.resources.action_save
-import com.leclaude.tableurplus.resources.ic_edit
-import com.leclaude.tableurplus.resources.icons_change
 import com.leclaude.tableurplus.resources.players_delete
 import com.leclaude.tableurplus.resources.players_delete_text
 import com.leclaude.tableurplus.resources.players_delete_title
 import com.leclaude.tableurplus.resources.players_edit
-import com.leclaude.tableurplus.resources.players_name
-import com.leclaude.tableurplus.resources.players_name_blank
-import com.leclaude.tableurplus.resources.players_name_taken
-import com.leclaude.tableurplus.resources.players_new
-import com.leclaude.tableurplus.ui.components.ActionButton
 import com.leclaude.tableurplus.ui.components.DestructiveTextButton
 import com.leclaude.tableurplus.ui.components.FormSheet
-import com.leclaude.tableurplus.ui.components.PlayerAvatar
-import com.leclaude.tableurplus.ui.components.SecondaryButton
-import com.leclaude.tableurplus.ui.icons.LocalPlayerIcons
 import com.leclaude.tableurplus.ui.icons.PlayerIconCategory
 import com.leclaude.tableurplus.ui.icons.PlayerIconGrid
-import com.leclaude.tableurplus.ui.icons.PlayerIconPicker
 import com.leclaude.tableurplus.ui.icons.PlayerIcons
 import com.leclaude.tableurplus.ui.icons.iconCategories
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-
-/**
- * Petite fenêtre de création d'un joueur. Une icône libre est tirée au hasard à l'ouverture et peut être changée avant
- * de valider. [initialIcon] : icône imposée (tests).
- */
-@Composable
-fun NewPlayerDialog(
-    error: NameError?,
-    onConfirm: (name: String, icon: String) -> Unit,
-    onDismiss: () -> Unit,
-    initialIcon: String? = null,
-) {
-    val usedIcons = LocalPlayerIcons.current.values
-    var name by rememberSaveable { mutableStateOf("") }
-    var icon by rememberSaveable { mutableStateOf(initialIcon ?: PlayerIcons.randomId(usedIcons)) }
-    Dialog(onDismissRequest = onDismiss) {
-        NewPlayerForm(
-            name = name,
-            icon = icon,
-            error = error,
-            onName = { name = it },
-            onIcon = { icon = it },
-            onConfirm = { onConfirm(name, icon) },
-            onDismiss = onDismiss,
-        )
-    }
-}
-
-/** Contenu de la fenêtre de création. */
-@Composable
-fun NewPlayerForm(
-    name: String,
-    icon: String,
-    error: NameError?,
-    onName: (String) -> Unit,
-    onIcon: (String) -> Unit,
-    onConfirm: () -> Unit,
-    onDismiss: () -> Unit,
-) {
-    Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.background) {
-        Column(
-            modifier = Modifier
-                .verticalScroll(rememberScrollState())
-                .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            FormTitle(stringResource(Res.string.players_new))
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
-            ) {
-                IconButtonWithPicker(name, colorIndex = 0, icon = icon, size = 64.dp, onIcon = onIcon)
-                NameField(name, error, onName, Modifier.weight(1f))
-            }
-            FormButtons(stringResource(Res.string.action_add), onConfirm, onDismiss)
-        }
-    }
-}
 
 /** Volet du bas pour changer le nom et l'icône d'un joueur, ou le supprimer s'il n'a aucune partie. */
 @Composable
@@ -211,74 +127,6 @@ private fun DeletePlayerDialog(name: String, onConfirm: () -> Unit, onDismiss: (
 }
 
 @Composable
-private fun FormTitle(text: String) {
-    Text(text, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
-}
-
-/** Pastille du joueur, avec un stylo : la toucher ouvre toutes les icônes et la recherche. */
-@Composable
-private fun IconButtonWithPicker(name: String, colorIndex: Int, icon: String, size: Dp, onIcon: (String) -> Unit) {
-    var picking by rememberSaveable { mutableStateOf(false) }
-    val description = stringResource(Res.string.icons_change)
-    Box {
-        PlayerAvatar(
-            name = name,
-            colorIndex = colorIndex,
-            modifier = Modifier
-                .clip(CircleShape)
-                .clickable(role = Role.Button) { picking = true }
-                .semantics { contentDescription = description },
-            size = size,
-            icon = icon,
-        )
-        Box(
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .size(26.dp)
-                .background(MaterialTheme.colorScheme.primary, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                painter = painterResource(Res.drawable.ic_edit),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onPrimary,
-                modifier = Modifier.size(16.dp),
-            )
-        }
-    }
-    if (picking) {
-        PlayerIconPicker(
-            selected = icon,
-            onPick = {
-                picking = false
-                onIcon(it)
-            },
-            onDismiss = { picking = false },
-        )
-    }
-}
-
-@Composable
-private fun NameField(name: String, error: NameError?, onName: (String) -> Unit, modifier: Modifier = Modifier) {
-    val message = when (error) {
-        null -> null
-        NameError.Blank -> stringResource(Res.string.players_name_blank)
-        is NameError.Taken -> stringResource(Res.string.players_name_taken, error.name)
-    }
-    OutlinedTextField(
-        value = name,
-        onValueChange = onName,
-        modifier = modifier,
-        label = { Text(stringResource(Res.string.players_name)) },
-        isError = message != null,
-        supportingText = message?.let { { Text(it) } },
-        singleLine = true,
-        shape = RoundedCornerShape(14.dp),
-        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
-    )
-}
-
-@Composable
 private fun CategoryChips(selected: PlayerIconCategory, onSelect: (PlayerIconCategory) -> Unit) {
     val colors = MaterialTheme.colorScheme
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -300,14 +148,6 @@ private fun CategoryChips(selected: PlayerIconCategory, onSelect: (PlayerIconCat
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun FormButtons(confirm: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        SecondaryButton(stringResource(Res.string.action_cancel), onDismiss, Modifier.weight(1f))
-        ActionButton(confirm, onConfirm, Modifier.weight(1f))
     }
 }
 
