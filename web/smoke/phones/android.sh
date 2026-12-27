@@ -24,8 +24,18 @@ adb reverse tcp:8123 tcp:8123 # http://localhost:8123 du téléphone = site serv
 adb shell 'echo "chrome --disable-fre --no-first-run --no-default-browser-check" > /data/local/tmp/chrome-command-line'
 adb shell am set-debug-app --persistent com.android.chrome
 adb shell pm grant com.android.chrome android.permission.POST_NOTIFICATIONS
-node run.mjs chrome "$1" || { failed=1; adb exec-out screencap -p > chrome-final.png; }
-adb shell am force-stop com.android.chrome
+for n in 1 2 3 4; do
+  echo "=== chrome partie $n"
+  node run.mjs chrome "$1" || failed=1
+  adb shell am force-stop com.android.chrome
+  adb shell pm clear com.android.chrome
+  adb shell pm grant com.android.chrome android.permission.POST_NOTIFICATIONS
+  adb shell am set-debug-app --persistent com.android.chrome
+done
 adb install -r "$2"/*.apk
-node run.mjs app || { failed=1; adb exec-out screencap -p > app-final.png; }
+for n in 1 2; do
+  echo "=== app partie $n"
+  adb shell 'rm -f /sdcard/Download/tableur-plus*'
+  node run.mjs app || { failed=1; adb exec-out screencap -p > "app-final-$n.png"; }
+done
 exit $failed
