@@ -1,5 +1,6 @@
 package com.leclaude.tableurplus.data.di
 
+import android.os.Build
 import androidx.room3.Room
 import androidx.sqlite.driver.AndroidSQLiteDriver
 import com.leclaude.tableurplus.core.AppInfo
@@ -26,6 +27,9 @@ val dataModule = module {
     single<BackupFileStore> { AndroidBackupFiles(androidContext()) }
     single {
         val context = androidContext()
-        AppInfo(version = context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty())
+        AppInfo(
+            version = context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty(),
+            device = "${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE}",
+        )
     }
 }

@@ -2,6 +2,7 @@ package com.leclaude.tableurplus.screenshots
 
 import androidx.compose.runtime.Composable
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.leclaude.tableurplus.core.AppInfo
 import com.leclaude.tableurplus.domain.backup.CheckedBackup
 import com.leclaude.tableurplus.domain.settings.ThemeMode
 import com.leclaude.tableurplus.feature.backup.AutoBackupUi
@@ -12,6 +13,7 @@ import com.leclaude.tableurplus.feature.backup.EndOfGamePromptDialog
 import com.leclaude.tableurplus.feature.backup.ImportDialog
 import com.leclaude.tableurplus.feature.platform.IosInstallDialog
 import com.leclaude.tableurplus.feature.settings.AboutDialog
+import com.leclaude.tableurplus.feature.settings.ReportProblemDialog
 import com.leclaude.tableurplus.feature.settings.SettingsForm
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -26,6 +28,7 @@ class SettingsScreenshotTest : ScreenshotTest() {
 
     private fun at(date: String) = LocalDateTime.parse(date).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
 
+    private val info = AppInfo("0.4.0", "Pixel 8")
     private val now = at("2026-12-26T18:00")
     private val saved = BackupUiState(
         now = now,
@@ -34,7 +37,16 @@ class SettingsScreenshotTest : ScreenshotTest() {
 
     @Composable
     private fun Settings(backup: BackupUiState, theme: ThemeMode = ThemeMode.SYSTEM, onInstall: (() -> Unit)? = null) =
-        SettingsForm(theme, onTheme = {}, backup, BackupActions(), version = "0.4.0", onAbout = {}, onInstall)
+        SettingsForm(
+            theme,
+            onTheme = {},
+            backup,
+            BackupActions(),
+            version = "0.4.0",
+            onReport = {},
+            onAbout = {},
+            onInstall,
+        )
 
     @Test
     fun automaticBackup() = capture("settings") { Settings(saved) }
@@ -59,6 +71,14 @@ class SettingsScreenshotTest : ScreenshotTest() {
 
     @Test
     fun about() = capture("settings_about", screen = true) { AboutDialog("0.4.0", onDismiss = {}) }
+
+    @Test
+    fun reportProblem() = capture("settings_report", screen = true) { ReportProblemDialog(info, onDismiss = {}) }
+
+    @Test
+    fun reportProblemDark() = capture("settings_report_dark", darkTheme = true, screen = true) {
+        ReportProblemDialog(info, onDismiss = {})
+    }
 
     @Test
     fun importChoice() = capture("backup_import", screen = true) {

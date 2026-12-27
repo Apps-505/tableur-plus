@@ -6,6 +6,7 @@ import com.leclaude.tableurplus.core.AppInfo
 import com.leclaude.tableurplus.core.PlatformFeatures
 import com.leclaude.tableurplus.data.db.TableurPlusDatabase
 import com.leclaude.tableurplus.domain.backup.BackupFileStore
+import kotlinx.browser.window
 import org.koin.dsl.module
 import org.w3c.dom.Worker
 
@@ -21,7 +22,7 @@ val webDataModule = module {
     }
     single<BackupFileStore> { WebBackupFiles() }
     single<PlatformFeatures> { WebPlatformFeatures() }
-    single { AppInfo(version = WEB_VERSION) }
+    single { AppInfo(version = WEB_VERSION, device = window.navigator.userAgent) }
 }
 
 /** Worker du module npm local web/worker ; webpack le reconnaît et l'empaquette à part. */
