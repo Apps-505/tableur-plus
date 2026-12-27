@@ -12,6 +12,7 @@ Avant tout travail, lire les règles communes des projets Apps-505 : le sommaire
 ## Propre à tableur-plus
 
 - Règles fonctionnelles : [docs/REGLES.md](docs/REGLES.md), qui fait foi (règles communes, § 11).
+- **Jeu, variante ou donnée enregistrée à ajouter ou à modifier** : dérouler les listes de [docs/AJOUTER.md](docs/AJOUTER.md), avant de coder puis avant d'envoyer. Pour toute PR : réorganisation et nouveauté jamais ensemble.
 - Les règles des jeux restent dans le module `domain` (Kotlin pur, fonctions pures, testées) ; les écrans n'en contiennent pas. Les jeux ne partagent pas leur moteur de calcul.
 - Jeux à passer au contrôle du découpage (`regles/code.md`, § 4), avant d'envoyer du Kotlin : `papayoo skyjo`. Nouveau jeu : l'ajouter ici et dans `.github/workflows/android.yml`.
 - Couverture Kover de `domain` : au moins 90 % (la CI échoue en dessous).
@@ -29,6 +30,7 @@ Avant tout travail, lire les règles communes des projets Apps-505 : le sommaire
 
 - Présentation, commandes et avancement : [README.md](README.md).
 - Architecture : [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+- Listes à suivre pour ajouter un jeu, une variante ou une donnée : [docs/AJOUTER.md](docs/AJOUTER.md).
 - Décisions techniques : [docs/adr/](docs/adr/README.md).
 - Guide utilisateur : [docs/GUIDE.md](docs/GUIDE.md).
 - Politique de confidentialité : [PRIVACY.md](PRIVACY.md), à mettre à jour si les données utilisées, les autorisations ou l'accès à Internet changent.

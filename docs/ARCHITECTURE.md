@@ -1,6 +1,6 @@
 # Architecture
 
-Kotlin Multiplatform et Compose Multiplatform, comme papayo-reloaded et skyjobar. Décisions : [ADR](adr/README.md).
+Kotlin Multiplatform et Compose Multiplatform, comme papayo-reloaded et skyjobar. Décisions : [ADR](adr/README.md). Ajouter un jeu, une variante ou une donnée : [AJOUTER.md](AJOUTER.md).
 
 ## Modules
 

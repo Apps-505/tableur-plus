@@ -30,6 +30,7 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 
 ### Projet
 
+- Listes à suivre pour ajouter un jeu, une variante ou une donnée enregistrée : `docs/AJOUTER.md`. Réorganisation et nouveauté jamais dans la même PR ; erreurs volontaires pour vérifier les tests.
 - Lecture commune des parties : un seul endroit réunit les jeux pour les écrans communs et la sauvegarde, et un jeu oublié ne compile pas. Aucun changement de comportement.
 - Filet de sécurité : sauvegardes d'exemple figées, une partie entière de chaque jeu jouée par les tests, et tests des règles, de la sauvegarde et de la base qui manquaient.
 - Travaux préalables et décisions du propriétaire sur la partie terminée, les victoires et les parties dupliquées : `docs/PROPOSITIONS.md`.
