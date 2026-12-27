@@ -107,6 +107,8 @@ private fun RemindedVariants(variants: SkyjoVariants, onVariants: (SkyjoVariants
         VariantRow(SkyjoVariantInfo.DOUBLE_DISCARD, variants.doubleDiscard) {
             onVariants(variants.copy(doubleDiscard = it))
         }
+        HorizontalDivider()
+        VariantRow(SkyjoVariantInfo.ME_FIRST, variants.meFirst) { onVariants(variants.copy(meFirst = it)) }
     }
 }
 

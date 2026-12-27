@@ -36,6 +36,7 @@ data class SkyjoBackupSettings(
     val gambler: Boolean = false,
     val gamblerOnLastTurn: Boolean = false,
     val doubleDiscard: Boolean = false,
+    val meFirst: Boolean = false,
 )
 
 @Serializable

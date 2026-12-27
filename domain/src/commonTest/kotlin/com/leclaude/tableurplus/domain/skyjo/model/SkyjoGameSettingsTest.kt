@@ -14,7 +14,7 @@ class SkyjoGameSettingsTest {
         assertEquals(SkyjoVariants(), SkyjoGameMode.CLASSIC.settings.variants)
         SkyjoGameMode.entries.forEach { mode ->
             assertEquals(100, mode.settings.pointLimit)
-            assertFalse(mode.settings.variants.doubleDiscard)
+            assertFalse(mode.settings.variants.doubleDiscard || mode.settings.variants.meFirst)
             assertFalse(mode.settings.variants.gamblerOnLastTurn)
         }
         val house = SkyjoGameMode.SKYJOBAR.settings.variants

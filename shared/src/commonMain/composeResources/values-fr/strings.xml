@@ -316,6 +316,8 @@
     <string name="variant_gambler_last_turn">Gambler autorisé au dernier tour</string>
     <string name="variant_double_discard">Double défausse</string>
     <string name="variant_double_discard_desc">Deux piles de défausse : on prend et on pose sur celle de son choix.</string>
+    <string name="variant_me_first">Moi d’abord</string>
+    <string name="variant_me_first_desc">Les deux voisins de celui qui commence font un pierre-feuille-ciseaux : le gagnant joue en deuxième, et le tour continue dans son sens. Sans effet à deux joueurs.</string>
     <string name="rules_title">Rappel des règles</string>
     <string name="rules_start">Début de manche</string>
     <string name="rules_start_desc">Chacun révèle deux cartes ; la plus haute somme commence.</string>
@@ -329,6 +331,7 @@
     <string name="game_enter_round">Saisir la manche %1$d</string>
     <string name="game_finish">Terminer la partie</string>
     <string name="game_who_starts">Deux cartes révélées chacun : la plus haute somme commence.</string>
+    <string name="game_who_is_second">Ses deux voisins font un pierre-feuille-ciseaux : le gagnant joue en deuxième et donne le sens.</string>
     <string name="game_eliminated">Sorti à la manche %1$d</string>
     <string name="game_kit_used">Utilisé</string>
     <string name="game_kit_description">Kit de secours de %1$s utilisé</string>

@@ -4,6 +4,10 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 
 ## [Non publié]
 
+### Ajouté
+
+- Skyjo, variante « Moi d'abord » : les deux voisins de celui qui commence jouent la deuxième place, qui donne le sens de rotation.
+
 ### Modifié
 
 - Skyjo : les boutons « − » et « + » autour du score remplacent le bouton « ± » ; le résultat s'affiche sous le nom.

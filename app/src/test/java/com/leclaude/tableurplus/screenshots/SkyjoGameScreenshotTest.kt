@@ -4,6 +4,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameEnd
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoVariants
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoFinishState
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoSavedGame
 import com.leclaude.tableurplus.feature.skyjo.game.SkyjoEndAction
@@ -50,6 +51,12 @@ class SkyjoGameScreenshotTest : ScreenshotTest() {
     @Config(sdk = [35], qualifiers = "en-w411dp-h891dp-xxhdpi")
     fun noRoundYet() = capture("skyjo_game_new_en") {
         SkyjoGameScreen(state(SkyjoGames.game(SkyjoGameMode.SKYJOBAR.settings)), SkyjoGameActions())
+    }
+
+    @Test
+    fun meFirst() = capture("skyjo_game_me_first") {
+        val settings = SkyjoGameSettings(variants = SkyjoVariants(meFirst = true))
+        SkyjoGameScreen(state(SkyjoGames.game(settings)), SkyjoGameActions())
     }
 
     @Test

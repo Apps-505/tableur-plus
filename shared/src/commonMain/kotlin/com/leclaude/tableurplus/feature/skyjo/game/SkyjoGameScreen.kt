@@ -39,6 +39,7 @@ import com.leclaude.tableurplus.resources.game_chart_limit_above
 import com.leclaude.tableurplus.resources.game_chart_zoom_limit
 import com.leclaude.tableurplus.resources.game_enter_round
 import com.leclaude.tableurplus.resources.game_finish
+import com.leclaude.tableurplus.resources.game_who_is_second
 import com.leclaude.tableurplus.resources.game_who_starts
 import com.leclaude.tableurplus.resources.ic_rules
 import com.leclaude.tableurplus.resources.rules_title
@@ -170,7 +171,10 @@ private fun Header(game: SkyjoGameUi, actions: SkyjoGameActions, onDialog: (Open
 private fun NextRoundButtons(game: SkyjoGameUi, onEnterRound: () -> Unit, onFinish: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(
-            text = stringResource(Res.string.game_who_starts),
+            text = listOfNotNull(
+                stringResource(Res.string.game_who_starts),
+                stringResource(Res.string.game_who_is_second).takeIf { game.settings.variants.meFirst },
+            ).joinToString(" "),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
