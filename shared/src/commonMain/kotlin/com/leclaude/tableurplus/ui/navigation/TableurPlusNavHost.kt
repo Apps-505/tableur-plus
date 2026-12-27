@@ -26,7 +26,6 @@ import androidx.navigation.toRoute
 import com.leclaude.tableurplus.feature.history.HistoryRoute
 import com.leclaude.tableurplus.feature.home.HomeRoute
 import com.leclaude.tableurplus.feature.newgame.NewGameRoute
-import com.leclaude.tableurplus.feature.newgame.NewGameSeries
 import com.leclaude.tableurplus.feature.papayoo.editgame.PapayooEditGameRoute
 import com.leclaude.tableurplus.feature.papayoo.game.PapayooGameRoute
 import com.leclaude.tableurplus.feature.papayoo.round.PapayooRoundEntryRoute
@@ -37,7 +36,9 @@ import com.leclaude.tableurplus.feature.series.SeriesRoute
 import com.leclaude.tableurplus.feature.skyjo.editgame.SkyjoEditGameRoute
 import com.leclaude.tableurplus.feature.skyjo.game.SkyjoGameRoute
 import com.leclaude.tableurplus.feature.skyjo.round.SkyjoRoundEntryRoute
+import com.leclaude.tableurplus.feature.stats.CompareStatsRoute
 import com.leclaude.tableurplus.feature.stats.PlayerStatsRoute
+import com.leclaude.tableurplus.feature.stats.StatsArguments
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.ic_history
 import com.leclaude.tableurplus.resources.ic_home
@@ -46,75 +47,20 @@ import com.leclaude.tableurplus.resources.nav_history
 import com.leclaude.tableurplus.resources.nav_home
 import com.leclaude.tableurplus.resources.nav_players
 import com.leclaude.tableurplus.ui.games.PlayableGame
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Serializable
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 import kotlin.Long
+import kotlin.Unit
 import kotlin.reflect.KClass
-
-/** Destinations de l'application. Leur nom de série est l'adresse affichée par le navigateur (version web). */
-@Serializable
-@SerialName("accueil")
-data object HomeDestination
-
-@Serializable
-@SerialName("historique")
-data object HistoryDestination
-
-@Serializable
-@SerialName("joueurs")
-data object PlayersDestination
-
-@Serializable
-@SerialName("joueur")
-data class PlayerStatsDestination(val playerId: Long)
-
-/** [seriesId] : série dont on joue la « Partie suivante ». */
-@Serializable
-@SerialName("nouvelle-partie")
-data class NewGameDestination(val seriesId: Long = NewGameSeries.NO_SERIES)
-
-@Serializable
-@SerialName("serie")
-data class SeriesDestination(val seriesId: Long)
-
-// Les noms des propriétés sont ceux que lisent les ViewModels.
-@Serializable
-@SerialName("papayoo")
-data class PapayooGameDestination(val gameId: Long)
-
-@Serializable
-@SerialName("papayoo-manche")
-data class PapayooRoundStartDestination(val gameId: Long)
-
-/** [correction] : corriger la dernière manche au lieu d'en saisir une nouvelle. */
-@Serializable
-@SerialName("papayoo-saisie")
-data class PapayooRoundEntryDestination(val gameId: Long, val correction: Boolean = false)
-
-@Serializable
-@SerialName("papayoo-modifier")
-data class PapayooEditGameDestination(val gameId: Long)
-
-@Serializable
-@SerialName("skyjo")
-data class SkyjoGameDestination(val gameId: Long)
-
-/** [correction] : corriger la dernière manche au lieu d'en saisir une nouvelle. */
-@Serializable
-@SerialName("skyjo-saisie")
-data class SkyjoRoundEntryDestination(val gameId: Long, val correction: Boolean = false)
-
-@Serializable
-@SerialName("skyjo-modifier")
-data class SkyjoEditGameDestination(val gameId: Long)
 
 /** Écran d'une partie, selon le jeu. */
 private fun gameDestination(game: PlayableGame, gameId: Long): Any = when (game) {
     PlayableGame.PAPAYOO -> PapayooGameDestination(gameId)
     PlayableGame.SKYJO -> SkyjoGameDestination(gameId)
 }
+
+/** Nouvelle partie aux réglages d'une partie terminée. */
+private fun newGameFrom(game: PlayableGame, gameId: Long) = NewGameDestination(game = game.name, gameId = gameId)
 
 /** Onglets de la barre du bas, affichée sur ces seuls écrans. */
 enum class TopLevel(val route: Any, val routeClass: KClass<*>, val label: StringResource, val icon: DrawableResource) {
@@ -198,6 +144,14 @@ private fun NavGraphBuilder.topLevelScreens(navController: NavHostController) {
         PlayersRoute(onOpenStats = { navController.navigate(PlayerStatsDestination(it.value)) })
     }
     composable<PlayerStatsDestination> { PlayerStatsRoute(onBack = { navController.popBackStack() }) }
+    composable<CompareStatsDestination> {
+        CompareStatsRoute(
+            onBack = { navController.popBackStack() },
+            onOpenPlayer = { player, game ->
+                navController.navigate(PlayerStatsDestination(player.value, StatsArguments.of(game)))
+            },
+        )
+    }
     composable<NewGameDestination> {
         NewGameRoute(
             onBack = { navController.popBackStack() },
@@ -222,6 +176,8 @@ private fun NavGraphBuilder.papayooScreens(navController: NavHostController) {
                     popUpTo(PapayooGameDestination(gameId)) { inclusive = true }
                 }
             },
+            onNewGame = { navController.navigate(newGameFrom(PlayableGame.PAPAYOO, gameId)) },
+            onOpenStats = { navController.navigate(CompareStatsDestination(PlayableGame.PAPAYOO.name, gameId)) },
             onOpenSeries = navController::openSeries,
         )
     }
@@ -256,6 +212,8 @@ private fun NavGraphBuilder.skyjoScreens(navController: NavHostController) {
                     popUpTo(SkyjoGameDestination(gameId)) { inclusive = true }
                 }
             },
+            onNewGame = { navController.navigate(newGameFrom(PlayableGame.SKYJO, gameId)) },
+            onOpenStats = { navController.navigate(CompareStatsDestination(PlayableGame.SKYJO.name, gameId)) },
             onOpenSeries = navController::openSeries,
         )
     }

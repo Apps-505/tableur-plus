@@ -45,7 +45,7 @@ Une série cumule les scores de plusieurs parties d'un même jeu, par exemple ce
 - **Fin de manche** : saisir les points de chacun (« Total ») ou cocher les Payoos ramassés (« Détail »). Le dernier score est proposé : toucher ✓ pour l'accepter. Le compteur « Reste » doit arriver à 0 pour valider.
 - **Corriger ou supprimer** : seule la dernière manche peut être corrigée, en la touchant dans le tableau, ou supprimée, avec la flèche en haut.
 - **Modifier la partie** : le stylo en haut change les joueurs, le donneur, la cible ou les variantes à partir de la manche suivante.
-- **Partie terminée** : « Reprendre » la continue, « Dupliquer » en crée une copie.
+- **Partie terminée** : « Nouvelle partie » recommence avec les mêmes joueurs et réglages, « Statistiques » compare les joueurs, « Reprendre » la continue, « Dupliquer » en crée une copie.
 
 ## Skyjo
 
@@ -55,7 +55,7 @@ Une série cumule les scores de plusieurs parties d'un même jeu, par exemple ce
 - **Quitter en cours de saisie** : les scores déjà saisis sont retrouvés au retour.
 - **Corriger ou supprimer** : seule la dernière manche peut être corrigée, en la touchant dans le tableau, ou supprimée, avec la flèche en haut.
 - **Modifier la partie** : le stylo en haut change les joueurs, la fin de partie ou les variantes à partir de la manche suivante.
-- **Partie terminée** : « Reprendre » la continue, « Dupliquer » en crée une copie. Si la limite est atteinte, il faut d'abord la relever.
+- **Partie terminée** : « Nouvelle partie » recommence avec les mêmes joueurs et réglages, « Statistiques » compare les joueurs, « Reprendre » la continue, « Dupliquer » en crée une copie. Si la limite est atteinte, il faut d'abord la relever.
 
 ## Joueurs
 

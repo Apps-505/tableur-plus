@@ -1,5 +1,6 @@
 package com.leclaude.tableurplus.feature.papayoo.game
 
+import com.leclaude.tableurplus.feature.game.FinishedGameActions
 import kotlin.Int
 import kotlin.Unit
 
@@ -12,7 +13,7 @@ data class PapayooGameActions(
     val onFinish: () -> Unit = {},
     val onDelete: () -> Unit = {},
     val onDeleteLastRound: () -> Unit = {},
-    val onResume: () -> Unit = {},
+    val finished: FinishedGameActions = FinishedGameActions(),
     val onDuplicate: () -> Unit = {},
     val onConfirmTarget: (Int) -> Unit = {},
     val onDismissTarget: () -> Unit = {},

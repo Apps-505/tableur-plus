@@ -32,9 +32,10 @@ import com.leclaude.tableurplus.feature.game.DepartedCard
 import com.leclaude.tableurplus.feature.game.DepartedRow
 import com.leclaude.tableurplus.feature.game.FinishDialog
 import com.leclaude.tableurplus.feature.game.FinishedBanner
+import com.leclaude.tableurplus.feature.game.FinishedGameActions
+import com.leclaude.tableurplus.feature.game.FinishedGameButtons
 import com.leclaude.tableurplus.feature.game.GameHeader
 import com.leclaude.tableurplus.feature.game.RankingLine
-import com.leclaude.tableurplus.feature.game.ReplayButtons
 import com.leclaude.tableurplus.feature.game.ResultCell
 import com.leclaude.tableurplus.feature.game.RoundsTable
 import com.leclaude.tableurplus.feature.game.ShowWinnerOnFinish
@@ -54,8 +55,11 @@ import kotlinx.coroutines.flow.map
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import kotlin.Boolean
 import kotlin.Int
 import kotlin.Long
+import kotlin.Unit
+import kotlin.collections.List
 
 @Composable
 fun PapayooGameRoute(
@@ -66,6 +70,8 @@ fun PapayooGameRoute(
     onEditGame: () -> Unit = {},
     onOpenCopy: (Long) -> Unit = {},
     onOpenSeries: (Long) -> Unit = {},
+    onNewGame: () -> Unit = {},
+    onOpenStats: () -> Unit = {},
     viewModel: PapayooGameViewModel = koinViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -88,7 +94,7 @@ fun PapayooGameRoute(
             onFinish = viewModel::finishGame,
             onDelete = viewModel::deleteGame,
             onDeleteLastRound = viewModel::deleteLastRound,
-            onResume = viewModel::resume,
+            finished = FinishedGameActions(onNewGame, onOpenStats, viewModel::resume, viewModel::duplicate),
             onDuplicate = viewModel::duplicate,
             onConfirmTarget = viewModel::confirmTarget,
             onDismissTarget = viewModel::dismissTarget,
@@ -153,7 +159,7 @@ fun PapayooGameScreen(
             item(key = "ranking") { RankingCard(game.ranking, game.departed, game.finished) }
             if (game.finished) {
                 item(key = "replay") {
-                    ReplayButtons(onResume = actions.onResume, onDuplicate = actions.onDuplicate)
+                    FinishedGameButtons(actions.finished)
                 }
             }
             if (game.rounds.isNotEmpty()) {

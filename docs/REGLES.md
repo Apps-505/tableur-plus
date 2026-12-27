@@ -97,6 +97,14 @@ Toutes les parties, tous jeux confondus, de la dernière utilisée à la plus an
 - **Toucher une partie** déplie son détail : un joueur par ligne dans l'ordre du classement, avec sa barre vers la limite ou la cible et son score, puis fin de partie, variantes, « Ouvrir », « Dupliquer » et le choix de ses séries. Une seule partie est dépliée à la fois.
 - « Dupliquer » suit les règles de chaque jeu, puis ouvre la copie.
 
+### Partie terminée
+
+Mêmes boutons pour tous les jeux, sous le classement :
+
+- **Nouvelle partie** : ouvre « Nouvelle partie » avec ce jeu, les joueurs, les réglages et les séries de cette partie (« Mêmes réglages »), même si une autre a été jouée depuis.
+- **Statistiques** : compare les joueurs de la partie (§ 7).
+- **Reprendre** et **Dupliquer** : selon les règles de chaque jeu.
+
 ### Supprimer une partie
 
 - « Supprimer la partie », en rouge, en bas de l'écran de la partie, pour tous les jeux et après confirmation. Pas de suppression depuis l'historique.
@@ -363,6 +371,15 @@ Toucher un joueur dans la liste ouvre ses statistiques. Le stylo modifie son nom
 - **Places aux 5 dernières parties** terminées, de la plus ancienne à la plus récente, avec l'icône du jeu quand tous les jeux sont affichés.
 - **Une carte par jeu joué**, à déplier : victoires, place moyenne et moyenne par manche, puis le détail et la répartition des scores.
 - **Un seul jeu** : sa carte ne répète ni les victoires ni la place moyenne, et son détail est toujours affiché.
+
+### Joueurs d'une partie comparés
+
+« Statistiques », sur une partie terminée, montre côte à côte tous ceux qui y ont joué, même partis en cours :
+
+- **Tous / Papayoo / Skyjo** : d'abord le jeu de la partie.
+- **Tableau** : parties terminées, victoires, part de victoires et place moyenne. La meilleure part de victoires d'abord, puis la meilleure place moyenne ; sans partie terminée, en dernier.
+- **Moyenne par manche** : une carte par jeu, la plus basse d'abord.
+- Toucher un joueur ouvre ses statistiques, sur le même choix de jeu.
 
 ### Ce qui compte
 

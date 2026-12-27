@@ -30,6 +30,8 @@ import org.junit.runner.RunWith
 import org.koin.core.context.GlobalContext
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import kotlin.Boolean
+import kotlin.String
 
 /** Parcours dans la vraie application : navigation, injection et base Room. */
 @RunWith(AndroidJUnit4::class)
@@ -73,6 +75,31 @@ class AppFlowTest {
         waitFor("Réveillon · partie 2")
         back()
         waitFor("Réveillon · partie 2")
+    }
+
+    private fun openThePlayerStats() {
+        tap("Joueurs")
+        waitFor("Paul")
+        tap("Paul")
+        waitFor("Pas encore de partie terminée.")
+        back()
+        tap("Accueil")
+    }
+
+    /** Fin de partie : statistiques comparées, puis une nouvelle partie aux mêmes réglages. */
+    private fun replayAFinishedGame(skyjo: SkyjoRepository) {
+        waitFor("Reprendre")
+        tap("Reprendre")
+        waitFor("Saisir la manche 1")
+        runBlocking { skyjo.finishGame(skyjo.observeGames().first().maxOf { it.id }) }
+        waitFor("Statistiques")
+        tap("Statistiques")
+        waitFor("Joueurs de cette partie")
+        back()
+        waitFor("Statistiques")
+        tap("Nouvelle partie")
+        waitFor("Mêmes réglages")
+        waitFor("100 points, sans variante")
     }
 
     /** Un seul parcours : la base est gardée d'un test à l'autre. */
@@ -139,10 +166,8 @@ class AppFlowTest {
         back()
 
         playTheNextGameOfTheSeries()
-        tap("Joueurs")
-        waitFor("Paul")
-        tap("Paul")
-        waitFor("Pas encore de partie terminée.")
+        openThePlayerStats()
+        replayAFinishedGame(koin.get())
     }
 
     private companion object {

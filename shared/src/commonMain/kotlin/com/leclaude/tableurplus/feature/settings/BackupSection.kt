@@ -54,12 +54,15 @@ import com.leclaude.tableurplus.resources.ic_share
 import com.leclaude.tableurplus.resources.settings_backup
 import com.leclaude.tableurplus.resources.settings_backup_text
 import com.leclaude.tableurplus.ui.components.ActionButton
+import com.leclaude.tableurplus.ui.components.ActionTile
 import com.leclaude.tableurplus.ui.components.PenButton
 import com.leclaude.tableurplus.ui.format.relativeDateInSentence
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.Long
+import kotlin.String
+import kotlin.Unit
 
 /** Sauvegarde automatique, puis export, partage et import. */
 @Composable
@@ -85,31 +88,31 @@ internal fun BackupSection(backup: BackupUiState, actions: BackupActions) {
                 .weight(1f)
                 .fillMaxHeight()
             val enabled = !backup.busy
-            Tile(
+            ActionTile(
                 Res.drawable.ic_save,
                 stringResource(Res.string.backup_export),
-                stringResource(
+                detail = stringResource(
                     if (backup.canAutoSave) Res.string.backup_export_detail else Res.string.backup_download_detail,
                 ),
-                enabled,
-                actions.onExport,
-                tile,
+                enabled = enabled,
+                onClick = actions.onExport,
+                modifier = tile,
             )
-            Tile(
+            ActionTile(
                 Res.drawable.ic_share,
                 stringResource(Res.string.backup_share),
-                stringResource(Res.string.backup_share_detail),
-                enabled,
-                actions.onShare,
-                tile,
+                detail = stringResource(Res.string.backup_share_detail),
+                enabled = enabled,
+                onClick = actions.onShare,
+                modifier = tile,
             )
-            Tile(
+            ActionTile(
                 Res.drawable.ic_import,
                 stringResource(Res.string.backup_import),
-                stringResource(Res.string.backup_import_detail),
-                enabled,
-                actions.onImport,
-                tile,
+                detail = stringResource(Res.string.backup_import_detail),
+                enabled = enabled,
+                onClick = actions.onImport,
+                modifier = tile,
             )
         }
     }
@@ -189,30 +192,6 @@ private fun Line(
             Detail(detail)
         }
         action()
-    }
-}
-
-@Composable
-private fun Tile(
-    icon: DrawableResource,
-    title: String,
-    detail: String,
-    enabled: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier,
-) {
-    Card(onClick = onClick, enabled = enabled, shape = CardShape, modifier = modifier) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 6.dp, vertical = 14.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            Icon(painterResource(icon), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-            Text(title, style = MaterialTheme.typography.titleSmall)
-            Detail(detail, TextAlign.Center)
-        }
     }
 }
 

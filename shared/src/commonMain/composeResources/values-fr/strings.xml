@@ -56,6 +56,7 @@
     <string name="home_rank">rang %1$d</string>
     <string name="game_papayoo_name">Papayoo</string>
     <string name="new_game_last">Dernière partie</string>
+    <string name="new_game_same">Mêmes réglages</string>
     <string name="new_game_blank">Réglages vierges</string>
     <string name="new_game_players">Joueurs</string>
     <string name="new_game_players_edit">Modifier les joueurs</string>
@@ -426,6 +427,13 @@
     <string name="game_delete_confirm_title">Supprimer la partie ?</string>
     <string name="game_delete_confirm_text">La partie, ses manches et ses statistiques seront effacées pour de bon.</string>
     <string name="decimal_separator">,</string>
+    <string name="stats_title">Statistiques</string>
+    <string name="stats_players_of_game">Joueurs de cette partie</string>
+    <string name="stats_open_player">Toucher un joueur pour toutes ses statistiques.</string>
+    <string name="stats_column_games">Parties</string>
+    <string name="stats_column_wins">Vict.</string>
+    <string name="stats_column_share">%</string>
+    <string name="stats_column_place">Place</string>
     <string name="stats_all_games">Tous</string>
     <string name="stats_empty">Aucune partie jouée.</string>
     <string name="stats_no_finished_game">Pas encore de partie terminée.</string>

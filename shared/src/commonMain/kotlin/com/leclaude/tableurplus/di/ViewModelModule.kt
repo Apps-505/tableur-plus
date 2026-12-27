@@ -21,6 +21,7 @@ import com.leclaude.tableurplus.feature.skyjo.editgame.SkyjoEditGameViewModel
 import com.leclaude.tableurplus.feature.skyjo.game.SkyjoGameViewModel
 import com.leclaude.tableurplus.feature.skyjo.newgame.SkyjoNewGameViewModel
 import com.leclaude.tableurplus.feature.skyjo.round.SkyjoRoundEntryViewModel
+import com.leclaude.tableurplus.feature.stats.CompareStatsViewModel
 import com.leclaude.tableurplus.feature.stats.PlayerStatsViewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
@@ -39,6 +40,7 @@ val viewModelModule = module {
     viewModelOf(::GameSeriesViewModel)
     viewModelOf(::PlayersViewModel)
     viewModelOf(::PlayerStatsViewModel)
+    viewModelOf(::CompareStatsViewModel)
     viewModelOf(::GameChoiceViewModel)
     viewModelOf(::PapayooNewGameViewModel)
     viewModelOf(::PapayooGameViewModel)

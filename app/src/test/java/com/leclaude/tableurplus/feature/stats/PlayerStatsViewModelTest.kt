@@ -13,12 +13,14 @@ import com.leclaude.tableurplus.testing.SampleGames
 import com.leclaude.tableurplus.testing.SkyjoGames
 import com.leclaude.tableurplus.ui.games.PlayableGame
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
+import kotlin.OptIn
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
@@ -47,8 +49,13 @@ class PlayerStatsViewModelTest {
         ),
     )
 
-    private fun TestScope.viewModel(player: PlayerId): PlayerStatsViewModel {
-        val handle = SavedStateHandle(mapOf(PlayerStatsViewModel.PLAYER_ID to player.value))
+    private fun TestScope.viewModel(player: PlayerId, game: PlayableGame? = null): PlayerStatsViewModel {
+        val handle = SavedStateHandle(
+            mapOf(
+                PlayerStatsViewModel.PLAYER_ID to player.value,
+                StatsArguments.SELECTED_GAME to StatsArguments.of(game),
+            ),
+        )
         val viewModel = PlayerStatsViewModel(handle, players, papayoo, skyjo) { NOW }
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
         return viewModel
@@ -75,6 +82,13 @@ class PlayerStatsViewModelTest {
         assertEquals(3, state.roundsPlayed)
         viewModel.select(null)
         assertEquals(2, viewModel.uiState.value.games.size)
+    }
+
+    @Test
+    fun `the screen can open on one game`() = runTest {
+        val state = viewModel(SampleGames.ids[0], PlayableGame.SKYJO).uiState.value
+        assertEquals(PlayableGame.SKYJO, state.selected)
+        assertEquals(listOf(PlayableGame.SKYJO), state.games.map { it.game })
     }
 
     @Test

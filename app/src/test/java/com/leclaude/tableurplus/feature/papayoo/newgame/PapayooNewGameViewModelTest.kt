@@ -8,6 +8,7 @@ import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariantChoice
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameSetup
 import com.leclaude.tableurplus.feature.newgame.MissingChoice
+import com.leclaude.tableurplus.feature.newgame.NewGameStart
 import com.leclaude.tableurplus.feature.newgame.SettingsSource
 import com.leclaude.tableurplus.feature.papayoo.setup.PapayooTarget
 import com.leclaude.tableurplus.feature.players.NameError
@@ -18,6 +19,7 @@ import com.leclaude.tableurplus.testing.FakeSeriesRepository
 import com.leclaude.tableurplus.testing.MainDispatcherRule
 import com.leclaude.tableurplus.testing.SampleGames
 import com.leclaude.tableurplus.testing.assertReported
+import com.leclaude.tableurplus.ui.games.PlayableGame
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
@@ -98,6 +100,29 @@ class PapayooNewGameViewModelTest {
         viewModel.setFirstDealer(ids[1])
         assertNull(viewModel.state.missing)
         assertTrue(viewModel.state.canStart)
+    }
+
+    @Test
+    fun `after a finished game, its settings are proposed even if it is not the last one`() {
+        val games = FakePapayooRepository(
+            listOf(
+                SampleGames.game(emptyList(), target = 500, id = 1).copy(lastActivityAt = 1),
+                SampleGames.game(emptyList(), target = 300, id = 2).copy(lastActivityAt = 2),
+            ),
+        )
+
+        fun state(game: PlayableGame) = PapayooNewGameViewModel(
+            SavedStateHandle(mapOf(NewGameStart.GAME to game.name, NewGameStart.GAME_ID to 1L)),
+            players,
+            games,
+            series,
+            errors,
+        ).state
+        assertEquals(SettingsSource.SAME_GAME, state(PlayableGame.PAPAYOO).source)
+        assertEquals(500, state(PlayableGame.PAPAYOO).form.target)
+        // Venu du Skyjo : la dernière partie de Papayoo, comme d'habitude.
+        assertEquals(SettingsSource.LAST_GAME, state(PlayableGame.SKYJO).source)
+        assertEquals(300, state(PlayableGame.SKYJO).form.target)
     }
 
     @Test

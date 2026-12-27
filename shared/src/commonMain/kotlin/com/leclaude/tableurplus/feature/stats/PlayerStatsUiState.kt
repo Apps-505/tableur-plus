@@ -42,8 +42,15 @@ data class PlacesUi(val places: List<PlaceUi> = emptyList()) {
 
     val recent: List<PlaceUi> get() = places.takeLast(RECENT)
 
-    private companion object {
-        const val RECENT = 5
+    companion object {
+        private const val RECENT = 5
+
+        fun of(stats: List<GameStatsUi>) = PlacesUi(
+            stats
+                .flatMap { game -> game.common.results.map { game.game to it } }
+                .sortedBy { (_, result) -> result.playedAt }
+                .map { (game, result) -> PlaceUi(result.place, game) },
+        )
     }
 }
 
@@ -78,12 +85,7 @@ object PlayerStatsUiMapper {
             player = player,
             roundsPlayed = played.sumOf { it.common.roundsPlayed },
             selected = selected,
-            summary = PlacesUi(
-                shown
-                    .flatMap { game -> game.common.results.map { game.game to it } }
-                    .sortedBy { (_, result) -> result.playedAt }
-                    .map { (game, result) -> PlaceUi(result.place, game) },
-            ),
+            summary = PlacesUi.of(shown),
             games = shown,
         )
     }

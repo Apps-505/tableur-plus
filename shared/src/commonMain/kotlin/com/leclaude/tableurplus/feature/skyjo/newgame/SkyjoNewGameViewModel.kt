@@ -14,6 +14,7 @@ import com.leclaude.tableurplus.domain.series.Series
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoNewGameSettings
 import com.leclaude.tableurplus.feature.newgame.NewGameSeries
+import com.leclaude.tableurplus.feature.newgame.NewGameStart
 import com.leclaude.tableurplus.feature.newgame.SettingsSource
 import com.leclaude.tableurplus.feature.players.NameError
 import com.leclaude.tableurplus.feature.players.saveName
@@ -22,6 +23,7 @@ import com.leclaude.tableurplus.feature.series.SeriesPicker
 import com.leclaude.tableurplus.feature.setup.SeatedPlayer
 import com.leclaude.tableurplus.feature.setup.movedTo
 import com.leclaude.tableurplus.feature.setup.shifted
+import com.leclaude.tableurplus.ui.games.PlayableGame
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -44,6 +46,7 @@ class SkyjoNewGameViewModel(
     private data class State(
         val loading: Boolean = true,
         val source: SettingsSource? = null,
+        val previous: SettingsSource = SettingsSource.LAST_GAME,
         val forms: Map<SettingsSource, SkyjoNewGameForm> = mapOf(SettingsSource.BLANK to SkyjoNewGameForm.BLANK),
         val panel: SkyjoNewGamePanel? = null,
         val newPlayerDialog: Boolean = false,
@@ -67,12 +70,16 @@ class SkyjoNewGameViewModel(
 
     init {
         viewModelScope.launch {
+            val start = NewGameStart(savedStateHandle)
+            val source = start.sourceFor(PlayableGame.SKYJO)
             val series = NewGameSeries(
                 all = seriesRepository.observeSeries().first(),
                 game = GameType.SKYJO,
                 nextOf = savedStateHandle.get<Long>(NewGameSeries.SERIES_ID),
             )
-            val games = skyjoRepository.observeGames().first().filter { series.canStartFrom(it.id) }
+            val games = skyjoRepository.observeGames().first().filter {
+                series.canStartFrom(it.id) && start.accepts(PlayableGame.SKYJO, it.id)
+            }
             val last = SkyjoNewGameSettings.fromLast(games)?.let(SkyjoNewGameForm::of)
                 ?.copy(series = SkyjoNewGameSettings.last(games)?.let { series.after(it.id) } ?: series.blank)
             updateForm { it.copy(series = series.blank) }
@@ -82,8 +89,9 @@ class SkyjoNewGameViewModel(
                 } else {
                     current.copy(
                         loading = false,
-                        source = SettingsSource.LAST_GAME,
-                        forms = current.forms + (SettingsSource.LAST_GAME to last),
+                        source = source,
+                        previous = source,
+                        forms = current.forms + (source to last),
                     )
                 }
             }
@@ -95,6 +103,7 @@ class SkyjoNewGameViewModel(
         return SkyjoNewGameUiState(
             loading = loading,
             source = source,
+            previous = previous,
             form = form,
             seats = form.players.mapIndexedNotNull { index, id ->
                 byId[id]?.let { SeatedPlayer(it, index, colorIndex = index) }
