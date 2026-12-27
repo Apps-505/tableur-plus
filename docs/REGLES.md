@@ -29,7 +29,7 @@ Référence vivante des règles appliquées par l'application ; ce fichier fait 
 
 ## 3. Accueil
 
-- À droite du nom de l'appli, le menu ⋮ ouvre les réglages (§ 8).
+- En haut : le logo, puis le nom de l'appli. À droite, le menu ⋮ ouvre les réglages (§ 8).
 - Application vide : proposition de restaurer une sauvegarde, jusqu'à « Commencer sans » ou un import réussi.
 - Rappel de sauvegarde : sous « Nouvelle partie » (§ 8).
 - L'accueil propose la dernière partie utilisée, tous jeux confondus.
