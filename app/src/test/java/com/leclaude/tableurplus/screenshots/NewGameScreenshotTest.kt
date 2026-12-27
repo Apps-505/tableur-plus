@@ -23,9 +23,11 @@ import com.leclaude.tableurplus.feature.papayoo.newgame.PapayooNewGameScreen
 import com.leclaude.tableurplus.feature.papayoo.newgame.PapayooNewGameUiState
 import com.leclaude.tableurplus.feature.setup.SeatedPlayer
 import com.leclaude.tableurplus.testing.SampleGames
+import kotlinx.coroutines.flow.map
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import kotlin.Int
 
 /** Volets capturés par leur contenu, sans la fenêtre. */
 @RunWith(AndroidJUnit4::class)
@@ -62,7 +64,8 @@ class NewGameScreenshotTest : ScreenshotTest() {
 
     @Test
     fun readyDark() = capture("new_game_ready_dark", darkTheme = true) {
-        PapayooNewGameScreen(state(5, dealer = 2), PapayooNewGameActions())
+        val state = state(5, dealer = 2, source = SettingsSource.SAME_GAME)
+        PapayooNewGameScreen(state.copy(previous = SettingsSource.SAME_GAME), PapayooNewGameActions())
     }
 
     @Test

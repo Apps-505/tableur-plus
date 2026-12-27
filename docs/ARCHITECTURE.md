@@ -23,7 +23,7 @@ Kotlin Multiplatform et Compose Multiplatform, comme papayo-reloaded et skyjobar
 
 - `feature/home` et `feature/newgame` : communs à tous les jeux. `PlayableGame` liste les jeux jouables.
 - `feature/history` : l'historique de tous les jeux. `feature/gamelist` : ce que l'accueil et l'historique ont en commun. `GameSummary` résume une partie quel que soit le jeu ; un nouveau jeu y ajoute sa conversion et ses réglages (`GameSettingsUi`).
-- `feature/stats` : statistiques d'un joueur. Les calculs sont dans `domain` : `PapayooPlayerStats` et `SkyjoPlayerStats` choisissent ce qui compte dans leur jeu, `domain/stats` fait les moyennes et les décomptes communs.
+- `feature/stats` : statistiques d'un joueur, et comparaison des joueurs d'une partie. Les calculs sont dans `domain` : `PapayooPlayerStats` et `SkyjoPlayerStats` choisissent ce qui compte dans leur jeu, `domain/stats` fait les moyennes et les décomptes communs.
 - `feature/game`, `feature/setup` et `feature/editgame` : morceaux d'écran communs, sans règle de jeu (en-tête, classement, graphe, tableau des manches, joueurs à table, cadre de « Modifier la partie »).
 - `feature/papayoo` et `feature/skyjo` : un paquet par jeu, avec `newgame`, `setup` (réglages), `game`, `round` et `editgame`. Un jeu n'utilise jamais le paquet de l'autre.
 - Code propre à un jeu, dans tous les modules : il porte le nom du jeu (`PapayooGameScreen`, `skyjoChangeText`), selon la règle commune « Découpage et noms » (`regles/code.md`, § 4), contrôlée par la CI.

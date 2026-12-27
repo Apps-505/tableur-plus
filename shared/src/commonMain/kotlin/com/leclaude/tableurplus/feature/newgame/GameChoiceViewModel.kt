@@ -14,8 +14,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /**
- * Jeu de la partie à préparer : celui de la série dont on joue la « Partie suivante », ou de la partie utilisée en
- * dernier ; puis celui qu'on touche.
+ * Jeu de la partie à préparer : celui de la partie qu'on vient de terminer, de la série dont on joue la « Partie
+ * suivante », ou de la partie utilisée en dernier ; puis celui qu'on touche.
  */
 class GameChoiceViewModel(
     savedStateHandle: SavedStateHandle,
@@ -36,7 +36,8 @@ class GameChoiceViewModel(
             val last = if ((skyjo ?: 0) > (papayoo ?: 0)) PlayableGame.SKYJO else PlayableGame.PAPAYOO
             val nextOf = savedStateHandle.get<Long>(NewGameSeries.SERIES_ID)
             val series = seriesRepository.observeSeries().first().firstOrNull { it.id == nextOf }
-            _game.compareAndSet(null, PlayableGame.entries.firstOrNull { it.type == series?.game } ?: last)
+            val ofSeries = PlayableGame.entries.firstOrNull { it.type == series?.game }
+            _game.compareAndSet(null, NewGameStart(savedStateHandle).game ?: ofSeries ?: last)
         }
     }
 

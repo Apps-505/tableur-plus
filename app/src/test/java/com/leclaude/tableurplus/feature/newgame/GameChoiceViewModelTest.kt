@@ -12,6 +12,8 @@ import com.leclaude.tableurplus.testing.SkyjoGames
 import com.leclaude.tableurplus.ui.games.PlayableGame
 import org.junit.Rule
 import org.junit.Test
+import kotlin.Long
+import kotlin.String
 import kotlin.test.assertEquals
 
 class GameChoiceViewModelTest {
@@ -22,12 +24,13 @@ class GameChoiceViewModelTest {
     private val papayoo = SampleGames.game(emptyList())
     private val skyjo = SkyjoGames.skyjobar()
 
-    private fun game(papayooAt: Long?, skyjoAt: Long?, nextOf: Long = 0) = GameChoiceViewModel(
-        SavedStateHandle(mapOf(NewGameSeries.SERIES_ID to nextOf)),
-        FakePapayooRepository(listOfNotNull(papayooAt?.let { papayoo.copy(lastActivityAt = it) })),
-        FakeSkyjoRepository(listOfNotNull(skyjoAt?.let { skyjo.copy(lastActivityAt = it) })),
-        FakeSeriesRepository(listOf(Series(3, GameType.SKYJO, "Réveillon", setOf(1)))),
-    )
+    private fun game(papayooAt: Long?, skyjoAt: Long?, nextOf: Long = 0, from: String = NewGameStart.NO_GAME) =
+        GameChoiceViewModel(
+            SavedStateHandle(mapOf(NewGameSeries.SERIES_ID to nextOf, NewGameStart.GAME to from)),
+            FakePapayooRepository(listOfNotNull(papayooAt?.let { papayoo.copy(lastActivityAt = it) })),
+            FakeSkyjoRepository(listOfNotNull(skyjoAt?.let { skyjo.copy(lastActivityAt = it) })),
+            FakeSeriesRepository(listOf(Series(3, GameType.SKYJO, "Réveillon", setOf(1)))),
+        )
 
     @Test
     fun `the game played last is proposed, Papayoo when nothing was played`() {
@@ -36,6 +39,11 @@ class GameChoiceViewModelTest {
         assertEquals(PlayableGame.SKYJO, game(5, 6).game.value)
         assertEquals(PlayableGame.PAPAYOO, game(6, 5).game.value)
         assertEquals(PlayableGame.SKYJO, game(6, 5, nextOf = 3).game.value)
+    }
+
+    @Test
+    fun `after a finished game, its game is proposed`() {
+        assertEquals(PlayableGame.PAPAYOO, game(5, 6, from = PlayableGame.PAPAYOO.name).game.value)
     }
 
     @Test

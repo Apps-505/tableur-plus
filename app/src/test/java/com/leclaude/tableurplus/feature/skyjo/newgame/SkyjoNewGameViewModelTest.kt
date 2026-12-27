@@ -8,6 +8,7 @@ import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoGameSetup
 import com.leclaude.tableurplus.feature.newgame.MissingChoice
 import com.leclaude.tableurplus.feature.newgame.NewGameSeries
+import com.leclaude.tableurplus.feature.newgame.NewGameStart
 import com.leclaude.tableurplus.feature.newgame.SettingsSource
 import com.leclaude.tableurplus.feature.players.NameError
 import com.leclaude.tableurplus.feature.skyjo.setup.SkyjoEndChoices
@@ -19,10 +20,13 @@ import com.leclaude.tableurplus.testing.SampleGames
 import com.leclaude.tableurplus.testing.SampleGames.ids
 import com.leclaude.tableurplus.testing.SkyjoGames
 import com.leclaude.tableurplus.testing.assertReported
+import com.leclaude.tableurplus.ui.games.PlayableGame
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
+import kotlin.Long
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
@@ -85,6 +89,21 @@ class SkyjoNewGameViewModelTest {
         assertEquals(SkyjoGameMode.CLASSIC.settings, state.form.settings)
         assertEquals(MissingChoice.PLAYERS, state.missing)
         assertFalse(state.canStart)
+    }
+
+    @Test
+    fun `after a finished game, its settings are proposed even if it is not the last one`() {
+        val games = FakeSkyjoRepository(
+            listOf(
+                SkyjoGames.game(SkyjoGameMode.CLASSIC.settings).copy(id = 1, lastActivityAt = 1),
+                SkyjoGames.game(SkyjoGameMode.SURVIVAL.settings).copy(id = 2, lastActivityAt = 2),
+            ),
+        )
+        val arguments = mapOf(NewGameStart.GAME to PlayableGame.SKYJO.name, NewGameStart.GAME_ID to 1L)
+        val state = SkyjoNewGameViewModel(SavedStateHandle(arguments), players, games, series, errors).state
+        assertEquals(SettingsSource.SAME_GAME, state.source)
+        assertEquals(SkyjoGameMode.CLASSIC.settings, state.form.settings)
+        assertTrue(state.canStart)
     }
 
     @Test

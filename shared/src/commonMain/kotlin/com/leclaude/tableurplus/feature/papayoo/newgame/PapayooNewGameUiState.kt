@@ -49,12 +49,14 @@ data class PapayooNewGameForm(
  * État de l'écran « Nouvelle partie ».
  *
  * @property source choix affiché par le sélecteur ; null sans partie de ce jeu : le sélecteur est absent.
+ * @property previous autre choix que « Réglages vierges » dans le sélecteur.
  * @property series séries de ce jeu, cochées ou non.
  * @property createdGameId partie créée : l'écran se ferme.
  */
 data class PapayooNewGameUiState(
     val loading: Boolean = true,
     val source: SettingsSource? = null,
+    val previous: SettingsSource = SettingsSource.LAST_GAME,
     val form: PapayooNewGameForm = PapayooNewGameForm.BLANK,
     val seats: List<SeatedPlayer> = emptyList(),
     val available: List<Player> = emptyList(),

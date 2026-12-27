@@ -6,11 +6,13 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 
 ### Ajouté
 
+- Statistiques comparées des joueurs d'une partie : victoires, places et moyenne par manche, côte à côte.
 - Réglages : « Signaler un problème », par e-mail ou sur GitHub, avec la version et l'appareil déjà remplis.
 - Version web, en construction : l'application dans le navigateur, installable et utilisable hors ligne. Sauvegarde dans un fichier : automatique dans Chrome et Edge, proposée dans la partie terminée ailleurs. Installation, protection des données et nouvelle version annoncées dans l'application.
 
 ### Modifié
 
+- Partie terminée : « Nouvelle partie » reprend les joueurs et les réglages de la partie. « Statistiques », « Reprendre » et « Dupliquer » sont en cases dessous.
 - Nouvelle partie : la question du premier donneur est bien visible, et le bouton du bas dit ce qui manque au lieu d'être grisé.
 - Papayoo, fin de manche : le dernier score proposé se distingue d'un score saisi (contour pointillé, « Score à valider », bouton ✓).
 

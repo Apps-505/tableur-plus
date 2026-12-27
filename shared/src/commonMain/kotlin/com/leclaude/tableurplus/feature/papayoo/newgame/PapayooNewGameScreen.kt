@@ -88,7 +88,14 @@ fun PapayooNewGameRoute(
 @Composable
 fun PapayooNewGameScreen(state: PapayooNewGameUiState, actions: PapayooNewGameActions, modifier: Modifier = Modifier) {
     NewGameFrame(
-        state = NewGameFrameState(PlayableGame.PAPAYOO, state.loading, state.source, state.missing, state.canStart),
+        state = NewGameFrameState(
+            game = PlayableGame.PAPAYOO,
+            loading = state.loading,
+            source = state.source,
+            previous = state.previous,
+            missing = state.missing,
+            canStart = state.canStart,
+        ),
         onBack = actions.onBack,
         onGame = actions.onGame,
         onSource = actions.onSource,

@@ -2,6 +2,7 @@ package com.leclaude.tableurplus.feature.skyjo.game
 
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameEnd
+import com.leclaude.tableurplus.feature.game.FinishedGameActions
 import kotlin.Boolean
 import kotlin.Unit
 
@@ -15,8 +16,7 @@ data class SkyjoGameActions(
     val onFinish: () -> Unit = {},
     val onDelete: () -> Unit = {},
     val onDeleteLastRound: () -> Unit = {},
-    val onResume: () -> Unit = {},
-    val onDuplicate: () -> Unit = {},
+    val finished: FinishedGameActions = FinishedGameActions(),
     val onConfirmEnd: (SkyjoGameEnd) -> Unit = {},
     val onDismissEnd: () -> Unit = {},
 )

@@ -29,8 +29,9 @@ import com.leclaude.tableurplus.feature.game.DeleteGameButton
 import com.leclaude.tableurplus.feature.game.DepartedCard
 import com.leclaude.tableurplus.feature.game.FinishDialog
 import com.leclaude.tableurplus.feature.game.FinishedBanner
+import com.leclaude.tableurplus.feature.game.FinishedGameActions
+import com.leclaude.tableurplus.feature.game.FinishedGameButtons
 import com.leclaude.tableurplus.feature.game.GameHeader
-import com.leclaude.tableurplus.feature.game.ReplayButtons
 import com.leclaude.tableurplus.feature.game.ScoreProgressCard
 import com.leclaude.tableurplus.feature.game.ShowWinnerOnFinish
 import com.leclaude.tableurplus.feature.game.UndoDialog
@@ -53,6 +54,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.Int
 import kotlin.Long
+import kotlin.Unit
 
 @Composable
 fun SkyjoGameRoute(
@@ -63,6 +65,8 @@ fun SkyjoGameRoute(
     onOpenCopy: (Long) -> Unit,
     onOpenSeries: (Long) -> Unit,
     modifier: Modifier = Modifier,
+    onNewGame: () -> Unit = {},
+    onOpenStats: () -> Unit = {},
     viewModel: SkyjoGameViewModel = koinViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -86,8 +90,7 @@ fun SkyjoGameRoute(
             onFinish = viewModel::finishGame,
             onDelete = viewModel::deleteGame,
             onDeleteLastRound = viewModel::deleteLastRound,
-            onResume = viewModel::resume,
-            onDuplicate = viewModel::duplicate,
+            finished = FinishedGameActions(onNewGame, onOpenStats, viewModel::resume, viewModel::duplicate),
             onConfirmEnd = viewModel::confirmEnd,
             onDismissEnd = viewModel::dismissEnd,
         ),
@@ -143,7 +146,7 @@ fun SkyjoGameScreen(
             item(key = "ranking") { SkyjoRankingCard(game, actions.onKitUsed) }
             if (game.departed.isNotEmpty()) item(key = "departed") { DepartedCard(game.departed) }
             if (game.finished) {
-                item(key = "replay") { ReplayButtons(actions.onResume, actions.onDuplicate) }
+                item(key = "replay") { FinishedGameButtons(actions.finished) }
             } else {
                 item(key = "next") {
                     NextRoundButtons(game, actions.onEnterRound, onFinish = { dialog = OpenDialog.FINISH })

@@ -8,6 +8,9 @@ import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoFinishState
 import com.leclaude.tableurplus.domain.skyjo.stats.SkyjoPlayerStats
 import com.leclaude.tableurplus.feature.players.playerRows
+import com.leclaude.tableurplus.feature.stats.CompareStatsScreen
+import com.leclaude.tableurplus.feature.stats.CompareStatsUiMapper
+import com.leclaude.tableurplus.feature.stats.CompareStatsUiState
 import com.leclaude.tableurplus.feature.stats.GameStatsUi
 import com.leclaude.tableurplus.feature.stats.PlayerStatsScreen
 import com.leclaude.tableurplus.feature.stats.PlayerStatsUiMapper
@@ -15,11 +18,13 @@ import com.leclaude.tableurplus.feature.stats.PlayerStatsUiState
 import com.leclaude.tableurplus.testing.SampleGames
 import com.leclaude.tableurplus.testing.SkyjoGames
 import com.leclaude.tableurplus.ui.games.PlayableGame
+import kotlinx.coroutines.flow.map
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import java.time.LocalDateTime
 import java.time.ZoneId
+import kotlin.String
 
 /** Statistiques d'un joueur : tous les jeux, un seul, ou aucune partie. */
 @RunWith(AndroidJUnit4::class)
@@ -87,6 +92,31 @@ class PlayerStatsScreenshotTest : ScreenshotTest() {
     @Test
     @Config(sdk = [35], qualifiers = "en-w411dp-h1300dp-xhdpi")
     fun oneGameEnglish() = capture("stats_papayoo_en") { Stats(state(PlayableGame.PAPAYOO)) }
+
+    private fun compared(selected: PlayableGame?, playerCount: Int): CompareStatsUiState {
+        val players = playerRows(SampleGames.players.take(playerCount), emptyMap())
+        val stats = players.map {
+            it to listOf(
+                GameStatsUi.Papayoo(PapayooPlayerStats.of(it.id, papayoo)),
+                GameStatsUi.Skyjo(SkyjoPlayerStats.of(it.id, skyjo)),
+            )
+        }
+        return CompareStatsUiMapper.map(stats, selected)
+    }
+
+    @Composable
+    private fun Compare(state: CompareStatsUiState) {
+        CompareStatsScreen(state, onBack = {}, onSelect = {}, onOpenPlayer = {})
+    }
+
+    @Test
+    fun compareOneGame() = capture("stats_players_of_game") { Compare(compared(PlayableGame.PAPAYOO, playerCount = 5)) }
+
+    @Test
+    @Config(sdk = [35], qualifiers = "en-w360dp-h1000dp-xhdpi")
+    fun compareAllGamesSmallPhone() = capture("stats_players_of_game_all_dark", darkTheme = true) {
+        Compare(compared(selected = null, playerCount = 5))
+    }
 
     @Test
     fun noGame() = capture("stats_empty") {

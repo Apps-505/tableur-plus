@@ -38,6 +38,7 @@ import com.leclaude.tableurplus.resources.new_game_dealer_tap
 import com.leclaude.tableurplus.resources.new_game_last
 import com.leclaude.tableurplus.resources.new_game_players
 import com.leclaude.tableurplus.resources.new_game_players_edit
+import com.leclaude.tableurplus.resources.new_game_same
 import com.leclaude.tableurplus.resources.new_game_start
 import com.leclaude.tableurplus.ui.components.ActionButton
 import com.leclaude.tableurplus.ui.components.ChoiceRow
@@ -73,7 +74,7 @@ internal fun NewGameFrame(
             item(key = "header") { ScreenHeader(stringResource(Res.string.home_new_game), onBack) }
             item(key = "games") { GameChoice(state.game, onGame) }
             if (state.loading) return@LazyColumn
-            state.source?.let { source -> item(key = "source") { SourceChoice(source, onSource) } }
+            state.source?.let { source -> item(key = "source") { SourceChoice(source, state.previous, onSource) } }
             content()
         }
         val buttonModifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 20.dp)
@@ -134,10 +135,12 @@ private fun GameChoice(selected: PlayableGame, onGame: (PlayableGame) -> Unit) {
 }
 
 @Composable
-private fun SourceChoice(selected: SettingsSource, onSource: (SettingsSource) -> Unit) {
+private fun SourceChoice(selected: SettingsSource, previous: SettingsSource, onSource: (SettingsSource) -> Unit) {
     ChoiceRow(
         options = listOf(
-            SettingsSource.LAST_GAME to stringResource(Res.string.new_game_last),
+            previous to stringResource(
+                if (previous == SettingsSource.SAME_GAME) Res.string.new_game_same else Res.string.new_game_last,
+            ),
             SettingsSource.BLANK to stringResource(Res.string.new_game_blank),
         ),
         selected = selected,

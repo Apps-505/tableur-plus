@@ -1,5 +1,6 @@
 package com.leclaude.tableurplus.feature.stats
 
+import androidx.compose.ui.semantics.selected
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -30,7 +31,7 @@ class PlayerStatsViewModel(
 
     private val playerId = PlayerId(requireNotNull(savedStateHandle.get<Long>(PLAYER_ID)) { "playerId manquant" })
 
-    private val selected = MutableStateFlow<PlayableGame?>(null)
+    private val selected = MutableStateFlow(StatsArguments.selected(savedStateHandle))
 
     private val stats = combine(papayooRepository.observeGames(), skyjoRepository.observeGames()) { papayoo, skyjo ->
         listOf(

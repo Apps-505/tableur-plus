@@ -54,6 +54,7 @@
     <string name="home_rank">rank %1$d</string>
     <string name="game_papayoo_name">Papayoo</string>
     <string name="new_game_last">Last game</string>
+    <string name="new_game_same">Same settings</string>
     <string name="new_game_blank">Blank settings</string>
     <string name="new_game_players">Players</string>
     <string name="new_game_players_edit">Edit the players</string>
@@ -408,6 +409,13 @@
     <string name="game_delete_confirm_title">Delete the game?</string>
     <string name="game_delete_confirm_text">The game, its rounds and its statistics will be erased for good.</string>
     <string name="decimal_separator">.</string>
+    <string name="stats_title">Statistics</string>
+    <string name="stats_players_of_game">Players of this game</string>
+    <string name="stats_open_player">Tap a player for all their statistics.</string>
+    <string name="stats_column_games">Games</string>
+    <string name="stats_column_wins">Wins</string>
+    <string name="stats_column_share">%</string>
+    <string name="stats_column_place">Place</string>
     <string name="stats_all_games">All</string>
     <string name="stats_empty">No game played.</string>
     <string name="stats_no_finished_game">No finished game yet.</string>
