@@ -31,6 +31,7 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 
 ### Projet
 
+- Test de chaque variante dans la base et la sauvegarde : une variante ajoutée puis oubliée le fait échouer.
 - Sauvegarde : une donnée nouvelle dont un score dépend augmentera la version du fichier ([ADR 0010](docs/adr/0010-version-sauvegarde.md)). Le format actuel ne change pas.
 - Listes à suivre pour ajouter un jeu, une variante ou une donnée enregistrée : `docs/AJOUTER.md`. Réorganisation et nouveauté jamais dans la même PR ; erreurs volontaires pour vérifier les tests.
 - Lecture commune des parties : un seul endroit réunit les jeux pour les écrans communs et la sauvegarde, et un jeu oublié ne compile pas. Aucun changement de comportement.
