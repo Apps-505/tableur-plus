@@ -30,7 +30,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /** Score d'un joueur : à saisir au clavier, ou à ajuster de 1 avec les boutons de chaque côté. */
 @Composable
-internal fun ScoreStepper(
+internal fun SkyjoScoreStepper(
     name: String,
     value: String,
     impossible: Boolean,

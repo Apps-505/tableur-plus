@@ -173,7 +173,7 @@ private fun ScoreLine(entry: SkyjoRoundEntryUi, seat: SkyjoSeatUi, actions: Skyj
             PlayerName(seat.name, MaterialTheme.typography.titleSmall)
             if (preview != null) ScoreResult(preview.result)
         }
-        ScoreStepper(
+        SkyjoScoreStepper(
             name = seat.name,
             value = entry.form.scores[seat.id].orEmpty(),
             impossible = impossible,
