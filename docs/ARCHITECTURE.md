@@ -125,6 +125,8 @@ Module `web`, repris de skyjobar et de papayo-reloaded : [ADR 0006](adr/0006-ver
 ## Tests
 
 - `domain` : tests sur JVM et WebAssembly, couverture d'au moins 90 %.
+- Sauvegardes d'exemple figées, une par jeu (`app/src/test/resources/backups`, `BackupSamplesTest`) : elles doivent toujours se relire à l'identique. Un fichier existant ne change jamais ; nouveau format ou nouvelle donnée : en ajouter un. Scores attendus calculés à la main d'après [REGLES.md](REGLES.md).
+- Une partie entière par jeu, jouée à l'écran dans la vraie application sous Robolectric (`PapayooFullGameTest`, `SkyjoFullGameTest`, gestes communs dans `testing/FullGameTest`). Les joueurs y sont ajoutés sans la fenêtre de saisie, qui bloque Robolectric.
 - Écrans : captures Roborazzi comparées à `app/src/test/snapshots`.
 - Base : tests sur émulateur (`app/src/androidTest`).
 - Version web : `web/smoke/smoke.mjs` dans Chrome, à chaque passage de `web.yml` (démarrage, base gardée, hors ligne, réseau lent, base refusée, affichage coupé, import et téléchargement d'une sauvegarde, nouvelle version).

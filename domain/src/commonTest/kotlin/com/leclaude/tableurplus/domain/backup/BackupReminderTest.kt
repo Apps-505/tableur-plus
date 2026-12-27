@@ -29,6 +29,12 @@ class BackupReminderTest {
     }
 
     @Test
+    fun `a game changed at the very moment of the backup is already in it`() {
+        assertNull(check(60, BackupSettings(lastBackupAt = 10 * day)))
+        assertEquals(Reminder(50), check(60, BackupSettings(lastBackupAt = 10 * day - 1)))
+    }
+
+    @Test
     fun `where no automatic backup is possible, it waits 7 days`() {
         fun manual(today: Int) =
             BackupReminder.check(today * day, BackupSettings(lastBackupAt = 5 * day), games, canAutoSave = false)

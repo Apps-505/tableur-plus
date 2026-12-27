@@ -22,6 +22,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -69,6 +70,27 @@ class PapayooGameEditingTest {
     }
 
     @Test
+    fun changing_only_the_dealer_is_a_change() {
+        val change = PapayooGameEditing.change(edit(dealer = SAM), game)
+        assertEquals(PapayooSetupChange(beforeRound = 3, setup = setup.copy(firstDealer = SAM)), change)
+    }
+
+    @Test
+    fun changing_only_the_dealing_direction_is_a_change() {
+        val rotation = PapayooDealerRotation.COUNTERCLOCKWISE
+        val change = PapayooGameEditing.change(edit(rotation = rotation), game)
+        val expected = setup.copy(firstDealer = JULIE, dealerRotation = rotation)
+        assertEquals(PapayooSetupChange(beforeRound = 3, setup = expected), change)
+    }
+
+    @Test
+    fun a_target_left_as_it_was_is_not_recorded_as_changed() {
+        val change = assertNotNull(PapayooGameEditing.change(edit(variants = bets), game))
+        assertNull(change.previousTarget)
+        assertNull(change.target)
+    }
+
+    @Test
     fun new_variants_apply_from_the_next_round_and_past_rounds_keep_their_rules() {
         val edited = game.edited(edit(variants = bets))
         val next = PapayooRoundRecord(round5(10, 20, 30, 40, 150, bets = mapOf(CAMILLE to 10)), target = 350)
@@ -98,6 +120,19 @@ class PapayooGameEditingTest {
             listOf(PapayooEditError.Arrivals),
             PapayooGameEditing.validate(edit(arrivals = mapOf(CAMILLE to 0)), game),
         )
+    }
+
+    @Test
+    fun an_arrival_score_can_be_zero_but_not_negative() {
+        fun arrival(score: Int) = edit(players = FIVE_PLAYERS + PlayerId(6), arrivals = mapOf(PlayerId(6) to score))
+        assertEquals(emptyList(), PapayooGameEditing.validate(arrival(0), game))
+        assertEquals(listOf(PapayooEditError.Arrivals), PapayooGameEditing.validate(arrival(-1), game))
+    }
+
+    @Test
+    fun a_player_cannot_sit_twice() {
+        val twice = edit(players = FOUR_PLAYERS + CAMILLE)
+        assertEquals(listOf(PapayooEditError.PlayerCount), PapayooGameEditing.validate(twice, game))
     }
 
     @Test

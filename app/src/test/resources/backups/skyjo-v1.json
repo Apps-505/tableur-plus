@@ -1,0 +1,466 @@
+{
+    "format": "tableur-plus",
+    "version": 1,
+    "exportedAt": 1767200000000,
+    "players": [
+        {
+            "id": 11,
+            "name": "Camille",
+            "icon": "fox"
+        },
+        {
+            "id": 12,
+            "name": "Paul",
+            "icon": "octopus"
+        },
+        {
+            "id": 13,
+            "name": "Julie",
+            "icon": "sunflower"
+        },
+        {
+            "id": 14,
+            "name": "Sam",
+            "icon": "trumpet"
+        },
+        {
+            "id": 15,
+            "name": "Léa",
+            "icon": "butterfly"
+        }
+    ],
+    "papayoo": [],
+    "skyjo": [
+        {
+            "id": 201,
+            "createdAt": 1766300000000,
+            "lastActivityAt": 1766303600000,
+            "finishedAt": 1766303600000,
+            "finishedManually": false,
+            "sourceGameId": null,
+            "seats": [
+                11,
+                12,
+                13,
+                14
+            ],
+            "settings": {
+                "pointLimit": 100,
+                "maxRounds": null,
+                "closingBonus": true,
+                "rescue": true,
+                "milestoneBonus": -10,
+                "survival": false,
+                "rescueKit": true,
+                "identicalRow": true,
+                "straight": true,
+                "gambler": true,
+                "gamblerOnLastTurn": false,
+                "doubleDiscard": false,
+                "meFirst": false
+            },
+            "rounds": [
+                {
+                    "closer": 11,
+                    "inherited": false,
+                    "scores": [
+                        {
+                            "player": 11,
+                            "cards": 5
+                        },
+                        {
+                            "player": 12,
+                            "cards": 20
+                        },
+                        {
+                            "player": 13,
+                            "cards": 30
+                        },
+                        {
+                            "player": 14,
+                            "cards": 12
+                        }
+                    ]
+                },
+                {
+                    "closer": 12,
+                    "inherited": false,
+                    "scores": [
+                        {
+                            "player": 11,
+                            "cards": 10
+                        },
+                        {
+                            "player": 12,
+                            "cards": 15
+                        },
+                        {
+                            "player": 13,
+                            "cards": 8
+                        },
+                        {
+                            "player": 14,
+                            "cards": 13
+                        }
+                    ]
+                },
+                {
+                    "closer": 14,
+                    "inherited": false,
+                    "scores": [
+                        {
+                            "player": 11,
+                            "cards": 9
+                        },
+                        {
+                            "player": 12,
+                            "cards": 60
+                        },
+                        {
+                            "player": 13,
+                            "cards": 11
+                        },
+                        {
+                            "player": 14,
+                            "cards": 9
+                        }
+                    ]
+                },
+                {
+                    "closer": 13,
+                    "inherited": false,
+                    "scores": [
+                        {
+                            "player": 11,
+                            "cards": 56
+                        },
+                        {
+                            "player": 12,
+                            "cards": 30
+                        },
+                        {
+                            "player": 13,
+                            "cards": -3
+                        },
+                        {
+                            "player": 14,
+                            "cards": 22
+                        }
+                    ]
+                },
+                {
+                    "closer": 14,
+                    "inherited": false,
+                    "scores": [
+                        {
+                            "player": 11,
+                            "cards": 30
+                        },
+                        {
+                            "player": 12,
+                            "cards": 25
+                        },
+                        {
+                            "player": 13,
+                            "cards": 20
+                        },
+                        {
+                            "player": 14,
+                            "cards": 4
+                        }
+                    ]
+                }
+            ],
+            "usedKits": [],
+            "changes": []
+        },
+        {
+            "id": 202,
+            "createdAt": 1766400000000,
+            "lastActivityAt": 1766403600000,
+            "finishedAt": 1766403600000,
+            "finishedManually": true,
+            "sourceGameId": 201,
+            "seats": [
+                11,
+                12,
+                13,
+                14
+            ],
+            "settings": {
+                "pointLimit": 100,
+                "maxRounds": null,
+                "closingBonus": true,
+                "rescue": true,
+                "milestoneBonus": -10,
+                "survival": false,
+                "rescueKit": true,
+                "identicalRow": true,
+                "straight": true,
+                "gambler": true,
+                "gamblerOnLastTurn": false,
+                "doubleDiscard": false,
+                "meFirst": false
+            },
+            "rounds": [
+                {
+                    "closer": 11,
+                    "inherited": true,
+                    "scores": [
+                        {
+                            "player": 11,
+                            "cards": 5
+                        },
+                        {
+                            "player": 12,
+                            "cards": 20
+                        },
+                        {
+                            "player": 13,
+                            "cards": 30
+                        },
+                        {
+                            "player": 14,
+                            "cards": 12
+                        }
+                    ]
+                },
+                {
+                    "closer": 12,
+                    "inherited": true,
+                    "scores": [
+                        {
+                            "player": 11,
+                            "cards": 10
+                        },
+                        {
+                            "player": 12,
+                            "cards": 15
+                        },
+                        {
+                            "player": 13,
+                            "cards": 8
+                        },
+                        {
+                            "player": 14,
+                            "cards": 13
+                        }
+                    ]
+                },
+                {
+                    "closer": 14,
+                    "inherited": true,
+                    "scores": [
+                        {
+                            "player": 11,
+                            "cards": 9
+                        },
+                        {
+                            "player": 12,
+                            "cards": 60
+                        },
+                        {
+                            "player": 13,
+                            "cards": 11
+                        },
+                        {
+                            "player": 14,
+                            "cards": 9
+                        }
+                    ]
+                },
+                {
+                    "closer": 13,
+                    "inherited": true,
+                    "scores": [
+                        {
+                            "player": 11,
+                            "cards": 56
+                        },
+                        {
+                            "player": 12,
+                            "cards": 30
+                        },
+                        {
+                            "player": 13,
+                            "cards": -3
+                        },
+                        {
+                            "player": 14,
+                            "cards": 22
+                        }
+                    ]
+                },
+                {
+                    "closer": 14,
+                    "inherited": true,
+                    "scores": [
+                        {
+                            "player": 11,
+                            "cards": 30
+                        },
+                        {
+                            "player": 12,
+                            "cards": 25
+                        },
+                        {
+                            "player": 13,
+                            "cards": 20
+                        },
+                        {
+                            "player": 14,
+                            "cards": 4
+                        }
+                    ]
+                },
+                {
+                    "closer": 15,
+                    "inherited": false,
+                    "scores": [
+                        {
+                            "player": 12,
+                            "cards": 45
+                        },
+                        {
+                            "player": 15,
+                            "cards": 3
+                        },
+                        {
+                            "player": 13,
+                            "cards": 14
+                        },
+                        {
+                            "player": 14,
+                            "cards": 100
+                        }
+                    ]
+                },
+                {
+                    "closer": 12,
+                    "inherited": false,
+                    "scores": [
+                        {
+                            "player": 12,
+                            "cards": 6
+                        },
+                        {
+                            "player": 15,
+                            "cards": 6
+                        },
+                        {
+                            "player": 13,
+                            "cards": 10
+                        }
+                    ]
+                }
+            ],
+            "usedKits": [
+                12
+            ],
+            "changes": [
+                {
+                    "beforeRound": 6,
+                    "seats": [
+                        12,
+                        15,
+                        13,
+                        14
+                    ],
+                    "settings": {
+                        "pointLimit": 150,
+                        "maxRounds": 8,
+                        "closingBonus": true,
+                        "rescue": true,
+                        "milestoneBonus": -10,
+                        "survival": true,
+                        "rescueKit": true,
+                        "identicalRow": true,
+                        "straight": true,
+                        "gambler": true,
+                        "gamblerOnLastTurn": false,
+                        "doubleDiscard": false,
+                        "meFirst": false
+                    },
+                    "arrivals": [
+                        {
+                            "player": 15,
+                            "score": 75
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": 203,
+            "createdAt": 1766500000000,
+            "lastActivityAt": 1766501200000,
+            "finishedAt": 1766501200000,
+            "seats": [
+                11,
+                15,
+                14
+            ],
+            "settings": {
+                "maxRounds": 2,
+                "milestoneBonus": -5,
+                "gambler": true,
+                "gamblerOnLastTurn": true,
+                "doubleDiscard": true,
+                "meFirst": true
+            },
+            "rounds": [
+                {
+                    "closer": 11,
+                    "scores": [
+                        {
+                            "player": 11,
+                            "cards": 0
+                        },
+                        {
+                            "player": 15,
+                            "cards": -4
+                        },
+                        {
+                            "player": 14,
+                            "cards": 7
+                        }
+                    ]
+                },
+                {
+                    "closer": 15,
+                    "scores": [
+                        {
+                            "player": 11,
+                            "cards": 4
+                        },
+                        {
+                            "player": 15,
+                            "cards": 4
+                        },
+                        {
+                            "player": 14,
+                            "cards": 20
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "series": [
+        {
+            "type": "skyjo",
+            "name": "Réveillon",
+            "games": [
+                201,
+                203
+            ]
+        },
+        {
+            "type": "skyjo",
+            "name": "Vacances",
+            "games": [
+                203
+            ]
+        }
+    ]
+}

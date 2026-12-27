@@ -5,7 +5,13 @@ import com.leclaude.tableurplus.domain.backup.BackupException
 import com.leclaude.tableurplus.domain.model.GameType
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooRoundDraft
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooRoundInput
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooSuit
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooFinishState
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameSetup
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooRoundRecord
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSavedGame
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSetupChange
 import com.leclaude.tableurplus.domain.series.Series
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameEnd
@@ -48,6 +54,28 @@ class BackupMapperTest {
         )
     }
 
+    /** Copie terminée à la main, où Sam est arrivé avec 95 points. */
+    private val papayooCopy = PapayooSavedGame(
+        id = 4,
+        createdAt = 1_766_300_000_000,
+        setup = PapayooGameSetup(ids.take(3), PapayooVariants(exactScore = true)),
+        records = listOf(
+            PapayooRoundRecord(PapayooRoundInput(ids.zip(listOf(100, 90, 60)).toMap()), 350, inherited = true),
+            PapayooRoundRecord(PapayooRoundInput(ids.zip(listOf(50, 60, 70, 70)).toMap()), 350),
+        ),
+        target = 350,
+        finish = PapayooFinishState(1_766_300_000_002, manual = true),
+        sourceGameId = papayoo.id,
+        lastActivityAt = 1_766_300_000_002,
+        changes = listOf(
+            PapayooSetupChange(
+                beforeRound = 2,
+                setup = PapayooGameSetup(ids.take(4), PapayooVariants(exactScore = true)),
+                arrivals = mapOf(ids[3] to 95),
+            ),
+        ),
+    )
+
     private val series = listOf(
         Series(7, GameType.PAPAYOO, "Réveillon", setOf(papayoo.id)),
         Series(8, GameType.SKYJO, "Réveillon", setOf(2, 3)),
@@ -71,6 +99,14 @@ class BackupMapperTest {
             ),
             file.series,
         )
+    }
+
+    @Test
+    fun `a finished copy of a Papayoo game keeps its end, its origin and its arrivals`() {
+        val file = BackupMapper.decode(
+            BackupMapper.encode(SampleGames.players, listOf(papayoo, papayooCopy), emptyList(), exportedAt = 3),
+        )
+        assertEquals(papayooCopy, PapayooBackupMapper.toDomain(file.papayoo.last(), ::PlayerId))
     }
 
     @Test
@@ -114,6 +150,29 @@ class BackupMapperTest {
             text.replaceFirst("\"id\": 3,\n            \"createdAt\"", "\"id\": 1,\n            \"createdAt\""),
         )
         damaged.forEachIndexed { index, file ->
+            assertTrue(file != text, "Le fichier d'essai $index n'a pas été abîmé")
+            assertEquals(BackupError.INVALID_CONTENT, refusal(file), "Fichier d'essai $index")
+        }
+    }
+
+    @Test
+    fun `duplicates are refused, even when the rest of the file is right`() {
+        val duplicates = listOf(
+            // Un deuxième joueur avec le même identifiant, sous un autre nom.
+            text.replaceFirst("\"players\": [", "\"players\": [{ \"id\": 1, \"name\": \"Zoé\" },"),
+            // Un score de trop pour un joueur, dans la première manche de chaque jeu.
+            text.replaceFirst("\"scores\": [", "\"scores\": [{ \"player\": 1, \"trickPoints\": 0 },"),
+            text.replaceBefore("\"skyjo\": [", "").replaceFirst(
+                "\"scores\": [",
+                "\"scores\": [{ \"player\": 1, \"cards\": 0 },",
+            ).let { text.substringBefore("\"skyjo\": [") + it },
+            // Deux séries de Papayoo de même nom : les majuscules ne comptent pas.
+            text.replaceFirst(
+                "\"series\": [",
+                "\"series\": [{ \"type\": \"papayoo\", \"name\": \"réveillon\", \"games\": [] },",
+            ),
+        )
+        duplicates.forEachIndexed { index, file ->
             assertTrue(file != text, "Le fichier d'essai $index n'a pas été abîmé")
             assertEquals(BackupError.INVALID_CONTENT, refusal(file), "Fichier d'essai $index")
         }

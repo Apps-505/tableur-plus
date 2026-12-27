@@ -112,6 +112,26 @@ class PapayooRepositoryEditTest : PapayooRepositoryTestBase() {
     }
 
     @Test
+    fun deletingARoundAlsoDeletesTheChangeMadeAfterIt() = runTest {
+        val setup = PapayooGameSetup(seating, variants)
+        val id = games.createGame(setup, 300)
+        games.addRound(id, round(100, 50, 100))
+        games.addRound(id, round(50, 50, 150, bets = mapOf(seating[1] to 50)))
+        val direction = PapayooDealerRotation.CLOCKWISE
+        games.editGame(
+            id,
+            PapayooGameEdit(seating, PapayooVariants.NONE, seating[0], direction, 300, emptyMap()),
+        )
+        assertEquals(3, game(id).changes.single().beforeRound)
+
+        games.deleteLastRound(id)
+        val reopened = game(id)
+        assertEquals(emptyList(), reopened.changes)
+        assertEquals(1, reopened.records.size)
+        assertEquals(setup, reopened.progress.setup)
+    }
+
+    @Test
     fun editingAGameStoresTheChangeForTheNextRound() = runTest {
         val id = games.createGame(PapayooGameSetup(seating, variants), 300)
         games.addRound(id, round(100, 50, 100))

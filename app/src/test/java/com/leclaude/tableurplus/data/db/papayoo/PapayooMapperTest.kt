@@ -94,4 +94,15 @@ class PapayooMapperTest {
         )
         assertEquals(entry, PapayooMapper.toDomain(details).entry)
     }
+
+    @Test
+    fun `each card of an unfinished entry goes back to its own holder`() {
+        val entry = PapayooEntryDraft(
+            trickPoints = mapOf(PlayerId(10) to 100, PlayerId(11) to 90, PlayerId(12) to 60),
+            papayooHolder = PlayerId(11),
+            payooOneHolder = PlayerId(12),
+        )
+        val rows = PapayooEntryMapper.toEntities(gameId = 9, entry = entry)
+        assertEquals(entry, PapayooEntryMapper.toDomain(detailed = false, scores = rows))
+    }
 }
