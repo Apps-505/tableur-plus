@@ -7,11 +7,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavGraphBuilder
@@ -49,7 +51,7 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 import kotlin.reflect.KClass
 
-/** Destinations de l'application. Leur nom de série sera l'adresse affichée par le navigateur (version web). */
+/** Destinations de l'application. Leur nom de série est l'adresse affichée par le navigateur (version web). */
 @Serializable
 @SerialName("accueil")
 data object HomeDestination
@@ -122,8 +124,9 @@ enum class TopLevel(val route: Any, val routeClass: KClass<*>, val label: String
 /** Largeur maximale du contenu : sur grand écran (navigateur, tablette), les écrans restent lisibles et centrés. */
 private val MaxContentWidth = 640.dp
 
+/** [onNavHostReady] : appelé une fois les écrans déclarés (la version web y relie l'historique du navigateur). */
 @Composable
-fun TableurPlusNavHost(modifier: Modifier = Modifier) {
+fun TableurPlusNavHost(modifier: Modifier = Modifier, onNavHostReady: suspend (NavController) -> Unit = {}) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val current = TopLevel.entries.find { backStackEntry?.destination?.hasRoute(it.routeClass) == true }
@@ -149,6 +152,7 @@ fun TableurPlusNavHost(modifier: Modifier = Modifier) {
                 papayooScreens(navController)
                 skyjoScreens(navController)
             }
+            LaunchedEffect(navController) { onNavHostReady(navController) }
         }
     }
 }

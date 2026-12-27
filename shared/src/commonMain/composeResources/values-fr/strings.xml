@@ -564,4 +564,10 @@
         <item quantity="many">Ajouter %1$d parties</item>
         <item quantity="other">Ajouter %1$d parties</item>
     </plurals>
+
+    <!-- Version web : base impossible à ouvrir -->
+    <string name="database_error_title">Parties inaccessibles</string>
+    <string name="database_error_text">Les données enregistrées dans ce navigateur ne s’ouvrent pas. L’application reste fermée, car aucune saisie ne serait enregistrée.</string>
+    <string name="database_error_help">Vérifier la connexion, fermer les autres onglets de l’application, puis réessayer. Si le problème persiste, quitter la navigation privée ou mettre à jour le navigateur.</string>
+    <string name="database_error_retry">Réessayer</string>
 </resources>

@@ -9,22 +9,7 @@ Kotlin Multiplatform et Compose Multiplatform, comme papayo-reloaded et skyjobar
 | `domain` | Règles des noms de joueurs, types de jeux, un paquet par jeu (`papayoo`, `skyjo`) avec ses règles, et les interfaces des dépôts (`repository`, `settings`, `backup`). Kotlin pur | rien |
 | `shared` | Base Room, dépôts, ViewModels, écrans, thème, textes, icônes | `domain` |
 | `app` | Point d'entrée Android, base sur Android, tests d'écran et tests sur émulateur | `shared` |
-
-Le module `web` viendra à l'étape 5. D'ici là, la CI vérifie que `shared` compile pour WebAssembly.
-
-### À reprendre avec le module `web` (étape 5)
-
-Corrections de papayo-reloaded, à ne pas perdre en recopiant son module `web` :
-
-| Défaut | Correction | Source |
-|---|---|---|
-| Safari 27.2 : écran vide, plantage à « Nouveau joueur » | Appels à Skiko protégés à l'assemblage du site : `web/webpack.config.d/safari-27-2.js` et `web/webpack/skiko-sans-appel-terminal.js`. À retirer quand Safari 27.2 ne sera plus utilisé | [PR 67](https://github.com/Apps-505/papayo-reloaded/pull/67) |
-| Affichage coupé par le navigateur (surtout sur iPhone) : écran blanc | Rechargement de la page par le script du site (`papayoo-web.js`), coupure simulée par le test de fumée | [PR 54](https://github.com/Apps-505/papayo-reloaded/pull/54) |
-| Rechargement trop rapide : retour sur « Nouvelle partie » | Attente de 3 secondes avant de recharger | [PR 57](https://github.com/Apps-505/papayo-reloaded/pull/57) |
-
-Sauvegarde sur le web : l'écran, le fichier et l'import sont prêts dans `shared` ; il manque ce qui dépend du navigateur (`BackupLaunchers.wasmJs.kt`, sans effet aujourd'hui, `BackupFileStore` et `AppInfo`). À reprendre de skyjobar : choix du fichier, téléchargement à la place du fichier automatique dans Safari et Firefox, autorisation à redemander, protection du stockage.
-
-Reprendre aussi l'essai court dans Safari avant publication ([ADR 0030 de papayo-reloaded](https://github.com/Apps-505/papayo-reloaded/blob/main/docs/adr/0030-test-safari-minimal.md)) : sur Mac, il échoue si l'écran est vide.
+| `web` | Point d'entrée du navigateur, base sur le web, page et fichiers du site | `shared` |
 
 ## Couches
 
@@ -32,7 +17,7 @@ Reprendre aussi l'essai court dans Safari avant publication ([ADR 0030 de papayo
 
 ## Navigation
 
-`shared/ui/navigation` : une destination par écran, et une barre du bas (`BottomBar`) sur les écrans de premier niveau (`TopLevel`). Les noms de série des destinations serviront d'adresses à la version web.
+`shared/ui/navigation` : une destination par écran, et une barre du bas (`BottomBar`) sur les écrans de premier niveau (`TopLevel`). Les noms de série des destinations servent d'adresses à la version web.
 
 ## Écrans des jeux
 
@@ -116,8 +101,28 @@ Le dépôt d'un jeu (`PapayooRepository`, `SkyjoRepository`) écrit les deux fam
 
 Règles : [REGLES.md](REGLES.md), § 9. `SeriesStandings` (`domain/series`) calcule le cumul à partir de parties résumées, quel que soit le jeu ; `SeriesRepository` range les parties et supprime une série vide. `feature/series` contient l'écran d'une série, le choix des séries (`SeriesPicker`, `SeriesPanel`, communs à « Nouvelle partie » et à l'historique) et les liens d'une partie vers ses séries. `NewGameSeries` décide des séries cochées au départ. Un nouveau jeu ajoute la ligne « Série » à sa « Nouvelle partie ».
 
+## Version web
+
+Module `web`, repris de skyjobar et de papayo-reloaded : [ADR 0006](adr/0006-version-web.md).
+
+- **Démarrage** (`Main.kt`) : police de symboles, puis `DatabaseGate` ouvre la base avant l'appli, ou affiche `DatabaseErrorScreen`.
+- **Base** : même Room que sur Android, avec SQLite en WebAssembly dans un worker (`web/worker`), enregistrée dans le stockage privé du site (OPFS). Le site doit être servi avec les en-têtes de `_headers`, sinon la base ne s'ouvre pas.
+- **Polices** : le navigateur ne fournit pas de police de secours à Compose. `symbols.ttf`, extraite de Noto Sans Math, contient ♠ ♦ ♣ ; un nouveau signe absent d'Inter et de Space Grotesk doit y être ajouté, sinon il s'affiche en carré vide.
+- **Affichage coupé par le navigateur**, surtout sur iPhone : Compose ne le rétablit pas et l'écran resterait blanc. `tableur-plus-web.js` recharge la page après 3 secondes, le temps de finir l'action en cours.
+- **Safari 27.2** : un défaut de ce navigateur fausse les mesures de texte (écran vide, plantage à « Nouveau joueur »). `web/webpack/skiko-sans-appel-terminal.js` protège les appels à Skiko à l'assemblage du site. À retirer quand Safari 27.2 ne sera plus utilisé.
+- **Hors ligne** : `sw.js` met tout le site en cache ; `offline-files.json` et `offline-icons.json` sont produits à la compilation. Une nouvelle version sert une fois tous les onglets de l'appli fermés.
+- **Navigation** : l'adresse suit l'écran ouvert (`#skyjo/12`), les boutons du navigateur fonctionnent.
+- **Mise en ligne** (`web.yml`) : Cloudflare Pages, projet `tableur-plus`. Release normale : `tableur-plus.pages.dev` ; `main` : `main.tableur-plus.pages.dev` ; PR : `pr-<numéro>.tableur-plus.pages.dev`. Une version d'essai est construite et testée, sans aller sur l'adresse principale. Sans les secrets `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID`, rien n'est mis en ligne.
+
+### Reste à faire (étape 5)
+
+- **Sauvegarde** : les boutons de fichiers sont sans effet (`BackupLaunchers.wasmJs.kt`, `NoBackupFiles`). À reprendre de skyjobar : choix du fichier, téléchargement à la place du fichier automatique dans Safari et Firefox, autorisation à redemander, protection du stockage.
+- **Installation et mise à jour** proposées dans l'appli.
+- **Téléphones simulés** (`web/smoke/phones`) et essai court dans Safari avant publication ([ADR 0030 de papayo-reloaded](https://github.com/Apps-505/papayo-reloaded/blob/main/docs/adr/0030-test-safari-minimal.md)) : sur Mac, il échoue si l'écran est vide.
+
 ## Tests
 
 - `domain` : tests sur JVM et WebAssembly, couverture d'au moins 90 %.
 - Écrans : captures Roborazzi comparées à `app/src/test/snapshots`.
 - Base : tests sur émulateur (`app/src/androidTest`).
+- Version web : `web/smoke/smoke.mjs` dans Chrome, à chaque passage de `web.yml` (démarrage, base gardée, hors ligne, réseau lent, base refusée, affichage coupé).

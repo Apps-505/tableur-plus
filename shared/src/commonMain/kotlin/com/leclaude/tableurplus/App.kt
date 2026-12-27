@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavController
 import com.leclaude.tableurplus.domain.settings.ThemeMode
 import com.leclaude.tableurplus.feature.backup.EndOfGameBackupHost
 import com.leclaude.tableurplus.ui.icons.LocalPlayerIcons
@@ -31,9 +32,10 @@ private val SnackbarBottomOffset = 88.dp
  * Racine de l'interface, commune à l'appli Android et à la version web : thème, navigation et
  * sauvegarde de fin de partie.
  * [onDarkTheme] : prévient la plateforme du thème affiché (couleur des icônes des barres du système).
+ * [onNavHostReady] : voir [TableurPlusNavHost].
  */
 @Composable
-fun App(onDarkTheme: (Boolean) -> Unit = {}) {
+fun App(onDarkTheme: (Boolean) -> Unit = {}, onNavHostReady: suspend (NavController) -> Unit = {}) {
     val viewModel: MainViewModel = koinViewModel()
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
     val playerIcons by viewModel.playerIcons.collectAsStateWithLifecycle()
@@ -47,7 +49,7 @@ fun App(onDarkTheme: (Boolean) -> Unit = {}) {
     TableurPlusTheme(darkTheme = darkTheme) {
         CompositionLocalProvider(LocalPlayerIcons provides playerIcons) {
             Box(Modifier.fillMaxSize()) {
-                TableurPlusNavHost()
+                TableurPlusNavHost(onNavHostReady = onNavHostReady)
                 EndOfGameBackupHost(snackbar)
                 SnackbarHost(
                     hostState = snackbar,

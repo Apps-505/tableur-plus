@@ -12,7 +12,7 @@ Application pour **compter les points au Papayoo et au Skyjo**, avec les mêmes 
 | 2. Papayoo | Règles, saisie et parties | Fait |
 | 3. Skyjo | Règles, saisie et parties | Fait |
 | 4. Commun | Historique, statistiques, réglages et sauvegarde | Fait |
-| 5. Web | Version web, essais sur téléphones simulés, arrêt des anciennes applis | À faire |
+| 5. Web | Version web, essais sur téléphones simulés, arrêt des anciennes applis | En cours |
 
 ## Prérequis
 
@@ -28,6 +28,8 @@ JDK 17, SDK Android 37.1. Appareil ou émulateur : Android 12 (API 31) minimum.
 ./gradlew :app:recordRoborazziDebug          # tests d'écran (nouvelles références)
 ./gradlew connectedDebugAndroidTest          # tests de la base (appareil ou émulateur)
 ./gradlew :shared:compileKotlinWasmJs        # le code commun compile pour le navigateur
+./gradlew :web:wasmJsBrowserDistribution     # site : web/build/dist/wasmJs/productionExecutable/
+(cd web/smoke && npm ci && npm run smoke)    # test du site dans Chrome
 ./gradlew ktlintCheck detekt lintDebug       # style et analyse statique
 CI=true ./gradlew assembleDebug              # comme la CI : les avertissements du compilateur sont bloquants
 ```
@@ -40,6 +42,7 @@ Sans ordinateur : chaque passage de la CI produit un APK de debug, dans l'onglet
 domain/   Kotlin Multiplatform (JVM + WebAssembly) : règles des jeux et des joueurs
 shared/   Kotlin Multiplatform (Android + WebAssembly), Compose Multiplatform : base Room, dépôts, écrans, thème, textes
 app/      Application Android : point d'entrée, tests d'écran, tests de la base
+web/      Version web : point d'entrée, page, version hors ligne, test dans Chrome
 tools/    Générateur des icônes de joueurs
 ```
 
@@ -49,6 +52,7 @@ Règles fonctionnelles, qui font foi : [docs/REGLES.md](docs/REGLES.md). Guide u
 
 - `versionCode` : nombre de commits, calculé par la CI. `versionName` : l'étiquette de la Release ; entre deux Releases, `tableurplus.version` dans `gradle.properties`.
 - Un agent prépare la version (CHANGELOG et numéro), puis le propriétaire publie une [Release](https://github.com/Apps-505/tableur-plus/releases) `vX.Y.Z`. `release.yml` vérifie, compile et joint l'APK `tableur-plus-X.Y.Z.apk`.
+- `web.yml` met le site en ligne sur Cloudflare Pages : <https://tableur-plus.pages.dev> pour une Release normale, <https://main.tableur-plus.pages.dev> pour `main`, `https://pr-<numéro>.tableur-plus.pages.dev` pour une PR. Il faut les secrets `CLOUDFLARE_API_TOKEN` (permission *Account › Cloudflare Pages › Edit*) et `CLOUDFLARE_ACCOUNT_ID`, accessibles à ce dépôt ; sans eux, le site est seulement construit et testé.
 
 Procédure détaillée : [README du repo standards](https://github.com/Apps-505/standards#publier-une-version-depuis-un-téléphone).
 

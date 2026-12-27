@@ -452,5 +452,5 @@ Une série regroupe des parties d'un même jeu sous un nom et cumule leurs score
 ## 10. Prévu
 
 - Volet « Réglages » : s'il doit recevoir plus de réglages, il deviendra une page.
-- Étape 5, version web : reprendre les corrections de papayo-reloaded pour Safari et l'écran blanc, listées dans [ARCHITECTURE.md](ARCHITECTURE.md#à-reprendre-avec-le-module-web-étape-5).
+- Version web : sauvegarde dans un fichier, installation et mise à jour proposées dans l'application.
 - Évolution possible, non décidée : calculer les points d'une manche de Papayoo à partir d'une photo des cartes.

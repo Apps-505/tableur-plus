@@ -4,6 +4,10 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 
 ## [Non publié]
 
+### Ajouté
+
+- Version web, en construction : l'application dans le navigateur, installable et utilisable hors ligne. La sauvegarde dans un fichier n'y fonctionne pas encore.
+
 ### Corrigé
 
 - Valider une manche ou modifier une partie : si l'enregistrement échoue, un message le dit et la saisie reste à l'écran. Avant, rien ne se passait.
