@@ -35,6 +35,7 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 - Filet de sécurité : sauvegardes d'exemple figées, une partie entière de chaque jeu jouée par les tests, et tests des règles, de la sauvegarde et de la base qui manquaient.
 - Travaux préalables et décisions du propriétaire sur la partie terminée, les victoires et les parties dupliquées : `docs/PROPOSITIONS.md`.
 - Essais sur téléphones simulés : une partie de chaque jeu dans Chrome et dans l'application sur Android, essai court de Safari avant une publication.
+- Essais sur téléphones simulés : un appui sur un volet attend la fin de son ouverture, et chaque joueur ajouté est vérifié. Avant, un téléphone simulé lent perdait parfois un appui.
 - Un test pour chaque ViewModel, échec de l'enregistrement compris.
 - Interfaces des dépôts dans le module `domain` : un écran n'utilise plus la couche `data`, sans changement de comportement. Contrôlé par la CI (`verifier-robustesse`).
 - Modèle de PR : un bug corrigé vient avec un test qui échouait avant la correction (fichier commun).

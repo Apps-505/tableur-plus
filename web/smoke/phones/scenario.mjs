@@ -152,7 +152,10 @@ export async function play(phone, server) {
         await see('Mêmes réglages')
         await tap('Skyjo', { notRole: 'heading' })
         await tap('Choisir les joueurs', { role: 'button' })
-        for (const name of ['Alice', 'Bruno', 'Clara']) await tap(`Ajouter ${name} à la table`)
+        for (const name of ['Alice', 'Bruno', 'Clara']) {
+            await tap(`Ajouter ${name} à la table`)
+            await gone(`Ajouter ${name} à la table`) // un appui sans effet échoue ici, sans être refait
+        }
         await tap('Terminé', { role: 'button' })
         await tap('Commencer la partie', { role: 'button' })
     })

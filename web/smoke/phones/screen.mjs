@@ -24,6 +24,24 @@ export const READ_SCREEN = `
     if (document.body) walk(document.body)
     return { elements: found, height: innerHeight, width: innerWidth }`
 
+// Volet ouvert : tant que son animation tourne, même quand il paraît arrivé, il prend tout appui pour le début d'un
+// glissement, et le bouton touché ne reçoit rien. Compté en images dessinées, pas en temps : un téléphone lent en
+// dessine moins, et son animation dure plus longtemps. Renvoie false si le volet bouge encore après 20 s.
+const SHEET_HANDLE = 'Poignée de déplacement'
+const STILL_FRAMES = 30
+const SHEET_READY = `
+    const read = () => {${READ_SCREEN}}
+    const deadline = performance.now() + 20000
+    let last = ''
+    for (let still = 0; still < ${STILL_FRAMES}; still++) {
+        if (performance.now() > deadline) return false
+        await new Promise(requestAnimationFrame)
+        const now = JSON.stringify(read())
+        if (now !== last) still = 0
+        last = now
+    }
+    return true`
+
 const COLLECT_ERRORS = `
     if (window.scenarioErrors) return
     window.scenarioErrors = []
@@ -132,6 +150,10 @@ export function screenOf(phone) {
             await sleep(150)
             e = await see(text, options)
             if (e.x === x && e.y === y) break
+        }
+        if (phone.evaluate && e.screen.elements.some((s) => s.text === SHEET_HANDLE)) {
+            if (!(await phone.evaluate(SHEET_READY))) throw new Error(`« ${text} » : le volet bouge encore`)
+            e = await see(text, options)
         }
         await phone.tap(e.x, e.y)
         await sleep(500)
