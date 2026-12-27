@@ -108,7 +108,7 @@ class EndOfGameBackupViewModelTest {
         val settings = FakeSettingsRepository()
         val manual = FakeBackupFileStore(canAutoSave = false)
         val exporter = BackupExporter(FakeBackupRepository(), settings, manual) { 42L }
-        val vm = EndOfGameBackupViewModel(papayoo, skyjo, settings, exporter)
+        val vm = EndOfGameBackupViewModel(papayoo, skyjo, settings, exporter, ActionErrors())
         finishPapayoo()
         assertNull(vm.uiState.value.prompt)
         assertTrue(manual.written.isEmpty())

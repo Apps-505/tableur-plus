@@ -89,7 +89,7 @@ class EndOfGameBackupViewModel(
     /** Réponse du navigateur ; un refus laisse la question à la fin de partie suivante. */
     fun onPermission(granted: Boolean) {
         show(null)
-        if (granted) viewModelScope.launch { onGameFinished() }
+        if (granted) launchAction(errors) { onGameFinished() }
     }
 
     /** « Plus tard », ou fenêtre refermée. */
