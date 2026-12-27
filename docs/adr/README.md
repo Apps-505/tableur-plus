@@ -12,3 +12,4 @@ Chaque décision structurante est notée dans un fichier numéroté. Une décisi
 | [0006](0006-version-web.md) | Version web sur Cloudflare Pages | Acceptée |
 | [0007](0007-telephones-simules.md) | Essais sur téléphones simulés | Acceptée |
 | [0008](0008-nom-et-identifiant.md) | Nom « Sans rancune », logo et identifiant Android | Acceptée |
+| [0009](0009-lecture-commune.md) | Lecture commune des parties | Acceptée |

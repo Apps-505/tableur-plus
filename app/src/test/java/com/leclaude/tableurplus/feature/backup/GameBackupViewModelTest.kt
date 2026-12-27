@@ -1,6 +1,7 @@
 package com.leclaude.tableurplus.feature.backup
 
 import androidx.lifecycle.SavedStateHandle
+import com.leclaude.tableurplus.data.repository.DefaultAllGamesRepository
 import com.leclaude.tableurplus.domain.backup.BackupSettings
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooFinishState
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoFinishState
@@ -39,8 +40,10 @@ class GameBackupViewModelTest {
         val finished = skyjo.copy(id = 3, finish = SkyjoFinishState(END, manual = true))
         val viewModel = GameBackupViewModel(
             SavedStateHandle(mapOf(GameBackupViewModel.GAME_ID to gameId)),
-            FakePapayooRepository(initialGames = listOf(papayoo)),
-            FakeSkyjoRepository(listOf(skyjo, finished)),
+            DefaultAllGamesRepository(
+                FakePapayooRepository(initialGames = listOf(papayoo)),
+                FakeSkyjoRepository(listOf(skyjo, finished)),
+            ),
             settings,
             BackupExporter(FakeBackupRepository(), settings, files) { NOW },
         ) { NOW }

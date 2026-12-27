@@ -2,6 +2,7 @@ package com.leclaude.tableurplus.feature.backup
 
 import com.leclaude.tableurplus.core.ActionErrors
 import com.leclaude.tableurplus.data.backup.BackupMapper
+import com.leclaude.tableurplus.data.repository.DefaultAllGamesRepository
 import com.leclaude.tableurplus.domain.backup.BackupError
 import com.leclaude.tableurplus.domain.backup.BackupReminder
 import com.leclaude.tableurplus.domain.backup.BackupSettings
@@ -17,6 +18,7 @@ import com.leclaude.tableurplus.testing.FakeSkyjoRepository
 import com.leclaude.tableurplus.testing.MainDispatcherRule
 import com.leclaude.tableurplus.testing.SampleGames
 import com.leclaude.tableurplus.testing.SkyjoGames
+import com.leclaude.tableurplus.testing.savedGames
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -38,7 +40,7 @@ class BackupViewModelTest {
     private val errors = ActionErrors()
 
     private val game = SkyjoGames.skyjobar()
-    private val fileText = BackupMapper.encode(SampleGames.players, emptyList(), listOf(game), exportedAt = 1)
+    private val fileText = BackupMapper.encode(SampleGames.players, savedGames(skyjo = listOf(game)), exportedAt = 1)
     private val settings = FakeSettingsRepository()
     private var files = FakeBackupFileStore(mapOf("file" to fileText, "bad" to "?"))
 
@@ -47,8 +49,10 @@ class BackupViewModelTest {
         players: List<Player> = SampleGames.players,
     ): BackupViewModel {
         val viewModel = BackupViewModel(
-            papayooRepository = FakePapayooRepository(),
-            skyjoRepository = FakeSkyjoRepository(if (players.isEmpty()) emptyList() else listOf(game)),
+            allGamesRepository = DefaultAllGamesRepository(
+                FakePapayooRepository(),
+                FakeSkyjoRepository(if (players.isEmpty()) emptyList() else listOf(game)),
+            ),
             playerRepository = FakePlayerRepository(players),
             backupRepository = backups,
             settingsRepository = settings,

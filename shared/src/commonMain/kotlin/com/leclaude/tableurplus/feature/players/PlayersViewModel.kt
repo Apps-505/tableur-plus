@@ -3,25 +3,22 @@ package com.leclaude.tableurplus.feature.players
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.leclaude.tableurplus.domain.model.PlayerId
-import com.leclaude.tableurplus.domain.repository.PapayooRepository
+import com.leclaude.tableurplus.domain.repository.AllGamesRepository
 import com.leclaude.tableurplus.domain.repository.PlayerRepository
-import com.leclaude.tableurplus.domain.repository.SkyjoRepository
 import com.leclaude.tableurplus.feature.gamelist.GameSummaries
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlin.String
 
 /** Liste des joueurs, avec la fenêtre de création ou de modification ouverte. */
-class PlayersViewModel(
-    private val playerRepository: PlayerRepository,
-    papayooRepository: PapayooRepository,
-    skyjoRepository: SkyjoRepository,
-) : ViewModel() {
+class PlayersViewModel(private val playerRepository: PlayerRepository, allGamesRepository: AllGamesRepository) :
+    ViewModel() {
 
     private data class EditorState(val editor: PlayerEditor? = null, val nameError: NameError? = null)
 
@@ -31,7 +28,7 @@ class PlayersViewModel(
     val uiState: StateFlow<PlayersUiState> = combine(
         playerRepository.observePlayers(),
         playerRepository.observeGameCounts(),
-        combine(papayooRepository.observeGames(), skyjoRepository.observeGames(), GameSummaries::of),
+        allGamesRepository.observeGames().map(GameSummaries::of),
         editorState,
     ) { players, counts, games, editor ->
         val wins = games.filter { it.finished }.flatMap { it.winners }.groupingBy { it }.eachCount()

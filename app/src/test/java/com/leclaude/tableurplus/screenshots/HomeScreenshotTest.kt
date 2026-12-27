@@ -22,6 +22,7 @@ import com.leclaude.tableurplus.feature.series.SeriesPlaceUi
 import com.leclaude.tableurplus.feature.startup.DatabaseErrorScreen
 import com.leclaude.tableurplus.testing.SampleGames
 import com.leclaude.tableurplus.testing.SkyjoGames
+import com.leclaude.tableurplus.testing.savedGames
 import com.leclaude.tableurplus.ui.games.PlayableGame
 import com.leclaude.tableurplus.ui.navigation.BottomBar
 import com.leclaude.tableurplus.ui.navigation.TopLevel
@@ -95,7 +96,7 @@ class HomeScreenshotTest : ScreenshotTest() {
     @Test
     fun skyjo() = capture("home_skyjo") {
         val games = listOf(SkyjoGames.skyjobar())
-        val home = HomeUiMapper.map(emptyList(), games, SampleGames.players, now = games.single().createdAt)
+        val home = HomeUiMapper.map(savedGames(skyjo = games), SampleGames.players, now = games.single().createdAt)
         Home(home.copy(recentGames = state.recentGames))
     }
 

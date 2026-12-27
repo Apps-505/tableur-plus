@@ -16,6 +16,7 @@ import com.leclaude.tableurplus.domain.backup.BackupRepository
 import com.leclaude.tableurplus.domain.backup.CheckedBackup
 import com.leclaude.tableurplus.domain.backup.ImportMode
 import com.leclaude.tableurplus.domain.backup.ImportResult
+import com.leclaude.tableurplus.domain.games.SavedGame
 import com.leclaude.tableurplus.domain.model.GameType
 import com.leclaude.tableurplus.domain.model.Player
 import com.leclaude.tableurplus.domain.model.PlayerId
@@ -34,11 +35,19 @@ class DefaultBackupRepository(private val database: TableurPlusDatabase, private
     override suspend fun export(): String = database.withWriteTransaction {
         BackupMapper.encode(
             players = playerDao.getAll().map { Player(PlayerId(it.id), it.name, it.icon) },
-            papayoo = database.papayooDao().getAll().map(PapayooMapper::toDomain),
-            skyjo = database.skyjoDao().getAll().map(SkyjoMapper::toDomain),
+            games = GameType.entries.flatMap { gamesOf(it) },
             series = seriesDao.getAll().mapNotNull(SeriesWithGames::toDomain),
             exportedAt = timeSource.now(),
         )
+    }
+
+    /**
+     * Lit la base dans la transaction de l'export, sans passer par les dépôts. Sans `else` : un jeu oublié, donc absent
+     * des sauvegardes, ne compile pas.
+     */
+    private suspend fun gamesOf(type: GameType): List<SavedGame> = when (type) {
+        GameType.PAPAYOO -> database.papayooDao().getAll().map { SavedGame.Papayoo(PapayooMapper.toDomain(it)) }
+        GameType.SKYJO -> database.skyjoDao().getAll().map { SavedGame.Skyjo(SkyjoMapper.toDomain(it)) }
     }
 
     // Une partie a toujours des joueurs : il suffit de regarder les joueurs.
@@ -46,7 +55,7 @@ class DefaultBackupRepository(private val database: TableurPlusDatabase, private
 
     override fun check(text: String): CheckedBackup {
         val file = BackupMapper.decode(text)
-        return CheckedBackup(text, gameCount = file.papayoo.size + file.skyjo.size)
+        return CheckedBackup(text, gameCount = BackupMapper.games(file, ::PlayerId).size)
     }
 
     override suspend fun import(backup: CheckedBackup, mode: ImportMode): ImportResult = database.withWriteTransaction {
@@ -59,18 +68,17 @@ class DefaultBackupRepository(private val database: TableurPlusDatabase, private
         val playersBefore = playerDao.getAll().size
         val players = file.players.associate { it.id to playerId(it) }
         val games = GameImport(existingGames())
-        file.papayoo.map { PapayooBackupMapper.toDomain(it, players::getValue) }.sortedBy { it.createdAt }.forEach {
-            games.add(GameType.PAPAYOO, it.id, it.createdAt, it.setup.players) { ids ->
-                papayooWriter.insert(it.copy(sourceGameId = ids[it.sourceGameId]))
-            }
-        }
-        file.skyjo.map { SkyjoBackupMapper.toDomain(it, players::getValue) }.sortedBy { it.createdAt }.forEach {
-            games.add(GameType.SKYJO, it.id, it.createdAt, it.setup.players) { ids ->
-                skyjoWriter.insert(it.copy(sourceGameId = ids[it.sourceGameId]))
-            }
-        }
+        // Jeu par jeu, de la plus ancienne à la plus récente : une partie est ajoutée avant ses copies.
+        BackupMapper.games(file, players::getValue)
+            .sortedWith(compareBy<SavedGame> { it.type }.thenBy { it.createdAt })
+            .forEach { saved -> games.add(saved) { ids -> insert(saved, ids) } }
         file.series.forEach { importSeries(it, games) }
         ImportResult(games.added, games.skipped, playersAdded = playerDao.getAll().size - playersBefore)
+    }
+
+    private suspend fun insert(saved: SavedGame, ids: Map<Long?, Long>): Long = when (saved) {
+        is SavedGame.Papayoo -> papayooWriter.insert(saved.game.copy(sourceGameId = ids[saved.game.sourceGameId]))
+        is SavedGame.Skyjo -> skyjoWriter.insert(saved.game.copy(sourceGameId = ids[saved.game.sourceGameId]))
     }
 
     /** Ajoute les parties à la série de même nom, ou à une nouvelle. */
@@ -117,16 +125,10 @@ class DefaultBackupRepository(private val database: TableurPlusDatabase, private
         fun idOf(fileId: Long): Long = ids.getValue(fileId)
 
         /** [insert] reçoit les identifiants déjà connus, pour relier une copie à sa partie d'origine. */
-        suspend fun add(
-            type: GameType,
-            fileId: Long,
-            createdAt: Long,
-            seats: List<PlayerId>,
-            insert: suspend (Map<Long?, Long>) -> Long,
-        ) {
-            val known = existing[GameKey(type.code, createdAt, seats.map { it.value })]
+        suspend fun add(saved: SavedGame, insert: suspend (Map<Long?, Long>) -> Long) {
+            val known = existing[GameKey(saved.type.code, saved.createdAt, saved.firstSeats.map { it.value })]
             if (known == null) added++ else skipped++
-            ids[fileId] = known ?: insert(ids)
+            ids[saved.id] = known ?: insert(ids)
         }
     }
 }

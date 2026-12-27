@@ -11,6 +11,7 @@ import com.leclaude.tableurplus.domain.series.Series
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoAdjustment
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoFinishState
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoSavedGame
+import com.leclaude.tableurplus.testing.savedGames
 import org.junit.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -160,8 +161,10 @@ class BackupSamplesTest {
         listOf(papayooFile, skyjoFile).forEach { file ->
             val again = BackupMapper.encode(
                 players = file.players.map { Player(PlayerId(it.id), it.name, assertNotNull(it.icon)) },
-                papayoo = file.papayoo.map { PapayooBackupMapper.toDomain(it, ::PlayerId) },
-                skyjo = file.skyjo.map { SkyjoBackupMapper.toDomain(it, ::PlayerId) },
+                games = savedGames(
+                    papayoo = file.papayoo.map { PapayooBackupMapper.toDomain(it, ::PlayerId) },
+                    skyjo = file.skyjo.map { SkyjoBackupMapper.toDomain(it, ::PlayerId) },
+                ),
                 exportedAt = file.exportedAt,
                 series = file.series.mapIndexed { index, series ->
                     Series(index + 1L, assertNotNull(GameType.fromCode(series.type)), series.name, series.games.toSet())

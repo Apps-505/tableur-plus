@@ -1,5 +1,6 @@
 package com.leclaude.tableurplus.feature.gamelist
 
+import com.leclaude.tableurplus.domain.games.SavedGame
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.model.PlayerNames
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSavedGame
@@ -55,9 +56,14 @@ data class RankedPlayer(val player: PlayerId, val total: Int, val place: Int, va
 
 object GameSummaries {
     /** Les parties de tous les jeux, de la dernière utilisée à la plus ancienne. */
-    fun of(papayoo: List<PapayooSavedGame>, skyjo: List<SkyjoSavedGame>): List<GameSummary> =
-        (papayoo.map(::summary) + skyjo.map(::summary))
-            .sortedWith(compareByDescending<GameSummary> { it.lastActivityAt }.thenByDescending { it.createdAt })
+    fun of(games: List<SavedGame>): List<GameSummary> = games
+        .map(::summary)
+        .sortedWith(compareByDescending<GameSummary> { it.lastActivityAt }.thenByDescending { it.createdAt })
+
+    private fun summary(saved: SavedGame): GameSummary = when (saved) {
+        is SavedGame.Papayoo -> summary(saved.game)
+        is SavedGame.Skyjo -> summary(saved.game)
+    }
 
     private fun summary(game: PapayooSavedGame) = GameSummary(
         game = PlayableGame.PAPAYOO,

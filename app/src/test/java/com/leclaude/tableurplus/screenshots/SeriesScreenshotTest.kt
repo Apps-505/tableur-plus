@@ -27,6 +27,7 @@ import com.leclaude.tableurplus.feature.series.SeriesUiState
 import com.leclaude.tableurplus.testing.SampleGames
 import com.leclaude.tableurplus.testing.SampleGames.ids
 import com.leclaude.tableurplus.testing.SkyjoGames
+import com.leclaude.tableurplus.testing.savedGames
 import com.leclaude.tableurplus.ui.games.PlayableGame
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.toList
@@ -76,7 +77,7 @@ class SeriesScreenshotTest : ScreenshotTest() {
         return SeriesUiState(
             loading = false,
             now = start + 4 * HOUR,
-            series = SeriesUiMapper.map(series, GameSummaries.of(emptyList(), shown), names),
+            series = SeriesUiMapper.map(series, GameSummaries.of(savedGames(skyjo = shown)), names),
         )
     }
 

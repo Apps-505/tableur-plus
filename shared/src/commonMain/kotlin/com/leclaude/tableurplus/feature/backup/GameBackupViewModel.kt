@@ -5,13 +5,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.leclaude.tableurplus.core.TimeSource
 import com.leclaude.tableurplus.core.trySave
-import com.leclaude.tableurplus.domain.repository.PapayooRepository
-import com.leclaude.tableurplus.domain.repository.SkyjoRepository
+import com.leclaude.tableurplus.domain.repository.AllGamesRepository
 import com.leclaude.tableurplus.domain.settings.SettingsRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlin.Long
@@ -31,8 +31,7 @@ data class GameBackupUiState(
  */
 class GameBackupViewModel(
     savedStateHandle: SavedStateHandle,
-    papayooRepository: PapayooRepository,
-    skyjoRepository: SkyjoRepository,
+    allGamesRepository: AllGamesRepository,
     settingsRepository: SettingsRepository,
     private val exporter: BackupExporter,
     timeSource: TimeSource,
@@ -44,12 +43,8 @@ class GameBackupViewModel(
     private val result = MutableStateFlow<Boolean?>(null)
 
     /** Fin ou dernier changement de la partie ; null tant qu'elle est en cours. */
-    private val finishedAt = combine(
-        papayooRepository.observeGames(),
-        skyjoRepository.observeGames(),
-    ) { papayoo, skyjo ->
-        papayoo.find { it.id == gameId }?.run { finish?.let { maxOf(it.at, lastActivityAt) } }
-            ?: skyjo.find { it.id == gameId }?.run { finish?.let { maxOf(it.at, lastActivityAt) } }
+    private val finishedAt = allGamesRepository.observeGames().map { games ->
+        games.find { it.id == gameId && it.finishedAt != null }?.changedAt
     }
 
     val uiState: StateFlow<GameBackupUiState?> =

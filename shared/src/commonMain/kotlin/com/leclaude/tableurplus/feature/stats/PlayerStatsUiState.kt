@@ -1,5 +1,7 @@
 package com.leclaude.tableurplus.feature.stats
 
+import com.leclaude.tableurplus.domain.games.SavedGame
+import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.papayoo.stats.PapayooPlayerStats
 import com.leclaude.tableurplus.domain.skyjo.stats.SkyjoPlayerStats
 import com.leclaude.tableurplus.domain.stats.GameStats
@@ -70,6 +72,20 @@ sealed interface GameStatsUi {
         override val game get() = PlayableGame.SKYJO
         override val common get() = stats.common
         override val bins get() = SkyjoPlayerStats.BINS
+    }
+
+    companion object {
+        /** Statistiques de [player] à chaque jeu, même sans partie, à partir des parties de tous les jeux. */
+        fun ofAll(player: PlayerId, games: List<SavedGame>): List<GameStatsUi> =
+            PlayableGame.entries.map { of(it, player, games) }
+
+        private fun of(game: PlayableGame, player: PlayerId, games: List<SavedGame>): GameStatsUi = when (game) {
+            PlayableGame.PAPAYOO ->
+                Papayoo(PapayooPlayerStats.of(player, games.filterIsInstance<SavedGame.Papayoo>().map { it.game }))
+
+            PlayableGame.SKYJO ->
+                Skyjo(SkyjoPlayerStats.of(player, games.filterIsInstance<SavedGame.Skyjo>().map { it.game }))
+        }
     }
 }
 

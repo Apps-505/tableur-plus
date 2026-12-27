@@ -3,9 +3,8 @@ package com.leclaude.tableurplus.feature.newgame
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.leclaude.tableurplus.domain.repository.PapayooRepository
+import com.leclaude.tableurplus.domain.repository.AllGamesRepository
 import com.leclaude.tableurplus.domain.repository.SeriesRepository
-import com.leclaude.tableurplus.domain.repository.SkyjoRepository
 import com.leclaude.tableurplus.ui.games.PlayableGame
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -19,8 +18,7 @@ import kotlinx.coroutines.launch
  */
 class GameChoiceViewModel(
     savedStateHandle: SavedStateHandle,
-    papayooRepository: PapayooRepository,
-    skyjoRepository: SkyjoRepository,
+    allGamesRepository: AllGamesRepository,
     seriesRepository: SeriesRepository,
 ) : ViewModel() {
 
@@ -31,12 +29,11 @@ class GameChoiceViewModel(
 
     init {
         viewModelScope.launch {
-            val papayoo = papayooRepository.observeGames().first().maxOfOrNull { it.lastActivityAt }
-            val skyjo = skyjoRepository.observeGames().first().maxOfOrNull { it.lastActivityAt }
-            val last = if ((skyjo ?: 0) > (papayoo ?: 0)) PlayableGame.SKYJO else PlayableGame.PAPAYOO
+            val lastPlayed = allGamesRepository.observeGames().first().maxByOrNull { it.lastActivityAt }
+            val last = lastPlayed?.let { PlayableGame.of(it.type) } ?: PlayableGame.entries.first()
             val nextOf = savedStateHandle.get<Long>(NewGameSeries.SERIES_ID)
             val series = seriesRepository.observeSeries().first().firstOrNull { it.id == nextOf }
-            val ofSeries = PlayableGame.entries.firstOrNull { it.type == series?.game }
+            val ofSeries = series?.let { PlayableGame.of(it.game) }
             _game.compareAndSet(null, NewGameStart(savedStateHandle).game ?: ofSeries ?: last)
         }
     }

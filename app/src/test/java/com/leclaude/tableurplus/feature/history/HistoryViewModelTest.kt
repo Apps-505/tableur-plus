@@ -1,6 +1,7 @@
 package com.leclaude.tableurplus.feature.history
 
 import com.leclaude.tableurplus.core.ActionErrors
+import com.leclaude.tableurplus.data.repository.DefaultAllGamesRepository
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameEnd
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoFinishState
@@ -48,8 +49,14 @@ class HistoryViewModelTest {
     private fun TestScope.viewModel(
         skyjo: FakeSkyjoRepository = FakeSkyjoRepository(listOf(running)),
     ): HistoryViewModel {
-        val viewModel =
-            HistoryViewModel(papayoo, skyjo, FakePlayerRepository(SampleGames.players), series, errors) { NOW }
+        val viewModel = HistoryViewModel(
+            DefaultAllGamesRepository(papayoo, skyjo),
+            papayoo,
+            skyjo,
+            FakePlayerRepository(SampleGames.players),
+            series,
+            errors,
+        ) { NOW }
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
         return viewModel
     }

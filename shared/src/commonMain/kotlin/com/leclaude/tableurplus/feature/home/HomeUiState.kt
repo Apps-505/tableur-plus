@@ -1,11 +1,10 @@
 package com.leclaude.tableurplus.feature.home
 
+import com.leclaude.tableurplus.domain.games.SavedGame
 import com.leclaude.tableurplus.domain.model.Player
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.model.PlayerNames
-import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSavedGame
 import com.leclaude.tableurplus.domain.series.Series
-import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoSavedGame
 import com.leclaude.tableurplus.feature.gamelist.GameListItem
 import com.leclaude.tableurplus.feature.gamelist.GameSettingsUi
 import com.leclaude.tableurplus.feature.gamelist.GameSummaries
@@ -52,14 +51,13 @@ object HomeUiMapper {
     private const val RECENT_GAMES = 3
 
     fun map(
-        papayoo: List<PapayooSavedGame>,
-        skyjo: List<SkyjoSavedGame>,
+        saved: List<SavedGame>,
         players: List<Player>,
         now: Long,
         series: List<Series> = emptyList(),
     ): HomeUiState {
         val names = players.associate { it.id to it.name }
-        val games = GameSummaries.of(papayoo, skyjo)
+        val games = GameSummaries.of(saved)
         val current = games.firstOrNull { !it.finished }
         return HomeUiState(
             loading = false,

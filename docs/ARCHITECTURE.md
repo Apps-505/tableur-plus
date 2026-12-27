@@ -6,7 +6,7 @@ Kotlin Multiplatform et Compose Multiplatform, comme papayo-reloaded et skyjobar
 
 | Module | Contenu | Dépend de |
 |---|---|---|
-| `domain` | Règles des noms de joueurs, types de jeux, un paquet par jeu (`papayoo`, `skyjo`) avec ses règles, et les interfaces des dépôts (`repository`, `settings`, `backup`). Kotlin pur | rien |
+| `domain` | Règles des noms de joueurs, types de jeux, partie de n'importe quel jeu (`games`), un paquet par jeu (`papayoo`, `skyjo`) avec ses règles, et les interfaces des dépôts (`repository`, `settings`, `backup`). Kotlin pur | rien |
 | `shared` | Base Room, dépôts, ViewModels, écrans, thème, textes, icônes | `domain` |
 | `app` | Point d'entrée Android, base sur Android, tests d'écran et tests sur émulateur | `shared` |
 | `web` | Point d'entrée du navigateur, base sur le web, page et fichiers du site | `shared` |
@@ -15,6 +15,12 @@ Kotlin Multiplatform et Compose Multiplatform, comme papayo-reloaded et skyjobar
 
 Écran Compose → ViewModel → dépôt (interface) → DAO Room. Les ViewModels ne connaissent que des interfaces ; celles des dépôts sont dans `domain`, leur mise en œuvre (`Default…`) dans `data`, qu'un écran n'importe jamais (contrôlé par la CI, `verifier-robustesse`). Koin assemble le tout (`di/`, et `data/di/` pour ce qui est propre à Android).
 
+### Lecture commune des parties
+
+Décision : [ADR 0009](adr/0009-lecture-commune.md). `AllGamesRepository` réunit les parties de tous les jeux ; les écrans communs (accueil, historique, séries, joueurs, statistiques, sauvegarde, choix du jeu) ne les lisent que là. Chaque partie y est un `SavedGame` (`domain/games`) : ce que tous les jeux ont en commun, et la partie du jeu. Les écrans d'un jeu gardent le dépôt de leur jeu ; l'historique aussi, seulement pour copier une partie.
+
+Un `when` sur `GameType`, `PlayableGame`, `SavedGame` ou un type par jeu (`GameSettingsUi`, `GameStatsUi`) n'a jamais de `else` : c'est ce qui empêche de compiler avec un jeu oublié.
+
 ## Navigation
 
 `shared/ui/navigation` : une destination par écran, et une barre du bas (`BottomBar`) sur les écrans de premier niveau (`TopLevel`). Les noms de série des destinations servent d'adresses à la version web.
@@ -22,7 +28,7 @@ Kotlin Multiplatform et Compose Multiplatform, comme papayo-reloaded et skyjobar
 ## Écrans des jeux
 
 - `feature/home` et `feature/newgame` : communs à tous les jeux. `PlayableGame` liste les jeux jouables.
-- `feature/history` : l'historique de tous les jeux. `feature/gamelist` : ce que l'accueil et l'historique ont en commun. `GameSummary` résume une partie quel que soit le jeu ; un nouveau jeu y ajoute sa conversion et ses réglages (`GameSettingsUi`).
+- `feature/history` : l'historique de tous les jeux. `feature/gamelist` : ce que l'accueil et l'historique ont en commun. `GameSummary` résume une partie quel que soit le jeu ; un nouveau jeu y ajoute sa conversion et ses réglages (`GameSettingsUi`), exigés par le compilateur.
 - `feature/stats` : statistiques d'un joueur, et comparaison des joueurs d'une partie. Les calculs sont dans `domain` : `PapayooPlayerStats` et `SkyjoPlayerStats` choisissent ce qui compte dans leur jeu, `domain/stats` fait les moyennes et les décomptes communs.
 - `feature/game`, `feature/setup` et `feature/editgame` : morceaux d'écran communs, sans règle de jeu (en-tête, classement, graphe, tableau des manches, joueurs à table, cadre de « Modifier la partie »).
 - `feature/papayoo` et `feature/skyjo` : un paquet par jeu, avec `newgame`, `setup` (réglages), `game`, `round` et `editgame`. Un jeu n'utilise jamais le paquet de l'autre.
@@ -46,7 +52,7 @@ Décision et format : [ADR 0004](adr/0004-sauvegarde-json.md). Règles : [REGLES
 
 - La fin de partie est détectée en observant les parties, une fois la manche enregistrée. Un import ne la déclenche pas.
 - `PapayooGameWriter` et `SkyjoGameWriter` écrivent une partie complète ; la création, la copie et l'import passent par eux.
-- Un nouveau jeu ajoute sa liste au fichier, son convertisseur, et incrémente la version du format.
+- Un nouveau jeu ajoute sa liste au fichier, son convertisseur, et incrémente la version du format. La lecture de la base et du fichier, l'écriture et l'import passent par `SavedGame` : un jeu oublié ne compile pas. La version du format, elle, reste à changer à la main.
 
 ## Base de données
 

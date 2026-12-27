@@ -1,6 +1,7 @@
 package com.leclaude.tableurplus.feature.home
 
 import com.leclaude.tableurplus.core.TimeSource
+import com.leclaude.tableurplus.data.repository.DefaultAllGamesRepository
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
 import com.leclaude.tableurplus.testing.FakePapayooRepository
 import com.leclaude.tableurplus.testing.FakePlayerRepository
@@ -9,6 +10,7 @@ import com.leclaude.tableurplus.testing.FakeSkyjoRepository
 import com.leclaude.tableurplus.testing.MainDispatcherRule
 import com.leclaude.tableurplus.testing.SampleGames
 import com.leclaude.tableurplus.testing.SkyjoGames
+import com.leclaude.tableurplus.testing.savedGames
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
@@ -26,14 +28,13 @@ class HomeViewModelTest {
         val skyjo =
             listOf(SkyjoGames.game(SkyjoGameMode.CLASSIC.settings, SkyjoGames.round(5, 10, 15, 20)).copy(id = 2))
         val viewModel = HomeViewModel(
-            FakePapayooRepository(papayoo),
-            FakeSkyjoRepository(skyjo),
+            DefaultAllGamesRepository(FakePapayooRepository(papayoo), FakeSkyjoRepository(skyjo)),
             FakePlayerRepository(SampleGames.players),
             FakeSeriesRepository(),
             TimeSource { NOW },
         )
         val shown = viewModel.uiState.first { it != HomeUiState() }
-        assertEquals(HomeUiMapper.map(papayoo, skyjo, SampleGames.players, NOW, emptyList()), shown)
+        assertEquals(HomeUiMapper.map(savedGames(papayoo, skyjo), SampleGames.players, NOW, emptyList()), shown)
     }
 
     private companion object {

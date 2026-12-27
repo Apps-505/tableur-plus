@@ -2,6 +2,7 @@ package com.leclaude.tableurplus.feature.series
 
 import androidx.lifecycle.SavedStateHandle
 import com.leclaude.tableurplus.core.ActionErrors
+import com.leclaude.tableurplus.data.repository.DefaultAllGamesRepository
 import com.leclaude.tableurplus.domain.model.GameType
 import com.leclaude.tableurplus.domain.series.Series
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
@@ -60,8 +61,7 @@ class SeriesViewModelTest {
     private fun TestScope.viewModel(): SeriesViewModel {
         val viewModel = SeriesViewModel(
             SavedStateHandle(mapOf(SeriesViewModel.SERIES_ID to 1L)),
-            FakePapayooRepository(emptyList()),
-            FakeSkyjoRepository(games),
+            DefaultAllGamesRepository(FakePapayooRepository(), FakeSkyjoRepository(games)),
             FakePlayerRepository(SampleGames.players),
             repository,
             errors,
@@ -140,8 +140,7 @@ class SeriesViewModelTest {
     fun `an open game shows its place in each series`() = runTest {
         val viewModel = GameSeriesViewModel(
             SavedStateHandle(mapOf(GameSeriesViewModel.GAME_ID to 2L)),
-            FakePapayooRepository(emptyList()),
-            FakeSkyjoRepository(games),
+            DefaultAllGamesRepository(FakePapayooRepository(), FakeSkyjoRepository(games)),
             repository,
         )
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.places.collect {} }

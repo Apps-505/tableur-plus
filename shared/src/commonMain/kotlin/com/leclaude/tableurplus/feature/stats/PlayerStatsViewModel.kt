@@ -6,11 +6,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.leclaude.tableurplus.core.TimeSource
 import com.leclaude.tableurplus.domain.model.PlayerId
-import com.leclaude.tableurplus.domain.papayoo.stats.PapayooPlayerStats
-import com.leclaude.tableurplus.domain.repository.PapayooRepository
+import com.leclaude.tableurplus.domain.repository.AllGamesRepository
 import com.leclaude.tableurplus.domain.repository.PlayerRepository
-import com.leclaude.tableurplus.domain.repository.SkyjoRepository
-import com.leclaude.tableurplus.domain.skyjo.stats.SkyjoPlayerStats
 import com.leclaude.tableurplus.feature.players.playerRows
 import com.leclaude.tableurplus.ui.games.PlayableGame
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,8 +21,7 @@ import kotlin.Long
 class PlayerStatsViewModel(
     savedStateHandle: SavedStateHandle,
     playerRepository: PlayerRepository,
-    papayooRepository: PapayooRepository,
-    skyjoRepository: SkyjoRepository,
+    allGamesRepository: AllGamesRepository,
     timeSource: TimeSource,
 ) : ViewModel() {
 
@@ -33,12 +29,7 @@ class PlayerStatsViewModel(
 
     private val selected = MutableStateFlow(StatsArguments.selected(savedStateHandle))
 
-    private val stats = combine(papayooRepository.observeGames(), skyjoRepository.observeGames()) { papayoo, skyjo ->
-        listOf(
-            GameStatsUi.Papayoo(PapayooPlayerStats.of(playerId, papayoo)),
-            GameStatsUi.Skyjo(SkyjoPlayerStats.of(playerId, skyjo)),
-        )
-    }
+    private val stats = allGamesRepository.observeGames().map { GameStatsUi.ofAll(playerId, it) }
 
     val uiState: StateFlow<PlayerStatsUiState> =
         combine(

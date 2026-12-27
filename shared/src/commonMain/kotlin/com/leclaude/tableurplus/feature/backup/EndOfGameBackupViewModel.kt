@@ -5,8 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.leclaude.tableurplus.core.ActionErrors
 import com.leclaude.tableurplus.core.launchAction
 import com.leclaude.tableurplus.domain.backup.BackupFileException
-import com.leclaude.tableurplus.domain.repository.PapayooRepository
-import com.leclaude.tableurplus.domain.repository.SkyjoRepository
+import com.leclaude.tableurplus.domain.repository.AllGamesRepository
 import com.leclaude.tableurplus.domain.settings.SettingsRepository
 import com.leclaude.tableurplus.feature.gamelist.GameSummaries
 import com.leclaude.tableurplus.feature.gamelist.GameSummary
@@ -14,7 +13,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
@@ -41,8 +39,7 @@ data class EndOfGameUiState(val prompt: EndOfGamePrompt? = null, val saved: Bool
  * navigateur qui ne la permet pas : voir [GameBackupViewModel].
  */
 class EndOfGameBackupViewModel(
-    papayooRepository: PapayooRepository,
-    skyjoRepository: SkyjoRepository,
+    allGamesRepository: AllGamesRepository,
     private val settingsRepository: SettingsRepository,
     private val exporter: BackupExporter,
     private val errors: ActionErrors,
@@ -53,7 +50,8 @@ class EndOfGameBackupViewModel(
 
     init {
         viewModelScope.launch {
-            combine(papayooRepository.observeGames(), skyjoRepository.observeGames(), GameSummaries::of)
+            allGamesRepository.observeGames()
+                .map(GameSummaries::of)
                 .gameEnds()
                 .collect { errors.guard { onGameFinished() } }
         }

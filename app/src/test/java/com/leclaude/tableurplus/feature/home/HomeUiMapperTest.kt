@@ -16,6 +16,7 @@ import com.leclaude.tableurplus.feature.gamelist.GameSettingsUi
 import com.leclaude.tableurplus.feature.gamelist.LeaderUi
 import com.leclaude.tableurplus.testing.SampleGames
 import com.leclaude.tableurplus.testing.SkyjoGames
+import com.leclaude.tableurplus.testing.savedGames
 import com.leclaude.tableurplus.ui.format.score
 import com.leclaude.tableurplus.ui.games.PlayableGame
 import kotlinx.coroutines.flow.first
@@ -51,7 +52,8 @@ class HomeUiMapperTest {
         )
     }
 
-    private fun map(vararg games: PapayooSavedGame) = HomeUiMapper.map(games.toList(), emptyList(), players, now = 99)
+    private fun map(vararg games: PapayooSavedGame) =
+        HomeUiMapper.map(savedGames(papayoo = games.toList()), players, now = 99)
 
     @Test
     fun `players are in alphabetical order with their table colour, score and progress`() {
@@ -96,7 +98,7 @@ class HomeUiMapperTest {
             Series(2, GameType.PAPAYOO, "Réveillon", setOf(1, 3)),
             Series(3, GameType.PAPAYOO, "Autre", setOf(2)),
         )
-        val current = HomeUiMapper.map(games, emptyList(), players, now = 99, series).currentGame!!
+        val current = HomeUiMapper.map(savedGames(papayoo = games), players, now = 99, series).currentGame!!
         assertEquals(listOf("Réveillon" to 2, "Vacances" to 1), current.series.map { it.name to it.number })
     }
 
@@ -125,7 +127,7 @@ class HomeUiMapperTest {
     fun `Skyjo games are mixed with the others and have a bar only with a point limit`() {
         val papayoo = game(50, 100, 100, id = 1).copy(lastActivityAt = 50)
         val skyjo = SkyjoGames.skyjobar().copy(id = 1, lastActivityAt = 60)
-        val state = HomeUiMapper.map(listOf(papayoo), listOf(skyjo), SampleGames.players, now = 99)
+        val state = HomeUiMapper.map(savedGames(listOf(papayoo), listOf(skyjo)), SampleGames.players, now = 99)
         val current = state.currentGame!!
         assertEquals(PlayableGame.SKYJO, current.game)
         assertEquals(GameSettingsUi.Skyjo(skyjo.progress.setup.settings), current.settings)
@@ -134,7 +136,7 @@ class HomeUiMapperTest {
         assertEquals(listOf(PlayableGame.PAPAYOO), state.recentGames.map { it.game })
 
         val rounds = SkyjoGames.game(SkyjoGameSettings(SkyjoGameEnd.RoundCount(5)), SkyjoGames.round(4, 30, 30, -2))
-        val withoutLimit = HomeUiMapper.map(emptyList(), listOf(rounds), SampleGames.players, now = 99)
+        val withoutLimit = HomeUiMapper.map(savedGames(skyjo = listOf(rounds)), SampleGames.players, now = 99)
         assertTrue(withoutLimit.currentGame!!.players.all { it.progress == null })
     }
 

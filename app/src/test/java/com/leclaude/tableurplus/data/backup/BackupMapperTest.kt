@@ -23,6 +23,7 @@ import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoSetupChange
 import com.leclaude.tableurplus.testing.SampleGames
 import com.leclaude.tableurplus.testing.SampleGames.ids
 import com.leclaude.tableurplus.testing.SkyjoGames
+import com.leclaude.tableurplus.testing.savedGames
 import org.junit.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -82,7 +83,12 @@ class BackupMapperTest {
     )
 
     private val text =
-        BackupMapper.encode(SampleGames.players, listOf(papayoo), listOf(skyjo, copy), exportedAt = 3, series)
+        BackupMapper.encode(
+            SampleGames.players,
+            savedGames(listOf(papayoo), listOf(skyjo, copy)),
+            exportedAt = 3,
+            series,
+        )
 
     private fun refusal(text: String) = assertFailsWith<BackupException> { BackupMapper.decode(text) }.error
 
@@ -104,7 +110,7 @@ class BackupMapperTest {
     @Test
     fun `a finished copy of a Papayoo game keeps its end, its origin and its arrivals`() {
         val file = BackupMapper.decode(
-            BackupMapper.encode(SampleGames.players, listOf(papayoo, papayooCopy), emptyList(), exportedAt = 3),
+            BackupMapper.encode(SampleGames.players, savedGames(listOf(papayoo, papayooCopy)), exportedAt = 3),
         )
         assertEquals(papayooCopy, PapayooBackupMapper.toDomain(file.papayoo.last(), ::PlayerId))
     }
@@ -112,7 +118,10 @@ class BackupMapperTest {
     @Test
     fun `the round being entered is not in the file`() {
         val entered = skyjo.copy(draft = SkyjoRoundDraft(mapOf(ids[0] to 12)))
-        assertEquals(text, BackupMapper.encode(SampleGames.players, listOf(papayoo), listOf(entered, copy), 3, series))
+        assertEquals(
+            text,
+            BackupMapper.encode(SampleGames.players, savedGames(listOf(papayoo), listOf(entered, copy)), 3, series),
+        )
     }
 
     @Test
