@@ -47,6 +47,7 @@ internal fun GameHeader(
     ScreenHeader(
         title = stringResource(Res.string.game_title, shortDate(createdAt)),
         onBack = onBack,
+        maxTitleLines = 2,
         icon = { GameIcon(game, modifier = Modifier.padding(end = 10.dp), size = 40.dp) },
         actions = {
             extraAction()
