@@ -107,6 +107,10 @@ Toutes les parties, tous jeux confondus, de la dernière utilisée à la plus an
 - **Toucher une partie** déplie son détail : un joueur par ligne dans l'ordre du classement, avec sa barre vers la limite ou la cible et son score, puis fin de partie, variantes, « Ouvrir », « Dupliquer » et le choix de ses séries. Une seule partie est dépliée à la fois.
 - « Dupliquer » suit les règles de chaque jeu, puis ouvre la copie.
 
+### Titre d'une partie
+
+« Partie du 20 déc. », sur une ligne, écrit plus petit au besoin. Sur un petit téléphone, il passe sur deux lignes plutôt que de couper la date.
+
 ### Partie terminée
 
 Mêmes boutons pour tous les jeux, sous le classement :

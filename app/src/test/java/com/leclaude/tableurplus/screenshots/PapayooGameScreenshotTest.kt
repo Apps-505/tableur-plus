@@ -64,4 +64,11 @@ class PapayooGameScreenshotTest : ScreenshotTest() {
             PapayooGameActions(),
         )
     }
+
+    /** Titre à côté des boutons, sur un petit téléphone. */
+    @Test
+    @Config(sdk = [35], qualifiers = SMALL_PHONE)
+    fun small() = capture("papayoo_game_small") {
+        PapayooGameScreen(PapayooGameUiState(loading = false, game = game), PapayooGameActions())
+    }
 }

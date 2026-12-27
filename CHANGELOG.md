@@ -23,6 +23,7 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 
 ### Corrigé
 
+- Petit téléphone : la date dans le titre d'une partie n'est plus coupée, le titre passe sur deux lignes.
 - Papayoo : supprimer la dernière manche annule aussi la cible modifiée après elle. Avant, la nouvelle cible restait, sans trace dans le tableau.
 - Valider une manche ou modifier une partie : si l'enregistrement échoue, un message le dit et la saisie reste à l'écran. Avant, rien ne se passait.
 - Version web, Safari : « Nouvelle version disponible » ne s'affiche plus à tort à la première visite.
