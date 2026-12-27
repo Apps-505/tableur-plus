@@ -18,6 +18,17 @@ La complexité est relative. Les points encore ouverts sont à trancher avec le 
 | 6 | Skull King | Grande |
 | 7 | Compteur libre paramétrable | Grande |
 
+### Travaux préalables
+
+Avant l'étape 1. Chacun dans sa PR, sans changement visible.
+
+| Travail | Contenu | État |
+|---|---|---|
+| A. Filet de sécurité | Sauvegardes d'exemple figées, une partie entière par jeu jouée par les tests, tests manquants | Fait |
+| B. Lecture commune des parties | Un seul endroit réunit les jeux ; un jeu oublié ne compile pas. Les moteurs de calcul restent séparés | À faire |
+| C. Cadre écrit | Listes à suivre pour ajouter un jeu, une variante ou une donnée. Réorganisation et nouveauté jamais dans la même PR | À faire |
+| D. Outils de compilation | Environnement « tableur-plus » des sessions cloud | Fait |
+
 ### 1. Rappel des règles du Papayoo
 
 Un « ? » comme au Skyjo : points des cartes, cible, écart de la manche, et seulement les variantes actives de la partie.
@@ -27,13 +38,15 @@ Un « ? » comme au Skyjo : points des cartes, cible, écart de la manche, et se
 - Même libellé partout, « Rejouer », y compris sur une partie terminée, où il remplace « Nouvelle partie ». Il ouvre « Nouvelle partie » avec les joueurs, les réglages et les séries de la partie.
 - **Accueil** : si la dernière partie utilisée est terminée, elle est affichée avec « Rejouer ». Une partie plus ancienne encore en cours reste dans « Dernières parties ».
 - **Historique** : « Rejouer » dans le détail d'une partie terminée.
-- **Partie terminée** : retour à l'accueil. Emplacement à décider.
+- **Partie terminée** : « Rejouer » avec une icône de flèches en cercle en plus du texte, dans le style des autres icônes de l'appli. « Accueil », plus petit, à sa gauche sur la même ligne.
 
 ### 3. Classement des joueurs
 
 - Troisième vue des mêmes statistiques, après celles d'un joueur et celles des joueurs d'une partie : bouton en haut de l'onglet Joueurs, tableau de la comparaison étendu à tous les joueurs.
 - Minimum de 5 parties terminées ; en dessous, un joueur est affiché à part, sans rang.
 - Périodes « Toujours » et « Cette année ».
+- Une victoire est datée de la fin de la partie ; une correction ultérieure ne la déplace plus. Vaut aussi pour les succès et les places aux 5 dernières parties.
+- Une partie dupliquée puis terminée compte comme victoire, dans les statistiques et le classement.
 
 ### 4. Papayoo : variante « Vengeance »
 
@@ -49,7 +62,8 @@ Un « ? » comme au Skyjo : points des cartes, cible, écart de la manche, et se
 - Communs à tous les jeux, et propres à chaque jeu. Un succès est acquis à un joueur, sur toutes ses parties.
 - Le récapitulatif d'une partie terminée affiche les succès qu'elle a fait obtenir.
 - Calculés à partir de l'historique, jamais enregistrés : les parties déjà jouées comptent, et supprimer une partie peut en retirer un.
-- **À décider** : la liste, les noms et les seuils ; l'effet d'une partie dupliquée.
+- Une partie dupliquée puis terminée ne donne pas de succès.
+- **À décider** : la liste, les noms et les seuils.
 
 ### 6. Skull King
 

@@ -156,6 +156,24 @@ class PapayooRoundScorerTest {
     }
 
     @Test
+    fun a_holder_may_have_taken_nothing_but_the_card() {
+        // Le Papayoo seul fait 40 points, le Payoo 1 seul en fait 1.
+        val input = round5(40, 1, 59, 50, 100, papayooHolder = CAMILLE, payooOneHolder = PAUL)
+        val variants = PapayooVariants(payooOneBonus = true)
+        assertEquals(emptyList(), PapayooRoundScorer.validate(input, FIVE_PLAYERS, variants))
+        assertEquals(listOf(40, -9, 59, 50, 100), totals(PapayooRoundScorer.score(input, FIVE_PLAYERS, variants)))
+    }
+
+    @Test
+    fun without_the_variant_the_payoo_one_holder_gets_no_bonus() {
+        // La saisie détaillée connaît le détenteur du Payoo 1, que la variante soit active ou non.
+        val input = round5(15, 52, 6, 169, 8, payooOneHolder = LEA)
+        val score = PapayooRoundScorer.score(input, FIVE_PLAYERS, PapayooVariants.NONE)
+        assertEquals(listOf(15, 52, 6, 169, 8), totals(score))
+        assertEquals(0, score.players.getValue(LEA).payooOneBonus)
+    }
+
+    @Test
     fun bets_need_the_variant_known_players_and_a_value_between_0_and_250() {
         val input = round5(50, 50, 50, 50, 50, bets = mapOf(CAMILLE to 10))
         assertEquals(

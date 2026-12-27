@@ -21,6 +21,7 @@ import com.leclaude.tableurplus.domain.settings.SettingsRepository
 import com.leclaude.tableurplus.domain.settings.ThemeMode
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoGameSetup
+import com.leclaude.tableurplus.testing.FreshAppRule
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.runBlocking
@@ -39,7 +40,10 @@ import kotlin.String
 @Config(sdk = [35], qualifiers = "fr-w411dp-h891dp-xhdpi")
 class AppFlowTest {
 
-    @get:Rule
+    @get:Rule(order = 0)
+    val freshApp = FreshAppRule()
+
+    @get:Rule(order = 1)
     val composeRule = createAndroidComposeRule<MainActivity>()
 
     private fun tap(text: String) = composeRule.onNodeWithText(text).performClick()
