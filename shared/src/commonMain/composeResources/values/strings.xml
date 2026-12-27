@@ -211,6 +211,7 @@
     <string name="entry_payoo_one_bonus">Payoo 1: −10</string>
     <string name="entry_grand_slam">Grand Slam!</string>
     <string name="entry_validate">Validate the round</string>
+    <string name="save_failed">Could not save. Try again.</string>
     <string name="entry_detail_title">%1$s’s Payoos</string>
     <string name="entry_detail_hint">Tap to tick. Greyed: already given to another player.</string>
     <string name="entry_papayoo_button">Papayoo · 40</string>

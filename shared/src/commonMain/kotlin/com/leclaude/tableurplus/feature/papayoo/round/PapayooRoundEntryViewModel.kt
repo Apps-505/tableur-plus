@@ -3,6 +3,7 @@ package com.leclaude.tableurplus.feature.papayoo.round
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.leclaude.tableurplus.core.trySave
 import com.leclaude.tableurplus.data.repository.PapayooRepository
 import com.leclaude.tableurplus.data.repository.PlayerRepository
 import com.leclaude.tableurplus.domain.model.PlayerId
@@ -43,6 +44,7 @@ data class PapayooRoundEntryUi(
     val evaluation: PapayooRoundEntryEvaluation,
     val saving: Boolean = false,
     val saved: Boolean = false,
+    val saveFailed: Boolean = false,
 )
 
 data class PapayooRoundEntryUiState(val loading: Boolean = true, val entry: PapayooRoundEntryUi? = null)
@@ -100,6 +102,7 @@ class PapayooRoundEntryViewModel(
                     ),
                     saving = save.saving,
                     saved = save.saved,
+                    saveFailed = save.failed,
                 ),
             )
         }.stateIn(viewModelScope, SharingStarted.Eagerly, PapayooRoundEntryUiState())
@@ -177,15 +180,15 @@ class PapayooRoundEntryViewModel(
         viewModelScope.launch {
             // Une saisie enregistrée après la validation reviendrait dans la manche suivante.
             autoSave?.cancelAndJoin()
-            val result = runCatching {
+            val saved = trySave {
                 if (correction) {
                     papayooRepository.replaceLastRound(gameId, input)
                 } else {
                     papayooRepository.addRound(gameId, input)
                 }
             }
-            saveState.value = SaveState(saving = false, saved = result.isSuccess)
-            if (result.isFailure) startAutoSave()
+            saveState.value = SaveState(saved = saved, failed = !saved)
+            if (!saved) startAutoSave()
         }
     }
 
@@ -194,7 +197,7 @@ class PapayooRoundEntryViewModel(
 
     private fun sourceRecord(game: PapayooSavedGame) = if (correction) game.records.lastOrNull() else null
 
-    private data class SaveState(val saving: Boolean = false, val saved: Boolean = false)
+    private data class SaveState(val saving: Boolean = false, val saved: Boolean = false, val failed: Boolean = false)
 
     companion object {
         /** Nom de l'argument de navigation : corriger la dernière manche au lieu d'en saisir une nouvelle. */

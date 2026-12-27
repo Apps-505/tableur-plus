@@ -64,6 +64,12 @@ class SkyjoEditScreenshotTest : ScreenshotTest() {
         )
     }
 
+    /** Enregistrement impossible : le message, juste au-dessus du bouton. */
+    @Test
+    fun editSaveFailed() = capture("skyjo_edit_save_failed") {
+        SkyjoEditGameScreen(state(SkyjoGames.skyjobar()) { it }.copy(saveFailed = true), SkyjoEditGameActions())
+    }
+
     @Test
     fun editSurvivalErrors() = capture("skyjo_edit_errors_dark", darkTheme = true) {
         val state = state(SkyjoGames.survival()) {

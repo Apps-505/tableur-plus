@@ -3,6 +3,7 @@ package com.leclaude.tableurplus.feature.papayoo.editgame
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.leclaude.tableurplus.core.trySave
 import com.leclaude.tableurplus.data.repository.PapayooRepository
 import com.leclaude.tableurplus.data.repository.PlayerRepository
 import com.leclaude.tableurplus.domain.model.PlayerId
@@ -108,14 +109,14 @@ class PapayooEditGameViewModel(
         }
     }
 
-    /** Enregistre la modification ; l'écran se ferme ensuite. */
+    /** Enregistre la modification ; l'écran se ferme ensuite, ou garde la saisie et prévient en cas d'échec. */
     fun save() {
         val current = game ?: return
         val edit = form.value?.let { PapayooEditGameLogic.toEdit(it, current) } ?: return
-        screen.update { it.copy(saving = true) }
+        screen.update { it.copy(saving = true, saveFailed = false) }
         viewModelScope.launch {
-            val ok = runCatching { papayooRepository.editGame(gameId, edit) }.isSuccess
-            screen.update { it.copy(saving = false, saved = ok) }
+            val saved = trySave { papayooRepository.editGame(gameId, edit) }
+            screen.update { it.copy(saving = false, saved = saved, saveFailed = !saved) }
         }
     }
 

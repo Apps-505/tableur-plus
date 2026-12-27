@@ -3,6 +3,7 @@ package com.leclaude.tableurplus.feature.skyjo.round
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.leclaude.tableurplus.core.trySave
 import com.leclaude.tableurplus.data.repository.PlayerRepository
 import com.leclaude.tableurplus.data.repository.SkyjoRepository
 import com.leclaude.tableurplus.domain.model.PlayerId
@@ -41,6 +42,7 @@ data class SkyjoRoundEntryUi(
     val evaluation: SkyjoRoundEvaluation,
     val saving: Boolean = false,
     val saved: Boolean = false,
+    val saveFailed: Boolean = false,
 )
 
 data class SkyjoRoundEntryUiState(val loading: Boolean = true, val entry: SkyjoRoundEntryUi? = null)
@@ -58,7 +60,7 @@ class SkyjoRoundEntryViewModel(
     /** Manche saisie : ses règles et les totaux qui la précèdent. */
     private data class Target(val rules: SkyjoRoundRules, val totals: Map<PlayerId, Int>, val colors: List<PlayerId>)
 
-    private data class SaveState(val saving: Boolean = false, val saved: Boolean = false)
+    private data class SaveState(val saving: Boolean = false, val saved: Boolean = false, val failed: Boolean = false)
 
     /** Lue une seule fois : la manche saisie ne change pas pendant que l'écran est ouvert. */
     private val target = MutableStateFlow<Target?>(null)
@@ -89,6 +91,7 @@ class SkyjoRoundEntryViewModel(
                     evaluation = SkyjoRoundEntryLogic.evaluate(form, target.rules, target.totals),
                     saving = save.saving,
                     saved = save.saved,
+                    saveFailed = save.failed,
                 ),
             )
         }.stateIn(viewModelScope, SharingStarted.Eagerly, SkyjoRoundEntryUiState())
@@ -138,20 +141,20 @@ class SkyjoRoundEntryViewModel(
 
     fun save() {
         val input = uiState.value.entry?.evaluation?.input
-        if (input == null || saveState.value != SaveState()) return
+        if (input == null || saveState.value.saving || saveState.value.saved) return
         saveState.value = SaveState(saving = true)
         viewModelScope.launch {
             // Une saisie enregistrée après la validation reviendrait dans la manche suivante.
             autoSave?.cancelAndJoin()
-            val result = runCatching {
+            val saved = trySave {
                 if (correcting) {
                     skyjoRepository.replaceLastRound(gameId, input)
                 } else {
                     skyjoRepository.addRound(gameId, input)
                 }
             }
-            saveState.value = SaveState(saved = result.isSuccess)
-            if (result.isFailure && !correcting) startAutoSave()
+            saveState.value = SaveState(saved = saved, failed = !saved)
+            if (!saved && !correcting) startAutoSave()
         }
     }
 

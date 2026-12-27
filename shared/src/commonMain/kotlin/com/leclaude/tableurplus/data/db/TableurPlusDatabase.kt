@@ -80,7 +80,7 @@ abstract class TableurPlusDatabase : RoomDatabase() {
 }
 
 /** Constructeur de la base, généré par Room pour chaque plateforme. */
-@Suppress("NO_ACTUAL_FOR_EXPECT", "KotlinNoActualForExpect")
+@Suppress("NO_ACTUAL_FOR_EXPECT", "KotlinNoActualForExpect") // Room écrit les implémentations.
 expect object TableurPlusDatabaseConstructor : RoomDatabaseConstructor<TableurPlusDatabase> {
     override fun initialize(): TableurPlusDatabase
 }

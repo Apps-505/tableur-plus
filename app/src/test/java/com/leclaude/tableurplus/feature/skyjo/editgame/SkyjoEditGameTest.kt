@@ -96,6 +96,21 @@ class SkyjoEditGameTest {
     }
 
     @Test
+    fun `a failed save is reported, keeps the form and can be retried`() {
+        viewModel.seat(ids[3])
+        repository.failing = true
+        viewModel.save()
+        assertTrue(viewModel.uiState.value.saveFailed)
+        assertFalse(viewModel.uiState.value.saved || viewModel.uiState.value.saving)
+        assertEquals("Sam", edit.seats.last().player.name)
+        assertTrue(saved.changes.isEmpty())
+        repository.failing = false
+        viewModel.save()
+        assertTrue(viewModel.uiState.value.saved)
+        assertFalse(viewModel.uiState.value.saveFailed)
+    }
+
+    @Test
     fun `a new player joins at once and a name already used is refused`() {
         viewModel.showNewPlayerDialog(true)
         viewModel.addNewPlayer("Paul", "fox")
