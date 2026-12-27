@@ -519,7 +519,9 @@
     <string name="series_leaders">%1$s leading overall</string>
     <string name="series_column_total">Total</string>
     <string name="series_game_short">G%1$d</string>
-    <string name="series_average">avg. %1$s</string>
+    <string name="series_mean">Average</string>
+    <string name="series_column_mean">Avg.</string>
+    <string name="series_average">average %1$s</string>
     <string name="series_absent_title">Missed at least one game</string>
     <string name="series_games_out_of">%1$s out of %2$d</string>
     <string name="series_winner_hint">In bold: winner of the game.</string>

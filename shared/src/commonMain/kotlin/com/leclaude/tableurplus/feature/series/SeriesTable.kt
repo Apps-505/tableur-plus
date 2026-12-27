@@ -21,6 +21,10 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -41,12 +45,15 @@ import com.leclaude.tableurplus.resources.games_count
 import com.leclaude.tableurplus.resources.home_rank
 import com.leclaude.tableurplus.resources.series_absent_title
 import com.leclaude.tableurplus.resources.series_average
+import com.leclaude.tableurplus.resources.series_column_mean
 import com.leclaude.tableurplus.resources.series_column_total
 import com.leclaude.tableurplus.resources.series_game_short
 import com.leclaude.tableurplus.resources.series_games_out_of
+import com.leclaude.tableurplus.resources.series_mean
 import com.leclaude.tableurplus.resources.series_running_hint
 import com.leclaude.tableurplus.resources.series_total
 import com.leclaude.tableurplus.resources.series_winner_hint
+import com.leclaude.tableurplus.ui.components.ChoiceRow
 import com.leclaude.tableurplus.ui.components.PlayerAvatar
 import com.leclaude.tableurplus.ui.components.PlayerName
 import com.leclaude.tableurplus.ui.format.decimal
@@ -57,28 +64,37 @@ import org.jetbrains.compose.resources.stringResource
 
 /**
  * Cumul : noms et totaux fixes, parties entre les deux, qui glissent en s'ouvrant sur les dernières ; puis les
- * joueurs absents d'une partie, sans rang.
+ * joueurs absents d'une partie, sans rang. Un sélecteur remplace les totaux par les moyennes.
  */
 @Composable
 internal fun SeriesTable(table: SeriesTableUi) {
+    var averages by rememberSaveable { mutableStateOf(false) }
     Card(shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (table.columns.isNotEmpty()) {
-                if (table.ranking.isNotEmpty()) Grid(table)
+                ChoiceRow(
+                    options = listOf(
+                        false to stringResource(Res.string.series_column_total),
+                        true to stringResource(Res.string.series_mean),
+                    ),
+                    selected = averages,
+                    onSelect = { averages = it },
+                )
+                if (table.ranking.isNotEmpty()) Grid(table, averages)
                 TableHint(stringResource(Res.string.series_winner_hint))
             }
             if (table.running) TableHint(stringResource(Res.string.series_running_hint))
             if (table.columns.isNotEmpty() && table.absent.isNotEmpty()) {
                 HorizontalDivider()
                 Text(stringResource(Res.string.series_absent_title), style = MaterialTheme.typography.labelLarge)
-                table.absent.forEach { AbsentLine(it, table.columns.size) }
+                table.absent.forEach { AbsentLine(it, table.columns.size, averages) }
             }
         }
     }
 }
 
 @Composable
-private fun Grid(table: SeriesTableUi) {
+private fun Grid(table: SeriesTableUi, averages: Boolean) {
     // La hauteur suit la taille de texte choisie dans le téléphone : les colonnes restent alignées.
     val rowHeight = with(LocalDensity.current) { RowText.toDp() } + 10.dp
     val scroll = rememberScrollState(Int.MAX_VALUE)
@@ -104,8 +120,9 @@ private fun Grid(table: SeriesTableUi) {
                     }
                 }
                 Column(modifier = Modifier.width(TotalWidth)) {
-                    Heading(stringResource(Res.string.series_column_total), Modifier.fillMaxWidth())
-                    table.ranking.forEach { TotalCell(it.total, Modifier.height(rowHeight)) }
+                    val title = if (averages) Res.string.series_column_mean else Res.string.series_column_total
+                    Heading(stringResource(title), Modifier.fillMaxWidth())
+                    table.ranking.forEach { ResultCell(it, averages, Modifier.height(rowHeight)) }
                 }
             }
             if (shown < table.columns.size) ScrollMark(scroll, shown.toFloat() / table.columns.size)
@@ -125,28 +142,20 @@ private fun Heading(text: String, modifier: Modifier, align: TextAlign = TextAli
     )
 }
 
-/** Icône, couronnée pour le premier, nom et moyenne ; lus d'un seul tenant avec le total. */
+/** Icône, couronnée pour le premier, et nom ; lus d'un seul tenant avec le total et la moyenne. */
 @Composable
 private fun NameCell(row: SeriesRowUi, height: Dp) {
-    val average = averageText(row)
+    val average = row.average?.let { ", " + stringResource(Res.string.series_average, decimal(it)) }.orEmpty()
     val rank = row.place?.let { ", " + stringResource(Res.string.home_rank, it) }.orEmpty()
     Row(
         modifier = Modifier
             .height(height)
-            .clearAndSetSemantics { contentDescription = "${row.name} : ${score(row.total)}$rank, $average" },
+            .clearAndSetSemantics { contentDescription = "${row.name} : ${score(row.total)}$rank$average" },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         PlayerAvatar(row.name, row.colorIndex, size = 30.dp, winner = row.place == 1)
-        Column {
-            PlayerName(row.name, MaterialTheme.typography.titleSmall)
-            Text(
-                text = average,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-            )
-        }
+        PlayerName(row.name, MaterialTheme.typography.titleSmall)
     }
 }
 
@@ -169,16 +178,18 @@ private fun ScoreCell(cell: SeriesCellUi, height: Dp) {
     }
 }
 
+/** Total ou moyenne ; un tiret pour un joueur qui n'a encore terminé aucune partie. */
 @Composable
-private fun TotalCell(total: Int, modifier: Modifier = Modifier) {
+private fun ResultCell(row: SeriesRowUi, averages: Boolean, modifier: Modifier = Modifier) {
+    val text = if (averages) row.average?.let { decimal(it) } ?: "–" else score(row.total)
     Box(modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
-        Text(score(total), style = ScoreTextStyle.copy(fontSize = 17.sp), maxLines = 1)
+        Text(text, style = ScoreTextStyle.copy(fontSize = 17.sp), maxLines = 1)
     }
 }
 
-/** Joueur hors classement : « 3 parties sur 7 · moy. 90,0 ». */
+/** Joueur hors classement : « 3 parties sur 7 ». */
 @Composable
-private fun AbsentLine(row: SeriesRowUi, games: Int) {
+private fun AbsentLine(row: SeriesRowUi, games: Int, averages: Boolean) {
     val played = pluralStringResource(Res.plurals.games_count, row.gamesPlayed, row.gamesPlayed)
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -189,14 +200,12 @@ private fun AbsentLine(row: SeriesRowUi, games: Int) {
         Column(modifier = Modifier.weight(1f)) {
             PlayerName(row.name, MaterialTheme.typography.titleSmall)
             Text(
-                text = listOf(stringResource(Res.string.series_games_out_of, played, games), averageText(row))
-                    .filter { it.isNotEmpty() }
-                    .joinToString(" · "),
+                text = stringResource(Res.string.series_games_out_of, played, games),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        TotalCell(row.total, Modifier.width(TotalWidth))
+        ResultCell(row, averages, Modifier.width(TotalWidth))
     }
 }
 
@@ -221,11 +230,7 @@ private fun ScrollMark(scroll: ScrollState, part: Float) {
     }
 }
 
-@Composable
-private fun averageText(row: SeriesRowUi): String =
-    row.average?.let { stringResource(Res.string.series_average, decimal(it)) }.orEmpty()
-
 private val NameWidth = 124.dp
 private val TotalWidth = 52.dp
 private val CellWidth = 38.dp
-private val RowText = 36.sp
+private val RowText = 26.sp
