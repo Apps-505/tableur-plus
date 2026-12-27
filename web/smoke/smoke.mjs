@@ -10,6 +10,7 @@
 //   comme Safari et Firefox (visite à part) ;
 // - une nouvelle version du site est annoncée, et « Recharger » l'ouvre, même si une requête sans réponse retient
 //   l'ancienne ; une page restée sur l'ancienne garde ses propres fichiers (visites à part) ;
+// - la première installation n'est pas prise pour une nouvelle version (visite à part) ;
 // - le service worker est installé, tous les fichiers listés pour le hors ligne ;
 // - le site se recharge sans réseau (version hors ligne), base comprise.
 // Capture d'écran : smoke-screenshot.png.
@@ -209,6 +210,33 @@ async function checkBackup() {
     await backupContext.close()
 }
 
+// Safari peut annoncer « installée » une première version qui a déjà pris la main : rien n'est à recharger.
+async function checkFirstVisit() {
+    const firstContext = await browser.newContext({ locale: 'en-US' })
+    const firstPage = await firstContext.newPage()
+    await firstPage.addInitScript(() => {
+        const listen = ServiceWorker.prototype.addEventListener
+        const state = Object.getOwnPropertyDescriptor(ServiceWorker.prototype, 'state').get
+        let announced = null
+        Object.defineProperty(ServiceWorker.prototype, 'state', { get() { return announced ?? state.call(this) } })
+        ServiceWorker.prototype.addEventListener = function (type, listener) {
+            listen.call(this, type, async (event) => {
+                const current = state.call(this)
+                while (!navigator.serviceWorker.controller) await new Promise((resolve) => setTimeout(resolve, 50))
+                announced = current
+                listener(event)
+                announced = null
+            })
+        }
+    })
+    await firstPage.goto(`http://localhost:${port}/`)
+    await firstPage.waitForFunction(() => navigator.serviceWorker.controller !== null, null, { timeout: 30000 })
+    await firstPage.getByRole('button', { name: 'New game' }).waitFor({ state: 'attached', timeout: 30000 })
+    await firstPage.waitForTimeout(1000)
+    if (await firstPage.getByRole('button', { name: 'Reload' }).count()) problems.push('Première visite : nouvelle version annoncée à tort')
+    await firstContext.close()
+}
+
 // Nouvelle version mise en ligne pendant que l'appli est ouverte. [blocked] : une requête sans réponse retient l'ancienne.
 async function checkUpdate(blocked) {
     const label = `Nouvelle version${blocked ? ', ancienne retenue' : ''}`
@@ -253,7 +281,7 @@ try {
     await checkSlowNetwork()
     await checkDatabaseError()
     await checkDisplayLost()
-    await Promise.all([checkBackup(), checkUpdate(false)])
+    await Promise.all([checkBackup(), checkFirstVisit(), checkUpdate(false)])
     await checkUpdate(true)
     await page.goto(`http://localhost:${port}/`)
     if (!(await page.evaluate(() => crossOriginIsolated))) problems.push('Page non isolée (en-têtes COOP/COEP)')

@@ -137,7 +137,11 @@
                     if (worker.state === 'installed' && navigator.serviceWorker.controller) markUpdate()
                 })
                 if (registration.waiting && navigator.serviceWorker.controller) markUpdate()
-                registration.addEventListener('updatefound', () => watch(registration.installing))
+                registration.addEventListener('updatefound', () => {
+                    // Première visite : rien à remplacer. Le savoir dès maintenant, car Safari peut annoncer
+                    // « installed » une fois que cette première version a déjà pris la main.
+                    if (registration.active) watch(registration.installing)
+                })
                 // Vérifie la présence d'une nouvelle version à chaque retour sur l'appli.
                 document.addEventListener('visibilitychange', () => {
                     if (document.visibilityState === 'visible') registration.update().catch(() => {})
