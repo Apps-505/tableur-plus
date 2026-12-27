@@ -10,6 +10,8 @@ import com.leclaude.tableurplus.resources.variant_gambler
 import com.leclaude.tableurplus.resources.variant_gambler_desc
 import com.leclaude.tableurplus.resources.variant_identical_row
 import com.leclaude.tableurplus.resources.variant_identical_row_desc
+import com.leclaude.tableurplus.resources.variant_me_first
+import com.leclaude.tableurplus.resources.variant_me_first_desc
 import com.leclaude.tableurplus.resources.variant_milestones
 import com.leclaude.tableurplus.resources.variant_milestones_desc
 import com.leclaude.tableurplus.resources.variant_rescue
@@ -34,6 +36,7 @@ enum class SkyjoVariantInfo(val title: StringResource, val description: StringRe
     STRAIGHT(Res.string.variant_straight, Res.string.variant_straight_desc),
     GAMBLER(Res.string.variant_gambler, Res.string.variant_gambler_desc),
     DOUBLE_DISCARD(Res.string.variant_double_discard, Res.string.variant_double_discard_desc),
+    ME_FIRST(Res.string.variant_me_first, Res.string.variant_me_first_desc),
     ;
 
     companion object {
@@ -51,6 +54,7 @@ enum class SkyjoVariantInfo(val title: StringResource, val description: StringRe
                     STRAIGHT -> variants.straight
                     GAMBLER -> variants.gambler
                     DOUBLE_DISCARD -> variants.doubleDiscard
+                    ME_FIRST -> variants.meFirst
                 }
             }
         }

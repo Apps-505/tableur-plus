@@ -59,6 +59,7 @@ object SkyjoBackupMapper {
             gambler = gambler,
             gamblerOnLastTurn = gamblerOnLastTurn,
             doubleDiscard = doubleDiscard,
+            meFirst = meFirst,
         )
     }
 
@@ -111,6 +112,7 @@ object SkyjoBackupMapper {
             gambler = settings.gambler,
             gamblerOnLastTurn = settings.gamblerOnLastTurn,
             doubleDiscard = settings.doubleDiscard,
+            meFirst = settings.meFirst,
         ),
     )
 }

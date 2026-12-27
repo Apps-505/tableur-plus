@@ -45,6 +45,8 @@ data class SkyjoVariants(
     /** Gambler autorisé au dernier tour. */
     val gamblerOnLastTurn: Boolean = false,
     val doubleDiscard: Boolean = false,
+    /** Moi d'abord : les voisins de celui qui commence jouent la deuxième place, qui donne le sens de rotation. */
+    val meFirst: Boolean = false,
 ) {
     init {
         require(milestoneBonus == null || milestoneBonus in MILESTONE_BONUSES) {

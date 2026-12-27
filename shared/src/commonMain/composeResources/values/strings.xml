@@ -306,6 +306,8 @@
     <string name="variant_gambler_last_turn">Gambler allowed on the last turn</string>
     <string name="variant_double_discard">Double discard</string>
     <string name="variant_double_discard_desc">Two discard piles: take from and discard to either one.</string>
+    <string name="variant_me_first">Me first</string>
+    <string name="variant_me_first_desc">The two neighbours of the starting player play rock-paper-scissors: the winner goes second, and play continues in that direction. No effect with two players.</string>
     <string name="rules_title">Rules reminder</string>
     <string name="rules_start">Start of a round</string>
     <string name="rules_start_desc">Everyone reveals two cards; the highest sum starts.</string>
@@ -319,6 +321,7 @@
     <string name="game_enter_round">Enter round %1$d</string>
     <string name="game_finish">Finish the game</string>
     <string name="game_who_starts">Two cards revealed each: the highest sum starts.</string>
+    <string name="game_who_is_second">Their two neighbours play rock-paper-scissors: the winner goes second and sets the direction.</string>
     <string name="game_eliminated">Out in round %1$d</string>
     <string name="game_kit_used">Used</string>
     <string name="game_kit_description">Rescue kit of %1$s used</string>

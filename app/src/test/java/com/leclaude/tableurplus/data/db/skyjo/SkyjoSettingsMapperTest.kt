@@ -27,6 +27,7 @@ class SkyjoSettingsMapperTest {
             SkyjoVariants(gambler = true),
             SkyjoVariants(gamblerOnLastTurn = true),
             SkyjoVariants(doubleDiscard = true),
+            SkyjoVariants(meFirst = true),
         ).map { SkyjoGameSettings(variants = it) }
         val ends = listOf(
             SkyjoGameEnd.PointLimit(150),

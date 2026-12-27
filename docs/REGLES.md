@@ -210,8 +210,8 @@ De 2 à 8 joueurs.
 | Mode | Fin de partie | Variantes |
 |---|---|---|
 | Classique | 100 points | Aucune |
-| Skyjobar | 100 points | Toutes sauf Survie et Double défausse |
-| Survie | 100 points, 15 manches maximum | Toutes sauf Double défausse |
+| Skyjobar | 100 points | Toutes sauf Survie, Double défausse et Moi d'abord |
+| Survie | 100 points, 15 manches maximum | Toutes sauf Double défausse et Moi d'abord |
 
 Tout mode peut être modifié avant de lancer la partie.
 
@@ -291,6 +291,7 @@ Un total **exactement égal à la limite** est divisé par deux (100 → 50). Il
 - **Suite!** : une colonne ou une ligne de 3 ou 4 cartes qui se suivent est éliminée. Ordre strict, croissant ou décroissant. Les négatifs comptent (−1, 0, 1).
 - **Gambler** : une fois par manche, à la fin de son tour, chaque joueur peut imposer un chi-fu-mi à un autre. Le gagnant prend une carte du perdant contre la carte de son choix. Les cartes face cachée sont autorisées, pour prendre comme pour donner. Option « autorisé au dernier tour », désactivée par défaut.
 - **Double défausse** : deux piles de défausse ; on prend et on pose sur celle de son choix. Désactivée par défaut.
+- **Moi d'abord** : au début de chaque manche, les voisins de gauche et de droite de celui qui a la plus haute somme font un pierre-feuille-ciseaux. Le gagnant joue en deuxième et donne le sens de rotation. Rappelée sur l'écran de la partie avant chaque manche. Sans effet à deux joueurs. Désactivée par défaut.
 
 ### Saisie et correction
 

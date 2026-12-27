@@ -16,7 +16,10 @@ import com.leclaude.tableurplus.data.settings.ThemeMode
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameSetup
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameEnd
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoVariants
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoGameSetup
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -132,6 +135,46 @@ class MigrationTest {
         assertEquals(ThemeMode.DARK, settings.observeThemeMode().first())
         // Aucune sauvegarde n'existait : aucun fichier choisi, aucune date, proposition de restauration sans réponse.
         assertEquals(BackupSettings(), settings.observeBackup().first())
+        database.close()
+    }
+
+    @Test
+    fun migrate4To5KeepsTheSkyjoGamesWithoutMeFirst() = runTest {
+        helper.createDatabase(4).apply {
+            execSQL(
+                "INSERT INTO players (id, name, name_key, created_at, icon) VALUES " +
+                    "(1, 'Élodie', 'élodie', 5, 'fox'), (2, 'Paul', 'paul', 6, 'cat')",
+            )
+            execSQL(
+                "INSERT INTO games (id, type, created_at, last_activity_at, finished_manually) " +
+                    "VALUES (4, 'skyjo', 8, 9, 0)",
+            )
+            execSQL("INSERT INTO game_players (game_id, seat, player_id) VALUES (4, 0, 1), (4, 1, 2)")
+            execSQL(
+                "INSERT INTO skyjo_games (game_id, setting_point_limit, setting_closing_bonus, setting_rescue, " +
+                    "setting_survival, setting_rescue_kit, setting_identical_row, setting_straight, " +
+                    "setting_gambler, setting_gambler_on_last_turn, setting_double_discard) " +
+                    "VALUES (4, 150, 1, 0, 0, 0, 0, 0, 0, 0, 1)",
+            )
+            execSQL("INSERT INTO rounds (id, game_id, number, inherited) VALUES (6, 4, 1, 0)")
+            execSQL("INSERT INTO skyjo_rounds (round_id, closer_id) VALUES (6, 1)")
+            execSQL("INSERT INTO skyjo_scores (round_id, player_id, cards) VALUES (6, 1, 5), (6, 2, 12)")
+            close()
+        }
+
+        helper.runMigrationsAndValidate(5).close()
+
+        val database = openDatabase()
+        val repository = DefaultSkyjoRepository(database, FakeTimeSource())
+        val game = repository.observeGames().first().single()
+        val variants = SkyjoVariants(closingBonus = true, doubleDiscard = true)
+        assertEquals(SkyjoGameSettings(SkyjoGameEnd.PointLimit(150), variants), game.setup.settings)
+        // Coup double : 5 − 5.
+        assertEquals(listOf(0, 12), game.setup.players.map { game.progress.totals[it] })
+
+        val setup = game.setup.copy(settings = SkyjoGameSettings(variants = SkyjoVariants(meFirst = true)))
+        repository.createGame(setup)
+        assertEquals(setup, repository.observeGames().first().single { it.id != 4L }.setup)
         database.close()
     }
 

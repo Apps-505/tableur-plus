@@ -22,6 +22,7 @@ object SkyjoSettingsMapper {
             gambler = variants.gambler,
             gamblerOnLastTurn = variants.gamblerOnLastTurn,
             doubleDiscard = variants.doubleDiscard,
+            meFirst = variants.meFirst,
         )
     }
 
@@ -39,6 +40,7 @@ object SkyjoSettingsMapper {
             gambler = columns.gambler,
             gamblerOnLastTurn = columns.gamblerOnLastTurn,
             doubleDiscard = columns.doubleDiscard,
+            meFirst = columns.meFirst,
         ),
     )
 }

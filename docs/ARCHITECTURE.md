@@ -108,6 +108,7 @@ Le dépôt d'un jeu (`PapayooRepository`, `SkyjoRepository`) écrit les deux fam
 | 2 | Tables du Papayoo |
 | 3 | Tables du Skyjo |
 | 4 | Réglages de la sauvegarde dans `app_settings` |
+| 5 | Variante « Moi d'abord » du Skyjo (`me_first`), désactivée dans les parties déjà enregistrées |
 
 ## Tests
 

@@ -30,6 +30,8 @@ data class SkyjoSettingsColumns(
     val gambler: Boolean,
     @ColumnInfo(name = "gambler_on_last_turn") val gamblerOnLastTurn: Boolean,
     @ColumnInfo(name = "double_discard") val doubleDiscard: Boolean,
+    /** Ajoutée au schéma 5 : désactivée dans les parties déjà enregistrées. */
+    @ColumnInfo(name = "me_first", defaultValue = "0") val meFirst: Boolean,
 )
 
 /** Réglages d'une partie de Skyjo et joueur qui a fermé, dans la saisie de sa manche en cours. */
