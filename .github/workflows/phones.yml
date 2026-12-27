@@ -125,7 +125,11 @@ jobs:
     name: Android
     needs: compile
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        serie: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v7
 
@@ -162,5 +166,5 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: screenshots-android
+          name: screenshots-android-${{ matrix.serie }}
           path: web/smoke/phones/*.png
