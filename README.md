@@ -49,7 +49,7 @@ web/      Version web : point d'entrée, page, version hors ligne, test dans Chr
 tools/    Générateur des icônes de joueurs
 ```
 
-Règles fonctionnelles, qui font foi : [docs/REGLES.md](docs/REGLES.md). Guide utilisateur : [docs/GUIDE.md](docs/GUIDE.md). Suite prévue et idées gardées : [docs/PROPOSITIONS.md](docs/PROPOSITIONS.md). Choix techniques : [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) et [docs/adr/](docs/adr/README.md). Règles de travail des agents : [AGENTS.md](AGENTS.md).
+Règles fonctionnelles, qui font foi : [docs/REGLES.md](docs/REGLES.md). Guide utilisateur : [docs/GUIDE.md](docs/GUIDE.md). Suite prévue et idées gardées : [docs/PROPOSITIONS.md](docs/PROPOSITIONS.md). Choix techniques : [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) et [docs/adr/](docs/adr/README.md). Politique de confidentialité : [PRIVACY.md](PRIVACY.md). Règles de travail des agents : [AGENTS.md](AGENTS.md).
 
 ## Versions et Releases
 

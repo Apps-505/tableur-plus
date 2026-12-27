@@ -35,7 +35,7 @@ import com.leclaude.tableurplus.ui.components.SecondaryButton
 import org.jetbrains.compose.resources.stringResource
 
 /** Ouvre [uri] ; renvoie faux si aucune application du téléphone ne le peut. */
-private fun UriHandler.tryOpen(uri: String): Boolean = try {
+internal fun UriHandler.tryOpen(uri: String): Boolean = try {
     openUri(uri)
     true
 } catch (e: IllegalArgumentException) {
