@@ -97,7 +97,7 @@ git grep -lE "meFirst|ME_FIRST|me_first"                   # Skyjo, simple rappe
 - [ ] **Enregistrement du réglage** : colonne dans les réglages de départ **et** dans ceux des changements en cours de partie, `PapayooVariantsMapper` ou `SkyjoSettingsMapper`, sauvegarde.
 - [ ] **Choix et libellés** : `<Jeu>VariantsSection`, `PapayooVariantTag` ou `SkyjoVariantInfo`, en français et en anglais. `PapayooVariantTag.of` est une suite de `if` : un oubli compile.
 - [ ] **Affichage du résultat** : ce qui explique le score dans la saisie, le tableau des manches et le détail d'une manche.
-- [ ] **Rappel des règles** du jeu : `SkyjoRulesDialog` ; Papayoo, quand il existera (étape 1).
+- [ ] **Rappel des règles** du jeu : `PapayooRulesDialog` ou `SkyjoRulesDialog`, avec un test qui la montre active et absente si elle ne l'est pas.
 - [ ] **Statistiques** : décider si la variante compte dans le score d'une manche (`REGLES.md`, § 7), puis `<Jeu>PlayerStats`.
 - [ ] **Tests** : variante seule, avec chacune des autres qui touchent au score, et désactivée ; `PapayooVariantsMapperTest` ou `SkyjoSettingsMapperTest` ; réglage autre que oui ou non : ses valeurs à essayer dans `BackupAllVariantsTest` ; capture du choix.
 

@@ -323,6 +323,28 @@
     <string name="rules_bonus">Bonus: %1$s.</string>
     <string name="rules_last_turn_yes">Allowed on the last turn.</string>
     <string name="rules_last_turn_no">Not allowed on the last turn.</string>
+    <string name="rules_card_points">Card points</string>
+    <string name="rules_card_points_desc">Payoos, from 1 to 20: their number of points. Papayoo, the 7 of the suit shown by the die: %1$d points. Total of a round: %2$d.</string>
+    <plurals name="rules_pass_cards">
+        <item quantity="one">%1$d card to pass</item>
+        <item quantity="other">%1$d cards to pass</item>
+    </plurals>
+    <string name="rules_pass_round">Round %1$d: %2$s</string>
+    <string name="rules_pass_left">to the left</string>
+    <string name="rules_pass_right">to the right</string>
+    <string name="rules_no_pass">no pass</string>
+    <string name="rules_removed_cards">Removed cards</string>
+    <string name="rules_removed_cards_desc">The four 1s of the suits.</string>
+    <string name="rules_grand_slam_payoo_one">With “Payoo 1 bonus”, they keep their −10.</string>
+    <plurals name="rules_bet_fixed">
+        <item quantity="one">Missed announce: %1$d extra point.</item>
+        <item quantity="other">Missed announce: %1$d extra points.</item>
+    </plurals>
+    <string name="rules_bet_equal">Missed announce: that many extra points.</string>
+    <string name="rules_bet_none">Missed announce: no penalty.</string>
+    <string name="rules_rotation_left_right">Left, then right, and so on.</string>
+    <string name="rules_rotation_left_right_none">Left, right, then a round without pass.</string>
+    <string name="rules_rotation_progressive">Left, left +1, and so on up to the right-hand neighbour, then a round without pass.</string>
     <string name="end_limit">limit %1$d</string>
     <string name="game_enter_round">Enter round %1$d</string>
     <string name="game_finish">Finish the game</string>

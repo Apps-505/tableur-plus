@@ -37,6 +37,7 @@ data class PapayooGameUiState(
  * @property rounds résultats de chaque manche (dans l'ordre de [players]).
  * @property changes changements de paramètres, affichés dans le tableau avant leur manche.
  * @property departed joueurs partis en cours de partie, hors classement.
+ * @property rules règles à rappeler avec le « ? ».
  */
 data class PapayooGameUi(
     val gameId: Long,
@@ -52,6 +53,7 @@ data class PapayooGameUi(
     val winners: List<String>,
     val nextRound: Int,
     val nextDealer: String,
+    val rules: PapayooRulesUi,
     val changes: List<PapayooChangeRow> = emptyList(),
     val departed: List<DepartedRow> = emptyList(),
 )
@@ -133,6 +135,7 @@ object PapayooGameUiMapper {
             },
             nextRound = progress.nextRoundNumber,
             nextDealer = names[progress.nextRound.dealer].orEmpty(),
+            rules = PapayooRulesUi.of(game),
             changes = progress.changes.map { change(game, it, names) },
             departed = progress.departed.map { (player, total) ->
                 DepartedRow(player, names[player].orEmpty(), everyone.indexOf(player), total)

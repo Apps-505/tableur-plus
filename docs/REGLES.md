@@ -215,6 +215,17 @@ Tomber pile sur la cible divise le score par deux (arrondi inférieur) ; la part
 - Seule la **dernière manche** peut être corrigée (points, détenteurs, paris) ou supprimée. Une manche corrigée garde ses règles et sa cible.
 - Supprimer la dernière manche supprime aussi un changement de paramètres prévu après elle : la cible, les joueurs et les variantes redeviennent ceux d'avant.
 
+### Rappel des règles
+
+« ? » en haut de l'écran de la partie, même terminée. Il rappelle les règles de la **prochaine manche**, donc à jour si la partie a été modifiée.
+
+- **Règles de base** :
+  - points des cartes et total d'une manche ;
+  - score cible ;
+  - cartes retirées : les quatre « 1 » des couleurs, seulement à 7 ou 8 joueurs ;
+  - écart : « Manche 4 : 4 cartes à donner, gauche +3 », ou « Manche 5 : pas d'écart ». Partie terminée : le nombre de cartes sans la manche, et « à gauche » si l'écart ne tourne pas.
+- **Variantes** : après un trait et le titre « Variantes », seulement celles qui sont actives, avec leurs réglages (pénalité du Pari, cycle de l'Écart tournant). Avec « Payoo 1 bonus », le Grand Chelem précise que le −10 est gardé. Sans variante, ni trait ni titre.
+
 ### Modifier une partie en cours
 
 Bouton ✎ de l'écran de la partie (pas sur une partie terminée : elle se reprend d'abord). La modification vaut **à partir de la prochaine manche** ; une manche terminée garde toujours ses règles, y compris si on la corrige.

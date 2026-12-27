@@ -333,6 +333,30 @@
     <string name="rules_bonus">Bonus : %1$s.</string>
     <string name="rules_last_turn_yes">Autorisé au dernier tour.</string>
     <string name="rules_last_turn_no">Interdit au dernier tour.</string>
+    <string name="rules_card_points">Points des cartes</string>
+    <string name="rules_card_points_desc">Payoos, de 1 à 20 : leur nombre de points. Papayoo, le 7 de la couleur donnée par le dé : %1$d points. Total d’une manche : %2$d.</string>
+    <plurals name="rules_pass_cards">
+        <item quantity="one">%1$d carte à donner</item>
+        <item quantity="many">%1$d cartes à donner</item>
+        <item quantity="other">%1$d cartes à donner</item>
+    </plurals>
+    <string name="rules_pass_round">Manche %1$d : %2$s</string>
+    <string name="rules_pass_left">à gauche</string>
+    <string name="rules_pass_right">à droite</string>
+    <string name="rules_no_pass">pas d’écart</string>
+    <string name="rules_removed_cards">Cartes retirées</string>
+    <string name="rules_removed_cards_desc">Les quatre « 1 » des couleurs.</string>
+    <string name="rules_grand_slam_payoo_one">Avec « Payoo 1 bonus », il garde son −10.</string>
+    <plurals name="rules_bet_fixed">
+        <item quantity="one">Annonce ratée : %1$d point en plus.</item>
+        <item quantity="many">Annonce ratée : %1$d points en plus.</item>
+        <item quantity="other">Annonce ratée : %1$d points en plus.</item>
+    </plurals>
+    <string name="rules_bet_equal">Annonce ratée : autant de points en plus.</string>
+    <string name="rules_bet_none">Annonce ratée : pas de pénalité.</string>
+    <string name="rules_rotation_left_right">Gauche, puis droite, et ainsi de suite.</string>
+    <string name="rules_rotation_left_right_none">Gauche, droite, puis une manche sans écart.</string>
+    <string name="rules_rotation_progressive">Gauche, gauche +1, et ainsi de suite jusqu’au voisin de droite, puis une manche sans écart.</string>
     <string name="end_limit">limite %1$d</string>
     <string name="game_enter_round">Saisir la manche %1$d</string>
     <string name="game_finish">Terminer la partie</string>
