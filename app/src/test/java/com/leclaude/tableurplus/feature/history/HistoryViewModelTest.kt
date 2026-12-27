@@ -1,5 +1,6 @@
 package com.leclaude.tableurplus.feature.history
 
+import com.leclaude.tableurplus.core.ActionErrors
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameEnd
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoFinishState
@@ -11,6 +12,7 @@ import com.leclaude.tableurplus.testing.FakeSkyjoRepository
 import com.leclaude.tableurplus.testing.MainDispatcherRule
 import com.leclaude.tableurplus.testing.SampleGames
 import com.leclaude.tableurplus.testing.SkyjoGames
+import com.leclaude.tableurplus.testing.assertReported
 import com.leclaude.tableurplus.ui.games.PlayableGame
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -32,6 +34,8 @@ class HistoryViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
+    private val errors = ActionErrors()
+
     private val papayoo = FakePapayooRepository(
         initialGames = listOf(SampleGames.game(listOf(SampleGames.round(10, 10, 10, 210, 10)))),
     )
@@ -44,7 +48,8 @@ class HistoryViewModelTest {
     private fun TestScope.viewModel(
         skyjo: FakeSkyjoRepository = FakeSkyjoRepository(listOf(running)),
     ): HistoryViewModel {
-        val viewModel = HistoryViewModel(papayoo, skyjo, FakePlayerRepository(SampleGames.players), series) { NOW }
+        val viewModel =
+            HistoryViewModel(papayoo, skyjo, FakePlayerRepository(SampleGames.players), series, errors) { NOW }
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
         return viewModel
     }
@@ -62,6 +67,22 @@ class HistoryViewModelTest {
         assertEquals(listOf(PlayableGame.PAPAYOO), shown(viewModel))
         viewModel.toggleGame(PlayableGame.PAPAYOO)
         assertEquals(2, shown(viewModel).size)
+    }
+
+    @Test
+    fun `a failed copy or series choice is reported`() = runTest {
+        val skyjo = FakeSkyjoRepository(listOf(running))
+        val viewModel = viewModel(skyjo)
+        skyjo.failing = true
+        viewModel.duplicate(PlayableGame.SKYJO, running.id)
+        errors.assertReported()
+        assertNull(viewModel.openCopy.value)
+        series.failing = true
+        viewModel.editSeries(PlayableGame.SKYJO, running.id)
+        viewModel.createSeries("Vacances")
+        viewModel.closeSeries()
+        errors.assertReported()
+        assertTrue(series.series.value.isEmpty())
     }
 
     @Test

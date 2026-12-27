@@ -1,9 +1,11 @@
 package com.leclaude.tableurplus.feature.settings
 
+import com.leclaude.tableurplus.core.ActionErrors
 import com.leclaude.tableurplus.core.AppInfo
 import com.leclaude.tableurplus.domain.settings.ThemeMode
 import com.leclaude.tableurplus.testing.FakeSettingsRepository
 import com.leclaude.tableurplus.testing.MainDispatcherRule
+import com.leclaude.tableurplus.testing.assertReported
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
@@ -18,10 +20,19 @@ class SettingsViewModelTest {
     @Test
     fun `the chosen theme is stored and shown`() = runTest {
         val settings = FakeSettingsRepository()
-        val viewModel = SettingsViewModel(settings, AppInfo("1.2.3"))
+        val viewModel = SettingsViewModel(settings, AppInfo("1.2.3"), ActionErrors())
         assertEquals("1.2.3", viewModel.version)
         viewModel.setThemeMode(ThemeMode.LIGHT)
         assertEquals(ThemeMode.LIGHT, settings.theme.value)
         assertEquals(ThemeMode.LIGHT, viewModel.themeMode.first { it != ThemeMode.SYSTEM })
+    }
+
+    @Test
+    fun `a theme that cannot be saved is reported`() = runTest {
+        val settings = FakeSettingsRepository().apply { failing = true }
+        val errors = ActionErrors()
+        SettingsViewModel(settings, AppInfo("1.2.3"), errors).setThemeMode(ThemeMode.DARK)
+        errors.assertReported()
+        assertEquals(ThemeMode.SYSTEM, settings.theme.value)
     }
 }

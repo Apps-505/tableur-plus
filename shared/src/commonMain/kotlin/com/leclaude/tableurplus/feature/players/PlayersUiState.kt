@@ -1,8 +1,10 @@
 package com.leclaude.tableurplus.feature.players
 
+import com.leclaude.tableurplus.core.trySave
 import com.leclaude.tableurplus.domain.model.Player
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.repository.PlayerNameError
+import com.leclaude.tableurplus.domain.repository.SeriesNameError
 import kotlinx.coroutines.flow.map
 import kotlin.Boolean
 import kotlin.Int
@@ -35,13 +37,24 @@ sealed interface NameError {
     data object Blank : NameError
 
     data class Taken(val name: String) : NameError
+
+    /** Le nom convient, mais l'enregistrement a échoué. */
+    data object NotSaved : NameError
 }
 
-/** Message à afficher pour un ajout ou un renommage refusé ; toute autre erreur est relancée. */
-fun nameErrorOf(error: Throwable): NameError = when (error) {
-    is PlayerNameError.Blank -> NameError.Blank
+/** Message à afficher pour un nom de joueur ou de série refusé ; toute autre erreur est relancée. */
+private fun nameErrorOf(error: Throwable): NameError = when (error) {
+    is PlayerNameError.Blank, is SeriesNameError.Blank -> NameError.Blank
     is PlayerNameError.AlreadyUsed -> NameError.Taken(error.name)
+    is SeriesNameError.AlreadyUsed -> NameError.Taken(error.name)
     else -> throw error
+}
+
+/** Enregistre un nom avec [save]. Renvoie l'erreur à montrer dans la fenêtre, qui reste ouverte ; null : enregistré. */
+internal suspend fun saveName(save: suspend () -> Result<*>): NameError? {
+    var refused: NameError? = null
+    val done = trySave { save().onFailure { refused = nameErrorOf(it) } }
+    return if (done) refused else NameError.NotSaved
 }
 
 data class PlayersUiState(

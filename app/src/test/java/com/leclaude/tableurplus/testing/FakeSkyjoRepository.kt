@@ -26,7 +26,7 @@ class FakeSkyjoRepository(initialGames: List<SkyjoSavedGame> = emptyList()) : Sk
     val games = MutableStateFlow(initialGames)
     val created = mutableListOf<SkyjoGameSetup>()
 
-    /** Fait échouer les enregistrements d'une manche ou d'une modification. */
+    /** Fait échouer tous les enregistrements. */
     var failing = false
 
     override fun observeGames(): Flow<List<SkyjoSavedGame>> = games
@@ -36,17 +36,18 @@ class FakeSkyjoRepository(initialGames: List<SkyjoSavedGame> = emptyList()) : Sk
     }
 
     override suspend fun createGame(setup: SkyjoGameSetup): Long {
+        check(!failing) { "Enregistrement refusé par le test" }
         created += setup
         return created.size.toLong()
     }
 
     override suspend fun saveDraft(gameId: Long, draft: SkyjoRoundDraft) = update(gameId) { it.copy(draft = draft) }
 
-    override suspend fun addRound(gameId: Long, input: SkyjoRoundInput) = save(gameId) {
+    override suspend fun addRound(gameId: Long, input: SkyjoRoundInput) = update(gameId) {
         it.copy(records = it.records + SkyjoRoundRecord(input), draft = SkyjoRoundDraft.EMPTY, usedKits = emptySet())
     }
 
-    override suspend fun replaceLastRound(gameId: Long, input: SkyjoRoundInput) = save(gameId) {
+    override suspend fun replaceLastRound(gameId: Long, input: SkyjoRoundInput) = update(gameId) {
         it.copy(records = it.records.dropLast(1) + it.records.last().copy(input = input))
     }
 
@@ -56,7 +57,7 @@ class FakeSkyjoRepository(initialGames: List<SkyjoSavedGame> = emptyList()) : Sk
         it.copy(usedKits = if (used) it.usedKits + player else it.usedKits - player)
     }
 
-    override suspend fun editGame(gameId: Long, edit: SkyjoGameEdit) = save(gameId) { it.edited(edit) }
+    override suspend fun editGame(gameId: Long, edit: SkyjoGameEdit) = update(gameId) { it.edited(edit) }
 
     override suspend fun finishGame(gameId: Long) =
         update(gameId) { it.copy(finish = SkyjoFinishState(1, manual = true)) }
@@ -66,6 +67,7 @@ class FakeSkyjoRepository(initialGames: List<SkyjoSavedGame> = emptyList()) : Sk
     override suspend fun touchGame(gameId: Long) = throw UnsupportedOperationException("Non utilisé dans ces tests")
 
     override suspend fun duplicateGame(gameId: Long, newEnd: SkyjoGameEnd?): Long {
+        check(!failing) { "Enregistrement refusé par le test" }
         val copyId = games.value.maxOf { it.id } + 1
         games.value += games.value.first { it.id == gameId }.reopened(newEnd).copy(id = copyId, sourceGameId = gameId)
         return copyId
@@ -79,12 +81,8 @@ class FakeSkyjoRepository(initialGames: List<SkyjoSavedGame> = emptyList()) : Sk
     private fun SkyjoSavedGame.reopened(newEnd: SkyjoGameEnd?) =
         (newEnd?.let { edited(SkyjoGameEditing.withEnd(this, it)) } ?: this).copy(finish = null)
 
-    private fun save(gameId: Long, change: (SkyjoSavedGame) -> SkyjoSavedGame) {
-        check(!failing) { "Enregistrement refusé par le test" }
-        update(gameId, change)
-    }
-
     private fun update(gameId: Long, change: (SkyjoSavedGame) -> SkyjoSavedGame) {
+        check(!failing) { "Enregistrement refusé par le test" }
         games.value = games.value.map { if (it.id == gameId) change(it) else it }
     }
 }

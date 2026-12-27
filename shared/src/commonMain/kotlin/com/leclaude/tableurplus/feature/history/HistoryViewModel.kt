@@ -2,7 +2,9 @@ package com.leclaude.tableurplus.feature.history
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.leclaude.tableurplus.core.ActionErrors
 import com.leclaude.tableurplus.core.TimeSource
+import com.leclaude.tableurplus.core.launchAction
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameLifecycle
 import com.leclaude.tableurplus.domain.repository.PapayooRepository
 import com.leclaude.tableurplus.domain.repository.PlayerRepository
@@ -35,6 +37,7 @@ class HistoryViewModel(
     private val skyjoRepository: SkyjoRepository,
     playerRepository: PlayerRepository,
     private val seriesRepository: SeriesRepository,
+    private val errors: ActionErrors,
     timeSource: TimeSource,
 ) : ViewModel() {
 
@@ -78,7 +81,7 @@ class HistoryViewModel(
 
     /** Papayoo : la cible de la copie est toujours demandée. Skyjo : seulement si la fin est déjà atteinte. */
     fun duplicate(game: PlayableGame, gameId: Long) {
-        viewModelScope.launch {
+        launchAction(errors) {
             when (game) {
                 PlayableGame.PAPAYOO -> papayooRepository.observeGame(gameId).first()?.let {
                     val minimum = PapayooGameLifecycle.minimumTarget(it.progress)
@@ -103,7 +106,7 @@ class HistoryViewModel(
     fun confirmTarget(target: Int) {
         val request = copyRequest.value.target ?: return
         dismissCopy()
-        viewModelScope.launch {
+        launchAction(errors) {
             _openCopy.value = PlayableGame.PAPAYOO to papayooRepository.duplicateGame(request.gameId, target)
         }
     }
@@ -111,7 +114,7 @@ class HistoryViewModel(
     fun confirmEnd(end: SkyjoGameEnd) {
         val request = copyRequest.value.end ?: return
         dismissCopy()
-        viewModelScope.launch { copySkyjo(request.gameId, end) }
+        launchAction(errors) { copySkyjo(request.gameId, end) }
     }
 
     fun dismissCopy() {
@@ -120,7 +123,7 @@ class HistoryViewModel(
 
     /** Ouvre le choix des séries d'une partie, avec les siennes cochées. */
     fun editSeries(game: PlayableGame, gameId: Long) {
-        viewModelScope.launch {
+        launchAction(errors) {
             val current = SeriesPicker.current(seriesRepository.observeSeries().first(), gameId)
             seriesRequest.value = SeriesRequest(game, gameId, current)
         }
@@ -130,7 +133,7 @@ class HistoryViewModel(
         seriesRequest.update { it?.copy(choice = SeriesPicker.toggle(it.choice, option)) }
 
     fun createSeries(name: String) {
-        viewModelScope.launch {
+        launchAction(errors) {
             val series = seriesRepository.observeSeries().first()
             seriesRequest.update { it?.copy(choice = SeriesPicker.create(it.choice, name, series, it.game.type)) }
         }
@@ -140,7 +143,7 @@ class HistoryViewModel(
     fun closeSeries() {
         val request = seriesRequest.value ?: return
         seriesRequest.value = null
-        viewModelScope.launch { seriesRepository.setSeries(request.gameId, request.choice) }
+        launchAction(errors) { seriesRepository.setSeries(request.gameId, request.choice) }
     }
 
     fun onNavigated() {

@@ -3,6 +3,7 @@ package com.leclaude.tableurplus.feature.papayoo.round
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.leclaude.tableurplus.core.ActionErrors
 import com.leclaude.tableurplus.core.trySave
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooEntryDraft
@@ -53,6 +54,7 @@ class PapayooRoundEntryViewModel(
     savedStateHandle: SavedStateHandle,
     playerRepository: PlayerRepository,
     private val papayooRepository: PapayooRepository,
+    private val errors: ActionErrors,
 ) : ViewModel() {
 
     private val gameId: Long =
@@ -130,8 +132,8 @@ class PapayooRoundEntryViewModel(
                 val draft = current.toDraft()
                 if (draft == savedDraft) return@collect
                 // Quitter l'écran juste après une frappe ne doit pas la perdre.
-                withContext(NonCancellable) { papayooRepository.saveEntry(gameId, draft) }
-                savedDraft = draft
+                val kept = errors.guard { withContext(NonCancellable) { papayooRepository.saveEntry(gameId, draft) } }
+                if (kept) savedDraft = draft
             }
         }
     }

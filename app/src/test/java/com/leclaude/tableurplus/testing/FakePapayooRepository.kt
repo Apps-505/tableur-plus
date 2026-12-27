@@ -20,7 +20,7 @@ class FakePapayooRepository(initialGames: List<PapayooSavedGame> = emptyList()) 
     val created = mutableListOf<CreatedGame>()
     val drafts = mutableMapOf<Long, PapayooRoundDraft>()
 
-    /** Fait échouer les enregistrements d'une manche ou d'une modification. */
+    /** Fait échouer tous les enregistrements. */
     var failing = false
 
     override fun observeGames(): Flow<List<PapayooSavedGame>> = games
@@ -30,6 +30,7 @@ class FakePapayooRepository(initialGames: List<PapayooSavedGame> = emptyList()) 
     }
 
     override suspend fun createGame(setup: PapayooGameSetup, target: Int): Long {
+        check(!failing) { "Enregistrement refusé par le test" }
         created += CreatedGame(setup, target)
         return created.size.toLong()
     }
@@ -41,7 +42,7 @@ class FakePapayooRepository(initialGames: List<PapayooSavedGame> = emptyList()) 
 
     override suspend fun saveEntry(gameId: Long, entry: PapayooEntryDraft) = update(gameId) { it.copy(entry = entry) }
 
-    override suspend fun addRound(gameId: Long, input: PapayooRoundInput) = save(gameId) { game ->
+    override suspend fun addRound(gameId: Long, input: PapayooRoundInput) = update(gameId) { game ->
         game.copy(
             records = game.records + PapayooRoundRecord(input, game.target),
             draft = PapayooRoundDraft.EMPTY,
@@ -49,11 +50,11 @@ class FakePapayooRepository(initialGames: List<PapayooSavedGame> = emptyList()) 
         )
     }
 
-    override suspend fun replaceLastRound(gameId: Long, input: PapayooRoundInput) = save(gameId) { game ->
+    override suspend fun replaceLastRound(gameId: Long, input: PapayooRoundInput) = update(gameId) { game ->
         game.copy(records = game.records.dropLast(1) + game.records.last().copy(input = input))
     }
 
-    override suspend fun editGame(gameId: Long, edit: PapayooGameEdit) = save(gameId) { game ->
+    override suspend fun editGame(gameId: Long, edit: PapayooGameEdit) = update(gameId) { game ->
         val next = game.records.size + 1
         game.copy(
             changes =
@@ -75,6 +76,7 @@ class FakePapayooRepository(initialGames: List<PapayooSavedGame> = emptyList()) 
     }
 
     override suspend fun duplicateGame(gameId: Long, newTarget: Int?): Long {
+        check(!failing) { "Enregistrement refusé par le test" }
         val game = games.value.first { it.id == gameId }
         val copy = game.copy(
             id = (games.value.maxOfOrNull { it.id } ?: 0) + 1,
@@ -90,12 +92,8 @@ class FakePapayooRepository(initialGames: List<PapayooSavedGame> = emptyList()) 
         return copy.id
     }
 
-    private fun save(gameId: Long, change: (PapayooSavedGame) -> PapayooSavedGame) {
-        check(!failing) { "Enregistrement refusé par le test" }
-        update(gameId, change)
-    }
-
     private fun update(gameId: Long, change: (PapayooSavedGame) -> PapayooSavedGame) {
+        check(!failing) { "Enregistrement refusé par le test" }
         games.value = games.value.map { if (it.id == gameId) change(it) else it }
     }
 

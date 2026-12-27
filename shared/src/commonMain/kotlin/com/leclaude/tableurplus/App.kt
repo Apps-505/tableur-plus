@@ -18,19 +18,24 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
+import com.leclaude.tableurplus.core.ActionErrors
 import com.leclaude.tableurplus.domain.settings.ThemeMode
 import com.leclaude.tableurplus.feature.backup.EndOfGameBackupHost
+import com.leclaude.tableurplus.resources.Res
+import com.leclaude.tableurplus.resources.action_failed
 import com.leclaude.tableurplus.ui.icons.LocalPlayerIcons
 import com.leclaude.tableurplus.ui.navigation.TableurPlusNavHost
 import com.leclaude.tableurplus.ui.theme.TableurPlusTheme
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
-/** Place la confirmation de sauvegarde au-dessus de la barre du bas. */
+/** Place les messages (sauvegarde faite, action impossible) au-dessus de la barre du bas. */
 private val SnackbarBottomOffset = 88.dp
 
 /**
- * Racine de l'interface, commune à l'appli Android et à la version web : thème, navigation et
- * sauvegarde de fin de partie.
+ * Racine de l'interface, commune à l'appli Android et à la version web : thème, navigation,
+ * sauvegarde de fin de partie et message des actions qui ont échoué.
  * [onDarkTheme] : prévient la plateforme du thème affiché (couleur des icônes des barres du système).
  * [onNavHostReady] : voir [TableurPlusNavHost].
  */
@@ -46,6 +51,9 @@ fun App(onDarkTheme: (Boolean) -> Unit = {}, onNavHostReady: suspend (NavControl
         ThemeMode.DARK -> true
     }
     LaunchedEffect(darkTheme) { onDarkTheme(darkTheme) }
+    val errors: ActionErrors = koinInject()
+    val actionFailed = stringResource(Res.string.action_failed)
+    LaunchedEffect(errors, actionFailed) { errors.events.collect { snackbar.showSnackbar(actionFailed) } }
     TableurPlusTheme(darkTheme = darkTheme) {
         CompositionLocalProvider(LocalPlayerIcons provides playerIcons) {
             Box(Modifier.fillMaxSize()) {

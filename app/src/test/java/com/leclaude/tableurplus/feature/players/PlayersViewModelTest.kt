@@ -53,6 +53,19 @@ class PlayersViewModelTest {
     }
 
     @Test
+    fun `a failed save keeps the window open with a message`() = test {
+        viewModel.openEditor(PlayerEditor.New)
+        repository.failing = true
+        viewModel.addPlayer("Inès", "owl")
+        assertEquals(NameError.NotSaved, state.nameError)
+        assertEquals(PlayerEditor.New, state.editor)
+        repository.failing = false
+        viewModel.addPlayer("Inès", "owl")
+        assertNull(state.editor)
+        assertNull(state.nameError)
+    }
+
+    @Test
     fun `a refused name keeps the window open, an accepted one closes it`() = test {
         viewModel.openEditor(PlayerEditor.New)
         viewModel.addPlayer(" ", "owl")

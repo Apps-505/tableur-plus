@@ -36,6 +36,7 @@ import com.leclaude.tableurplus.resources.icons_change
 import com.leclaude.tableurplus.resources.players_name
 import com.leclaude.tableurplus.resources.players_name_blank
 import com.leclaude.tableurplus.resources.players_name_taken
+import com.leclaude.tableurplus.resources.save_failed
 import com.leclaude.tableurplus.ui.components.ActionButton
 import com.leclaude.tableurplus.ui.components.PlayerAvatar
 import com.leclaude.tableurplus.ui.components.SecondaryButton
@@ -97,6 +98,7 @@ internal fun NameField(name: String, error: NameError?, onName: (String) -> Unit
         null -> null
         NameError.Blank -> stringResource(Res.string.players_name_blank)
         is NameError.Taken -> stringResource(Res.string.players_name_taken, error.name)
+        NameError.NotSaved -> stringResource(Res.string.save_failed)
     }
     OutlinedTextField(
         value = name,

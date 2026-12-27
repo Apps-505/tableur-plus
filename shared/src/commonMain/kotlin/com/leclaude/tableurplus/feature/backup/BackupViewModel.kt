@@ -2,7 +2,9 @@ package com.leclaude.tableurplus.feature.backup
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.leclaude.tableurplus.core.ActionErrors
 import com.leclaude.tableurplus.core.TimeSource
+import com.leclaude.tableurplus.core.launchAction
 import com.leclaude.tableurplus.domain.backup.BackupException
 import com.leclaude.tableurplus.domain.backup.BackupFileException
 import com.leclaude.tableurplus.domain.backup.BackupFileStore
@@ -34,6 +36,7 @@ class BackupViewModel(
     private val settingsRepository: SettingsRepository,
     private val exporter: BackupExporter,
     private val files: BackupFileStore,
+    private val errors: ActionErrors,
     private val timeSource: TimeSource,
 ) : ViewModel() {
 
@@ -115,12 +118,12 @@ class BackupViewModel(
     }
 
     fun snoozeReminder() {
-        viewModelScope.launch { settingsRepository.snoozeBackupReminder(BackupReminder.snoozeUntil(timeSource.now())) }
+        launchAction(errors) { settingsRepository.snoozeBackupReminder(BackupReminder.snoozeUntil(timeSource.now())) }
     }
 
     /** « Commencer sans » : la proposition de restauration ne revient plus. */
     fun startWithoutRestore() {
-        viewModelScope.launch { settingsRepository.setRestoreOfferDone() }
+        launchAction(errors) { settingsRepository.setRestoreOfferDone() }
     }
 
     fun messageShown() = local.update { it.copy(message = null) }
@@ -148,11 +151,8 @@ class BackupViewModel(
         if (local.value.busy) return
         local.update { it.copy(busy = true) }
         viewModelScope.launch {
-            try {
-                block()
-            } finally {
-                local.update { it.copy(busy = false) }
-            }
+            errors.guard(block)
+            local.update { it.copy(busy = false) }
         }
     }
 

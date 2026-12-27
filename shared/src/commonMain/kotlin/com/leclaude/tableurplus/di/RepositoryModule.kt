@@ -1,5 +1,6 @@
 package com.leclaude.tableurplus.di
 
+import com.leclaude.tableurplus.core.ActionErrors
 import com.leclaude.tableurplus.core.SystemTimeSource
 import com.leclaude.tableurplus.core.TimeSource
 import com.leclaude.tableurplus.data.backup.DefaultBackupRepository
@@ -23,7 +24,7 @@ import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.module
 
 /**
- * DAO, dépôts et horloge, communs aux plateformes. Chacune fournit en plus la base
+ * DAO, dépôts, horloge et signalement des échecs, communs aux plateformes. Chacune fournit en plus la base
  * [TableurPlusDatabase], les fichiers de sauvegarde ([BackupFileStore]) et la version de l'appli ([AppInfo]).
  */
 val repositoryModule = module {
@@ -43,4 +44,5 @@ val repositoryModule = module {
     singleOf(::DefaultSettingsRepository) { bind<SettingsRepository>() }
     singleOf(::DefaultBackupRepository) { bind<BackupRepository>() }
     singleOf(::BackupExporter)
+    singleOf(::ActionErrors)
 }

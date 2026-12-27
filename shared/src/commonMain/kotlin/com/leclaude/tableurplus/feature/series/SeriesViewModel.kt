@@ -3,7 +3,9 @@ package com.leclaude.tableurplus.feature.series
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.leclaude.tableurplus.core.ActionErrors
 import com.leclaude.tableurplus.core.TimeSource
+import com.leclaude.tableurplus.core.launchAction
 import com.leclaude.tableurplus.domain.repository.PapayooRepository
 import com.leclaude.tableurplus.domain.repository.PlayerRepository
 import com.leclaude.tableurplus.domain.repository.SeriesNameError
@@ -11,6 +13,7 @@ import com.leclaude.tableurplus.domain.repository.SeriesRepository
 import com.leclaude.tableurplus.domain.repository.SkyjoRepository
 import com.leclaude.tableurplus.feature.gamelist.GameSummaries
 import com.leclaude.tableurplus.feature.players.NameError
+import com.leclaude.tableurplus.feature.players.saveName
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -20,13 +23,16 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-@Suppress("TooManyFunctions") // Une fonction par geste de l'écran.
+// Une fonction par geste de l'écran.
+// Paramètres : les parties de chaque jeu, les joueurs, la série et les échecs à signaler.
+@Suppress("TooManyFunctions", "LongParameterList") // Voir ci-dessus.
 class SeriesViewModel(
     savedStateHandle: SavedStateHandle,
     papayooRepository: PapayooRepository,
     skyjoRepository: SkyjoRepository,
     playerRepository: PlayerRepository,
     private val seriesRepository: SeriesRepository,
+    private val errors: ActionErrors,
     timeSource: TimeSource,
 ) : ViewModel() {
 
@@ -67,11 +73,11 @@ class SeriesViewModel(
     fun addPicked() {
         val picked = editing.value.picked ?: return
         showPicker(false)
-        viewModelScope.launch { seriesRepository.addGames(seriesId, picked) }
+        launchAction(errors) { seriesRepository.addGames(seriesId, picked) }
     }
 
     fun removeGame(gameId: Long) {
-        viewModelScope.launch { seriesRepository.removeGame(seriesId, gameId) }
+        launchAction(errors) { seriesRepository.removeGame(seriesId, gameId) }
     }
 
     fun showRename(show: Boolean) = editing.update { it.copy(renaming = show, nameError = null) }
@@ -79,21 +85,13 @@ class SeriesViewModel(
     /** Nom refusé : la fenêtre reste ouverte avec le message. */
     fun rename(name: String) {
         viewModelScope.launch {
-            seriesRepository.rename(seriesId, name)
-                .onSuccess { showRename(false) }
-                .onFailure { error ->
-                    val shown = when (error) {
-                        is SeriesNameError.Blank -> NameError.Blank
-                        is SeriesNameError.AlreadyUsed -> NameError.Taken(error.name)
-                        else -> throw error
-                    }
-                    editing.update { it.copy(nameError = shown) }
-                }
+            val error = saveName { seriesRepository.rename(seriesId, name) }
+            editing.update { it.copy(renaming = error != null, nameError = error) }
         }
     }
 
     fun delete() {
-        viewModelScope.launch { seriesRepository.delete(seriesId) }
+        launchAction(errors) { seriesRepository.delete(seriesId) }
     }
 
     companion object {

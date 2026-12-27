@@ -11,6 +11,7 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 ### Corrigé
 
 - Valider une manche ou modifier une partie : si l'enregistrement échoue, un message le dit et la saisie reste à l'écran. Avant, rien ne se passait.
+- Toute autre action qui échoue (créer, copier, terminer ou supprimer une partie, série, joueur, thème) affiche un message au lieu de fermer l'application.
 
 ### Projet
 

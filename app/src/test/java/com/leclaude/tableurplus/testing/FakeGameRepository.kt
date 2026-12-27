@@ -7,7 +7,11 @@ import kotlin.Long
 class FakeGameRepository : GameRepository {
     val deleted = mutableListOf<Long>()
 
+    /** Fait échouer les suppressions. */
+    var failing = false
+
     override suspend fun deleteGame(gameId: Long) {
+        check(!failing) { "Enregistrement refusé par le test" }
         deleted += gameId
     }
 }

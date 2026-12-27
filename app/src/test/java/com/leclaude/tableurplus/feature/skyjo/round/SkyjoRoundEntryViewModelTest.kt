@@ -2,6 +2,7 @@ package com.leclaude.tableurplus.feature.skyjo.round
 
 import androidx.compose.foundation.layout.size
 import androidx.lifecycle.SavedStateHandle
+import com.leclaude.tableurplus.core.ActionErrors
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoRoundDraft
 import com.leclaude.tableurplus.testing.FakePlayerRepository
@@ -11,7 +12,9 @@ import com.leclaude.tableurplus.testing.SampleGames
 import com.leclaude.tableurplus.testing.SampleGames.ids
 import com.leclaude.tableurplus.testing.SkyjoGames
 import com.leclaude.tableurplus.testing.SkyjoGames.round
+import com.leclaude.tableurplus.testing.assertReported
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
 import kotlin.Boolean
@@ -25,6 +28,8 @@ class SkyjoRoundEntryViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
+    private val errors = ActionErrors()
+
     private val games = FakeSkyjoRepository(
         initialGames = listOf(SkyjoGames.game(SkyjoGameMode.CLASSIC.settings, round(5, 10, 15), playerCount = 3)),
     )
@@ -33,6 +38,7 @@ class SkyjoRoundEntryViewModelTest {
         SavedStateHandle(mapOf("gameId" to 1L, "correction" to correction)),
         FakePlayerRepository(SampleGames.players),
         games,
+        errors,
     )
 
     private val SkyjoRoundEntryViewModel.entry get() = assertNotNull(uiState.value.entry)
@@ -71,15 +77,24 @@ class SkyjoRoundEntryViewModelTest {
         assertFalse(viewModel.entry.saved || viewModel.entry.saving)
         assertEquals("7", viewModel.entry.form.scores[ids[0]])
         assertEquals(1, games.games.value.single().records.size)
-        // La saisie continue d'être gardée au fil de la frappe.
+        games.failing = false
+        // La saisie est de nouveau gardée au fil de la frappe.
         viewModel.setScore(ids[0], "8")
         assertEquals(8, games.games.value.single().draft.scores[ids[0]])
 
-        games.failing = false
         viewModel.save()
         assertTrue(viewModel.entry.saved)
         assertFalse(viewModel.entry.saveFailed)
         assertEquals(2, games.games.value.single().records.size)
+    }
+
+    @Test
+    fun `an entry that cannot be kept is reported`() = runTest {
+        val viewModel = viewModel(correction = false)
+        games.failing = true
+        viewModel.setScore(ids[0], "7")
+        errors.assertReported()
+        assertEquals("7", viewModel.entry.form.scores[ids[0]])
     }
 
     @Test

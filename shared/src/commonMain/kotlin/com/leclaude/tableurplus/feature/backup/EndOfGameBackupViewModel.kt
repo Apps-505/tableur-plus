@@ -2,6 +2,8 @@ package com.leclaude.tableurplus.feature.backup
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.leclaude.tableurplus.core.ActionErrors
+import com.leclaude.tableurplus.core.launchAction
 import com.leclaude.tableurplus.domain.backup.BackupFileException
 import com.leclaude.tableurplus.domain.repository.PapayooRepository
 import com.leclaude.tableurplus.domain.repository.SkyjoRepository
@@ -43,6 +45,7 @@ class EndOfGameBackupViewModel(
     skyjoRepository: SkyjoRepository,
     private val settingsRepository: SettingsRepository,
     private val exporter: BackupExporter,
+    private val errors: ActionErrors,
 ) : ViewModel() {
 
     private val state = MutableStateFlow(EndOfGameUiState())
@@ -52,7 +55,7 @@ class EndOfGameBackupViewModel(
         viewModelScope.launch {
             combine(papayooRepository.observeGames(), skyjoRepository.observeGames(), GameSummaries::of)
                 .gameEnds()
-                .collect { onGameFinished() }
+                .collect { errors.guard { onGameFinished() } }
         }
     }
 
@@ -77,7 +80,7 @@ class EndOfGameBackupViewModel(
     /** Fichier choisi : gardé pour les prochaines parties, puis écrit. */
     fun onAutoFile(uri: String) {
         show(null)
-        viewModelScope.launch {
+        launchAction(errors) {
             settingsRepository.setAutoBackupFile(uri)
             write(uri)
         }
@@ -86,7 +89,7 @@ class EndOfGameBackupViewModel(
     /** Réponse du navigateur ; un refus laisse la question à la fin de partie suivante. */
     fun onPermission(granted: Boolean) {
         show(null)
-        if (granted) viewModelScope.launch { onGameFinished() }
+        if (granted) launchAction(errors) { onGameFinished() }
     }
 
     /** « Plus tard », ou fenêtre refermée. */

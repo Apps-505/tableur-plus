@@ -12,9 +12,13 @@ class FakeSettingsRepository(initial: BackupSettings = BackupSettings()) : Setti
     val theme = MutableStateFlow(ThemeMode.SYSTEM)
     val backup = MutableStateFlow(initial)
 
+    /** Fait échouer le changement de thème. */
+    var failing = false
+
     override fun observeThemeMode(): Flow<ThemeMode> = theme
 
     override suspend fun setThemeMode(mode: ThemeMode) {
+        check(!failing) { "Enregistrement refusé par le test" }
         theme.value = mode
     }
 

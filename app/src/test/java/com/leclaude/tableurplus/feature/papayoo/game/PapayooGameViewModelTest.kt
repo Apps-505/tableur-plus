@@ -1,6 +1,7 @@
 package com.leclaude.tableurplus.feature.papayoo.game
 
 import androidx.lifecycle.SavedStateHandle
+import com.leclaude.tableurplus.core.ActionErrors
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooFinishState
 import com.leclaude.tableurplus.testing.FakeGameRepository
 import com.leclaude.tableurplus.testing.FakePapayooRepository
@@ -8,6 +9,7 @@ import com.leclaude.tableurplus.testing.FakePlayerRepository
 import com.leclaude.tableurplus.testing.MainDispatcherRule
 import com.leclaude.tableurplus.testing.SampleGames
 import com.leclaude.tableurplus.testing.SampleGames.round
+import com.leclaude.tableurplus.testing.assertReported
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -30,6 +32,8 @@ class PapayooGameViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
+    private val errors = ActionErrors()
+
     private val records = listOf(round(10, 10, 10, 210, 10))
 
     private fun repository(target: Int, finish: PapayooFinishState?) = FakePapayooRepository(
@@ -40,9 +44,29 @@ class PapayooGameViewModelTest {
 
     private fun TestScope.viewModel(repository: FakePapayooRepository): PapayooGameViewModel {
         val handle = SavedStateHandle(mapOf(PapayooGameViewModel.GAME_ID to 1L))
-        val viewModel = PapayooGameViewModel(handle, FakePlayerRepository(SampleGames.players), games, repository)
+        val viewModel =
+            PapayooGameViewModel(handle, FakePlayerRepository(SampleGames.players), games, repository, errors)
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
         return viewModel
+    }
+
+    @Test
+    fun `a failed action is reported and changes nothing`() = runTest {
+        val repository = repository(target = 350, finish = PapayooFinishState(at = 2, manual = true))
+        val before = repository.games.value
+        val viewModel = viewModel(repository)
+        repository.failing = true
+        games.failing = true
+        listOf(viewModel::resume, viewModel::finishGame, viewModel::deleteLastRound, viewModel::deleteGame).forEach {
+            it()
+            errors.assertReported()
+        }
+        viewModel.duplicate()
+        viewModel.confirmTarget(500)
+        errors.assertReported()
+        assertEquals(before, repository.games.value)
+        assertNull(viewModel.openCopy.value)
+        assertEquals(false, viewModel.deleted.value)
     }
 
     @Test

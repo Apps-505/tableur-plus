@@ -3,6 +3,8 @@ package com.leclaude.tableurplus.feature.papayoo.game
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.leclaude.tableurplus.core.ActionErrors
+import com.leclaude.tableurplus.core.launchAction
 import com.leclaude.tableurplus.domain.repository.GameRepository
 import com.leclaude.tableurplus.domain.repository.PapayooRepository
 import com.leclaude.tableurplus.domain.repository.PlayerRepository
@@ -23,6 +25,7 @@ class PapayooGameViewModel(
     playerRepository: PlayerRepository,
     private val gameRepository: GameRepository,
     private val papayooRepository: PapayooRepository,
+    private val errors: ActionErrors,
 ) : ViewModel() {
 
     private val gameId: Long = requireNotNull(savedStateHandle.get<Long>(GAME_ID)) { "gameId manquant" }
@@ -51,18 +54,18 @@ class PapayooGameViewModel(
     val deleted: StateFlow<Boolean> = _deleted.asStateFlow()
 
     fun deleteGame() {
-        viewModelScope.launch {
+        launchAction(errors) {
             gameRepository.deleteGame(gameId)
             _deleted.value = true
         }
     }
 
     fun finishGame() {
-        viewModelScope.launch { papayooRepository.finishGame(gameId) }
+        launchAction(errors) { papayooRepository.finishGame(gameId) }
     }
 
     fun deleteLastRound() {
-        viewModelScope.launch { papayooRepository.deleteLastRound(gameId) }
+        launchAction(errors) { papayooRepository.deleteLastRound(gameId) }
     }
 
     /** Rouvre la partie terminée, qui reste affichée ; cible atteinte : il faut d'abord en choisir une autre. */
@@ -71,7 +74,7 @@ class PapayooGameViewModel(
         if (game.targetReached) {
             targetRequest.value = request(game, PapayooTargetAction.RESUME)
         } else {
-            viewModelScope.launch { papayooRepository.resumeGame(gameId) }
+            launchAction(errors) { papayooRepository.resumeGame(gameId) }
         }
     }
 
@@ -83,7 +86,7 @@ class PapayooGameViewModel(
     fun confirmTarget(target: Int) {
         val request = targetRequest.value ?: return
         targetRequest.value = null
-        viewModelScope.launch {
+        launchAction(errors) {
             when (request.action) {
                 PapayooTargetAction.RESUME -> papayooRepository.resumeGame(gameId, target)
                 PapayooTargetAction.DUPLICATE -> _openCopy.value = papayooRepository.duplicateGame(gameId, target)

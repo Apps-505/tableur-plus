@@ -4,7 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.leclaude.tableurplus.core.TimeSource
-import com.leclaude.tableurplus.domain.backup.BackupFileException
+import com.leclaude.tableurplus.core.trySave
 import com.leclaude.tableurplus.domain.repository.PapayooRepository
 import com.leclaude.tableurplus.domain.repository.SkyjoRepository
 import com.leclaude.tableurplus.domain.settings.SettingsRepository
@@ -66,16 +66,9 @@ class GameBackupViewModel(
 
     fun suggestedFileName(): String = exporter.suggestedFileName()
 
-    @Suppress("SwallowedException") // L'erreur est montrée dans la ligne.
+    /** Un échec s'affiche dans la ligne. */
     fun saveTo(uri: String) {
-        viewModelScope.launch {
-            result.value = try {
-                exporter.writeTo(uri, automatic = false)
-                true
-            } catch (e: BackupFileException) {
-                false
-            }
-        }
+        viewModelScope.launch { result.value = trySave { exporter.writeTo(uri, automatic = false) } }
     }
 
     companion object {
