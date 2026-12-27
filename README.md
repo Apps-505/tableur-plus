@@ -4,7 +4,7 @@
 
 Application pour **compter les points au Papayoo et au Skyjo**, avec les mêmes joueurs et un seul historique. Elle regroupe [papayo-reloaded](https://github.com/Apps-505/papayo-reloaded) et [skyjobar](https://github.com/Apps-505/skyjobar). Android d'abord, puis version web installable, utilisable hors ligne.
 
-> Nom et logo officiels depuis le 2026-12-27 ([ADR 0008](docs/adr/0008-nom-et-identifiant.md)). Le dépôt et le code gardent le nom de travail `tableur-plus`. L'adresse du site reste à changer.
+> Nom et logo officiels depuis le 2026-12-27 ([ADR 0008](docs/adr/0008-nom-et-identifiant.md)). Le dépôt et le code gardent le nom de travail `tableur-plus`.
 
 ## Avancement
 
@@ -55,7 +55,7 @@ Règles fonctionnelles, qui font foi : [docs/REGLES.md](docs/REGLES.md). Guide u
 
 - `versionCode` : nombre de commits, calculé par la CI. `versionName` : l'étiquette de la Release ; entre deux Releases, `tableurplus.version` dans `gradle.properties`.
 - Un agent prépare la version (CHANGELOG et numéro), puis le propriétaire publie une [Release](https://github.com/Apps-505/tableur-plus/releases) `vX.Y.Z`. `release.yml` vérifie, compile et joint l'APK `tableur-plus-X.Y.Z.apk`.
-- `web.yml` met le site en ligne sur Cloudflare Pages : <https://tableur-plus.pages.dev> pour une Release normale, <https://main.tableur-plus.pages.dev> pour `main`, `https://pr-<numéro>.tableur-plus.pages.dev` pour une PR. Il faut les secrets `CLOUDFLARE_API_TOKEN` (permission *Account › Cloudflare Pages › Edit*) et `CLOUDFLARE_ACCOUNT_ID`, accessibles à ce dépôt ; sans eux, le site est seulement construit et testé.
+- `web.yml` met le site en ligne sur Cloudflare Pages : <https://sans-rancune.pages.dev> pour une Release normale, <https://main.sans-rancune.pages.dev> pour `main`, `https://pr-<numéro>.sans-rancune.pages.dev` pour une PR. Il faut les secrets `CLOUDFLARE_API_TOKEN` (permission *Account › Cloudflare Pages › Edit*) et `CLOUDFLARE_ACCOUNT_ID`, accessibles à ce dépôt ; sans eux, le site est seulement construit et testé.
 
 Avant de publier, l'agent lance `phones.yml` (« Téléphones simulés ») sur `main` avec la case « Avant publication » : [ADR 0007](docs/adr/0007-telephones-simules.md). Puis, sur un vrai iPhone si possible (5 minutes, version de test) :
 

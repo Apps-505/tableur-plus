@@ -15,8 +15,8 @@ Choix du propriétaire, informé de cette vérification :
 
 - Nom : **Sans rancune**, le même en anglais. Sous-titre : « Scores sans animosité. »
 - Logo : une carte couronnée fait un clin d'œil à une carte triste, sur le bleu canard de l'appli ([sources](../design/logo/README.md)). Il est aussi à gauche du nom, sur l'accueil.
-- Identifiant Android : `com.apps505.sansrancune`, en remplacement de `com.leclaude.tableurplus`. Changement fait à part.
-- Adresse du site : `sans-rancune.pages.dev`, si elle est libre. Changement fait à part.
+- Identifiant Android : `com.apps505.sansrancune`, en remplacement de `com.leclaude.tableurplus`.
+- Adresse du site : `sans-rancune.pages.dev`, en remplacement de `tableur-plus.pages.dev`.
 - Le dépôt n'est pas renommé pour l'instant.
 - Les noms internes ne changent pas : paquets Kotlin `com.leclaude.tableurplus`, base `tableur-plus.db`, format et nom des fichiers de sauvegarde.
 

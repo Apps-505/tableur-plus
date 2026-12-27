@@ -12,6 +12,7 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 
 ### Modifié
 
+- Version web : nouvelle adresse, `sans-rancune.pages.dev`. Les parties restent à l'ancienne adresse : y exporter une sauvegarde, puis l'importer.
 - Android : nouvel identifiant, `com.apps505.sansrancune`. L'application s'installe à côté de « Tableur Plus » sans reprendre ses parties : y exporter une sauvegarde, puis l'importer (voir le guide).
 - L'application s'appelle **Sans rancune** et a un nouveau logo : une carte couronnée fait un clin d'œil à une carte triste. Le logo est aussi à gauche du nom, sur l'accueil. Version à une seule couleur pour les icônes à thème d'Android.
 - Partie terminée : « Nouvelle partie » reprend les joueurs et les réglages de la partie. « Statistiques », « Reprendre » et « Dupliquer » sont en cases dessous.
