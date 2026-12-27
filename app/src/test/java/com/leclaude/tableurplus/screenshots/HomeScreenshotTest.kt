@@ -17,6 +17,7 @@ import com.leclaude.tableurplus.feature.home.HomeScreen
 import com.leclaude.tableurplus.feature.home.HomeUiMapper
 import com.leclaude.tableurplus.feature.home.HomeUiState
 import com.leclaude.tableurplus.feature.series.SeriesPlaceUi
+import com.leclaude.tableurplus.feature.startup.DatabaseErrorScreen
 import com.leclaude.tableurplus.testing.SampleGames
 import com.leclaude.tableurplus.testing.SkyjoGames
 import com.leclaude.tableurplus.ui.games.PlayableGame
@@ -102,6 +103,10 @@ class HomeScreenshotTest : ScreenshotTest() {
     @Test
     @Config(sdk = [35], qualifiers = "fr-w360dp-h640dp-xhdpi")
     fun smallPhone() = capture("home_small") { Home(state) }
+
+    /** Version web : la base du navigateur ne s'ouvre pas. */
+    @Test
+    fun databaseError() = capture("database_error") { DatabaseErrorScreen(onRetry = {}) }
 
     @Test
     fun recentGames() = capture("home_recent") { Home(state.copy(currentGame = null)) }

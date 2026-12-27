@@ -1,6 +1,6 @@
 name: Android CI
 
-# Le site n'existe pas encore : cette CI vérifie seulement que le code commun compile pour le navigateur.
+# Version Android et code commun ; le site est construit et testé par web.yml.
 on:
   push:
     branches: [main]
@@ -83,7 +83,7 @@ jobs:
         with:
           dossier: shared/schemas
 
-      # Version web à l'étape 5 : le code commun doit rester compilable pour WebAssembly.
+      # Le site est construit par web.yml ; ici, une erreur du code commun pour WebAssembly bloque aussi la fusion.
       - name: Code commun pour le web
         run: ./gradlew :shared:compileKotlinWasmJs
 

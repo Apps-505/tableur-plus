@@ -2,13 +2,13 @@ name: Dependabot après fusion
 
 # Une PR fusionnée automatiquement l'est par le jeton intégré de GitHub, ce qui ne déclenche pas
 # les workflows sur main. Ce workflow les relance (workflow_dispatch, autorisé pour ce jeton) :
-# CI Android.
+# CI Android et mise en ligne de la version de test web.
 #
 # Déclenché à la fin de chaque workflow exigé d'une PR de Dependabot ; seul le dernier,
 # celui après lequel GitHub fusionne, trouve la PR fusionnée.
 on:
   workflow_run:
-    workflows: ["Android CI", "Titre de la PR"]
+    workflows: ["Android CI", "Web", "Titre de la PR"]
     types: [completed]
 
 permissions:
@@ -31,4 +31,4 @@ jobs:
       - uses: Apps-505/standards/.github/actions/dependabot-relancer-ci@main
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-          workflows: android.yml
+          workflows: android.yml web.yml

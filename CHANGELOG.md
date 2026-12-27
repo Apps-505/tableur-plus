@@ -4,6 +4,10 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 
 ## [Non publié]
 
+### Ajouté
+
+- Version web, en construction : l'application dans le navigateur, installable et utilisable hors ligne. La sauvegarde dans un fichier n'y fonctionne pas encore.
+
 ## [0.5.0] - 2026-12-27
 
 ### Ajouté

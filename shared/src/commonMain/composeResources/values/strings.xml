@@ -537,4 +537,10 @@
         <item quantity="one">Add %1$d game</item>
         <item quantity="other">Add %1$d games</item>
     </plurals>
+
+    <!-- Version web : base impossible à ouvrir -->
+    <string name="database_error_title">Games can’t be opened</string>
+    <string name="database_error_text">The data saved in this browser can’t be opened. The app stays closed, because nothing entered would be saved.</string>
+    <string name="database_error_help">Check the connection, close the app’s other tabs, then try again. If the problem persists, leave private browsing or update the browser.</string>
+    <string name="database_error_retry">Try again</string>
 </resources>

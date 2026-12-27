@@ -45,3 +45,4 @@ rootProject.name = "TableurPlus"
 include(":app")
 include(":domain")
 include(":shared")
+include(":web")

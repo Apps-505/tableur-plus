@@ -9,3 +9,4 @@ Chaque décision structurante est notée dans un fichier numéroté. Une décisi
 | [0003](0003-boutons-communs.md) | Boutons communs à tous les écrans | Acceptée |
 | [0004](0004-sauvegarde-json.md) | Sauvegarde dans un seul fichier JSON | Acceptée |
 | [0005](0005-series.md) | Séries de parties | Acceptée |
+| [0006](0006-version-web.md) | Version web sur Cloudflare Pages | Acceptée |
