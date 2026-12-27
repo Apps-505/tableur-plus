@@ -38,7 +38,7 @@ Un `when` sur `GameType`, `PlayableGame`, `SavedGame` ou un type par jeu (`GameS
 
 ## Sauvegarde
 
-Décision et format : [ADR 0004](adr/0004-sauvegarde-json.md). Règles : [REGLES.md](REGLES.md), § 8.
+Décision et format : ADR [0004](adr/0004-sauvegarde-json.md) et [0010](adr/0010-version-sauvegarde.md). Règles : [REGLES.md](REGLES.md), § 8.
 
 | Élément | Rôle |
 |---|---|
