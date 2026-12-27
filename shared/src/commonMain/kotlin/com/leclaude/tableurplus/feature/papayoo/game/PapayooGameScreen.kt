@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.leclaude.tableurplus.feature.backup.GameBackup
 import com.leclaude.tableurplus.feature.game.ChangeLine
 import com.leclaude.tableurplus.feature.game.CloseWhenDeleted
 import com.leclaude.tableurplus.feature.game.DeleteGameButton
@@ -53,6 +54,8 @@ import kotlinx.coroutines.flow.map
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import kotlin.Int
+import kotlin.Long
 
 @Composable
 fun PapayooGameRoute(
@@ -92,15 +95,20 @@ fun PapayooGameRoute(
         ),
         modifier = modifier,
         series = { GameSeriesLinks(onOpenSeries) },
+        backup = { GameBackup() },
     )
 }
 
-/** Partie : [series] sous le titre, classement, progression, manches, manche suivante ou fin de partie. */
+/**
+ * Partie : [series] sous le titre, [backup] sous le gagnant,
+ * classement, progression, manches, manche suivante ou fin de partie.
+ */
 @Composable
 fun PapayooGameScreen(
     state: PapayooGameUiState,
     actions: PapayooGameActions,
     modifier: Modifier = Modifier,
+    backup: @Composable () -> Unit = {},
     series: @Composable () -> Unit = {},
 ) {
     var confirmFinish by rememberSaveable { mutableStateOf(false) }
@@ -134,7 +142,14 @@ fun PapayooGameScreen(
                 )
                 series()
             }
-            if (game.finished) item(key = "finished") { FinishedBanner(game.winners) }
+            if (game.finished) {
+                item(key = "finished") {
+                    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        FinishedBanner(game.winners)
+                        backup()
+                    }
+                }
+            }
             item(key = "ranking") { RankingCard(game.ranking, game.departed, game.finished) }
             if (game.finished) {
                 item(key = "replay") {

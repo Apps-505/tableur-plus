@@ -3,6 +3,8 @@ package com.leclaude.tableurplus.data.di
 import androidx.room3.Room
 import androidx.sqlite.driver.AndroidSQLiteDriver
 import com.leclaude.tableurplus.core.AppInfo
+import com.leclaude.tableurplus.core.NoPlatformFeatures
+import com.leclaude.tableurplus.core.PlatformFeatures
 import com.leclaude.tableurplus.data.backup.AndroidBackupFiles
 import com.leclaude.tableurplus.data.db.TableurPlusDatabase
 import com.leclaude.tableurplus.domain.backup.BackupFileStore
@@ -20,6 +22,7 @@ val dataModule = module {
             .setDriver(AndroidSQLiteDriver())
             .build()
     }
+    single<PlatformFeatures> { NoPlatformFeatures }
     single<BackupFileStore> { AndroidBackupFiles(androidContext()) }
     single {
         val context = androidContext()

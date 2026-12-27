@@ -10,10 +10,9 @@ import com.leclaude.tableurplus.feature.backup.BackupUiState
 import com.leclaude.tableurplus.feature.backup.EndOfGamePrompt
 import com.leclaude.tableurplus.feature.backup.EndOfGamePromptDialog
 import com.leclaude.tableurplus.feature.backup.ImportDialog
+import com.leclaude.tableurplus.feature.platform.IosInstallDialog
 import com.leclaude.tableurplus.feature.settings.AboutDialog
 import com.leclaude.tableurplus.feature.settings.SettingsForm
-import com.leclaude.tableurplus.testing.SampleGames
-import com.leclaude.tableurplus.testing.SkyjoGames
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
@@ -34,8 +33,8 @@ class SettingsScreenshotTest : ScreenshotTest() {
     )
 
     @Composable
-    private fun Settings(backup: BackupUiState, theme: ThemeMode = ThemeMode.SYSTEM) =
-        SettingsForm(theme, onTheme = {}, backup, BackupActions(), version = "0.4.0", onAbout = {})
+    private fun Settings(backup: BackupUiState, theme: ThemeMode = ThemeMode.SYSTEM, onInstall: (() -> Unit)? = null) =
+        SettingsForm(theme, onTheme = {}, backup, BackupActions(), version = "0.4.0", onAbout = {}, onInstall)
 
     @Test
     fun automaticBackup() = capture("settings") { Settings(saved) }
@@ -45,6 +44,12 @@ class SettingsScreenshotTest : ScreenshotTest() {
 
     @Test
     fun noFile() = capture("settings_no_file") { Settings(BackupUiState(now = now)) }
+
+    /** Safari et Firefox : installation proposée, pas de sauvegarde automatique. */
+    @Test
+    fun web() = capture("settings_web") {
+        Settings(BackupUiState(now, canAutoSave = false, lastBackupAt = at("2026-12-12T20:00")), onInstall = {})
+    }
 
     @Test
     @Config(sdk = [35], qualifiers = "en-w360dp-h640dp-xhdpi")
@@ -62,11 +67,19 @@ class SettingsScreenshotTest : ScreenshotTest() {
 
     @Test
     fun endOfGameFirstBackup() = capture("backup_choose_file", screen = true) {
-        EndOfGamePromptDialog(EndOfGamePrompt.CHOOSE_FILE, onChooseFile = {}, onDismiss = {})
+        EndOfGamePromptDialog(EndOfGamePrompt.CHOOSE_FILE, onConfirm = {}, onDismiss = {})
     }
 
     @Test
+    fun endOfGamePermission() = capture("backup_permission", screen = true) {
+        EndOfGamePromptDialog(EndOfGamePrompt.PERMISSION, onConfirm = {}, onDismiss = {})
+    }
+
+    @Test
+    fun installOnIphone() = capture("install_ios", screen = true) { IosInstallDialog(onDismiss = {}) }
+
+    @Test
     fun endOfGameFailure() = capture("backup_failed", screen = true) {
-        EndOfGamePromptDialog(EndOfGamePrompt.FAILED, onChooseFile = {}, onDismiss = {})
+        EndOfGamePromptDialog(EndOfGamePrompt.FAILED, onConfirm = {}, onDismiss = {})
     }
 }

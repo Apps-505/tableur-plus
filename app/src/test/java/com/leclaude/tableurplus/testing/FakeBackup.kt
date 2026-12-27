@@ -32,12 +32,19 @@ class FakeBackupRepository(private val data: Boolean = true) : BackupRepository 
 }
 
 /** Fichiers en mémoire ; une adresse de [refused] ne peut pas être écrite. */
-class FakeBackupFileStore(private val content: Map<String, String> = emptyMap()) : BackupFileStore {
+class FakeBackupFileStore(
+    private val content: Map<String, String> = emptyMap(),
+    override val canAutoSave: Boolean = true,
+) : BackupFileStore {
     val written = mutableListOf<Pair<String, String>>()
     val refused = mutableSetOf<String>()
 
+    /** Adresses dont l'autorisation d'écrire est à redemander. */
+    val locked = mutableSetOf<String>()
+
     override suspend fun write(uri: String, text: String) {
         if (uri in refused) throw BackupFileException("refusé")
+        if (uri in locked) throw BackupFileException("à autoriser", permissionNeeded = true)
         written += uri to text
     }
 

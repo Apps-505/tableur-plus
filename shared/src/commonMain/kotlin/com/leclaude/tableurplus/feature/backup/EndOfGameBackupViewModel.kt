@@ -26,12 +26,18 @@ enum class EndOfGamePrompt {
 
     /** Écriture impossible : choisir un autre fichier. */
     FAILED,
+
+    /** Navigateur rouvert : autoriser de nouveau l'écriture dans le fichier. */
+    PERMISSION,
 }
 
 /** [saved] : une sauvegarde vient d'être enregistrée (confirmation brève). */
 data class EndOfGameUiState(val prompt: EndOfGamePrompt? = null, val saved: Boolean = false)
 
-/** Sauvegarde complète à chaque fin de partie, dans le fichier automatique (docs/REGLES.md, § 8). */
+/**
+ * Sauvegarde complète à chaque fin de partie, dans le fichier automatique (docs/REGLES.md, § 8). Sans effet dans un
+ * navigateur qui ne la permet pas : voir [GameBackupViewModel].
+ */
 class EndOfGameBackupViewModel(
     papayooRepository: PapayooRepository,
     skyjoRepository: SkyjoRepository,
@@ -63,6 +69,7 @@ class EndOfGameBackupViewModel(
     }
 
     private suspend fun onGameFinished() {
+        if (!exporter.canAutoSave) return
         val file = settingsRepository.observeBackup().first().autoBackupUri
         if (file == null) show(EndOfGamePrompt.CHOOSE_FILE) else write(file)
     }
@@ -76,6 +83,12 @@ class EndOfGameBackupViewModel(
         }
     }
 
+    /** Réponse du navigateur ; un refus laisse la question à la fin de partie suivante. */
+    fun onPermission(granted: Boolean) {
+        show(null)
+        if (granted) viewModelScope.launch { onGameFinished() }
+    }
+
     /** « Plus tard », ou fenêtre refermée. */
     fun dismiss() = show(null)
 
@@ -87,7 +100,7 @@ class EndOfGameBackupViewModel(
             exporter.writeTo(uri, automatic = true)
             state.update { it.copy(saved = true) }
         } catch (e: BackupFileException) {
-            show(EndOfGamePrompt.FAILED)
+            show(if (e.permissionNeeded) EndOfGamePrompt.PERMISSION else EndOfGamePrompt.FAILED)
         }
     }
 

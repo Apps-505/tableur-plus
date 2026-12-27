@@ -1,7 +1,8 @@
 // Service worker : version hors ligne du site. Tous les fichiers listés dans offline-files.json sont mis en cache
 // à l'installation ; ensuite, le site est servi depuis le cache, réseau en secours.
 // VERSION est remplacée au build par une empreinte des fichiers : elle change à chaque nouvelle version du site,
-// ce qui déclenche l'installation de la nouvelle version ; elle sert une fois tous les onglets de l'appli fermés.
+// ce qui déclenche l'installation de la nouvelle version. Elle sert une fois tous les onglets de
+// l'appli fermés, ou dès que « Recharger » est touché (message skipWaiting).
 const VERSION = '__TABLEUR_PLUS_VERSION__'
 const CACHE = 'tableur-plus-' + VERSION
 
@@ -17,6 +18,10 @@ self.addEventListener('install', (event) => {
                 cache.put(file, new Response(content, { headers: { 'Content-Type': 'application/xml' } }))),
         ])
     })())
+})
+
+self.addEventListener('message', (event) => {
+    if (event.data === 'skipWaiting') self.skipWaiting()
 })
 
 self.addEventListener('activate', (event) => {

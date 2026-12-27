@@ -5,6 +5,9 @@ package com.leclaude.tableurplus.domain.backup
  * (`content://` sur Android), et copie à partager. Une opération impossible lève une [BackupFileException].
  */
 interface BackupFileStore {
+    /** Un fichier choisi une fois peut être réécrit à chaque fin de partie ; faux dans Safari et Firefox. */
+    val canAutoSave: Boolean get() = true
+
     suspend fun write(uri: String, text: String)
 
     suspend fun read(uri: String): String
@@ -16,8 +19,12 @@ interface BackupFileStore {
     suspend fun displayName(uri: String): String?
 }
 
-/** Fichier de sauvegarde inaccessible : autorisation retirée, fichier supprimé, stockage plein… */
-class BackupFileException(message: String, cause: Throwable? = null) : Exception(message, cause)
+/**
+ * Fichier de sauvegarde inaccessible : autorisation retirée, fichier supprimé, stockage plein…
+ * [permissionNeeded] : il suffit de redemander l'autorisation d'écrire (version web, après une réouverture).
+ */
+class BackupFileException(message: String, cause: Throwable? = null, val permissionNeeded: Boolean = false) :
+    Exception(message, cause)
 
 /** Type des fichiers de sauvegarde. */
 const val BACKUP_MIME_TYPE = "application/json"

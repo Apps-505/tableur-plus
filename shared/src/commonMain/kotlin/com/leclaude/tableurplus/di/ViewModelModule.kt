@@ -3,6 +3,7 @@ package com.leclaude.tableurplus.di
 import com.leclaude.tableurplus.MainViewModel
 import com.leclaude.tableurplus.feature.backup.BackupViewModel
 import com.leclaude.tableurplus.feature.backup.EndOfGameBackupViewModel
+import com.leclaude.tableurplus.feature.backup.GameBackupViewModel
 import com.leclaude.tableurplus.feature.history.HistoryViewModel
 import com.leclaude.tableurplus.feature.home.HomeViewModel
 import com.leclaude.tableurplus.feature.newgame.GameChoiceViewModel
@@ -11,6 +12,7 @@ import com.leclaude.tableurplus.feature.papayoo.game.PapayooGameViewModel
 import com.leclaude.tableurplus.feature.papayoo.newgame.PapayooNewGameViewModel
 import com.leclaude.tableurplus.feature.papayoo.round.PapayooRoundEntryViewModel
 import com.leclaude.tableurplus.feature.papayoo.round.PapayooRoundStartViewModel
+import com.leclaude.tableurplus.feature.platform.PlatformViewModel
 import com.leclaude.tableurplus.feature.players.PlayersViewModel
 import com.leclaude.tableurplus.feature.series.GameSeriesViewModel
 import com.leclaude.tableurplus.feature.series.SeriesViewModel
@@ -28,6 +30,8 @@ val viewModelModule = module {
     viewModelOf(::MainViewModel)
     viewModelOf(::HomeViewModel)
     viewModelOf(::BackupViewModel)
+    viewModelOf(::GameBackupViewModel)
+    viewModelOf(::PlatformViewModel)
     viewModelOf(::EndOfGameBackupViewModel)
     viewModelOf(::SettingsViewModel)
     viewModelOf(::HistoryViewModel)
