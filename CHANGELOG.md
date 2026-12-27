@@ -12,6 +12,7 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 
 ### Modifié
 
+- L'application s'appelle **Sans rancune** et a un nouveau logo : une carte couronnée fait un clin d'œil à une carte triste. Version à une seule couleur pour les icônes à thème d'Android.
 - Partie terminée : « Nouvelle partie » reprend les joueurs et les réglages de la partie. « Statistiques », « Reprendre » et « Dupliquer » sont en cases dessous.
 - Nouvelle partie : la question du premier donneur est bien visible, et le bouton du bas dit ce qui manque au lieu d'être grisé.
 - Papayoo, fin de manche : le dernier score proposé se distingue d'un score saisi (contour pointillé, « Score à valider », bouton ✓).
