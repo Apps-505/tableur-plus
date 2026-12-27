@@ -18,7 +18,7 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 
 ### Ajouté
 
-- Séries : plusieurs parties d'un même jeu sous un nom, avec leur cumul et la moyenne de chacun. Choix dans « Nouvelle partie », dans l'historique ou depuis la série, y compris pour des parties déjà jouées. Les séries sont dans la sauvegarde.
+- Séries : plusieurs parties d'un même jeu sous un nom, avec leur cumul, en total ou en moyenne. Choix dans « Nouvelle partie », dans l'historique ou depuis la série, y compris pour des parties déjà jouées. Les séries sont dans la sauvegarde.
 - Skyjo, variante « Moi d'abord » : les deux voisins de celui qui commence jouent la deuxième place, qui donne le sens de rotation.
 
 ### Modifié
