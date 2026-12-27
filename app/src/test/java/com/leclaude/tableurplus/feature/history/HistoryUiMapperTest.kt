@@ -6,6 +6,7 @@ import com.leclaude.tableurplus.domain.series.Series
 import com.leclaude.tableurplus.feature.gamelist.GameSummaries
 import com.leclaude.tableurplus.testing.SampleGames
 import com.leclaude.tableurplus.testing.SkyjoGames
+import com.leclaude.tableurplus.testing.savedGames
 import com.leclaude.tableurplus.ui.games.PlayableGame
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.TimeZone
@@ -30,7 +31,7 @@ class HistoryUiMapperTest {
     private val old = SampleGames.game(emptyList(), id = 3).copy(lastActivityAt = at("2025-12-31T12:00"))
 
     private fun map(filter: HistoryFilter = HistoryFilter(), series: List<Series> = emptyList()) = HistoryUiMapper.map(
-        games = GameSummaries.of(listOf(old, papayoo), listOf(skyjo)),
+        games = GameSummaries.of(savedGames(listOf(old, papayoo), listOf(skyjo))),
         players = players,
         filter = filter,
         now = at("2026-12-26T18:00"),

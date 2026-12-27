@@ -25,7 +25,7 @@ Avant l'étape 1. Chacun dans sa PR, sans changement visible.
 | Travail | Contenu | État |
 |---|---|---|
 | A. Filet de sécurité | Sauvegardes d'exemple figées, une partie entière par jeu jouée par les tests, tests manquants | Fait |
-| B. Lecture commune des parties | Un seul endroit réunit les jeux ; un jeu oublié ne compile pas. Les moteurs de calcul restent séparés | À faire |
+| B. Lecture commune des parties | Un seul endroit réunit les jeux ; un jeu oublié ne compile pas. Les moteurs de calcul restent séparés | Fait |
 | C. Cadre écrit | Listes à suivre pour ajouter un jeu, une variante ou une donnée. Réorganisation et nouveauté jamais dans la même PR | À faire |
 | D. Outils de compilation | Environnement « tableur-plus » des sessions cloud | Fait |
 

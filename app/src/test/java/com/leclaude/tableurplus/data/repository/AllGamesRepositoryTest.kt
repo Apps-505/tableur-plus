@@ -1,0 +1,35 @@
+package com.leclaude.tableurplus.data.repository
+
+import com.leclaude.tableurplus.domain.games.SavedGame
+import com.leclaude.tableurplus.domain.model.GameType
+import com.leclaude.tableurplus.testing.FakePapayooRepository
+import com.leclaude.tableurplus.testing.FakeSkyjoRepository
+import com.leclaude.tableurplus.testing.SampleGames
+import com.leclaude.tableurplus.testing.SkyjoGames
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import org.junit.Test
+import kotlin.test.assertEquals
+
+class AllGamesRepositoryTest {
+    private val papayoo = SampleGames.game(emptyList(), id = 1)
+    private val skyjo = SkyjoGames.skyjobar().copy(id = 2)
+    private val papayooRepository = FakePapayooRepository(listOf(papayoo))
+    private val skyjoRepository = FakeSkyjoRepository(listOf(skyjo))
+    private val repository = DefaultAllGamesRepository(papayooRepository, skyjoRepository)
+
+    @Test
+    fun `the games of every kind are read, each under its own game`() = runTest {
+        val games = repository.observeGames().first()
+        assertEquals(listOf(SavedGame.Papayoo(papayoo), SavedGame.Skyjo(skyjo)), games)
+        assertEquals(GameType.entries, games.map { it.type })
+    }
+
+    @Test
+    fun `a change in any game is seen`() = runTest {
+        papayooRepository.games.value = emptyList()
+        assertEquals(listOf(2L), repository.observeGames().first().map { it.id })
+        skyjoRepository.games.value += skyjo.copy(id = 3)
+        assertEquals(listOf(2L, 3L), repository.observeGames().first().map { it.id })
+    }
+}

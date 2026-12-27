@@ -1,6 +1,7 @@
 package com.leclaude.tableurplus.feature.stats
 
 import androidx.lifecycle.SavedStateHandle
+import com.leclaude.tableurplus.data.repository.DefaultAllGamesRepository
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooFinishState
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
@@ -56,7 +57,7 @@ class PlayerStatsViewModelTest {
                 StatsArguments.SELECTED_GAME to StatsArguments.of(game),
             ),
         )
-        val viewModel = PlayerStatsViewModel(handle, players, papayoo, skyjo) { NOW }
+        val viewModel = PlayerStatsViewModel(handle, players, DefaultAllGamesRepository(papayoo, skyjo)) { NOW }
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
         return viewModel
     }

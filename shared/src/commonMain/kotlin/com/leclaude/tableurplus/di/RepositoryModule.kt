@@ -5,6 +5,7 @@ import com.leclaude.tableurplus.core.SystemTimeSource
 import com.leclaude.tableurplus.core.TimeSource
 import com.leclaude.tableurplus.data.backup.DefaultBackupRepository
 import com.leclaude.tableurplus.data.db.TableurPlusDatabase
+import com.leclaude.tableurplus.data.repository.DefaultAllGamesRepository
 import com.leclaude.tableurplus.data.repository.DefaultGameRepository
 import com.leclaude.tableurplus.data.repository.DefaultPapayooRepository
 import com.leclaude.tableurplus.data.repository.DefaultPlayerRepository
@@ -12,6 +13,7 @@ import com.leclaude.tableurplus.data.repository.DefaultSeriesRepository
 import com.leclaude.tableurplus.data.repository.DefaultSkyjoRepository
 import com.leclaude.tableurplus.data.settings.DefaultSettingsRepository
 import com.leclaude.tableurplus.domain.backup.BackupRepository
+import com.leclaude.tableurplus.domain.repository.AllGamesRepository
 import com.leclaude.tableurplus.domain.repository.GameRepository
 import com.leclaude.tableurplus.domain.repository.PapayooRepository
 import com.leclaude.tableurplus.domain.repository.PlayerRepository
@@ -41,6 +43,7 @@ val repositoryModule = module {
     singleOf(::DefaultSeriesRepository) { bind<SeriesRepository>() }
     singleOf(::DefaultPapayooRepository) { bind<PapayooRepository>() }
     singleOf(::DefaultSkyjoRepository) { bind<SkyjoRepository>() }
+    singleOf(::DefaultAllGamesRepository) { bind<AllGamesRepository>() }
     singleOf(::DefaultSettingsRepository) { bind<SettingsRepository>() }
     singleOf(::DefaultBackupRepository) { bind<BackupRepository>() }
     singleOf(::BackupExporter)

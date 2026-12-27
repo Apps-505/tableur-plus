@@ -6,6 +6,7 @@ import com.leclaude.tableurplus.core.ActionErrors
 import com.leclaude.tableurplus.core.TimeSource
 import com.leclaude.tableurplus.core.launchAction
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameLifecycle
+import com.leclaude.tableurplus.domain.repository.AllGamesRepository
 import com.leclaude.tableurplus.domain.repository.PapayooRepository
 import com.leclaude.tableurplus.domain.repository.PlayerRepository
 import com.leclaude.tableurplus.domain.repository.SeriesRepository
@@ -31,8 +32,11 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-@Suppress("TooManyFunctions") // Une fonction par geste de l'écran.
+// Une fonction par geste de l'écran.
+// Paramètres : toutes les parties, le dépôt de chaque jeu pour copier une partie, les joueurs, les séries, les échecs.
+@Suppress("TooManyFunctions", "LongParameterList") // Voir ci-dessus.
 class HistoryViewModel(
+    allGamesRepository: AllGamesRepository,
     private val papayooRepository: PapayooRepository,
     private val skyjoRepository: SkyjoRepository,
     playerRepository: PlayerRepository,
@@ -51,7 +55,7 @@ class HistoryViewModel(
 
     val uiState: StateFlow<HistoryUiState> =
         combine(
-            combine(papayooRepository.observeGames(), skyjoRepository.observeGames(), GameSummaries::of),
+            allGamesRepository.observeGames().map(GameSummaries::of),
             playerRepository.observePlayers(),
             seriesRepository.observeSeries(),
             filter,

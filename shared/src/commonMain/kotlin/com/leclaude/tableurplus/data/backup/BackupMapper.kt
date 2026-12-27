@@ -2,13 +2,12 @@ package com.leclaude.tableurplus.data.backup
 
 import com.leclaude.tableurplus.domain.backup.BackupError
 import com.leclaude.tableurplus.domain.backup.BackupException
+import com.leclaude.tableurplus.domain.games.SavedGame
 import com.leclaude.tableurplus.domain.model.GameType
 import com.leclaude.tableurplus.domain.model.Player
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.model.PlayerNames
-import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSavedGame
 import com.leclaude.tableurplus.domain.series.Series
-import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoSavedGame
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.json.Json
 
@@ -22,20 +21,35 @@ object BackupMapper {
 
     fun encode(
         players: List<Player>,
-        papayoo: List<PapayooSavedGame>,
-        skyjo: List<SkyjoSavedGame>,
+        games: List<SavedGame>,
         exportedAt: Long,
         series: List<Series> = emptyList(),
     ): String = json.encodeToString(
         BackupFile.serializer(),
-        BackupFile(
-            exportedAt = exportedAt,
-            players = players.map { BackupPlayer(it.id.value, it.name, it.icon) },
-            papayoo = papayoo.map(PapayooBackupMapper::toBackup),
-            skyjo = skyjo.map(SkyjoBackupMapper::toBackup),
-            series = series.map { BackupSeries(it.game.code, it.name, it.gameIds.sorted()) },
+        games.fold(
+            BackupFile(
+                exportedAt = exportedAt,
+                players = players.map { BackupPlayer(it.id.value, it.name, it.icon) },
+                series = series.map { BackupSeries(it.game.code, it.name, it.gameIds.sorted()) },
+            ),
+            ::add,
         ),
     )
+
+    private fun add(file: BackupFile, saved: SavedGame): BackupFile = when (saved) {
+        is SavedGame.Papayoo -> file.copy(papayoo = file.papayoo + PapayooBackupMapper.toBackup(saved.game))
+        is SavedGame.Skyjo -> file.copy(skyjo = file.skyjo + SkyjoBackupMapper.toBackup(saved.game))
+    }
+
+    /** Les parties de tous les jeux du fichier ; [player] : joueur d'après son identifiant dans le fichier. */
+    fun games(file: BackupFile, player: (Long) -> PlayerId): List<SavedGame> =
+        GameType.entries.flatMap { gamesOf(it, file, player) }
+
+    /** Sans `else` : un jeu oublié ne compile pas. */
+    private fun gamesOf(type: GameType, file: BackupFile, player: (Long) -> PlayerId): List<SavedGame> = when (type) {
+        GameType.PAPAYOO -> file.papayoo.map { SavedGame.Papayoo(PapayooBackupMapper.toDomain(it, player)) }
+        GameType.SKYJO -> file.skyjo.map { SavedGame.Skyjo(SkyjoBackupMapper.toDomain(it, player)) }
+    }
 
     /** Lit un fichier et vérifie tout son contenu ; lève une [BackupException] s'il ne peut pas être importé. */
     fun decode(text: String): BackupFile {
@@ -55,23 +69,19 @@ object BackupMapper {
         require(file.players.none { PlayerNames.clean(it.name).isEmpty() }) { "Nom de joueur vide" }
         requireDistinct(file.players.map { PlayerNames.key(it.name) }) { "Noms de joueurs en double" }
         requireDistinct(file.players.map { it.id }) { "Identifiants de joueurs en double" }
-        requireDistinct(file.papayoo.map { it.id } + file.skyjo.map { it.id }) { "Identifiants de parties en double" }
         val known = file.players.associate { it.id to PlayerId(it.id) }
-        val player = { id: Long -> requireNotNull(known[id]) { "Joueur $id inconnu" } }
-        file.papayoo.forEach { PapayooBackupMapper.toDomain(it, player) }
-        file.skyjo.forEach { SkyjoBackupMapper.toDomain(it, player) }
-        checkSeries(file)
+        val games = games(file) { id -> requireNotNull(known[id]) { "Joueur $id inconnu" } }
+        requireDistinct(games.map { it.id }) { "Identifiants de parties en double" }
+        checkSeries(file, games)
     }
 
-    private fun checkSeries(file: BackupFile) {
+    private fun checkSeries(file: BackupFile, games: List<SavedGame>) {
         requireDistinct(file.series.map { it.type to PlayerNames.key(it.name) }) { "Noms de séries en double" }
         file.series.forEach { series ->
-            val games = when (requireNotNull(GameType.fromCode(series.type)) { "Jeu ${series.type} inconnu" }) {
-                GameType.PAPAYOO -> file.papayoo.map { it.id }
-                GameType.SKYJO -> file.skyjo.map { it.id }
-            }
+            val type = requireNotNull(GameType.fromCode(series.type)) { "Jeu ${series.type} inconnu" }
+            val known = games.filter { it.type == type }.map { it.id }
             require(PlayerNames.clean(series.name).isNotEmpty()) { "Nom de série vide" }
-            require(games.containsAll(series.games)) { "Série « ${series.name} » : partie inconnue" }
+            require(known.containsAll(series.games)) { "Série « ${series.name} » : partie inconnue" }
         }
     }
 

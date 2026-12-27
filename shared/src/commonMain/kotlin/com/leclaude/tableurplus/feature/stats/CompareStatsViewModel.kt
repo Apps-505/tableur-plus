@@ -3,12 +3,8 @@ package com.leclaude.tableurplus.feature.stats
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.leclaude.tableurplus.domain.model.PlayerId
-import com.leclaude.tableurplus.domain.papayoo.stats.PapayooPlayerStats
-import com.leclaude.tableurplus.domain.repository.PapayooRepository
+import com.leclaude.tableurplus.domain.repository.AllGamesRepository
 import com.leclaude.tableurplus.domain.repository.PlayerRepository
-import com.leclaude.tableurplus.domain.repository.SkyjoRepository
-import com.leclaude.tableurplus.domain.skyjo.stats.SkyjoPlayerStats
 import com.leclaude.tableurplus.feature.players.playerRows
 import com.leclaude.tableurplus.ui.games.PlayableGame
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,8 +21,7 @@ import kotlin.collections.List
 class CompareStatsViewModel(
     savedStateHandle: SavedStateHandle,
     playerRepository: PlayerRepository,
-    papayooRepository: PapayooRepository,
-    skyjoRepository: SkyjoRepository,
+    allGamesRepository: AllGamesRepository,
 ) : ViewModel() {
 
     private val game = PlayableGame.valueOf(requireNotNull(savedStateHandle.get<String>(GAME)) { "game manquant" })
@@ -35,17 +30,10 @@ class CompareStatsViewModel(
     private val selected = MutableStateFlow<PlayableGame?>(game)
 
     /** Statistiques de chaque joueur de la partie ; null si elle n'existe plus. */
-    private val stats = combine(papayooRepository.observeGames(), skyjoRepository.observeGames()) { papayoo, skyjo ->
-        val players: List<PlayerId>? = when (game) {
-            PlayableGame.PAPAYOO -> papayoo.firstOrNull { it.id == gameId }?.progress?.allPlayers
-            PlayableGame.SKYJO -> skyjo.firstOrNull { it.id == gameId }?.progress?.allPlayers
-        }
-        players?.associateWith {
-            listOf(
-                GameStatsUi.Papayoo(PapayooPlayerStats.of(it, papayoo)),
-                GameStatsUi.Skyjo(SkyjoPlayerStats.of(it, skyjo)),
-            )
-        }
+    private val stats = allGamesRepository.observeGames().map { games ->
+        games.firstOrNull { it.type == game.type && it.id == gameId }
+            ?.allPlayers
+            ?.associateWith { GameStatsUi.ofAll(it, games) }
     }
 
     val uiState: StateFlow<CompareStatsUiState> =

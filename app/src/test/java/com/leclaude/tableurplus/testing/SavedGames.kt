@@ -1,0 +1,11 @@
+package com.leclaude.tableurplus.testing
+
+import com.leclaude.tableurplus.domain.games.SavedGame
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSavedGame
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoSavedGame
+
+/** Parties de tous les jeux, dans l'ordre où la lecture commune les donne. */
+fun savedGames(
+    papayoo: List<PapayooSavedGame> = emptyList(),
+    skyjo: List<SkyjoSavedGame> = emptyList(),
+): List<SavedGame> = papayoo.map(SavedGame::Papayoo) + skyjo.map(SavedGame::Skyjo)

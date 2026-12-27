@@ -1,6 +1,7 @@
 package com.leclaude.tableurplus.feature.backup
 
 import com.leclaude.tableurplus.core.ActionErrors
+import com.leclaude.tableurplus.data.repository.DefaultAllGamesRepository
 import com.leclaude.tableurplus.domain.backup.BackupSettings
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooFinishState
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoFinishState
@@ -31,8 +32,7 @@ class EndOfGameBackupViewModelTest {
     private val files = FakeBackupFileStore()
 
     private fun viewModel(settings: FakeSettingsRepository) = EndOfGameBackupViewModel(
-        papayoo,
-        skyjo,
+        DefaultAllGamesRepository(papayoo, skyjo),
         settings,
         BackupExporter(FakeBackupRepository(), settings, files) { 42L },
         ActionErrors(),
@@ -108,7 +108,12 @@ class EndOfGameBackupViewModelTest {
         val settings = FakeSettingsRepository()
         val manual = FakeBackupFileStore(canAutoSave = false)
         val exporter = BackupExporter(FakeBackupRepository(), settings, manual) { 42L }
-        val vm = EndOfGameBackupViewModel(papayoo, skyjo, settings, exporter, ActionErrors())
+        val vm = EndOfGameBackupViewModel(
+            DefaultAllGamesRepository(papayoo, skyjo),
+            settings,
+            exporter,
+            ActionErrors(),
+        )
         finishPapayoo()
         assertNull(vm.uiState.value.prompt)
         assertTrue(manual.written.isEmpty())

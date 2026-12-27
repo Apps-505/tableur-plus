@@ -13,9 +13,8 @@ import com.leclaude.tableurplus.domain.backup.BackupReminder.GameDates
 import com.leclaude.tableurplus.domain.backup.BackupRepository
 import com.leclaude.tableurplus.domain.backup.CheckedBackup
 import com.leclaude.tableurplus.domain.backup.ImportMode
-import com.leclaude.tableurplus.domain.repository.PapayooRepository
+import com.leclaude.tableurplus.domain.repository.AllGamesRepository
 import com.leclaude.tableurplus.domain.repository.PlayerRepository
-import com.leclaude.tableurplus.domain.repository.SkyjoRepository
 import com.leclaude.tableurplus.domain.settings.SettingsRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -27,10 +26,9 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-@Suppress("LongParameterList") // Les parties de chaque jeu, les joueurs, les réglages et les fichiers.
+@Suppress("LongParameterList") // Les parties, les joueurs, les réglages et les fichiers.
 class BackupViewModel(
-    papayooRepository: PapayooRepository,
-    skyjoRepository: SkyjoRepository,
+    allGamesRepository: AllGamesRepository,
     playerRepository: PlayerRepository,
     private val backupRepository: BackupRepository,
     private val settingsRepository: SettingsRepository,
@@ -42,9 +40,8 @@ class BackupViewModel(
 
     private val local = MutableStateFlow(BackupUiState())
 
-    private val games = combine(papayooRepository.observeGames(), skyjoRepository.observeGames()) { papayoo, skyjo ->
-        papayoo.map { GameDates(it.createdAt, maxOf(it.lastActivityAt, it.finish?.at ?: 0)) } +
-            skyjo.map { GameDates(it.createdAt, maxOf(it.lastActivityAt, it.finish?.at ?: 0)) }
+    private val games = allGamesRepository.observeGames().map { games ->
+        games.map { GameDates(it.createdAt, it.changedAt) }
     }
 
     /** Nom du fichier automatique, relu seulement quand le fichier change. */

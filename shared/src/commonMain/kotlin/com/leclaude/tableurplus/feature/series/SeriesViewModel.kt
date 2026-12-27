@@ -6,11 +6,10 @@ import androidx.lifecycle.viewModelScope
 import com.leclaude.tableurplus.core.ActionErrors
 import com.leclaude.tableurplus.core.TimeSource
 import com.leclaude.tableurplus.core.launchAction
-import com.leclaude.tableurplus.domain.repository.PapayooRepository
+import com.leclaude.tableurplus.domain.repository.AllGamesRepository
 import com.leclaude.tableurplus.domain.repository.PlayerRepository
 import com.leclaude.tableurplus.domain.repository.SeriesNameError
 import com.leclaude.tableurplus.domain.repository.SeriesRepository
-import com.leclaude.tableurplus.domain.repository.SkyjoRepository
 import com.leclaude.tableurplus.feature.gamelist.GameSummaries
 import com.leclaude.tableurplus.feature.players.NameError
 import com.leclaude.tableurplus.feature.players.saveName
@@ -23,13 +22,10 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-// Une fonction par geste de l'écran.
-// Paramètres : les parties de chaque jeu, les joueurs, la série et les échecs à signaler.
-@Suppress("TooManyFunctions", "LongParameterList") // Voir ci-dessus.
+@Suppress("TooManyFunctions") // Une fonction par geste de l'écran.
 class SeriesViewModel(
     savedStateHandle: SavedStateHandle,
-    papayooRepository: PapayooRepository,
-    skyjoRepository: SkyjoRepository,
+    allGamesRepository: AllGamesRepository,
     playerRepository: PlayerRepository,
     private val seriesRepository: SeriesRepository,
     private val errors: ActionErrors,
@@ -49,7 +45,7 @@ class SeriesViewModel(
     val uiState: StateFlow<SeriesUiState> =
         combine(
             seriesRepository.observeSeries().map { all -> all.firstOrNull { it.id == seriesId } },
-            combine(papayooRepository.observeGames(), skyjoRepository.observeGames(), GameSummaries::of),
+            allGamesRepository.observeGames().map(GameSummaries::of),
             playerRepository.observePlayers(),
             editing,
         ) { series, games, players, editing ->

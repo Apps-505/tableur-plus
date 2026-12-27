@@ -24,6 +24,15 @@ import kotlin.Boolean
 enum class PlayableGame(val type: GameType, val label: StringResource, val icon: DrawableResource) {
     PAPAYOO(GameType.PAPAYOO, Res.string.game_papayoo_name, Res.drawable.game_papayoo),
     SKYJO(GameType.SKYJO, Res.string.game_skyjo_name, Res.drawable.game_skyjo),
+    ;
+
+    companion object {
+        /** Sans `else` : un jeu enregistré sans écrans ne compile pas. */
+        fun of(type: GameType): PlayableGame = when (type) {
+            GameType.PAPAYOO -> PAPAYOO
+            GameType.SKYJO -> SKYJO
+        }
+    }
 }
 
 /** Icône du jeu. [described] : lire son nom à voix haute, quand il n'est pas écrit à côté. */
