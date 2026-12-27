@@ -3,10 +3,19 @@ package com.leclaude.tableurplus.feature.newgame
 import com.leclaude.tableurplus.ui.games.PlayableGame
 import kotlin.Boolean
 
-/** Ce qui est commun aux jeux sur l'écran « Nouvelle partie ». [source] null : aucune partie de ce jeu. */
+/** Ce qui empêche de commencer la partie : le bouton du bas le dit et ouvre le choix. */
+enum class MissingChoice { PLAYERS, DEALER }
+
+/**
+ * Ce qui est commun aux jeux sur l'écran « Nouvelle partie ».
+ *
+ * @property source null : aucune partie de ce jeu.
+ * @property missing null : rien ne manque.
+ */
 data class NewGameFrameState(
     val game: PlayableGame,
     val loading: Boolean,
     val source: SettingsSource?,
+    val missing: MissingChoice?,
     val canStart: Boolean,
 )

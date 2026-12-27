@@ -8,6 +8,7 @@ import com.leclaude.tableurplus.domain.papayoo.rules.PapayooDealRules
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameSetup
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooNewGameSettings
 import com.leclaude.tableurplus.domain.series.SeriesChoice
+import com.leclaude.tableurplus.feature.newgame.MissingChoice
 import com.leclaude.tableurplus.feature.newgame.SettingsSource
 import com.leclaude.tableurplus.feature.players.NameError
 import com.leclaude.tableurplus.feature.series.SeriesOptionUi
@@ -65,6 +66,13 @@ data class PapayooNewGameUiState(
     val createdGameId: Long? = null,
 ) {
     val dealer: Player? get() = seats.firstOrNull { it.isDealer }?.player
+
+    val missing: MissingChoice?
+        get() = when {
+            !PapayooDealRules.isValidPlayerCount(form.players.size) -> MissingChoice.PLAYERS
+            form.firstDealer == null -> MissingChoice.DEALER
+            else -> null
+        }
 
     val canStart: Boolean get() = !loading && form.setup != null && !creating && createdGameId == null
 }

@@ -76,10 +76,11 @@ fun SkyjoNewGameRoute(
 @Composable
 fun SkyjoNewGameScreen(state: SkyjoNewGameUiState, actions: SkyjoNewGameActions, modifier: Modifier = Modifier) {
     NewGameFrame(
-        state = NewGameFrameState(PlayableGame.SKYJO, state.loading, state.source, state.canStart),
+        state = NewGameFrameState(PlayableGame.SKYJO, state.loading, state.source, state.missing, state.canStart),
         onBack = actions.onBack,
         onGame = actions.onGame,
         onSource = actions.onSource,
+        onMissing = { actions.onOpenPanel(SkyjoNewGamePanel.PLAYERS) },
         onStart = actions.onStart,
         modifier = modifier,
     ) {

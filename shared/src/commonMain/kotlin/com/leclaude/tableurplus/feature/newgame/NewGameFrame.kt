@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -30,13 +32,16 @@ import com.leclaude.tableurplus.feature.setup.SeatedPlayer
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.home_new_game
 import com.leclaude.tableurplus.resources.new_game_blank
+import com.leclaude.tableurplus.resources.new_game_choose_dealer
+import com.leclaude.tableurplus.resources.new_game_choose_players
 import com.leclaude.tableurplus.resources.new_game_dealer_tap
 import com.leclaude.tableurplus.resources.new_game_last
 import com.leclaude.tableurplus.resources.new_game_players
 import com.leclaude.tableurplus.resources.new_game_players_edit
 import com.leclaude.tableurplus.resources.new_game_start
+import com.leclaude.tableurplus.ui.components.ActionButton
 import com.leclaude.tableurplus.ui.components.ChoiceRow
-import com.leclaude.tableurplus.ui.components.DealerHint
+import com.leclaude.tableurplus.ui.components.DealerQuestion
 import com.leclaude.tableurplus.ui.components.MainButton
 import com.leclaude.tableurplus.ui.components.PenButton
 import com.leclaude.tableurplus.ui.components.ScreenHeader
@@ -54,6 +59,7 @@ internal fun NewGameFrame(
     onBack: () -> Unit,
     onGame: (PlayableGame) -> Unit,
     onSource: (SettingsSource) -> Unit,
+    onMissing: (MissingChoice) -> Unit,
     onStart: () -> Unit,
     modifier: Modifier = Modifier,
     content: LazyListScope.() -> Unit,
@@ -70,14 +76,35 @@ internal fun NewGameFrame(
             state.source?.let { source -> item(key = "source") { SourceChoice(source, onSource) } }
             content()
         }
-        MainButton(
-            label = stringResource(Res.string.new_game_start),
-            onClick = onStart,
-            enabled = state.canStart,
-            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 20.dp),
-        )
+        val buttonModifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 20.dp)
+        val missing = state.missing.takeUnless { state.loading }
+        if (missing == null) {
+            MainButton(
+                label = stringResource(Res.string.new_game_start),
+                onClick = onStart,
+                enabled = state.canStart,
+                modifier = buttonModifier,
+            )
+        } else {
+            MissingButton(missing, onClick = { onMissing(missing) }, buttonModifier)
+        }
     }
 }
+
+/** À la place de « Commencer la partie », de même taille : dit ce qui manque et mène au choix. */
+@Composable
+private fun MissingButton(missing: MissingChoice, onClick: () -> Unit, modifier: Modifier) = ActionButton(
+    label = stringResource(
+        when (missing) {
+            MissingChoice.PLAYERS -> Res.string.new_game_choose_players
+            MissingChoice.DEALER -> Res.string.new_game_choose_dealer
+        },
+    ),
+    onClick = onClick,
+    modifier = modifier
+        .fillMaxWidth()
+        .heightIn(min = 56.dp),
+)
 
 @Composable
 private fun GameChoice(selected: PlayableGame, onGame: (PlayableGame) -> Unit) {
@@ -152,10 +179,10 @@ internal fun PlayersCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             } else {
-                SeatAvatars(seats, onDealer)
                 if (onDealer != null && seats.none { it.isDealer }) {
-                    DealerHint(stringResource(Res.string.new_game_dealer_tap))
+                    DealerQuestion(stringResource(Res.string.new_game_dealer_tap))
                 }
+                SeatAvatars(seats, onDealer)
                 info()
             }
         }

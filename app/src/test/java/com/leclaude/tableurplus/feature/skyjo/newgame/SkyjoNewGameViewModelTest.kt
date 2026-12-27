@@ -6,6 +6,7 @@ import com.leclaude.tableurplus.domain.model.GameType
 import com.leclaude.tableurplus.domain.series.Series
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoGameSetup
+import com.leclaude.tableurplus.feature.newgame.MissingChoice
 import com.leclaude.tableurplus.feature.newgame.NewGameSeries
 import com.leclaude.tableurplus.feature.newgame.SettingsSource
 import com.leclaude.tableurplus.feature.players.NameError
@@ -82,6 +83,7 @@ class SkyjoNewGameViewModelTest {
         val state = viewModel().state
         assertNull(state.source)
         assertEquals(SkyjoGameMode.CLASSIC.settings, state.form.settings)
+        assertEquals(MissingChoice.PLAYERS, state.missing)
         assertFalse(state.canStart)
     }
 
