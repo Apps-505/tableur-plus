@@ -1,9 +1,11 @@
 package com.leclaude.tableurplus.data.backup
 
+import com.leclaude.tableurplus.domain.model.GameType
 import com.leclaude.tableurplus.domain.model.Player
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.model.PlayerNames
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSavedGame
+import com.leclaude.tableurplus.domain.series.Series
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoSavedGame
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.json.Json
@@ -26,6 +28,7 @@ object BackupMapper {
         papayoo: List<PapayooSavedGame>,
         skyjo: List<SkyjoSavedGame>,
         exportedAt: Long,
+        series: List<Series> = emptyList(),
     ): String = json.encodeToString(
         BackupFile.serializer(),
         BackupFile(
@@ -33,6 +36,7 @@ object BackupMapper {
             players = players.map { BackupPlayer(it.id.value, it.name, it.icon) },
             papayoo = papayoo.map(PapayooBackupMapper::toBackup),
             skyjo = skyjo.map(SkyjoBackupMapper::toBackup),
+            series = series.map { BackupSeries(it.game.code, it.name, it.gameIds.sorted()) },
         ),
     )
 
@@ -59,6 +63,19 @@ object BackupMapper {
         val player = { id: Long -> requireNotNull(known[id]) { "Joueur $id inconnu" } }
         file.papayoo.forEach { PapayooBackupMapper.toDomain(it, player) }
         file.skyjo.forEach { SkyjoBackupMapper.toDomain(it, player) }
+        checkSeries(file)
+    }
+
+    private fun checkSeries(file: BackupFile) {
+        requireDistinct(file.series.map { it.type to PlayerNames.key(it.name) }) { "Noms de séries en double" }
+        file.series.forEach { series ->
+            val games = when (requireNotNull(GameType.fromCode(series.type)) { "Jeu ${series.type} inconnu" }) {
+                GameType.PAPAYOO -> file.papayoo.map { it.id }
+                GameType.SKYJO -> file.skyjo.map { it.id }
+            }
+            require(PlayerNames.clean(series.name).isNotEmpty()) { "Nom de série vide" }
+            require(games.containsAll(series.games)) { "Série « ${series.name} » : partie inconnue" }
+        }
     }
 
     /** Convertit les erreurs de lecture ou de contrôle en [BackupException]. */

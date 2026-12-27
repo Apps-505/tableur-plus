@@ -17,6 +17,7 @@ data class BackupFile(
     val players: List<BackupPlayer>,
     val papayoo: List<PapayooBackupGame> = emptyList(),
     val skyjo: List<SkyjoBackupGame> = emptyList(),
+    val series: List<BackupSeries> = emptyList(),
 ) {
     companion object {
         /** Propre à cette appli : le fichier d'une autre est refusé, même s'il lui ressemble. */
@@ -32,6 +33,10 @@ data class BackupHeader(val format: String, val version: Int)
 /** [icon] : identifiant de l'icône du joueur ; une icône inconnue est remplacée à l'import. */
 @Serializable
 data class BackupPlayer(val id: Long, val name: String, val icon: String? = null)
+
+/** [type] : jeu (`GameType.code`) ; [games] : identifiants de ses parties. */
+@Serializable
+data class BackupSeries(val type: String, val name: String, val games: List<Long>)
 
 /** Score de départ d'un joueur qui arrive ou revient en cours de partie. */
 @Serializable

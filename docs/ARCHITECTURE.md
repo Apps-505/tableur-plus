@@ -74,6 +74,7 @@ Une seule base, `tableur-plus.db`.
 | `game_players` | Places autour de la table |
 | `rounds` | Manches : numéro, reprise ou non d'une partie d'origine |
 | `setup_changes`, `setup_change_players` | Changements en cours de partie et joueurs présents ensuite |
+| `series`, `series_games` | Séries de parties d'un jeu et leurs parties ([ADR 0005](adr/0005-series.md)) |
 | `app_settings` | Réglages de l'appli, une seule ligne : thème, fichier et dates de sauvegarde |
 
 Ce qui est propre à un jeu est dans des tables à son nom, qui complètent `games`, `rounds` et `setup_changes`. Papayoo :
@@ -109,6 +110,11 @@ Le dépôt d'un jeu (`PapayooRepository`, `SkyjoRepository`) écrit les deux fam
 | 3 | Tables du Skyjo |
 | 4 | Réglages de la sauvegarde dans `app_settings` |
 | 5 | Variante « Moi d'abord » du Skyjo (`me_first`), désactivée dans les parties déjà enregistrées |
+| 6 | Tables des séries |
+
+## Séries
+
+Règles : [REGLES.md](REGLES.md), § 9. `SeriesStandings` (`domain/series`) calcule le cumul à partir de parties résumées, quel que soit le jeu ; `SeriesRepository` range les parties et supprime une série vide.
 
 ## Tests
 
