@@ -46,10 +46,12 @@ import com.leclaude.tableurplus.resources.entry_scores
 import com.leclaude.tableurplus.resources.entry_scores_hint
 import com.leclaude.tableurplus.resources.entry_title
 import com.leclaude.tableurplus.resources.entry_validate
+import com.leclaude.tableurplus.ui.components.NumberFieldChain
 import com.leclaude.tableurplus.ui.components.PlayerAvatar
 import com.leclaude.tableurplus.ui.components.PlayerName
 import com.leclaude.tableurplus.ui.components.SaveButton
 import com.leclaude.tableurplus.ui.components.ScreenHeader
+import com.leclaude.tableurplus.ui.components.rememberNumberFieldChain
 import com.leclaude.tableurplus.ui.format.score
 import com.leclaude.tableurplus.ui.format.signed
 import com.leclaude.tableurplus.ui.theme.ScoreTextStyle
@@ -146,6 +148,7 @@ private fun CloserCard(entry: SkyjoRoundEntryUi, onCloser: (PlayerId) -> Unit) {
 
 @Composable
 private fun ScoresCard(entry: SkyjoRoundEntryUi, actions: SkyjoRoundEntryActions) {
+    val chain = rememberNumberFieldChain(entry.seats.map { it.id })
     Card(shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
             Text(stringResource(Res.string.entry_scores), style = MaterialTheme.typography.titleSmall)
@@ -154,16 +157,20 @@ private fun ScoresCard(entry: SkyjoRoundEntryUi, actions: SkyjoRoundEntryActions
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            entry.seats.forEach { seat -> ScoreLine(entry, seat, actions) }
+            entry.seats.forEach { seat -> ScoreLine(chain, entry, seat, actions) }
         }
     }
 }
 
 @Composable
-private fun ScoreLine(entry: SkyjoRoundEntryUi, seat: SkyjoSeatUi, actions: SkyjoRoundEntryActions) {
+private fun ScoreLine(
+    chain: NumberFieldChain,
+    entry: SkyjoRoundEntryUi,
+    seat: SkyjoSeatUi,
+    actions: SkyjoRoundEntryActions,
+) {
     val impossible = seat.id in entry.evaluation.impossible
     val preview = entry.evaluation.previews[seat.id]
-    val isLast = seat == entry.seats.last()
     Row(
         modifier = Modifier.padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -175,10 +182,11 @@ private fun ScoreLine(entry: SkyjoRoundEntryUi, seat: SkyjoSeatUi, actions: Skyj
             if (preview != null) ScoreResult(preview.result)
         }
         SkyjoScoreStepper(
+            chain = chain,
+            player = seat.id,
             name = seat.name,
             value = entry.form.scores[seat.id].orEmpty(),
             impossible = impossible,
-            isLast = isLast,
             onValue = { actions.onScore(seat.id, it) },
             onStep = { actions.onStep(seat.id, it) },
         )

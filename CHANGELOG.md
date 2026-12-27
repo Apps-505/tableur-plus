@@ -6,6 +6,7 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 
 ### Ajouté
 
+- Saisie des points et des paris : la touche Entrée passe à la case du joueur suivant, et valide le score proposé au Papayoo. Au Skyjo, avec un vrai clavier, elle s'arrêtait sur le bouton « + ».
 - Politique de confidentialité ([`PRIVACY.md`](PRIVACY.md)), ouverte depuis « À propos ».
 - Statistiques comparées des joueurs d'une partie : victoires, places et moyenne par manche, côte à côte.
 - Réglages : « Signaler un problème », par e-mail ou sur GitHub, avec la version et l'appareil déjà remplis.

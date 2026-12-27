@@ -13,7 +13,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -34,9 +33,10 @@ import com.leclaude.tableurplus.resources.entry_papayoo
 import com.leclaude.tableurplus.resources.entry_payoo_one
 import com.leclaude.tableurplus.resources.entry_result_label
 import com.leclaude.tableurplus.resources.entry_who_took
+import com.leclaude.tableurplus.ui.components.ChainedNumberField
 import com.leclaude.tableurplus.ui.components.PlayerAvatar
 import com.leclaude.tableurplus.ui.components.PlayerName
-import com.leclaude.tableurplus.ui.components.numberKeyboard
+import com.leclaude.tableurplus.ui.components.rememberNumberFieldChain
 import org.jetbrains.compose.resources.stringResource
 
 /** Message d'une erreur de saisie, ou null si elle n'a pas à être montrée (le total l'indique déjà). */
@@ -123,6 +123,7 @@ internal fun PapayooResultsCard(entry: PapayooRoundEntryUi) {
 @Composable
 internal fun PapayooBetsCard(entry: PapayooRoundEntryUi, onBet: (PlayerId, String) -> Unit) {
     val bets = entry.form.bets.orEmpty()
+    val chain = rememberNumberFieldChain(entry.seats.map { it.id })
     Card(shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)) {
             Text(text = stringResource(Res.string.entry_bets_title), style = MaterialTheme.typography.titleSmall)
@@ -139,12 +140,12 @@ internal fun PapayooBetsCard(entry: PapayooRoundEntryUi, onBet: (PlayerId, Strin
                 ) {
                     PlayerAvatar(seat.name, seat.colorIndex)
                     PlayerName(seat.name, MaterialTheme.typography.titleSmall, Modifier.weight(1f))
-                    OutlinedTextField(
+                    ChainedNumberField(
+                        chain = chain,
+                        fieldKey = seat.id,
                         value = bets[seat.id].orEmpty(),
-                        onValueChange = { onBet(seat.id, it) },
-                        singleLine = true,
+                        onValue = { onBet(seat.id, it) },
                         placeholder = { Text("–") },
-                        keyboardOptions = numberKeyboard,
                         modifier = Modifier
                             .width(FIELD_WIDTH.dp)
                             .semantics { contentDescription = seat.name },

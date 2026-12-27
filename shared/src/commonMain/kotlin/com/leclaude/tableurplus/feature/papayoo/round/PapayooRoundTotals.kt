@@ -14,7 +14,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -53,9 +52,11 @@ import com.leclaude.tableurplus.resources.entry_points_label
 import com.leclaude.tableurplus.resources.entry_result_label
 import com.leclaude.tableurplus.resources.entry_suggestion_to_accept
 import com.leclaude.tableurplus.resources.ic_check
+import com.leclaude.tableurplus.ui.components.ChainedNumberField
+import com.leclaude.tableurplus.ui.components.NumberFieldChain
 import com.leclaude.tableurplus.ui.components.PlayerAvatar
 import com.leclaude.tableurplus.ui.components.PlayerName
-import com.leclaude.tableurplus.ui.components.numberKeyboard
+import com.leclaude.tableurplus.ui.components.rememberNumberFieldChain
 import com.leclaude.tableurplus.ui.format.signed
 import com.leclaude.tableurplus.ui.theme.ScoreTextStyle
 import org.jetbrains.compose.resources.painterResource
@@ -79,6 +80,7 @@ internal fun papayooPlayerNote(entry: PapayooRoundEntryUi, player: PlayerId): St
 
 @Composable
 internal fun PapayooTotalsCard(entry: PapayooRoundEntryUi, onTotal: (PlayerId, String) -> Unit) {
+    val chain = rememberNumberFieldChain(entry.seats.map { it.id })
     Card(shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)) {
             Row(modifier = Modifier.fillMaxWidth()) {
@@ -107,6 +109,8 @@ internal fun PapayooTotalsCard(entry: PapayooRoundEntryUi, onTotal: (PlayerId, S
                         PlayerNote(entry, seat.id, suggested = suggestion != null)
                     }
                     TotalField(
+                        chain = chain,
+                        player = seat.id,
                         name = seat.name,
                         value = entry.form.totals[seat.id].orEmpty(),
                         suggestion = suggestion,
@@ -142,21 +146,29 @@ private fun PlayerNote(entry: PapayooRoundEntryUi, player: PlayerId, suggested: 
     )
 }
 
-/** Points d'un joueur ; [suggestion] s'affiche dans la case vide, au contour pointillé, et un appui la valide. */
+/** Points d'un joueur ; [suggestion] s'affiche dans la case vide, en pointillé : un appui ou Entrée la valide. */
 @Composable
-private fun TotalField(name: String, value: String, suggestion: Int?, onValue: (String) -> Unit) {
+private fun TotalField(
+    chain: NumberFieldChain,
+    player: PlayerId,
+    name: String,
+    value: String,
+    suggestion: Int?,
+    onValue: (String) -> Unit,
+) {
     val focusManager = LocalFocusManager.current
     var focused by remember { mutableStateOf(false) }
     // Case en cours de saisie : on laisse taper, sans valider la proposition.
     val proposed = suggestion != null && !focused
     Box {
-        OutlinedTextField(
+        ChainedNumberField(
+            chain = chain,
+            fieldKey = player,
             value = value,
-            onValueChange = onValue,
-            singleLine = true,
+            onValue = onValue,
+            onEnter = { if (value.isEmpty() && suggestion != null) onValue(suggestion.toString()) },
             // Toujours présent, même vide : ajouté après coup, le texte proposé resterait invisible.
             placeholder = { Text(suggestion?.toString().orEmpty()) },
-            keyboardOptions = numberKeyboard,
             colors = if (proposed) proposedColors() else OutlinedTextFieldDefaults.colors(),
             modifier = Modifier
                 .width(FIELD_WIDTH.dp)
