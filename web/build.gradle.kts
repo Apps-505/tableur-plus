@@ -1,6 +1,7 @@
 import groovy.json.JsonOutput
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import java.security.MessageDigest
+import java.util.Base64
 
 // Version web (navigateur, WebAssembly) : point d'entrée, pilote SQLite du navigateur, page HTML.
 // L'interface et la logique viennent du module shared.
@@ -73,7 +74,7 @@ compose.resources {
 }
 
 // Version hors ligne : liste des fichiers du site à mettre en cache (offline-files.json) et empreinte de ces fichiers
-// dans sw.js. Une nouvelle empreinte fait installer la nouvelle version par le navigateur (voir sw.js).
+// dans sw.js et dans la page. Une nouvelle empreinte fait installer la nouvelle version par le navigateur (voir sw.js).
 val siteDirectory = layout.buildDirectory.dir("dist/wasmJs/productionExecutable")
 tasks.named("wasmJsBrowserDistribution") {
     doLast {
@@ -90,16 +91,27 @@ tasks.named("wasmJsBrowserDistribution") {
             digest.update(site.resolve(path).readBytes())
         }
         val version = digest.digest().joinToString("") { "%02x".format(it) }.take(16)
+        listOf("sw.js", "index.html", "tableur-plus-web.js").map(site::resolve).forEach {
+            it.writeText(it.readText().replace("__TABLEUR_PLUS_VERSION__", version))
+        }
+
+        // Chaque fichier avec son empreinte, vérifiée à l'installation. Sauf la page, que l'hébergeur peut compléter.
+        fun integrity(path: String): String {
+            val hash = MessageDigest.getInstance("SHA-256").digest(site.resolve(path).readBytes())
+            return if (path == "index.html") "" else "sha256-" + Base64.getEncoder().encodeToString(hash)
+        }
         site.resolve("offline-files.json").writeText(
-            files.joinToString(prefix = "[\n", separator = ",\n", postfix = "\n]\n") { "  \"$it\"" },
+            JsonOutput.prettyPrint(
+                JsonOutput.toJson(mapOf("version" to version, "files" to files.associateWith(::integrity))),
+            ),
         )
         // Les centaines de petites images tiennent dans un seul fichier : une requête au lieu d'une par image.
         val icons = files.filter { "/drawable/" in it && it.endsWith(".xml") }
         site.resolve("offline-icons.json").writeText(
-            JsonOutput.toJson(icons.associateWith { site.resolve(it).readText() }),
+            JsonOutput.toJson(
+                mapOf("version" to version, "files" to icons.associateWith { site.resolve(it).readText() }),
+            ),
         )
-        val worker = site.resolve("sw.js")
-        worker.writeText(worker.readText().replace("__TABLEUR_PLUS_VERSION__", version))
         logger.lifecycle("Version hors ligne : ${files.size} fichiers, empreinte $version")
     }
 }

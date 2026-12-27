@@ -115,8 +115,15 @@
     // --- Mise à jour (service worker) -------------------------------------------------------------------------
     let updateReady = false
     let applying = false
+    let reloading = false
     let updateWaiters = []
     let registration = null
+    const reloadOnce = () => {
+        if (reloading) return
+        reloading = true
+        location.reload()
+    }
+    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
     const markUpdate = () => {
         updateReady = true
         updateWaiters.forEach((resolve) => resolve(true))
@@ -139,17 +146,16 @@
                 console.warn('Service worker indisponible', error)
             }
         })
-        let reloading = false
         navigator.serviceWorker.addEventListener('controllerchange', () => {
             // Seul l'onglet où « Recharger » a été touché : un autre peut avoir une saisie en cours.
-            if (applying && !reloading) {
-                reloading = true
-                location.reload()
-            }
+            if (applying) reloadOnce()
         })
     }
 
     window.tableurPlusWeb = {
+        /** Empreinte de la version du site qui a servi cette page. */
+        siteVersion: '__TABLEUR_PLUS_VERSION__',
+
         canAutoSave: () => canPickSave(),
 
         /** Adresse où exporter : fichier choisi (Chrome, Edge) ou téléchargement ; null si annulé. */
@@ -250,10 +256,22 @@
 
         /** Se résout quand une nouvelle version est prête (immédiatement si elle l'est déjà). */
         waitForUpdate: () => (updateReady ? Promise.resolve(true) : new Promise((resolve) => updateWaiters.push(resolve))),
-        applyUpdate() {
+        async applyUpdate() {
+            if (applying) return
             applying = true
-            if (registration && registration.waiting) registration.waiting.postMessage('skipWaiting')
-            else location.reload()
+            if (!registration || !registration.waiting) return reloadOnce()
+            registration.waiting.postMessage('skipWaiting')
+            // D'ordinaire, la nouvelle version prend la main aussitôt (controllerchange). Mais l'ancienne peut être
+            // retenue par une requête sans réponse : on s'en détache alors, et la page revient du réseau.
+            await wait(2000)
+            if (reloading) return
+            try {
+                const answer = await fetch('sw.js', { cache: 'no-store', signal: AbortSignal.timeout(5000) })
+                if (answer.ok && !reloading) await registration.unregister()
+            } catch (error) {
+                // Sans réseau : la page se recharge dans sa version actuelle.
+            }
+            reloadOnce()
         },
 
         /** Protection du stockage : « yes », « no », ou « na » si le navigateur ne la gère pas. */
