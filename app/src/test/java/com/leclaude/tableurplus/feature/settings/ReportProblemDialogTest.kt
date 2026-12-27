@@ -45,7 +45,7 @@ class ReportProblemDialogTest {
         open { opened += it }
         tap("Par e-mail")
         tap("Sur GitHub")
-        assertTrue(opened.first().startsWith("mailto:${ProblemReport.EMAIL}?subject=Tableur%20Plus%201.2.3"))
+        assertTrue(opened.first().startsWith("mailto:${ProblemReport.EMAIL}?subject=Sans%20rancune%201.2.3"))
         assertTrue(opened.first().endsWith("Pixel%208"))
         assertEquals(ProblemReport.issueUri(AppInfo("1.2.3", "Pixel 8")), opened.last())
         assertEquals(2, closed)

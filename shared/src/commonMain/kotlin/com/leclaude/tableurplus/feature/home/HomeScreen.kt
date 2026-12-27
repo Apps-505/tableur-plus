@@ -30,6 +30,7 @@ import com.leclaude.tableurplus.feature.platform.InstallCard
 import com.leclaude.tableurplus.feature.platform.PlatformActions
 import com.leclaude.tableurplus.feature.platform.StorageCard
 import com.leclaude.tableurplus.resources.Res
+import com.leclaude.tableurplus.resources.app_logo
 import com.leclaude.tableurplus.resources.app_name
 import com.leclaude.tableurplus.resources.home_first_text
 import com.leclaude.tableurplus.resources.home_first_title
@@ -118,10 +119,17 @@ private fun MainPart(
     }
 }
 
-/** Nom de l'appli, et menu ⋮ qui ouvre les réglages. */
+/** Logo et nom de l'appli, et menu ⋮ qui ouvre les réglages. */
 @Composable
 private fun Title(onSettings: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
+        Image(
+            painter = painterResource(Res.drawable.app_logo),
+            contentDescription = null,
+            modifier = Modifier
+                .padding(end = 12.dp)
+                .size(40.dp),
+        )
         Text(
             text = stringResource(Res.string.app_name),
             style = MaterialTheme.typography.headlineLarge,

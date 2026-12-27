@@ -169,7 +169,7 @@ onmessage = (e) => {
     }
 };
 
-// Ajout de Tableur Plus. SQLite abandonne l'OPFS si son fichier auxiliaire (sqlite3-opfs-async-proxy.js) n'a pas
+// Ajout de Sans rancune. SQLite abandonne l'OPFS si son fichier auxiliaire (sqlite3-opfs-async-proxy.js) n'a pas
 // répondu en 4 s, ce qui arrive avec un réseau ou un téléphone lent : l'appli s'affichait alors sans base, sans rien
 // enregistrer. Ce délai n'est pas réglable : on allonge les attentes demandées pendant l'initialisation.
 const OPFS_WAIT_MS = 60000;

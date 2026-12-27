@@ -33,7 +33,7 @@
         })
     }
 
-    const jsonType = { description: 'Sauvegarde Tableur Plus', accept: { 'application/json': ['.json'] } }
+    const jsonType = { description: 'Sauvegarde Sans rancune', accept: { 'application/json': ['.json'] } }
     const canPickSave = () => typeof window.showSaveFilePicker === 'function'
 
     async function pickSave(name) {

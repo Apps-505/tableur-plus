@@ -1,7 +1,7 @@
 {
-  "name": "Tableur Plus",
-  "short_name": "Tableur Plus",
-  "description": "Compteur de points pour le Papayoo et le Skyjo",
+  "name": "Sans rancune",
+  "short_name": "Sans rancune",
+  "description": "Scores sans animosité. Compteur de points pour le Papayoo et le Skyjo",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",
