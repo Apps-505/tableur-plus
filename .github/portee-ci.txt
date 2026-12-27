@@ -7,6 +7,7 @@ documentation tools/[^/]+/README\.md
 # Attention : ui/icons (tirage des icônes) et domain (règles) servent à la base, ils ne sont pas listés.
 sans-base web/.*
 sans-base \.github/workflows/web\.yml
+sans-base \.github/workflows/phones\.yml
 sans-base kotlin-js-store/.*
 sans-base shared/src/wasmJsMain/.*
 sans-base app/src/test/.*

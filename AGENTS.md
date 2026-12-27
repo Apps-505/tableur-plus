@@ -17,6 +17,11 @@ Avant tout travail, lire les règles communes des projets Apps-505 : le sommaire
 - Couverture Kover de `domain` : au moins 90 % (la CI échoue en dessous).
 - Le code commun (`domain`, `shared`) doit toujours compiler pour Android et pour le web (WebAssembly).
 - Base : tables communes à tous les jeux, et tables propres à un jeu préfixées par son nom ([ADR 0002](docs/adr/0002-base-commune.md)).
+- **Essais sur téléphones simulés** (`phones.yml`, [ADR 0007](docs/adr/0007-telephones-simules.md)) : l'agent les lance lui-même (*Run workflow*) et attend leur réussite :
+  - avant de fusionner une PR qui touche la base, les sauvegardes, le code propre au web (`web/`, `wasmJsMain`) ou une dépendance en version majeure : sur la branche de la PR ;
+  - avant chaque publication : sur `main`, avec la case « Avant publication » (`-F inputs[safari]=true`), et rappeler au propriétaire l'essai sur un vrai iPhone (`README.md`) ;
+  - « Safari sur Mac » annulé faute de machine : relancer une fois, puis continuer et le signaler au propriétaire. Essai en échec : corriger d'abord ;
+  - avertissement « panne du simulateur, partie rejouée » : lire l'échec du premier essai et le signaler au propriétaire.
 - Nom et identifiant Android provisoires : ne pas publier avant le choix du nom officiel ([ADR 0001](docs/adr/0001-une-seule-appli.md)).
 - Modèles à suivre : papayo-reloaded pour le Papayoo, skyjobar pour le Skyjo.
 
