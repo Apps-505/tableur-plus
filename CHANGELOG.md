@@ -32,6 +32,7 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 ### Projet
 
 - Sauvegarde : une donnée nouvelle dont un score dépend augmentera la version du fichier ([ADR 0010](docs/adr/0010-version-sauvegarde.md)). Le format actuel ne change pas.
+- Fenêtre du rappel des règles et bouton « ? » du Skyjo mis en commun, pour servir à d'autres jeux. Aucun changement visible.
 - Listes à suivre pour ajouter un jeu, une variante ou une donnée enregistrée : `docs/AJOUTER.md`. Réorganisation et nouveauté jamais dans la même PR ; erreurs volontaires pour vérifier les tests.
 - Lecture commune des parties : un seul endroit réunit les jeux pour les écrans communs et la sauvegarde, et un jeu oublié ne compile pas. Aucun changement de comportement.
 - Filet de sécurité : sauvegardes d'exemple figées, une partie entière de chaque jeu jouée par les tests, et tests des règles, de la sauvegarde et de la base qui manquaient.
