@@ -16,6 +16,7 @@ import com.leclaude.tableurplus.feature.home.HomePlayerUi
 import com.leclaude.tableurplus.feature.home.HomeScreen
 import com.leclaude.tableurplus.feature.home.HomeUiMapper
 import com.leclaude.tableurplus.feature.home.HomeUiState
+import com.leclaude.tableurplus.feature.series.SeriesPlaceUi
 import com.leclaude.tableurplus.testing.SampleGames
 import com.leclaude.tableurplus.testing.SkyjoGames
 import com.leclaude.tableurplus.ui.games.PlayableGame
@@ -61,6 +62,7 @@ class HomeScreenshotTest : ScreenshotTest() {
             ),
             savedAt = at("2026-12-26T14:05"),
             settings = GameSettingsUi.Papayoo(350, emptyList()),
+            series = listOf(SeriesPlaceUi(1, "Réveillon", 3)),
         ),
         recentGames = listOf(
             recent(2, "2026-12-25T22:40", true, LeaderUi("Paul", 1), game = PlayableGame.SKYJO),

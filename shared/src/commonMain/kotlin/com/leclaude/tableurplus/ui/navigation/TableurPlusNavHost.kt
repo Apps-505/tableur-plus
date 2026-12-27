@@ -24,11 +24,13 @@ import androidx.navigation.toRoute
 import com.leclaude.tableurplus.feature.history.HistoryRoute
 import com.leclaude.tableurplus.feature.home.HomeRoute
 import com.leclaude.tableurplus.feature.newgame.NewGameRoute
+import com.leclaude.tableurplus.feature.newgame.NewGameSeries
 import com.leclaude.tableurplus.feature.papayoo.editgame.PapayooEditGameRoute
 import com.leclaude.tableurplus.feature.papayoo.game.PapayooGameRoute
 import com.leclaude.tableurplus.feature.papayoo.round.PapayooRoundEntryRoute
 import com.leclaude.tableurplus.feature.papayoo.round.PapayooRoundStartRoute
 import com.leclaude.tableurplus.feature.players.PlayersRoute
+import com.leclaude.tableurplus.feature.series.SeriesRoute
 import com.leclaude.tableurplus.feature.skyjo.editgame.SkyjoEditGameRoute
 import com.leclaude.tableurplus.feature.skyjo.game.SkyjoGameRoute
 import com.leclaude.tableurplus.feature.skyjo.round.SkyjoRoundEntryRoute
@@ -45,8 +47,6 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
-import kotlin.Boolean
-import kotlin.Long
 import kotlin.reflect.KClass
 
 /** Destinations de l'application. Leur nom de série sera l'adresse affichée par le navigateur (version web). */
@@ -66,9 +66,14 @@ data object PlayersDestination
 @SerialName("joueur")
 data class PlayerStatsDestination(val playerId: Long)
 
+/** [seriesId] : série dont on joue la « Partie suivante ». */
 @Serializable
 @SerialName("nouvelle-partie")
-data object NewGameDestination
+data class NewGameDestination(val seriesId: Long = NewGameSeries.NO_SERIES)
+
+@Serializable
+@SerialName("serie")
+data class SeriesDestination(val seriesId: Long)
 
 // Les noms des propriétés sont ceux que lisent les ViewModels.
 @Serializable
@@ -151,12 +156,23 @@ fun TableurPlusNavHost(modifier: Modifier = Modifier) {
 private fun NavGraphBuilder.topLevelScreens(navController: NavHostController) {
     composable<HomeDestination> {
         HomeRoute(
-            onNewGame = { navController.navigate(NewGameDestination) },
+            onNewGame = { navController.navigate(NewGameDestination()) },
             onOpenGame = { game, gameId -> navController.navigate(gameDestination(game, gameId)) },
         )
     }
     composable<HistoryDestination> {
-        HistoryRoute(onOpenGame = { game, gameId -> navController.navigate(gameDestination(game, gameId)) })
+        HistoryRoute(
+            onOpenGame = { game, gameId -> navController.navigate(gameDestination(game, gameId)) },
+            onOpenSeries = navController::openSeries,
+        )
+    }
+    composable<SeriesDestination> { entry ->
+        val seriesId = entry.toRoute<SeriesDestination>().seriesId
+        SeriesRoute(
+            onBack = { navController.popBackStack() },
+            onNextGame = { navController.navigate(NewGameDestination(seriesId)) },
+            onOpenGame = { game, gameId -> navController.navigate(gameDestination(game, gameId)) },
+        )
     }
     composable<PlayersDestination> {
         PlayersRoute(onOpenStats = { navController.navigate(PlayerStatsDestination(it.value)) })
@@ -186,6 +202,7 @@ private fun NavGraphBuilder.papayooScreens(navController: NavHostController) {
                     popUpTo(PapayooGameDestination(gameId)) { inclusive = true }
                 }
             },
+            onOpenSeries = navController::openSeries,
         )
     }
     composable<PapayooEditGameDestination> { PapayooEditGameRoute(onBack = { navController.popBackStack() }) }
@@ -219,6 +236,7 @@ private fun NavGraphBuilder.skyjoScreens(navController: NavHostController) {
                     popUpTo(SkyjoGameDestination(gameId)) { inclusive = true }
                 }
             },
+            onOpenSeries = navController::openSeries,
         )
     }
     composable<SkyjoEditGameDestination> { SkyjoEditGameRoute(onBack = { navController.popBackStack() }) }
@@ -229,6 +247,12 @@ private fun NavGraphBuilder.skyjoScreens(navController: NavHostController) {
             onSaved = { navController.backToGame(SkyjoGameDestination(gameId)) },
         )
     }
+}
+
+/** Ouvre une série ; venu de cette même série, y retourne au lieu de l'empiler encore. */
+private fun NavHostController.openSeries(seriesId: Long) {
+    val series = SeriesDestination(seriesId)
+    if (!popBackStack(series, inclusive = false)) navigate(series)
 }
 
 /** Revient à la partie après la validation d'une manche. */

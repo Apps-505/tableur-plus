@@ -1,18 +1,25 @@
 package com.leclaude.tableurplus.feature.papayoo.newgame
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.leclaude.tableurplus.data.repository.PapayooRepository
 import com.leclaude.tableurplus.data.repository.PlayerRepository
+import com.leclaude.tableurplus.data.repository.SeriesRepository
+import com.leclaude.tableurplus.domain.model.GameType
 import com.leclaude.tableurplus.domain.model.Player
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooDealerRotation
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooNewGameSettings
+import com.leclaude.tableurplus.domain.series.Series
+import com.leclaude.tableurplus.feature.newgame.NewGameSeries
 import com.leclaude.tableurplus.feature.newgame.SettingsSource
 import com.leclaude.tableurplus.feature.papayoo.setup.PapayooTarget
 import com.leclaude.tableurplus.feature.players.NameError
 import com.leclaude.tableurplus.feature.players.nameErrorOf
+import com.leclaude.tableurplus.feature.series.SeriesOptionUi
+import com.leclaude.tableurplus.feature.series.SeriesPicker
 import com.leclaude.tableurplus.feature.setup.SeatedPlayer
 import com.leclaude.tableurplus.feature.setup.movedTo
 import com.leclaude.tableurplus.feature.setup.shifted
@@ -24,19 +31,14 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlin.Boolean
-import kotlin.Int
-import kotlin.Long
-import kotlin.String
-import kotlin.Suppress
-import kotlin.collections.List
-import kotlin.collections.Map
 
 /** Préparation d'une partie. Chaque point de départ garde ses changements quand on passe de l'un à l'autre. */
 @Suppress("TooManyFunctions") // Une fonction par geste de l'écran.
 class PapayooNewGameViewModel(
+    savedStateHandle: SavedStateHandle,
     private val playerRepository: PlayerRepository,
     private val papayooRepository: PapayooRepository,
+    private val seriesRepository: SeriesRepository,
 ) : ViewModel() {
 
     private data class State(
@@ -56,14 +58,24 @@ class PapayooNewGameViewModel(
     private val state = MutableStateFlow(State())
 
     val uiState: StateFlow<PapayooNewGameUiState> =
-        combine(playerRepository.observePlayers(), state) { players, current -> current.toUi(players) }
+        combine(
+            playerRepository.observePlayers(),
+            seriesRepository.observeSeries(),
+            state,
+        ) { players, series, current -> current.toUi(players, series) }
             .stateIn(viewModelScope, SharingStarted.Eagerly, PapayooNewGameUiState())
 
     init {
         viewModelScope.launch {
-            val last = PapayooNewGameSettings.fromLast(papayooRepository.observeGames().first())?.let(
-                PapayooNewGameForm::of,
+            val series = NewGameSeries(
+                all = seriesRepository.observeSeries().first(),
+                game = GameType.PAPAYOO,
+                nextOf = savedStateHandle.get<Long>(NewGameSeries.SERIES_ID),
             )
+            val games = papayooRepository.observeGames().first().filter { series.canStartFrom(it.id) }
+            val last = PapayooNewGameSettings.fromLast(games)?.let(PapayooNewGameForm::of)
+                ?.copy(series = PapayooNewGameSettings.last(games)?.let { series.after(it.id) } ?: series.blank)
+            updateForm { it.copy(series = series.blank) }
             state.update { current ->
                 if (last == null) {
                     current.copy(loading = false)
@@ -78,7 +90,7 @@ class PapayooNewGameViewModel(
         }
     }
 
-    private fun State.toUi(players: List<Player>): PapayooNewGameUiState {
+    private fun State.toUi(players: List<Player>, allSeries: List<Series>): PapayooNewGameUiState {
         val byId = players.associateBy { it.id }
         return PapayooNewGameUiState(
             loading = loading,
@@ -88,6 +100,7 @@ class PapayooNewGameViewModel(
                 byId[id]?.let { SeatedPlayer(it, index, colorIndex = index, isDealer = id == form.firstDealer) }
             },
             available = players.filter { it.id !in form.players },
+            series = SeriesPicker.options(allSeries, GameType.PAPAYOO, form.series),
             panel = panel,
             newPlayerDialog = newPlayerDialog,
             nameError = nameError,
@@ -131,6 +144,15 @@ class PapayooNewGameViewModel(
     fun setVariants(variants: PapayooVariants) =
         updateForm { it.copy(variants = it.variants.copy(variants = variants)) }
 
+    fun toggleSeries(option: SeriesOptionUi) = updateForm { it.copy(series = SeriesPicker.toggle(it.series, option)) }
+
+    fun createSeries(name: String) {
+        viewModelScope.launch {
+            val all = seriesRepository.observeSeries().first()
+            updateForm { it.copy(series = SeriesPicker.create(it.series, name, all, GameType.PAPAYOO)) }
+        }
+    }
+
     fun showNewPlayerDialog(show: Boolean) = state.update { it.copy(newPlayerDialog = show, nameError = null) }
 
     /** Crée le joueur et le place à la table ; nom refusé : la fenêtre reste ouverte avec le message. */
@@ -152,6 +174,7 @@ class PapayooNewGameViewModel(
         state.update { it.copy(creating = true) }
         viewModelScope.launch {
             val gameId = papayooRepository.createGame(setup, form.target)
+            if (!form.series.isEmpty) seriesRepository.setSeries(gameId, form.series)
             state.update { it.copy(creating = false, createdGameId = gameId) }
         }
     }

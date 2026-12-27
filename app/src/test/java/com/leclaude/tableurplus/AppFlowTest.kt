@@ -11,11 +11,13 @@ import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.leclaude.tableurplus.data.repository.PapayooRepository
 import com.leclaude.tableurplus.data.repository.PlayerRepository
+import com.leclaude.tableurplus.data.repository.SeriesRepository
 import com.leclaude.tableurplus.data.repository.SkyjoRepository
 import com.leclaude.tableurplus.data.settings.SettingsRepository
 import com.leclaude.tableurplus.data.settings.ThemeMode
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameSetup
+import com.leclaude.tableurplus.domain.series.SeriesChoice
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoGameSetup
 import kotlinx.coroutines.flow.first
@@ -59,6 +61,19 @@ class AppFlowTest {
         composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
     }
 
+    /** La partie suivante d'une série reprend ses réglages et rejoint la série ; Retour revient à l'accueil. */
+    private fun playTheNextGameOfTheSeries() {
+        waitFor("Réveillon")
+        tap("Réveillon")
+        waitFor("Partie suivante")
+        tap("Partie suivante")
+        waitFor("100 points, sans variante")
+        tap("Commencer la partie")
+        waitFor("Réveillon · partie 2")
+        back()
+        waitFor("Réveillon · partie 2")
+    }
+
     /** Un seul parcours : la base est gardée d'un test à l'autre. */
     @Test
     fun playersAreAddedThenAGameStartsFromTheLastOne() {
@@ -74,7 +89,10 @@ class AppFlowTest {
         composeRule.onAllNodesWithText("Aucune partie").assertCountEquals(players.size)
 
         val skyjo = SkyjoGameSetup(players.map { it.id }, SkyjoGameMode.CLASSIC.settings)
-        runBlocking { koin.get<SkyjoRepository>().createGame(skyjo) }
+        runBlocking {
+            val gameId = koin.get<SkyjoRepository>().createGame(skyjo)
+            koin.get<SeriesRepository>().setSeries(gameId, SeriesChoice(created = listOf("Réveillon")))
+        }
         tap("Accueil")
         waitFor("Reprendre")
         tap("Reprendre")
@@ -117,7 +135,7 @@ class AppFlowTest {
         waitFor("Saisir la manche 1")
         back()
 
-        waitFor("Ouvrir")
+        playTheNextGameOfTheSeries()
         tap("Joueurs")
         waitFor("Paul")
         tap("Paul")

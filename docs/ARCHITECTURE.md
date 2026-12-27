@@ -114,7 +114,7 @@ Le dépôt d'un jeu (`PapayooRepository`, `SkyjoRepository`) écrit les deux fam
 
 ## Séries
 
-Règles : [REGLES.md](REGLES.md), § 9. `SeriesStandings` (`domain/series`) calcule le cumul à partir de parties résumées, quel que soit le jeu ; `SeriesRepository` range les parties et supprime une série vide.
+Règles : [REGLES.md](REGLES.md), § 9. `SeriesStandings` (`domain/series`) calcule le cumul à partir de parties résumées, quel que soit le jeu ; `SeriesRepository` range les parties et supprime une série vide. `feature/series` contient l'écran d'une série, le choix des séries (`SeriesPicker`, `SeriesPanel`, communs à « Nouvelle partie » et à l'historique) et les liens d'une partie vers ses séries. `NewGameSeries` décide des séries cochées au départ. Un nouveau jeu ajoute la ligne « Série » à sa « Nouvelle partie ».
 
 ## Tests
 

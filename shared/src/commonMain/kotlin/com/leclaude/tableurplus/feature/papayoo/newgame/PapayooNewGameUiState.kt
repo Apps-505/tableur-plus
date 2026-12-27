@@ -7,16 +7,14 @@ import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariantChoice
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooDealRules
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameSetup
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooNewGameSettings
+import com.leclaude.tableurplus.domain.series.SeriesChoice
 import com.leclaude.tableurplus.feature.newgame.SettingsSource
 import com.leclaude.tableurplus.feature.players.NameError
+import com.leclaude.tableurplus.feature.series.SeriesOptionUi
 import com.leclaude.tableurplus.feature.setup.SeatedPlayer
-import kotlin.Boolean
-import kotlin.Int
-import kotlin.Long
-import kotlin.collections.List
 
 /** Réglage ouvert dans un volet. */
-enum class PapayooNewGamePanel { PLAYERS, DEALING, TARGET, VARIANTS }
+enum class PapayooNewGamePanel { PLAYERS, DEALING, TARGET, VARIANTS, SERIES }
 
 /**
  * Réglages d'une partie de Papayoo en préparation.
@@ -30,6 +28,7 @@ data class PapayooNewGameForm(
     val variants: PapayooVariantChoice,
     val rotation: PapayooDealerRotation,
     val firstDealer: PlayerId? = null,
+    val series: SeriesChoice = SeriesChoice(),
 ) {
     /** Partie à créer, ou null tant qu'il manque des joueurs ou le donneur. */
     val setup: PapayooGameSetup?
@@ -49,6 +48,7 @@ data class PapayooNewGameForm(
  * État de l'écran « Nouvelle partie ».
  *
  * @property source choix affiché par le sélecteur ; null sans partie de ce jeu : le sélecteur est absent.
+ * @property series séries de ce jeu, cochées ou non.
  * @property createdGameId partie créée : l'écran se ferme.
  */
 data class PapayooNewGameUiState(
@@ -57,6 +57,7 @@ data class PapayooNewGameUiState(
     val form: PapayooNewGameForm = PapayooNewGameForm.BLANK,
     val seats: List<SeatedPlayer> = emptyList(),
     val available: List<Player> = emptyList(),
+    val series: List<SeriesOptionUi> = emptyList(),
     val panel: PapayooNewGamePanel? = null,
     val newPlayerDialog: Boolean = false,
     val nameError: NameError? = null,

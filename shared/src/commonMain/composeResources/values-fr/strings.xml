@@ -409,7 +409,7 @@
     <string name="skyjo_round_started">La manche %1$d est commencée : les scores déjà saisis sont gardés.</string>
     <string name="skyjo_erases_draft">Ce changement efface les scores déjà saisis pour la manche %1$d.</string>
     <string name="nav_history">Historique</string>
-    <string name="history_search">Rechercher un joueur</string>
+    <string name="history_search">Joueur ou série</string>
     <string name="history_status_all">Toutes</string>
     <string name="history_status_finished">Terminées</string>
     <string name="history_open">Ouvrir</string>
@@ -529,5 +529,36 @@
         <item quantity="one">%1$d déjà présente</item>
         <item quantity="many">%1$d déjà présentes</item>
         <item quantity="other">%1$d déjà présentes</item>
+    </plurals>
+
+    <!-- Séries -->
+    <string name="series_title">Série</string>
+    <string name="series_none">Aucune</string>
+    <string name="series_edit">Modifier les séries</string>
+    <string name="series_hint">Pour cumuler les scores de plusieurs parties de %1$s.</string>
+    <string name="series_new">Nouvelle série</string>
+    <string name="series_place">%1$s · partie %2$d</string>
+    <string name="series_add_to">Ajouter à une série</string>
+    <string name="series_of">Série de %1$s</string>
+    <string name="series_total">Cumul</string>
+    <string name="series_leaders">%1$s en tête du cumul</string>
+    <string name="series_column_total">Total</string>
+    <string name="series_game_short">P%1$d</string>
+    <string name="series_average">moy. %1$s</string>
+    <string name="series_absent_title">Absents d’une partie au moins</string>
+    <string name="series_games_out_of">%1$s sur %2$d</string>
+    <string name="series_winner_hint">En gras : gagnant de la partie.</string>
+    <string name="series_running_hint">La partie en cours comptera une fois terminée.</string>
+    <string name="series_next_game">Partie suivante</string>
+    <string name="series_add_games">Ajouter des parties déjà jouées</string>
+    <string name="series_remove_game">Retirer</string>
+    <string name="series_delete">Supprimer la série</string>
+    <string name="series_delete_title">Supprimer « %1$s » ?</string>
+    <string name="series_delete_text">La série disparaît, ses parties restent dans l’historique.</string>
+    <string name="series_rename">Renommer la série</string>
+    <plurals name="series_add_count">
+        <item quantity="one">Ajouter %1$d partie</item>
+        <item quantity="many">Ajouter %1$d parties</item>
+        <item quantity="other">Ajouter %1$d parties</item>
     </plurals>
 </resources>

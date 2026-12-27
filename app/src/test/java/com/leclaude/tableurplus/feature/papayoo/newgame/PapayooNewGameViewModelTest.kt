@@ -1,5 +1,7 @@
 package com.leclaude.tableurplus.feature.papayoo.newgame
 
+import androidx.lifecycle.SavedStateHandle
+import com.leclaude.tableurplus.domain.model.GameType
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooDealerRotation
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariantChoice
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
@@ -10,6 +12,7 @@ import com.leclaude.tableurplus.feature.players.NameError
 import com.leclaude.tableurplus.testing.CreatedGame
 import com.leclaude.tableurplus.testing.FakePapayooRepository
 import com.leclaude.tableurplus.testing.FakePlayerRepository
+import com.leclaude.tableurplus.testing.FakeSeriesRepository
 import com.leclaude.tableurplus.testing.MainDispatcherRule
 import com.leclaude.tableurplus.testing.SampleGames
 import kotlinx.coroutines.flow.map
@@ -30,7 +33,10 @@ class PapayooNewGameViewModelTest {
     private val noGame = FakePapayooRepository()
     private val oneGame = FakePapayooRepository(listOf(SampleGames.game(emptyList(), target = 500)))
 
-    private fun viewModel(games: FakePapayooRepository = noGame) = PapayooNewGameViewModel(players, games)
+    private val series = FakeSeriesRepository(game = GameType.PAPAYOO)
+
+    private fun viewModel(games: FakePapayooRepository = noGame) =
+        PapayooNewGameViewModel(SavedStateHandle(), players, games, series)
 
     private val PapayooNewGameViewModel.state get() = uiState.value
 
@@ -163,5 +169,18 @@ class PapayooNewGameViewModelTest {
         assertEquals(PapayooNewGamePanel.TARGET, viewModel.state.panel)
         viewModel.closePanel()
         assertNull(viewModel.state.panel)
+    }
+
+    @Test
+    fun `a new series is created with the game`() {
+        val viewModel = viewModel()
+        SampleGames.ids.take(3).forEach(viewModel::seat)
+        viewModel.setFirstDealer(SampleGames.ids[0])
+        viewModel.createSeries(" Réveillon ")
+        viewModel.createSeries("réveillon")
+        assertEquals(listOf("Réveillon"), viewModel.uiState.value.series.map { it.name })
+        assertTrue(series.series.value.isEmpty())
+        viewModel.start()
+        assertEquals("Réveillon", series.series.value.single().name)
     }
 }

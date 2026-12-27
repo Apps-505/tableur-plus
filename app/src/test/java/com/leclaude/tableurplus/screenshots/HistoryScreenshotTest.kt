@@ -7,7 +7,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.leclaude.tableurplus.domain.model.GameType
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooFinishState
+import com.leclaude.tableurplus.domain.series.Series
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoFinishState
 import com.leclaude.tableurplus.feature.game.DeleteGameButton
@@ -18,6 +20,7 @@ import com.leclaude.tableurplus.feature.history.HistoryScreen
 import com.leclaude.tableurplus.feature.history.HistoryStatus
 import com.leclaude.tableurplus.feature.history.HistoryUiMapper
 import com.leclaude.tableurplus.feature.history.HistoryUiState
+import com.leclaude.tableurplus.feature.history.historyKey
 import com.leclaude.tableurplus.testing.SampleGames
 import com.leclaude.tableurplus.testing.SkyjoGames
 import com.leclaude.tableurplus.ui.games.PlayableGame
@@ -29,8 +32,6 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import java.time.LocalDateTime
 import java.time.ZoneId
-import kotlin.Long
-import kotlin.String
 
 /** Historique : liste, partie dépliée, filtres et suppression d'une partie. */
 @RunWith(AndroidJUnit4::class)
@@ -62,17 +63,19 @@ class HistoryScreenshotTest : ScreenshotTest() {
         ),
     )
 
-    private fun state(filter: HistoryFilter = HistoryFilter()) = HistoryUiState(
+    private fun state(filter: HistoryFilter = HistoryFilter(), series: List<Series> = emptyList()) = HistoryUiState(
         loading = false,
         now = now,
         filter = filter,
         hasGames = true,
-        months = HistoryUiMapper.map(games, SampleGames.players, filter, now),
+        months = HistoryUiMapper.map(games, SampleGames.players, filter, now, series),
     )
 
     @Composable
     private fun History(state: HistoryUiState, open: Long? = null) = Column {
-        Box(Modifier.weight(1f)) { HistoryScreen(state, HistoryActions(), initiallyOpen = open) }
+        Box(Modifier.weight(1f)) {
+            HistoryScreen(state, HistoryActions(), initiallyOpen = open?.let { historyKey(it) })
+        }
         BottomBar(TopLevel.HISTORY, onSelect = {})
     }
 
@@ -93,6 +96,12 @@ class HistoryScreenshotTest : ScreenshotTest() {
     @Config(sdk = [35], qualifiers = "en-w360dp-h640dp-xhdpi")
     fun filteredSmallPhone() = capture("history_filtered_en") {
         History(state(HistoryFilter(query = "lea", game = PlayableGame.PAPAYOO, status = HistoryStatus.IN_PROGRESS)))
+    }
+
+    @Test
+    @Config(sdk = [35], qualifiers = SMALL_PHONE)
+    fun series() = capture("history_series") {
+        History(state(series = listOf(Series(1, GameType.PAPAYOO, "Réveillon", setOf(1, 3)))))
     }
 
     @Test

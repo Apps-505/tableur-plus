@@ -25,9 +25,6 @@ import com.leclaude.tableurplus.resources.game_undo
 import com.leclaude.tableurplus.resources.game_undo_confirm_text
 import com.leclaude.tableurplus.ui.components.DestructiveTextButton
 import org.jetbrains.compose.resources.stringResource
-import kotlin.Int
-import kotlin.String
-import kotlin.Unit
 
 /** Confirmation avant de terminer une partie en cours. */
 @Composable
@@ -89,7 +86,7 @@ fun DeleteGameButton(onDelete: () -> Unit) {
 }
 
 @Composable
-private fun ConfirmDialog(title: String, text: String, onDismiss: () -> Unit, confirmButton: @Composable () -> Unit) {
+internal fun ConfirmDialog(title: String, text: String, onDismiss: () -> Unit, confirmButton: @Composable () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },

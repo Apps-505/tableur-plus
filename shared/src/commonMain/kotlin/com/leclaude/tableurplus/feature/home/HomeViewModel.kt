@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.leclaude.tableurplus.core.TimeSource
 import com.leclaude.tableurplus.data.repository.PapayooRepository
 import com.leclaude.tableurplus.data.repository.PlayerRepository
+import com.leclaude.tableurplus.data.repository.SeriesRepository
 import com.leclaude.tableurplus.data.repository.SkyjoRepository
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -16,6 +17,7 @@ class HomeViewModel(
     papayooRepository: PapayooRepository,
     skyjoRepository: SkyjoRepository,
     playerRepository: PlayerRepository,
+    seriesRepository: SeriesRepository,
     timeSource: TimeSource,
 ) : ViewModel() {
 
@@ -24,8 +26,9 @@ class HomeViewModel(
             papayooRepository.observeGames(),
             skyjoRepository.observeGames(),
             playerRepository.observePlayers(),
-        ) { papayoo, skyjo, players ->
-            HomeUiMapper.map(papayoo, skyjo, players, timeSource.now())
+            seriesRepository.observeSeries(),
+        ) { papayoo, skyjo, players, series ->
+            HomeUiMapper.map(papayoo, skyjo, players, timeSource.now(), series)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), HomeUiState())
 
     private companion object {

@@ -391,7 +391,7 @@
     <string name="skyjo_round_started">Round %1$d is started: the scores already entered are kept.</string>
     <string name="skyjo_erases_draft">This change erases the scores already entered for round %1$d.</string>
     <string name="nav_history">History</string>
-    <string name="history_search">Search for a player</string>
+    <string name="history_search">Player or series</string>
     <string name="history_status_all">All</string>
     <string name="history_status_finished">Finished</string>
     <string name="history_open">Open</string>
@@ -504,5 +504,35 @@
     <plurals name="backup_skipped">
         <item quantity="one">%1$d already there</item>
         <item quantity="other">%1$d already there</item>
+    </plurals>
+
+    <!-- Series -->
+    <string name="series_title">Series</string>
+    <string name="series_none">None</string>
+    <string name="series_edit">Edit the series</string>
+    <string name="series_hint">To add up the scores of several %1$s games.</string>
+    <string name="series_new">New series</string>
+    <string name="series_place">%1$s · game %2$d</string>
+    <string name="series_add_to">Add to a series</string>
+    <string name="series_of">%1$s series</string>
+    <string name="series_total">Overall</string>
+    <string name="series_leaders">%1$s leading overall</string>
+    <string name="series_column_total">Total</string>
+    <string name="series_game_short">G%1$d</string>
+    <string name="series_average">avg. %1$s</string>
+    <string name="series_absent_title">Missed at least one game</string>
+    <string name="series_games_out_of">%1$s out of %2$d</string>
+    <string name="series_winner_hint">In bold: winner of the game.</string>
+    <string name="series_running_hint">The game in progress will count once finished.</string>
+    <string name="series_next_game">Next game</string>
+    <string name="series_add_games">Add games already played</string>
+    <string name="series_remove_game">Remove</string>
+    <string name="series_delete">Delete the series</string>
+    <string name="series_delete_title">Delete “%1$s”?</string>
+    <string name="series_delete_text">The series goes, its games stay in the history.</string>
+    <string name="series_rename">Rename the series</string>
+    <plurals name="series_add_count">
+        <item quantity="one">Add %1$d game</item>
+        <item quantity="other">Add %1$d games</item>
     </plurals>
 </resources>

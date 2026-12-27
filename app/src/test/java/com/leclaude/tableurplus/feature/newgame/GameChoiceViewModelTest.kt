@@ -1,6 +1,10 @@
 package com.leclaude.tableurplus.feature.newgame
 
+import androidx.lifecycle.SavedStateHandle
+import com.leclaude.tableurplus.domain.model.GameType
+import com.leclaude.tableurplus.domain.series.Series
 import com.leclaude.tableurplus.testing.FakePapayooRepository
+import com.leclaude.tableurplus.testing.FakeSeriesRepository
 import com.leclaude.tableurplus.testing.FakeSkyjoRepository
 import com.leclaude.tableurplus.testing.MainDispatcherRule
 import com.leclaude.tableurplus.testing.SampleGames
@@ -8,7 +12,6 @@ import com.leclaude.tableurplus.testing.SkyjoGames
 import com.leclaude.tableurplus.ui.games.PlayableGame
 import org.junit.Rule
 import org.junit.Test
-import kotlin.Long
 import kotlin.test.assertEquals
 
 class GameChoiceViewModelTest {
@@ -19,9 +22,11 @@ class GameChoiceViewModelTest {
     private val papayoo = SampleGames.game(emptyList())
     private val skyjo = SkyjoGames.skyjobar()
 
-    private fun game(papayooAt: Long?, skyjoAt: Long?) = GameChoiceViewModel(
+    private fun game(papayooAt: Long?, skyjoAt: Long?, nextOf: Long = 0) = GameChoiceViewModel(
+        SavedStateHandle(mapOf(NewGameSeries.SERIES_ID to nextOf)),
         FakePapayooRepository(listOfNotNull(papayooAt?.let { papayoo.copy(lastActivityAt = it) })),
         FakeSkyjoRepository(listOfNotNull(skyjoAt?.let { skyjo.copy(lastActivityAt = it) })),
+        FakeSeriesRepository(listOf(Series(3, GameType.SKYJO, "Réveillon", setOf(1)))),
     )
 
     @Test
@@ -30,6 +35,7 @@ class GameChoiceViewModelTest {
         assertEquals(PlayableGame.SKYJO, game(null, 5).game.value)
         assertEquals(PlayableGame.SKYJO, game(5, 6).game.value)
         assertEquals(PlayableGame.PAPAYOO, game(6, 5).game.value)
+        assertEquals(PlayableGame.SKYJO, game(6, 5, nextOf = 3).game.value)
     }
 
     @Test

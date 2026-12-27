@@ -6,6 +6,7 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 
 ### Ajouté
 
+- Séries : plusieurs parties d'un même jeu sous un nom, avec leur cumul et la moyenne de chacun. Choix dans « Nouvelle partie », dans l'historique ou depuis la série, y compris pour des parties déjà jouées. Les séries sont dans la sauvegarde.
 - Skyjo, variante « Moi d'abord » : les deux voisins de celui qui commence jouent la deuxième place, qui donne le sens de rotation.
 
 ### Modifié
@@ -20,7 +21,7 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 
 ### Projet
 
-- Séries de parties : base de données (schéma 6), calcul du cumul et sauvegarde ; les écrans suivent.
+- Schéma 6 de la base : tables des séries.
 - Code propre à un jeu : nom du jeu dans toutes les classes, fonctions et constantes publiques, même secondaires. Contrôlé par la CI (`verifier-decoupage`).
 - Fenêtres des joueurs et tests des parties de Papayoo découpés en fichiers de moins de 300 lignes, sans changement de comportement.
 - Agents : le hook de rappel des règles leur donne aussi les pièges connus du code (fichier commun).

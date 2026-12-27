@@ -5,12 +5,16 @@ import androidx.lifecycle.viewModelScope
 import com.leclaude.tableurplus.core.TimeSource
 import com.leclaude.tableurplus.data.repository.PapayooRepository
 import com.leclaude.tableurplus.data.repository.PlayerRepository
+import com.leclaude.tableurplus.data.repository.SeriesRepository
 import com.leclaude.tableurplus.data.repository.SkyjoRepository
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameLifecycle
+import com.leclaude.tableurplus.domain.series.SeriesChoice
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameEnd
 import com.leclaude.tableurplus.feature.gamelist.GameSummaries
 import com.leclaude.tableurplus.feature.papayoo.game.PapayooTargetAction
 import com.leclaude.tableurplus.feature.papayoo.game.PapayooTargetRequest
+import com.leclaude.tableurplus.feature.series.SeriesOptionUi
+import com.leclaude.tableurplus.feature.series.SeriesPicker
 import com.leclaude.tableurplus.feature.skyjo.game.SkyjoEndAction
 import com.leclaude.tableurplus.feature.skyjo.game.SkyjoEndRequest
 import com.leclaude.tableurplus.ui.games.PlayableGame
@@ -24,19 +28,19 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlin.Int
-import kotlin.Long
-import kotlin.String
 
+@Suppress("TooManyFunctions") // Une fonction par geste de l'écran.
 class HistoryViewModel(
     private val papayooRepository: PapayooRepository,
     private val skyjoRepository: SkyjoRepository,
     playerRepository: PlayerRepository,
+    private val seriesRepository: SeriesRepository,
     timeSource: TimeSource,
 ) : ViewModel() {
 
     private val filter = MutableStateFlow(HistoryFilter())
     private val copyRequest = MutableStateFlow(CopyRequest())
+    private val seriesRequest = MutableStateFlow<SeriesRequest?>(null)
 
     /** Copie à ouvrir après une duplication ; remise à null par [onNavigated]. */
     private val _openCopy = MutableStateFlow<Pair<PlayableGame, Long>?>(null)
@@ -46,18 +50,22 @@ class HistoryViewModel(
         combine(
             combine(papayooRepository.observeGames(), skyjoRepository.observeGames(), GameSummaries::of),
             playerRepository.observePlayers(),
+            seriesRepository.observeSeries(),
             filter,
-            copyRequest,
-        ) { games, players, filter, request ->
+            combine(copyRequest, seriesRequest, ::Pair),
+        ) { games, players, series, filter, (request, picking) ->
             val now = timeSource.now()
             HistoryUiState(
                 loading = false,
                 now = now,
                 filter = filter,
                 hasGames = games.isNotEmpty(),
-                months = HistoryUiMapper.map(games, players, filter, now),
+                months = HistoryUiMapper.map(games, players, filter, now, series),
                 targetRequest = request.target,
                 endRequest = request.end,
+                seriesPicker = picking?.let {
+                    HistorySeriesPickerUi(it.game, SeriesPicker.options(series, it.game.type, it.choice))
+                },
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), HistoryUiState())
 
@@ -110,6 +118,31 @@ class HistoryViewModel(
         copyRequest.value = CopyRequest()
     }
 
+    /** Ouvre le choix des séries d'une partie, avec les siennes cochées. */
+    fun editSeries(game: PlayableGame, gameId: Long) {
+        viewModelScope.launch {
+            val current = SeriesPicker.current(seriesRepository.observeSeries().first(), gameId)
+            seriesRequest.value = SeriesRequest(game, gameId, current)
+        }
+    }
+
+    fun toggleSeries(option: SeriesOptionUi) =
+        seriesRequest.update { it?.copy(choice = SeriesPicker.toggle(it.choice, option)) }
+
+    fun createSeries(name: String) {
+        viewModelScope.launch {
+            val series = seriesRepository.observeSeries().first()
+            seriesRequest.update { it?.copy(choice = SeriesPicker.create(it.choice, name, series, it.game.type)) }
+        }
+    }
+
+    /** Ferme le choix des séries et l'enregistre. */
+    fun closeSeries() {
+        val request = seriesRequest.value ?: return
+        seriesRequest.value = null
+        viewModelScope.launch { seriesRepository.setSeries(request.gameId, request.choice) }
+    }
+
     fun onNavigated() {
         _openCopy.value = null
     }
@@ -120,6 +153,8 @@ class HistoryViewModel(
 
     /** Question à poser avant de copier une partie, selon le jeu. */
     private data class CopyRequest(val target: PapayooTargetRequest? = null, val end: SkyjoEndRequest? = null)
+
+    private data class SeriesRequest(val game: PlayableGame, val gameId: Long, val choice: SeriesChoice)
 
     private companion object {
         const val STOP_TIMEOUT_MS = 5_000L

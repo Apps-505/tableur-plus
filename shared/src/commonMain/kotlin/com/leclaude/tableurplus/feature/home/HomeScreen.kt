@@ -41,6 +41,8 @@ import com.leclaude.tableurplus.feature.backup.BackupUiState
 import com.leclaude.tableurplus.feature.backup.ReminderCard
 import com.leclaude.tableurplus.feature.backup.RestoreCard
 import com.leclaude.tableurplus.feature.gamelist.endText
+import com.leclaude.tableurplus.feature.series.SeriesPlaceUi
+import com.leclaude.tableurplus.feature.series.seriesPlaceText
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.app_name
 import com.leclaude.tableurplus.resources.home_first_text
@@ -170,12 +172,15 @@ private fun CurrentGameCard(game: CurrentGameUi, now: Long, onOpen: () -> Unit) 
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 GameIcon(game.game, described = false)
-                Text(
-                    text = stringResource(game.game.label),
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = colors.primary,
-                    modifier = Modifier.semantics { heading() },
-                )
+                Column {
+                    Text(
+                        text = stringResource(game.game.label),
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = colors.primary,
+                        modifier = Modifier.semantics { heading() },
+                    )
+                    if (game.series.isNotEmpty()) SeriesLine(game.series)
+                }
             }
             HorizontalDivider(color = colors.onPrimaryContainer.copy(alpha = 0.25f))
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { game.players.forEach { PlayerLine(it) } }
@@ -186,6 +191,17 @@ private fun CurrentGameCard(game: CurrentGameUi, now: Long, onOpen: () -> Unit) 
             ActionButton(stringResource(Res.string.home_resume), onOpen, Modifier.fillMaxWidth())
         }
     }
+}
+
+/** « Réveillon · partie 3 », ou les noms seuls s'il y a plusieurs séries. */
+@Composable
+private fun SeriesLine(series: List<SeriesPlaceUi>) {
+    Text(
+        text = series.singleOrNull()?.let { seriesPlaceText(it) } ?: series.joinToString(", ") { it.name },
+        style = MaterialTheme.typography.bodyMedium,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+    )
 }
 
 /** Joueur de la partie en cours : icône et rang, nom, barre vers la cible ou la limite, score. */

@@ -33,6 +33,7 @@ import com.leclaude.tableurplus.feature.game.ReplayButtons
 import com.leclaude.tableurplus.feature.game.ScoreProgressCard
 import com.leclaude.tableurplus.feature.game.ShowWinnerOnFinish
 import com.leclaude.tableurplus.feature.game.UndoDialog
+import com.leclaude.tableurplus.feature.series.GameSeriesLinks
 import com.leclaude.tableurplus.feature.skyjo.setup.skyjoEndLabel
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.game_chart_limit_above
@@ -49,9 +50,6 @@ import com.leclaude.tableurplus.ui.games.PlayableGame
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
-import kotlin.Int
-import kotlin.Long
-import kotlin.Unit
 
 @Composable
 fun SkyjoGameRoute(
@@ -60,6 +58,7 @@ fun SkyjoGameRoute(
     onCorrectLastRound: () -> Unit,
     onEditGame: () -> Unit,
     onOpenCopy: (Long) -> Unit,
+    onOpenSeries: (Long) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SkyjoGameViewModel = koinViewModel(),
 ) {
@@ -90,14 +89,20 @@ fun SkyjoGameRoute(
             onDismissEnd = viewModel::dismissEnd,
         ),
         modifier = modifier,
+        series = { GameSeriesLinks(onOpenSeries) },
     )
 }
 
 private enum class OpenDialog { RULES, FINISH, UNDO }
 
-/** Partie : classement, manche suivante ou reprise, progression et manches. */
+/** Partie : [series] sous le titre, classement, manche suivante ou reprise, progression et manches. */
 @Composable
-fun SkyjoGameScreen(state: SkyjoGameUiState, actions: SkyjoGameActions, modifier: Modifier = Modifier) {
+fun SkyjoGameScreen(
+    state: SkyjoGameUiState,
+    actions: SkyjoGameActions,
+    modifier: Modifier = Modifier,
+    series: @Composable () -> Unit = {},
+) {
     var dialog by rememberSaveable { mutableStateOf<OpenDialog?>(null) }
     var selected by rememberSaveable { mutableStateOf<Int?>(null) }
     val game = state.game
@@ -115,7 +120,10 @@ fun SkyjoGameScreen(state: SkyjoGameUiState, actions: SkyjoGameActions, modifier
             ),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            item(key = "header") { Header(game, actions, onDialog = { dialog = it }) }
+            item(key = "header") {
+                Header(game, actions, onDialog = { dialog = it })
+                series()
+            }
             if (game.finished) item(key = "finished") { FinishedBanner(game.winners) }
             item(key = "ranking") { SkyjoRankingCard(game, actions.onKitUsed) }
             if (game.departed.isNotEmpty()) item(key = "departed") { DepartedCard(game.departed) }
