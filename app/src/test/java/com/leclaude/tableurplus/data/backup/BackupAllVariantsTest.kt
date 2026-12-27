@@ -1,0 +1,128 @@
+package com.leclaude.tableurplus.data.backup
+
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.leclaude.tableurplus.domain.backup.BackupRepository
+import com.leclaude.tableurplus.domain.backup.ImportMode
+import com.leclaude.tableurplus.domain.games.SavedGame
+import com.leclaude.tableurplus.domain.model.GameType
+import com.leclaude.tableurplus.domain.model.PlayerId
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooBetPenalty
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooBetVariant
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooDealerRotation
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooPassRotation
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameEdit
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameSetup
+import com.leclaude.tableurplus.domain.repository.AllGamesRepository
+import com.leclaude.tableurplus.domain.repository.PapayooRepository
+import com.leclaude.tableurplus.domain.repository.PlayerRepository
+import com.leclaude.tableurplus.domain.repository.SkyjoRepository
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoVariants
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoGameEdit
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoGameSetup
+import com.leclaude.tableurplus.testing.FreshAppRule
+import com.leclaude.tableurplus.testing.oneSettingAtATime
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.koin.core.context.GlobalContext
+import org.robolectric.annotation.Config
+import kotlin.test.assertEquals
+
+/**
+ * Chaque variante de chaque jeu, activée seule dans la vraie base, au départ d'une partie puis en cours de partie :
+ * elle y est relue, et revient aussi d'une sauvegarde. Une variante oubliée dans la base ou dans le fichier échoue ici.
+ */
+@RunWith(AndroidJUnit4::class)
+@Config(sdk = [35])
+class BackupAllVariantsTest {
+
+    @get:Rule
+    val freshApp = FreshAppRule()
+
+    /** Variantes des parties d'un jeu : choisies au départ, ou par un changement en cours de partie. */
+    private data class Kept(val atStart: Set<Any>, val changed: Set<Any>)
+
+    private val papayooVariants = oneSettingAtATime(
+        PapayooVariants.NONE,
+        mapOf(
+            "bet" to listOf(
+                PapayooBetVariant(PapayooBetPenalty.EqualToBet),
+                PapayooBetVariant(PapayooBetPenalty.Fixed(points = 35)),
+            ),
+            "passRotation" to listOf(
+                PapayooPassRotation.LeftRight(),
+                PapayooPassRotation.LeftRight(withNoPassRound = true),
+                PapayooPassRotation.Progressive,
+            ),
+        ),
+    )
+
+    private val skyjoVariants = oneSettingAtATime(SkyjoVariants(), mapOf("milestoneBonus" to listOf(-15)))
+
+    private suspend fun createPapayooGames(repository: PapayooRepository, seats: List<PlayerId>) =
+        papayooVariants.forEach { variants ->
+            repository.createGame(PapayooGameSetup(seats, variants), TARGET)
+            val changed = repository.createGame(PapayooGameSetup(seats, PapayooVariants.NONE), TARGET)
+            val edit = PapayooGameEdit(
+                players = seats,
+                variants = variants,
+                nextDealer = seats.first(),
+                dealerRotation = PapayooDealerRotation.CLOCKWISE,
+                target = TARGET,
+                arrivals = emptyMap(),
+            )
+            repository.editGame(changed, edit)
+        }
+
+    private suspend fun createSkyjoGames(repository: SkyjoRepository, seats: List<PlayerId>) =
+        skyjoVariants.map { SkyjoGameSettings(variants = it) }.forEach { settings ->
+            repository.createGame(SkyjoGameSetup(seats, settings))
+            val changed = repository.createGame(SkyjoGameSetup(seats, SkyjoGameSettings()))
+            repository.editGame(changed, SkyjoGameEdit(seats, settings))
+        }
+
+    /** Sans `else` : un nouveau jeu ne compile qu'avec ses variantes. */
+    private fun variantsOf(type: GameType): Set<Any> = when (type) {
+        GameType.PAPAYOO -> papayooVariants.toSet()
+        GameType.SKYJO -> skyjoVariants.toSet()
+    }
+
+    private fun atStart(saved: SavedGame): Any = when (saved) {
+        is SavedGame.Papayoo -> saved.game.setup.variants
+        is SavedGame.Skyjo -> saved.game.setup.settings.variants
+    }
+
+    private fun changed(saved: SavedGame): Any? = when (saved) {
+        is SavedGame.Papayoo -> saved.game.changes.singleOrNull()?.setup?.variants
+        is SavedGame.Skyjo -> saved.game.changes.singleOrNull()?.setup?.settings?.variants
+    }
+
+    private fun kept(games: List<SavedGame>): Map<GameType, Kept> = games.groupBy { it.type }.mapValues { (_, all) ->
+        val (withChange, without) = all.partition { changed(it) != null }
+        Kept(without.map(::atStart).toSet(), withChange.mapNotNull(::changed).toSet())
+    }
+
+    @Test
+    fun `every variant survives the database and a backup`() = runBlocking {
+        val koin = GlobalContext.get()
+        val players = koin.get<PlayerRepository>()
+        val seats = listOf("Camille", "Paul", "Julie").map { players.addPlayer(it, "fox").getOrThrow().id }
+        createPapayooGames(koin.get(), seats)
+        createSkyjoGames(koin.get(), seats)
+        val games = koin.get<AllGamesRepository>()
+        val expected = GameType.entries.associateWith { Kept(variantsOf(it), variantsOf(it)) }
+        assertEquals(expected, kept(games.observeGames().first()), "Base")
+
+        val backups = koin.get<BackupRepository>()
+        backups.import(backups.check(backups.export()), ImportMode.REPLACE)
+        assertEquals(expected, kept(games.observeGames().first()), "Sauvegarde")
+    }
+
+    private companion object {
+        const val TARGET = 350
+    }
+}
