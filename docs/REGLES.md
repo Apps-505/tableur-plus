@@ -1,5 +1,7 @@
 # Règles fonctionnelles
 
+Nom affiché de l'application : **Sans rancune**, en français comme en anglais.
+
 Référence vivante des règles appliquées par l'application ; ce fichier fait foi. Il est complété à chaque étape.
 
 ## 1. Périmètre
