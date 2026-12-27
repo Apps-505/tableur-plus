@@ -100,4 +100,9 @@ class SkyjoGameScreenshotTest : ScreenshotTest() {
         val game = SkyjoGames.game(settings, round(4, 25, 31, 18), round(27, 80, 9, 13))
         SkyjoEndDialog(checkNotNull(SkyjoEndRequest.of(game, SkyjoEndAction.RESUME)), onConfirm = {}, onDismiss = {})
     }
+
+    /** Titre à côté des boutons, sur un petit téléphone. */
+    @Test
+    @Config(sdk = [35], qualifiers = SMALL_PHONE)
+    fun small() = capture("skyjo_game_small") { SkyjoGameScreen(state(SkyjoGames.skyjobar()), SkyjoGameActions()) }
 }

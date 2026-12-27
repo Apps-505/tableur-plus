@@ -7,8 +7,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -32,6 +30,7 @@ import com.leclaude.tableurplus.feature.game.FinishedBanner
 import com.leclaude.tableurplus.feature.game.FinishedGameActions
 import com.leclaude.tableurplus.feature.game.FinishedGameButtons
 import com.leclaude.tableurplus.feature.game.GameHeader
+import com.leclaude.tableurplus.feature.game.RulesButton
 import com.leclaude.tableurplus.feature.game.ScoreProgressCard
 import com.leclaude.tableurplus.feature.game.ShowWinnerOnFinish
 import com.leclaude.tableurplus.feature.game.UndoDialog
@@ -44,12 +43,9 @@ import com.leclaude.tableurplus.resources.game_enter_round
 import com.leclaude.tableurplus.resources.game_finish
 import com.leclaude.tableurplus.resources.game_who_is_second
 import com.leclaude.tableurplus.resources.game_who_starts
-import com.leclaude.tableurplus.resources.ic_rules
-import com.leclaude.tableurplus.resources.rules_title
 import com.leclaude.tableurplus.ui.components.MainButton
 import com.leclaude.tableurplus.ui.components.SecondaryButton
 import com.leclaude.tableurplus.ui.games.PlayableGame
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.Int
@@ -184,14 +180,7 @@ private fun Header(game: SkyjoGameUi, actions: SkyjoGameActions, onDialog: (Open
         onBack = actions.onBack,
         onUndo = { onDialog(OpenDialog.UNDO) },
         onEdit = actions.onEditGame,
-        extraAction = {
-            IconButton(onClick = { onDialog(OpenDialog.RULES) }) {
-                Icon(
-                    painterResource(Res.drawable.ic_rules),
-                    contentDescription = stringResource(Res.string.rules_title),
-                )
-            }
-        },
+        extraAction = { RulesButton(onClick = { onDialog(OpenDialog.RULES) }) },
     )
 }
 

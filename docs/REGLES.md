@@ -115,6 +115,10 @@ Même disposition pour tous les jeux :
 - Puis le classement, le graphe et le tableau des manches ; « Terminer la partie » et « Dupliquer » (Papayoo) restent en bas.
 - **Graphe de progression** : il occupe toute la largeur de sa carte. Le score de la cible ou de la limite est écrit au-dessus de sa ligne. Par défaut, le haut du graphe est 10 % au-dessus du plus haut score ; « Voir la cible » ou « Voir la limite » l'étend. À partir de 80 % de la cible ou de la limite, elle est toujours visible.
 
+### Titre d'une partie
+
+« Partie du 20 déc. », sur une ligne, écrit plus petit au besoin. Sur un petit téléphone, il passe sur deux lignes plutôt que de couper la date.
+
 ### Partie terminée
 
 Mêmes boutons pour tous les jeux, sous le classement :

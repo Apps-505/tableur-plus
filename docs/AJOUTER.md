@@ -70,12 +70,12 @@ Le compilateur donne une partie de la liste ([ADR 0009](adr/0009-lecture-commune
 
 - [ ] `<Jeu>FullGameTest` : une partie entière à l'écran, de la création au gagnant, classement vérifié après chaque manche.
 - [ ] Sauvegarde d'exemple `<jeu>-v<version>.json`, lue par `BackupSamplesTest`.
-- [ ] Partie du jeu ajoutée à `BackupAllGamesTest` et à `savedGames` (`SavedGames.kt`) ; `GameTypeTest` complété, sans changer les codes existants.
+- [ ] Partie du jeu ajoutée à `BackupAllGamesTest`, ses variantes à `BackupAllVariantsTest`, et partie ajoutée à `savedGames` (`SavedGames.kt`) ; `GameTypeTest` complété, sans changer les codes existants.
 - [ ] `<Jeu>RepositoryTest` sur émulateur, captures de chaque écran, une partie du jeu dans `scenario.mjs`.
 
 ## Une variante
 
-**Piège** : une variante ajoutée avec une valeur par défaut compile partout, même si elle n'est ni enregistrée ni affichée. Essai du 2026-12-27 sur `PapayooVariants` : les tests des règles, de la base et de la sauvegarde passaient tous. Chercher donc tous les endroits d'une variante existante, et traiter chacun :
+**Piège** : une variante ajoutée avec une valeur par défaut compile partout, même si elle n'est ni enregistrée ni affichée. Premier essai du 2026-12-27 sur `PapayooVariants` : les tests des règles, de la base et de la sauvegarde passaient tous. Depuis, `BackupAllVariantsTest` signale une variante absente de la base ou de la sauvegarde ; un libellé, un calcul ou un rappel oublié peut toujours passer inaperçu. Chercher donc tous les endroits d'une variante existante, et traiter chacun :
 
 ```bash
 git grep -lE "payooOneBonus|PAYOO_ONE|variant_payoo_one"   # Papayoo
@@ -99,7 +99,7 @@ git grep -lE "meFirst|ME_FIRST|me_first"                   # Skyjo, simple rappe
 - [ ] **Affichage du résultat** : ce qui explique le score dans la saisie, le tableau des manches et le détail d'une manche.
 - [ ] **Rappel des règles** du jeu : `SkyjoRulesDialog` ; Papayoo, quand il existera (étape 1).
 - [ ] **Statistiques** : décider si la variante compte dans le score d'une manche (`REGLES.md`, § 7), puis `<Jeu>PlayerStats`.
-- [ ] **Tests** : variante seule, avec chacune des autres qui touchent au score, et désactivée ; `PapayooVariantsMapperTest` ou `SkyjoSettingsMapperTest` ; capture du choix.
+- [ ] **Tests** : variante seule, avec chacune des autres qui touchent au score, et désactivée ; `PapayooVariantsMapperTest` ou `SkyjoSettingsMapperTest` ; réglage autre que oui ou non : ses valeurs à essayer dans `BackupAllVariantsTest` ; capture du choix.
 
 ## Une donnée enregistrée
 
