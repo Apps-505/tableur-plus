@@ -132,6 +132,24 @@ class PapayooRepositoryEditTest : PapayooRepositoryTestBase() {
     }
 
     @Test
+    fun deletingARoundRestoresTheTargetChangedAfterIt() = runTest {
+        val id = games.createGame(PapayooGameSetup(seating, variants), 300)
+        val clockwise = PapayooDealerRotation.CLOCKWISE
+        games.addRound(id, round(100, 50, 100))
+        games.editGame(id, PapayooGameEdit(seating, variants, seating[1], clockwise, 400, emptyMap()))
+        games.addRound(id, round(100, 50, 100))
+        games.editGame(id, PapayooGameEdit(seating, variants, seating[2], clockwise, 500, emptyMap()))
+
+        // Seule la cible choisie après la manche supprimée est annulée.
+        games.deleteLastRound(id)
+        assertEquals(400, game(id).target)
+        assertEquals(300 to 400, game(id).changes.single().let { it.previousTarget to it.target })
+        games.deleteLastRound(id)
+        assertEquals(300, game(id).target)
+        assertEquals(emptyList(), game(id).changes)
+    }
+
+    @Test
     fun editingAGameStoresTheChangeForTheNextRound() = runTest {
         val id = games.createGame(PapayooGameSetup(seating, variants), 300)
         games.addRound(id, round(100, 50, 100))

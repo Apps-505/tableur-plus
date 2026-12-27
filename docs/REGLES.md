@@ -201,7 +201,7 @@ Tomber pile sur la cible divise le score par deux (arrondi inférieur) ; la part
 - **Points restants** : un compteur au-dessus de la saisie part de 250 et descend jusqu'à 0 (« Reste : 177 »). Il reste visible quand l'écran défile. En cas de dépassement : « 12 points de trop ».
 - **Dernier score** (saisie rapide) : quand il ne manque qu'un joueur, les points restants sont proposés dans sa case, au contour pointillé, avec « Score à valider » sous son nom. Un appui sur la case ou sur le ✓ à côté les valide. Si les 250 points sont atteints et que plusieurs cases sont vides, 0 est proposé dans chacune. Rien n'est rempli sans appui, et rien n'est proposé en cas de dépassement.
 - Seule la **dernière manche** peut être corrigée (points, détenteurs, paris) ou supprimée. Une manche corrigée garde ses règles et sa cible.
-- Supprimer la dernière manche supprime aussi un changement de paramètres prévu après elle.
+- Supprimer la dernière manche supprime aussi un changement de paramètres prévu après elle : la cible, les joueurs et les variantes redeviennent ceux d'avant.
 
 ### Modifier une partie en cours
 

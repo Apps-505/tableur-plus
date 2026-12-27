@@ -80,12 +80,11 @@ class DefaultPapayooRepository(private val database: TableurPlusDatabase, privat
         val last = game.records.size
         require(last > 0) { "La partie $gameId n'a aucune manche" }
         gameDao.deleteRound(gameId, last)
-        // Un changement prévu après la manche supprimée ne précède plus aucune manche.
+        // Un changement prévu après la manche supprimée ne précède plus aucune manche : il est annulé, cible comprise.
         gameDao.deleteChangesFrom(gameId, last + 1)
-        val updated = game.copy(
-            records = game.records.dropLast(1),
-            changes = game.changes.filter { it.beforeRound <= last },
-        )
+        val base = PapayooGameEditing.base(game)
+        papayooDao.setTarget(gameId, base.target)
+        val updated = base.copy(records = base.records.dropLast(1))
         // Les joueurs ont pu changer avec le changement supprimé : la saisie en cours ne vaut plus.
         val players = updated.progress.nextRound.players
         if (!players.containsAll(game.entry.players)) replaceEntry(gameId, PapayooEntryDraft.EMPTY)
