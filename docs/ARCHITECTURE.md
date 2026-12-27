@@ -121,7 +121,6 @@ Module `web`, repris de skyjobar et de papayo-reloaded : [ADR 0006](adr/0006-ver
 ### Reste à faire (étape 5)
 
 - **Sauvegarde sur iPhone** : enregistrement, partage et import à essayer dans Safari et dans l'application installée.
-- **Téléphones simulés** (`web/smoke/phones`) et essai court dans Safari avant publication ([ADR 0030 de papayo-reloaded](https://github.com/Apps-505/papayo-reloaded/blob/main/docs/adr/0030-test-safari-minimal.md)) : sur Mac, il échoue si l'écran est vide.
 
 ## Tests
 
@@ -129,3 +128,4 @@ Module `web`, repris de skyjobar et de papayo-reloaded : [ADR 0006](adr/0006-ver
 - Écrans : captures Roborazzi comparées à `app/src/test/snapshots`.
 - Base : tests sur émulateur (`app/src/androidTest`).
 - Version web : `web/smoke/smoke.mjs` dans Chrome, à chaque passage de `web.yml` (démarrage, base gardée, hors ligne, réseau lent, base refusée, affichage coupé, import et téléchargement d'une sauvegarde, nouvelle version).
+- Téléphones simulés : `web/smoke/phones`, lancé à la demande par `phones.yml`. Une partie de chaque jeu dans Chrome et dans l'appli sur Android ; avant une publication, essai court de Safari sur iPhone et sur Mac ([ADR 0007](adr/0007-telephones-simules.md)).

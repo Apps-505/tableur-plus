@@ -10,3 +10,4 @@ Chaque décision structurante est notée dans un fichier numéroté. Une décisi
 | [0004](0004-sauvegarde-json.md) | Sauvegarde dans un seul fichier JSON | Acceptée |
 | [0005](0005-series.md) | Séries de parties | Acceptée |
 | [0006](0006-version-web.md) | Version web sur Cloudflare Pages | Acceptée |
+| [0007](0007-telephones-simules.md) | Essais sur téléphones simulés | Acceptée |

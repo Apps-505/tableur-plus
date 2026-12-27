@@ -30,6 +30,7 @@ JDK 17, SDK Android 37.1. Appareil ou émulateur : Android 12 (API 31) minimum.
 ./gradlew :shared:compileKotlinWasmJs        # le code commun compile pour le navigateur
 ./gradlew :web:wasmJsBrowserDistribution     # site : web/build/dist/wasmJs/productionExecutable/
 (cd web/smoke && npm ci && npm run smoke)    # test du site dans Chrome
+(cd web/smoke/phones && node run.mjs local)  # une partie de chaque jeu, Chrome réglé comme un téléphone
 ./gradlew ktlintCheck detekt lintDebug       # style et analyse statique
 CI=true ./gradlew assembleDebug              # comme la CI : les avertissements du compilateur sont bloquants
 ```
@@ -53,6 +54,12 @@ Règles fonctionnelles, qui font foi : [docs/REGLES.md](docs/REGLES.md). Guide u
 - `versionCode` : nombre de commits, calculé par la CI. `versionName` : l'étiquette de la Release ; entre deux Releases, `tableurplus.version` dans `gradle.properties`.
 - Un agent prépare la version (CHANGELOG et numéro), puis le propriétaire publie une [Release](https://github.com/Apps-505/tableur-plus/releases) `vX.Y.Z`. `release.yml` vérifie, compile et joint l'APK `tableur-plus-X.Y.Z.apk`.
 - `web.yml` met le site en ligne sur Cloudflare Pages : <https://tableur-plus.pages.dev> pour une Release normale, <https://main.tableur-plus.pages.dev> pour `main`, `https://pr-<numéro>.tableur-plus.pages.dev` pour une PR. Il faut les secrets `CLOUDFLARE_API_TOKEN` (permission *Account › Cloudflare Pages › Edit*) et `CLOUDFLARE_ACCOUNT_ID`, accessibles à ce dépôt ; sans eux, le site est seulement construit et testé.
+
+Avant de publier, l'agent lance `phones.yml` (« Téléphones simulés ») sur `main` avec la case « Avant publication » : [ADR 0007](docs/adr/0007-telephones-simules.md). Puis, sur un vrai iPhone si possible (5 minutes, version de test) :
+
+- ajouter des joueurs au clavier, faire défiler « Nouvelle partie » et saisir une manche ;
+- ajouter l'appli à l'écran d'accueil, puis l'ouvrir en mode avion : la partie est toujours là ;
+- enregistrer la sauvegarde proposée en fin de partie.
 
 Procédure détaillée : [README du repo standards](https://github.com/Apps-505/standards#publier-une-version-depuis-un-téléphone).
 

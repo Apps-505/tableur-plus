@@ -25,6 +25,7 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 
 ### Projet
 
+- Essais sur téléphones simulés : une partie de chaque jeu dans Chrome et dans l'application sur Android, essai court de Safari avant une publication.
 - Un test pour chaque ViewModel, échec de l'enregistrement compris.
 - Interfaces des dépôts dans le module `domain` : un écran n'utilise plus la couche `data`, sans changement de comportement. Contrôlé par la CI (`verifier-robustesse`).
 - Modèle de PR : un bug corrigé vient avec un test qui échouait avant la correction (fichier commun).
