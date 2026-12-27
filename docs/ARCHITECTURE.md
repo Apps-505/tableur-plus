@@ -116,7 +116,7 @@ Module `web`, repris de skyjobar et de papayo-reloaded : [ADR 0006](adr/0006-ver
 - **Fichiers** (`WebBackupFiles`, `BackupLaunchers.wasmJs.kt`) : `BackupFileStore.canAutoSave` est vrai si le navigateur sait réécrire un fichier choisi (`showSaveFilePicker`), sinon chaque sauvegarde est un téléchargement. Le fichier automatique est gardé dans IndexedDB. Les fenêtres de fichiers doivent s'ouvrir directement à l'appui, sinon le navigateur les bloque.
 - **Installation, protection des données, nouvelle version** : `PlatformFeatures` (`WebPlatformFeatures` sur le web, `NoPlatformFeatures` sur Android). Les messages déjà vus sont notés dans le stockage local du navigateur, pas dans la base.
 - **Navigation** : l'adresse suit l'écran ouvert (`#skyjo/12`), les boutons du navigateur fonctionnent.
-- **Mise en ligne** (`web.yml`) : Cloudflare Pages, projet `tableur-plus`. Release normale : `tableur-plus.pages.dev` ; `main` : `main.tableur-plus.pages.dev` ; PR : `pr-<numéro>.tableur-plus.pages.dev`. Une version d'essai est construite et testée, sans aller sur l'adresse principale. Sans les secrets `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID`, rien n'est mis en ligne.
+- **Mise en ligne** (`web.yml`) : Cloudflare Pages, projet `sans-rancune`. Release normale : `sans-rancune.pages.dev` ; `main` : `main.sans-rancune.pages.dev` ; PR : `pr-<numéro>.sans-rancune.pages.dev`. Une version d'essai est construite et testée, sans aller sur l'adresse principale. Sans les secrets `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID`, rien n'est mis en ligne.
 
 ### Reste à faire (étape 5)
 

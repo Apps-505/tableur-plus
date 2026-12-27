@@ -1,10 +1,10 @@
 name: Web
 
-# Met en ligne la version web sur Cloudflare Pages (projet tableur-plus) :
-# - publication d'une Release vX.Y.Z → production : https://tableur-plus.pages.dev
+# Met en ligne la version web sur Cloudflare Pages (projet sans-rancune) :
+# - publication d'une Release vX.Y.Z → production : https://sans-rancune.pages.dev
 #   (pré-version : construite et testée, pas mise en ligne)
-# - push sur main   → version de test : https://main.tableur-plus.pages.dev
-# - pull request    → aperçu : https://pr-<numéro>.tableur-plus.pages.dev
+# - push sur main   → version de test : https://main.sans-rancune.pages.dev
+# - pull request    → aperçu : https://pr-<numéro>.sans-rancune.pages.dev
 # Secrets nécessaires : CLOUDFLARE_API_TOKEN (permission Account › Cloudflare Pages › Edit), CLOUDFLARE_ACCOUNT_ID.
 # Sans eux (PR de Dependabot, par exemple), le site est construit et testé mais pas mis en ligne.
 on:
@@ -23,7 +23,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  PROJECT: tableur-plus
+  PROJECT: sans-rancune
 
 jobs:
   # Sur une PR, évite le travail inutile selon les fichiers modifiés ; sur main, tout est vérifié.
@@ -160,7 +160,16 @@ jobs:
         env:
           BRANCH: ${{ steps.target.outputs.branch }}
           DEPLOYMENT: ${{ steps.deploy.outputs.deployment-url }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          if [ "$BRANCH" = production ]; then URL="https://$PROJECT.pages.dev"; else URL="https://$BRANCH.$PROJECT.pages.dev"; fi
+          # Adresse réelle : Cloudflare ajoute un suffixe si le nom est déjà pris par un autre compte.
+          DOMAIN=$(curl -sf -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$PROJECT" | jq -er .result.subdomain)
+          if [ "$DOMAIN" != "$PROJECT.pages.dev" ]; then
+            echo "::error::Adresse $PROJECT.pages.dev déjà prise : Cloudflare a donné $DOMAIN"
+            exit 1
+          fi
+          if [ "$BRANCH" = production ]; then URL="https://$DOMAIN"; else URL="https://$BRANCH.$DOMAIN"; fi
           echo "Site : $URL (déploiement : $DEPLOYMENT)"
           echo "### Version web en ligne : $URL" >> "$GITHUB_STEP_SUMMARY"

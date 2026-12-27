@@ -84,5 +84,6 @@ Menu ⋮ de l'accueil.
 La version web a les mêmes écrans et fonctionne sans réseau après la première ouverture. Les parties restent dans le navigateur utilisé.
 
 - **Installer** : « Installer », sur l'accueil ou dans les réglages. Sur iPhone et iPad, dans Safari : bouton Partager, puis « Sur l'écran d'accueil ». L'application installée s'y ouvre sans les parties de Safari : exporter une sauvegarde avant, puis l'importer.
+- **Venir de l'ancienne adresse** (`tableur-plus.pages.dev`) : y exporter une sauvegarde, puis la restaurer à la nouvelle adresse et y réinstaller l'application.
 - **Sauvegarder** : comme sur Android dans Chrome et Edge. Dans Safari et Firefox, « Enregistrer » sous le gagnant d'une partie terminée, ou dans les réglages : un fichier est téléchargé.
 - **Nouvelle version disponible** : « Recharger » l'ouvre tout de suite, les parties sont gardées.
