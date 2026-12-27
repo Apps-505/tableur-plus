@@ -492,5 +492,6 @@ L'application s'ouvre aussi dans un navigateur, avec les mêmes écrans, et fonc
 
 ## 11. Prévu
 
+- Fonctionnalités retenues et idées gardées : [PROPOSITIONS.md](PROPOSITIONS.md). Elles ne s'appliquent pas tant qu'elles ne sont pas écrites ici.
 - Volet « Réglages » : s'il doit recevoir plus de réglages, il deviendra une page.
 - Évolution possible, non décidée : calculer les points d'une manche de Papayoo à partir d'une photo des cartes.
