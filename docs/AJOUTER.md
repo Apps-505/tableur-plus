@@ -110,9 +110,9 @@ git grep -lE "meFirst|ME_FIRST|me_first"                   # Skyjo, simple rappe
   - `players` et `isEmpty`, si la donnée cite un joueur ;
   - ce qu'elle devient quand la partie est modifiée ou la dernière manche supprimée ;
   - la reprise après un rechargement, et la correction de la dernière manche.
-- [ ] **Sauvegarde** : `<Jeu>BackupGame` et `<Jeu>BackupMapper`, dans les deux sens. Version du format, d'après l'[ADR 0004](adr/0004-sauvegarde-json.md) :
-  - champ facultatif : version gardée. Une appli plus ancienne l'ignore sans le dire ; **si un score en dépend, demander au propriétaire** s'il faut incrémenter ;
-  - tout autre changement : `CURRENT_VERSION` incrémentée.
+- [ ] **Sauvegarde** : `<Jeu>BackupGame` et `<Jeu>BackupMapper`, dans les deux sens. Version du format, d'après les ADR [0004](adr/0004-sauvegarde-json.md) et [0010](adr/0010-version-sauvegarde.md) :
+  - champ facultatif sans effet sur un score : version gardée ;
+  - **champ facultatif dont un score dépend**, et tout autre changement : `CURRENT_VERSION` incrémentée. Une appli plus ancienne refuse alors le fichier au lieu d'afficher un score faux.
 - [ ] **Anciennes sauvegardes** : les fichiers de `app/src/test/resources/backups` ne changent **jamais**. Ajouter un fichier qui contient la donnée, avec des scores calculés à la main, et l'ajouter à `saving the samples again loses nothing`. Version incrémentée : ce test échoue pour les anciens fichiers ; adapter la comparaison du numéro dans le test, pas les fichiers.
 - [ ] **Import** : une donnée incohérente (joueur inconnu ou absent de la manche) est refusée, avec un test dans `BackupMapperTest`. Une règle plus stricte ne doit pas rendre illisible une ancienne sauvegarde.
 - [ ] **Écrans** : saisie, correction, détail, et ce qui s'affiche quand la donnée manque (parties d'avant).
