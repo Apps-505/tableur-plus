@@ -1,12 +1,15 @@
 package com.leclaude.tableurplus.screenshots
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooFinishState
 import com.leclaude.tableurplus.feature.papayoo.game.PapayooGameActions
 import com.leclaude.tableurplus.feature.papayoo.game.PapayooGameScreen
 import com.leclaude.tableurplus.feature.papayoo.game.PapayooGameUiMapper
 import com.leclaude.tableurplus.feature.papayoo.game.PapayooGameUiState
 import com.leclaude.tableurplus.feature.papayoo.game.PapayooProgressCard
+import com.leclaude.tableurplus.feature.papayoo.game.PapayooRulesDialog
+import com.leclaude.tableurplus.feature.papayoo.game.PapayooRulesUi
 import com.leclaude.tableurplus.testing.SampleGames
 import com.leclaude.tableurplus.testing.SampleGames.round
 import org.junit.Test
@@ -70,5 +73,27 @@ class PapayooGameScreenshotTest : ScreenshotTest() {
     @Config(sdk = [35], qualifiers = SMALL_PHONE)
     fun small() = capture("papayoo_game_small") {
         PapayooGameScreen(PapayooGameUiState(loading = false, game = game), PapayooGameActions())
+    }
+
+    /** Toutes les variantes : le rappel défile. */
+    @Test
+    @Config(sdk = [35], qualifiers = SMALL_PHONE)
+    fun rules() = capture("papayoo_game_rules_small", screen = true) {
+        val variants = SampleGames.variants.copy(exactScore = true)
+        val game = SampleGames.game(records.take(3)).let { it.copy(setup = it.setup.copy(variants = variants)) }
+        PapayooRulesDialog(PapayooRulesUi.of(game), onDismiss = {})
+    }
+
+    @Test
+    fun rulesWithoutVariant() = capture("papayoo_game_rules_base", screen = true) {
+        val game = SampleGames.game(emptyList()).let { it.copy(setup = it.setup.copy(variants = PapayooVariants.NONE)) }
+        PapayooRulesDialog(PapayooRulesUi.of(game), onDismiss = {})
+    }
+
+    @Test
+    @Config(sdk = [35], qualifiers = "en-w411dp-h1500dp-xhdpi")
+    fun rulesInEnglish() = capture("papayoo_game_rules_dark_en", darkTheme = true, screen = true) {
+        val rules = PapayooRulesUi.of(SampleGames.game(records))
+        PapayooRulesDialog(rules.copy(suitOnesRemoved = true), onDismiss = {})
     }
 }

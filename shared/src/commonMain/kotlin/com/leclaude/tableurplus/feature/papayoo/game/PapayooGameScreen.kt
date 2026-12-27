@@ -38,6 +38,7 @@ import com.leclaude.tableurplus.feature.game.GameHeader
 import com.leclaude.tableurplus.feature.game.RankingLine
 import com.leclaude.tableurplus.feature.game.ResultCell
 import com.leclaude.tableurplus.feature.game.RoundsTable
+import com.leclaude.tableurplus.feature.game.RulesButton
 import com.leclaude.tableurplus.feature.game.ShowWinnerOnFinish
 import com.leclaude.tableurplus.feature.game.UndoDialog
 import com.leclaude.tableurplus.feature.series.GameSeriesLinks
@@ -119,6 +120,7 @@ fun PapayooGameScreen(
 ) {
     var confirmFinish by rememberSaveable { mutableStateOf(false) }
     var confirmUndo by rememberSaveable { mutableStateOf(false) }
+    var showRules by rememberSaveable { mutableStateOf(false) }
     var selected by rememberSaveable { mutableStateOf<Int?>(null) }
     val game = state.game
     val listState = rememberLazyListState()
@@ -145,6 +147,7 @@ fun PapayooGameScreen(
                     onBack = actions.onBack,
                     onUndo = { confirmUndo = true },
                     onEdit = actions.onEditGame,
+                    extraAction = { RulesButton(onClick = { showRules = true }) },
                 )
                 series()
             }
@@ -179,6 +182,7 @@ fun PapayooGameScreen(
     state.targetRequest?.let { request ->
         PapayooTargetDialog(request, onConfirm = actions.onConfirmTarget, onDismiss = actions.onDismissTarget)
     }
+    if (showRules && game != null) PapayooRulesDialog(game.rules, onDismiss = { showRules = false })
     if (confirmFinish) FinishDialog(actions.onFinish, onDismiss = { confirmFinish = false })
     if (confirmUndo && game != null) {
         UndoDialog(game.rounds.size, actions.onDeleteLastRound, onDismiss = { confirmUndo = false })

@@ -2,9 +2,11 @@ package com.leclaude.tableurplus.feature.game
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -17,6 +19,7 @@ import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.action_ok
 import com.leclaude.tableurplus.resources.ic_rules
 import com.leclaude.tableurplus.resources.rules_title
+import com.leclaude.tableurplus.ui.components.SectionTitle
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -44,6 +47,15 @@ internal fun RuleItem(title: String, text: String) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
         Text(text, style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+/** Repère entre deux groupes de règles : un trait, puis le nom du groupe (« Variantes »). */
+@Composable
+internal fun RulesSectionTitle(title: String) {
+    Column(modifier = Modifier.padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        HorizontalDivider()
+        SectionTitle(title)
     }
 }
 

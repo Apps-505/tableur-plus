@@ -10,7 +10,6 @@ La complexité est relative. Les points encore ouverts sont à trancher avec le 
 
 | Étape | Fonctionnalité | Complexité |
 |---|---|---|
-| 1 | Rappel des règles du Papayoo | Petite |
 | 2 | Rejouer | Petite |
 | 3 | Classement des joueurs | Petite à moyenne |
 | 4 | Papayoo : variante « Vengeance » | Moyenne |
@@ -20,7 +19,7 @@ La complexité est relative. Les points encore ouverts sont à trancher avec le 
 
 ### Travaux préalables
 
-Avant l'étape 1. Chacun dans sa PR, sans changement visible.
+Avant la première étape. Chacun dans sa PR, sans changement visible.
 
 | Travail | Contenu | État |
 |---|---|---|
@@ -28,10 +27,6 @@ Avant l'étape 1. Chacun dans sa PR, sans changement visible.
 | B. Lecture commune des parties | Un seul endroit réunit les jeux ; un jeu oublié ne compile pas. Les moteurs de calcul restent séparés | Fait |
 | C. Cadre écrit | [Listes à suivre](AJOUTER.md) pour ajouter un jeu, une variante ou une donnée. Réorganisation et nouveauté jamais dans la même PR | Fait |
 | D. Outils de compilation | Environnement « tableur-plus » des sessions cloud | Fait |
-
-### 1. Rappel des règles du Papayoo
-
-Un « ? » comme au Skyjo : points des cartes, cible, écart de la manche, et seulement les variantes actives de la partie.
 
 ### 2. Rejouer
 
