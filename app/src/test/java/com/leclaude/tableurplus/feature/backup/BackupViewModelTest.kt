@@ -1,5 +1,6 @@
 package com.leclaude.tableurplus.feature.backup
 
+import com.leclaude.tableurplus.core.ActionErrors
 import com.leclaude.tableurplus.data.backup.BackupMapper
 import com.leclaude.tableurplus.domain.backup.BackupError
 import com.leclaude.tableurplus.domain.backup.BackupReminder
@@ -34,6 +35,8 @@ class BackupViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
+    private val errors = ActionErrors()
+
     private val game = SkyjoGames.skyjobar()
     private val fileText = BackupMapper.encode(SampleGames.players, emptyList(), listOf(game), exportedAt = 1)
     private val settings = FakeSettingsRepository()
@@ -51,6 +54,7 @@ class BackupViewModelTest {
             settingsRepository = settings,
             exporter = BackupExporter(backups, settings, files) { NOW },
             files = files,
+            errors = errors,
         ) { NOW }
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
         return viewModel

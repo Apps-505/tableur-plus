@@ -1,6 +1,7 @@
 package com.leclaude.tableurplus.feature.papayoo.newgame
 
 import androidx.lifecycle.SavedStateHandle
+import com.leclaude.tableurplus.core.ActionErrors
 import com.leclaude.tableurplus.domain.model.GameType
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooDealerRotation
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariantChoice
@@ -15,11 +16,14 @@ import com.leclaude.tableurplus.testing.FakePlayerRepository
 import com.leclaude.tableurplus.testing.FakeSeriesRepository
 import com.leclaude.tableurplus.testing.MainDispatcherRule
 import com.leclaude.tableurplus.testing.SampleGames
+import com.leclaude.tableurplus.testing.assertReported
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -27,6 +31,8 @@ class PapayooNewGameViewModelTest {
 
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
+
+    private val errors = ActionErrors()
 
     private val ids = SampleGames.ids
     private val players = FakePlayerRepository(SampleGames.players)
@@ -36,9 +42,36 @@ class PapayooNewGameViewModelTest {
     private val series = FakeSeriesRepository(game = GameType.PAPAYOO)
 
     private fun viewModel(games: FakePapayooRepository = noGame) =
-        PapayooNewGameViewModel(SavedStateHandle(), players, games, series)
+        PapayooNewGameViewModel(SavedStateHandle(), players, games, series, errors)
 
     private val PapayooNewGameViewModel.state get() = uiState.value
+
+    @Test
+    fun `a game that cannot be created is reported and can be retried`() = runTest {
+        val viewModel = viewModel(oneGame)
+        viewModel.setFirstDealer(ids[1])
+        oneGame.failing = true
+        viewModel.start()
+        errors.assertReported()
+        assertNull(viewModel.state.createdGameId)
+        assertTrue(viewModel.state.canStart)
+        oneGame.failing = false
+        viewModel.start()
+        assertNotNull(viewModel.state.createdGameId)
+        assertEquals(1, oneGame.created.size)
+    }
+
+    @Test
+    fun `a series that cannot be saved does not create the game twice`() = runTest {
+        val viewModel = viewModel(oneGame)
+        viewModel.setFirstDealer(ids[1])
+        viewModel.createSeries("Vacances")
+        series.failing = true
+        viewModel.start()
+        errors.assertReported()
+        assertNotNull(viewModel.state.createdGameId)
+        assertEquals(1, oneGame.created.size)
+    }
 
     @Test
     fun `without a previous game everything is blank and there is no selector`() {

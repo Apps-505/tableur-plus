@@ -53,13 +53,12 @@ class PlayersViewModel(
 
     fun deletePlayer(playerId: PlayerId) = save { Result.success(playerRepository.deletePlayer(playerId)) }
 
-    /** Ferme la fenêtre, ou y affiche le nom refusé. Un second appui pendant l'enregistrement est ignoré. */
+    /** Ferme la fenêtre, ou y affiche l'erreur. Un second appui pendant l'enregistrement est ignoré. */
     private fun save(action: suspend () -> Result<*>) {
         if (saving?.isActive == true) return
         saving = viewModelScope.launch {
-            action()
-                .onSuccess { closeEditor() }
-                .onFailure { editorState.value = editorState.value.copy(nameError = nameErrorOf(it)) }
+            val error = saveName(action)
+            if (error == null) closeEditor() else editorState.value = editorState.value.copy(nameError = error)
         }
     }
 

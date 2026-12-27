@@ -81,6 +81,10 @@ Les mêmes sur tous les écrans ([ADR 0003](adr/0003-boutons-communs.md)) :
 
 Valider ou corriger une manche, modifier une partie : si l'enregistrement échoue, l'écran reste ouvert avec toute la saisie et affiche « Enregistrement impossible. Réessayer. » au-dessus du bouton, qui permet un nouvel essai.
 
+Autres actions (créer, copier, terminer, reprendre ou supprimer une partie, supprimer une manche, séries, thème…) : si l'une échoue, « Action impossible. Réessayer. » s'affiche en bas de l'écran, et rien n'est modifié. Même message si la saisie en cours n'a pas pu être gardée au fil de la frappe : elle reste à l'écran.
+
+Nom d'un joueur ou d'une série : la fenêtre reste ouverte et affiche « Enregistrement impossible. Réessayer. »
+
 ### Historique
 
 Toutes les parties, tous jeux confondus, de la dernière utilisée à la plus ancienne, groupées par mois. L'année n'est écrite que si ce n'est pas l'année en cours.

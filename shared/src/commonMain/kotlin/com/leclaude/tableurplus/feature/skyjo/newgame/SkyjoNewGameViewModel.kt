@@ -3,6 +3,7 @@ package com.leclaude.tableurplus.feature.skyjo.newgame
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.leclaude.tableurplus.core.ActionErrors
 import com.leclaude.tableurplus.domain.model.GameType
 import com.leclaude.tableurplus.domain.model.Player
 import com.leclaude.tableurplus.domain.model.PlayerId
@@ -15,7 +16,7 @@ import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoNewGameSettings
 import com.leclaude.tableurplus.feature.newgame.NewGameSeries
 import com.leclaude.tableurplus.feature.newgame.SettingsSource
 import com.leclaude.tableurplus.feature.players.NameError
-import com.leclaude.tableurplus.feature.players.nameErrorOf
+import com.leclaude.tableurplus.feature.players.saveName
 import com.leclaude.tableurplus.feature.series.SeriesOptionUi
 import com.leclaude.tableurplus.feature.series.SeriesPicker
 import com.leclaude.tableurplus.feature.setup.SeatedPlayer
@@ -37,6 +38,7 @@ class SkyjoNewGameViewModel(
     private val playerRepository: PlayerRepository,
     private val skyjoRepository: SkyjoRepository,
     private val seriesRepository: SeriesRepository,
+    private val errors: ActionErrors,
 ) : ViewModel() {
 
     private data class State(
@@ -143,12 +145,8 @@ class SkyjoNewGameViewModel(
     /** Crée le joueur et le place à la table ; nom refusé : la fenêtre reste ouverte avec le message. */
     fun addNewPlayer(name: String, icon: String) {
         viewModelScope.launch {
-            playerRepository.addPlayer(name, icon)
-                .onSuccess { player ->
-                    seat(player.id)
-                    showNewPlayerDialog(false)
-                }
-                .onFailure { error -> state.update { it.copy(nameError = nameErrorOf(error)) } }
+            val error = saveName { playerRepository.addPlayer(name, icon).onSuccess { seat(it.id) } }
+            state.update { it.copy(newPlayerDialog = error != null, nameError = error) }
         }
     }
 
@@ -158,9 +156,13 @@ class SkyjoNewGameViewModel(
         val setup = form.setup ?: return
         state.update { it.copy(creating = true) }
         viewModelScope.launch {
-            val gameId = skyjoRepository.createGame(setup)
-            if (!form.series.isEmpty) seriesRepository.setSeries(gameId, form.series)
-            state.update { it.copy(creating = false, createdGameId = gameId) }
+            val started = errors.guard {
+                val gameId = skyjoRepository.createGame(setup)
+                // La partie existe déjà : un échec ici est signalé, mais ne doit pas la faire créer deux fois.
+                if (!form.series.isEmpty) errors.guard { seriesRepository.setSeries(gameId, form.series) }
+                state.update { it.copy(creating = false, createdGameId = gameId) }
+            }
+            if (!started) state.update { it.copy(creating = false) }
         }
     }
 

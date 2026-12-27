@@ -13,6 +13,9 @@ class FakeSeriesRepository(initial: List<Series> = emptyList(), private val game
     SeriesRepository {
     val series = MutableStateFlow(initial)
 
+    /** Fait échouer tous les enregistrements. */
+    var failing = false
+
     override fun observeSeries(): Flow<List<Series>> = series
 
     override suspend fun setSeries(gameId: Long, choice: SeriesChoice) {
@@ -47,6 +50,7 @@ class FakeSeriesRepository(initial: List<Series> = emptyList(), private val game
         replace(series.value.map { if (it.id == seriesId) change(it) else it })
 
     private fun replace(all: List<Series>) {
+        check(!failing) { "Enregistrement refusé par le test" }
         series.value = all.filter { it.gameIds.isNotEmpty() }
     }
 }

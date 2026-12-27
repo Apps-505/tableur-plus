@@ -1,5 +1,6 @@
 package com.leclaude.tableurplus.feature.backup
 
+import com.leclaude.tableurplus.core.ActionErrors
 import com.leclaude.tableurplus.domain.backup.BackupSettings
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooFinishState
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoFinishState
@@ -34,6 +35,7 @@ class EndOfGameBackupViewModelTest {
         skyjo,
         settings,
         BackupExporter(FakeBackupRepository(), settings, files) { 42L },
+        ActionErrors(),
     )
 
     private fun finishPapayoo() = papayoo.games.update { games ->

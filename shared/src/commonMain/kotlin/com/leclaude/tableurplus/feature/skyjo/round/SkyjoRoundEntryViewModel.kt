@@ -3,6 +3,7 @@ package com.leclaude.tableurplus.feature.skyjo.round
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.leclaude.tableurplus.core.ActionErrors
 import com.leclaude.tableurplus.core.trySave
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.repository.PlayerRepository
@@ -51,6 +52,7 @@ class SkyjoRoundEntryViewModel(
     savedStateHandle: SavedStateHandle,
     playerRepository: PlayerRepository,
     private val skyjoRepository: SkyjoRepository,
+    private val errors: ActionErrors,
 ) : ViewModel() {
 
     private val gameId: Long =
@@ -124,8 +126,8 @@ class SkyjoRoundEntryViewModel(
                 val draft = current.toDraft()
                 if (draft == savedDraft) return@collect
                 // Quitter l'écran juste après une frappe ne doit pas la perdre.
-                withContext(NonCancellable) { skyjoRepository.saveDraft(gameId, draft) }
-                savedDraft = draft
+                val kept = errors.guard { withContext(NonCancellable) { skyjoRepository.saveDraft(gameId, draft) } }
+                if (kept) savedDraft = draft
             }
         }
     }

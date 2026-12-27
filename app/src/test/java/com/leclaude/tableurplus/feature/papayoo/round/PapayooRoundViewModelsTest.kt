@@ -1,6 +1,7 @@
 package com.leclaude.tableurplus.feature.papayoo.round
 
 import androidx.lifecycle.SavedStateHandle
+import com.leclaude.tableurplus.core.ActionErrors
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooEntryDraft
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooSuit
 import com.leclaude.tableurplus.testing.FakePapayooRepository
@@ -9,6 +10,8 @@ import com.leclaude.tableurplus.testing.MainDispatcherRule
 import com.leclaude.tableurplus.testing.SampleGames
 import com.leclaude.tableurplus.testing.SampleGames.ids
 import com.leclaude.tableurplus.testing.SampleGames.round
+import com.leclaude.tableurplus.testing.assertReported
+import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
 import kotlin.random.Random
@@ -23,6 +26,8 @@ class PapayooRoundViewModelsTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
+    private val errors = ActionErrors()
+
     private val players = FakePlayerRepository(SampleGames.players)
     private val games =
         FakePapayooRepository(initialGames = listOf(SampleGames.game(listOf(round(50, 50, 50, 50, 50)))))
@@ -31,7 +36,7 @@ class PapayooRoundViewModelsTest {
 
     @Test
     fun `round start saves the suit and the bets as a draft`() {
-        val viewModel = PapayooRoundStartViewModel(handle(), players, games)
+        val viewModel = PapayooRoundStartViewModel(handle(), players, games, errors)
         viewModel.selectSuit(PapayooSuit.CLUBS)
         assertEquals(PapayooSuit.CLUBS, games.drafts.getValue(1).papayooSuit)
         viewModel.selectSuit(PapayooSuit.CLUBS)
@@ -45,7 +50,7 @@ class PapayooRoundViewModelsTest {
 
     @Test
     fun `rolling the die picks a suit`() {
-        val viewModel = PapayooRoundStartViewModel(handle(), players, games)
+        val viewModel = PapayooRoundStartViewModel(handle(), players, games, errors)
         viewModel.random = Random(seed = 3)
         viewModel.rollDie()
         assertNotNull(games.drafts.getValue(1).papayooSuit)
@@ -53,8 +58,8 @@ class PapayooRoundViewModelsTest {
 
     @Test
     fun `a new round is saved with the draft bets`() {
-        PapayooRoundStartViewModel(handle(), players, games).setBet(ids[0], 15)
-        val viewModel = PapayooRoundEntryViewModel(handle(), players, games)
+        PapayooRoundStartViewModel(handle(), players, games, errors).setBet(ids[0], 15)
+        val viewModel = PapayooRoundEntryViewModel(handle(), players, games, errors)
         listOf(15, 52, 6, 169, 8).forEachIndexed { index, points -> viewModel.setTotal(ids[index], points.toString()) }
         viewModel.setPayooOneHolder(ids[4])
         val entry = assertNotNull(viewModel.uiState.value.entry)
@@ -69,7 +74,7 @@ class PapayooRoundViewModelsTest {
 
     @Test
     fun `a failed save is reported, keeps the entry and can be retried`() {
-        val viewModel = PapayooRoundEntryViewModel(handle(), players, games)
+        val viewModel = PapayooRoundEntryViewModel(handle(), players, games, errors)
         listOf(15, 52, 6, 169, 8).forEachIndexed { index, points -> viewModel.setTotal(ids[index], points.toString()) }
         viewModel.setPayooOneHolder(ids[4])
         games.failing = true
@@ -89,14 +94,25 @@ class PapayooRoundViewModelsTest {
     }
 
     @Test
+    fun `an entry that cannot be kept is reported`() = runTest {
+        games.failing = true
+        PapayooRoundStartViewModel(handle(), players, games, errors).setBet(ids[0], 15)
+        errors.assertReported()
+        val viewModel = PapayooRoundEntryViewModel(handle(), players, games, errors)
+        viewModel.setTotal(ids[0], "15")
+        errors.assertReported()
+        assertEquals("15", viewModel.uiState.value.entry?.form?.totals?.get(ids[0]))
+    }
+
+    @Test
     fun `a round being entered is found again after leaving the screen`() {
-        val viewModel = PapayooRoundEntryViewModel(handle(), players, games)
+        val viewModel = PapayooRoundEntryViewModel(handle(), players, games, errors)
         viewModel.setTotal(ids[0], "100")
         viewModel.setTotal(ids[1], "9")
         viewModel.setTotal(ids[1], "")
         viewModel.setPapayooHolder(ids[0])
         viewModel.setPayooOneHolder(ids[2])
-        val quick = assertNotNull(PapayooRoundEntryViewModel(handle(), players, games).uiState.value.entry).form
+        val quick = assertNotNull(PapayooRoundEntryViewModel(handle(), players, games, errors).uiState.value.entry).form
         assertEquals(PapayooEntryMode.TOTAL, quick.mode)
         assertEquals(mapOf(ids[0] to "100"), quick.totals)
         assertEquals(ids[0] to ids[2], quick.papayooHolder to quick.payooOneHolder)
@@ -105,7 +121,8 @@ class PapayooRoundViewModelsTest {
         viewModel.selectDetailPlayer(ids[3])
         viewModel.togglePayoo(20)
         viewModel.toggleDetailPapayoo()
-        val detail = assertNotNull(PapayooRoundEntryViewModel(handle(), players, games).uiState.value.entry).form
+        val detail =
+            assertNotNull(PapayooRoundEntryViewModel(handle(), players, games, errors).uiState.value.entry).form
         assertEquals(PapayooEntryMode.DETAIL, detail.mode)
         assertEquals(mapOf(ids[3] to setOf(20)), detail.payoos)
         assertEquals(ids[3] to ids[3], detail.detailPapayooHolder to detail.detailPlayer)
@@ -114,7 +131,7 @@ class PapayooRoundViewModelsTest {
 
     @Test
     fun `opening the entry screen saves nothing and a saved round leaves nothing behind`() {
-        val viewModel = PapayooRoundEntryViewModel(handle(), players, games)
+        val viewModel = PapayooRoundEntryViewModel(handle(), players, games, errors)
         assertEquals(PapayooEntryDraft.EMPTY, games.games.value.single().entry)
         listOf(15, 52, 6, 169, 8).forEachIndexed { index, points -> viewModel.setTotal(ids[index], points.toString()) }
         viewModel.setPayooOneHolder(ids[4])
@@ -127,7 +144,7 @@ class PapayooRoundViewModelsTest {
 
     @Test
     fun `an unsaved correction is not kept`() {
-        val viewModel = PapayooRoundEntryViewModel(handle("correction" to true), players, games)
+        val viewModel = PapayooRoundEntryViewModel(handle("correction" to true), players, games, errors)
         viewModel.setTotal(ids[0], "40")
         assertEquals(PapayooEntryDraft.EMPTY, games.games.value.single().entry)
         assertEquals(50, games.games.value.single().records.single().input.trickPoints[ids[0]])
@@ -135,7 +152,7 @@ class PapayooRoundViewModelsTest {
 
     @Test
     fun `correcting a round starts from its saved values`() {
-        val viewModel = PapayooRoundEntryViewModel(handle("correction" to true), players, games)
+        val viewModel = PapayooRoundEntryViewModel(handle("correction" to true), players, games, errors)
         val entry = assertNotNull(viewModel.uiState.value.entry)
         assertTrue(entry.editing)
         assertEquals("50", entry.form.totals[ids[3]])
@@ -147,7 +164,7 @@ class PapayooRoundViewModelsTest {
 
     @Test
     fun `correcting a round lets the bets be changed`() {
-        val viewModel = PapayooRoundEntryViewModel(handle("correction" to true), players, games)
+        val viewModel = PapayooRoundEntryViewModel(handle("correction" to true), players, games, errors)
         assertEquals(emptyMap(), viewModel.uiState.value.entry!!.form.bets)
         viewModel.setBet(ids[2], "5a0")
         assertEquals("50", viewModel.uiState.value.entry!!.form.bets!![ids[2]])
@@ -157,7 +174,7 @@ class PapayooRoundViewModelsTest {
 
     @Test
     fun `bets cannot be typed when entering a new round`() {
-        val viewModel = PapayooRoundEntryViewModel(handle(), players, games)
+        val viewModel = PapayooRoundEntryViewModel(handle(), players, games, errors)
         viewModel.setBet(ids[2], "50")
         assertNull(viewModel.uiState.value.entry!!.form.bets)
     }

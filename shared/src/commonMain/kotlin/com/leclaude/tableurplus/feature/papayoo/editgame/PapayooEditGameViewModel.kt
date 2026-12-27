@@ -11,7 +11,7 @@ import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSavedGame
 import com.leclaude.tableurplus.domain.repository.PapayooRepository
 import com.leclaude.tableurplus.domain.repository.PlayerRepository
 import com.leclaude.tableurplus.feature.papayoo.game.PapayooGameViewModel
-import com.leclaude.tableurplus.feature.players.nameErrorOf
+import com.leclaude.tableurplus.feature.players.saveName
 import com.leclaude.tableurplus.feature.setup.movedTo
 import com.leclaude.tableurplus.feature.setup.shifted
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -98,14 +98,8 @@ class PapayooEditGameViewModel(
     /** Crée le joueur et le fait arriver dans la partie ; en cas d'erreur, la fenêtre reste ouverte. */
     fun addNewPlayer(name: String, icon: String? = null) {
         viewModelScope.launch {
-            playerRepository.addPlayer(name, icon)
-                .onSuccess { player ->
-                    seat(player.id)
-                    screen.update { it.copy(newPlayerDialog = false, nameError = null) }
-                }
-                .onFailure { error ->
-                    screen.update { it.copy(nameError = nameErrorOf(error)) }
-                }
+            val error = saveName { playerRepository.addPlayer(name, icon).onSuccess { seat(it.id) } }
+            screen.update { it.copy(newPlayerDialog = error != null, nameError = error) }
         }
     }
 

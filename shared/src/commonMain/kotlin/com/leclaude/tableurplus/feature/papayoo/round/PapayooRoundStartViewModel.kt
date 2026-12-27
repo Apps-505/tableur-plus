@@ -3,6 +3,8 @@ package com.leclaude.tableurplus.feature.papayoo.round
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.leclaude.tableurplus.core.ActionErrors
+import com.leclaude.tableurplus.core.launchAction
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooRoundDraft
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooSuit
@@ -22,6 +24,7 @@ class PapayooRoundStartViewModel(
     savedStateHandle: SavedStateHandle,
     playerRepository: PlayerRepository,
     private val papayooRepository: PapayooRepository,
+    private val errors: ActionErrors,
 ) : ViewModel() {
 
     private val gameId: Long =
@@ -54,6 +57,6 @@ class PapayooRoundStartViewModel(
     private fun updateDraft(change: (PapayooRoundDraft) -> PapayooRoundDraft) {
         val round = uiState.value.round ?: return
         val updated = change(PapayooRoundDraft(papayooSuit = round.papayooSuit, bets = round.bets))
-        viewModelScope.launch { papayooRepository.saveDraft(gameId, updated) }
+        launchAction(errors) { papayooRepository.saveDraft(gameId, updated) }
     }
 }

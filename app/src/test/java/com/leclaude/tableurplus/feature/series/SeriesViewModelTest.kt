@@ -1,6 +1,7 @@
 package com.leclaude.tableurplus.feature.series
 
 import androidx.lifecycle.SavedStateHandle
+import com.leclaude.tableurplus.core.ActionErrors
 import com.leclaude.tableurplus.domain.model.GameType
 import com.leclaude.tableurplus.domain.series.Series
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
@@ -15,6 +16,7 @@ import com.leclaude.tableurplus.testing.MainDispatcherRule
 import com.leclaude.tableurplus.testing.SampleGames
 import com.leclaude.tableurplus.testing.SampleGames.ids
 import com.leclaude.tableurplus.testing.SkyjoGames
+import com.leclaude.tableurplus.testing.assertReported
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -49,6 +51,8 @@ class SeriesViewModelTest {
         ),
     )
 
+    private val errors = ActionErrors()
+
     private fun game(id: Long, round: SkyjoRoundInput, playerCount: Int = 4) =
         SkyjoGames.game(SkyjoGameMode.CLASSIC.settings, round, playerCount = playerCount)
             .copy(id = id, createdAt = id, lastActivityAt = id, finish = SkyjoFinishState(at = id, manual = true))
@@ -60,6 +64,7 @@ class SeriesViewModelTest {
             FakeSkyjoRepository(games),
             FakePlayerRepository(SampleGames.players),
             repository,
+            errors,
         ) { 9 }
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
         return viewModel
@@ -93,6 +98,22 @@ class SeriesViewModelTest {
         assertEquals(4, viewModel.series.games.size)
         viewModel.removeGame(4)
         assertEquals(3, viewModel.series.games.size)
+    }
+
+    @Test
+    fun `a failed action is reported and changes nothing`() = runTest {
+        val viewModel = viewModel()
+        val before = repository.series.value
+        repository.failing = true
+        viewModel.removeGame(1)
+        errors.assertReported()
+        viewModel.delete()
+        errors.assertReported()
+        viewModel.showRename(true)
+        viewModel.rename("Noël")
+        assertEquals(NameError.NotSaved, viewModel.uiState.value.nameError)
+        assertTrue(viewModel.uiState.value.renaming)
+        assertEquals(before, repository.series.value)
     }
 
     @Test

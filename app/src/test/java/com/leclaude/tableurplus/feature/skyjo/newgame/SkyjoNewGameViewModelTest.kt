@@ -1,6 +1,7 @@
 package com.leclaude.tableurplus.feature.skyjo.newgame
 
 import androidx.lifecycle.SavedStateHandle
+import com.leclaude.tableurplus.core.ActionErrors
 import com.leclaude.tableurplus.domain.model.GameType
 import com.leclaude.tableurplus.domain.series.Series
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
@@ -16,11 +17,14 @@ import com.leclaude.tableurplus.testing.MainDispatcherRule
 import com.leclaude.tableurplus.testing.SampleGames
 import com.leclaude.tableurplus.testing.SampleGames.ids
 import com.leclaude.tableurplus.testing.SkyjoGames
+import com.leclaude.tableurplus.testing.assertReported
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -29,6 +33,8 @@ class SkyjoNewGameViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
+    private val errors = ActionErrors()
+
     private val players = FakePlayerRepository(SampleGames.players)
     private val noGame = FakeSkyjoRepository()
     private val oneGame = FakeSkyjoRepository(listOf(SkyjoGames.game(SkyjoGameMode.SURVIVAL.settings)))
@@ -36,9 +42,40 @@ class SkyjoNewGameViewModelTest {
     private val series = FakeSeriesRepository()
 
     private fun viewModel(games: FakeSkyjoRepository = noGame, nextOf: Long = NewGameSeries.NO_SERIES) =
-        SkyjoNewGameViewModel(SavedStateHandle(mapOf(NewGameSeries.SERIES_ID to nextOf)), players, games, series)
+        SkyjoNewGameViewModel(
+            SavedStateHandle(mapOf(NewGameSeries.SERIES_ID to nextOf)),
+            players,
+            games,
+            series,
+            errors,
+        )
 
     private val SkyjoNewGameViewModel.state get() = uiState.value
+
+    @Test
+    fun `a game that cannot be created is reported and can be retried`() = runTest {
+        val viewModel = viewModel(oneGame)
+        oneGame.failing = true
+        viewModel.start()
+        errors.assertReported()
+        assertNull(viewModel.state.createdGameId)
+        assertTrue(viewModel.state.canStart)
+        oneGame.failing = false
+        viewModel.start()
+        assertNotNull(viewModel.state.createdGameId)
+        assertEquals(1, oneGame.created.size)
+    }
+
+    @Test
+    fun `a series that cannot be saved does not create the game twice`() = runTest {
+        val viewModel = viewModel(oneGame)
+        viewModel.createSeries("Vacances")
+        series.failing = true
+        viewModel.start()
+        errors.assertReported()
+        assertNotNull(viewModel.state.createdGameId)
+        assertEquals(1, oneGame.created.size)
+    }
 
     @Test
     fun `without a previous game the settings are blank, in Classic mode`() {

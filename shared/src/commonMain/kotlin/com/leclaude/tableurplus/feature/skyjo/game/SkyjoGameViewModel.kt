@@ -3,6 +3,8 @@ package com.leclaude.tableurplus.feature.skyjo.game
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.leclaude.tableurplus.core.ActionErrors
+import com.leclaude.tableurplus.core.launchAction
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.repository.GameRepository
 import com.leclaude.tableurplus.domain.repository.PlayerRepository
@@ -25,6 +27,7 @@ class SkyjoGameViewModel(
     playerRepository: PlayerRepository,
     private val gameRepository: GameRepository,
     private val skyjoRepository: SkyjoRepository,
+    private val errors: ActionErrors,
 ) : ViewModel() {
 
     private val gameId: Long = requireNotNull(savedStateHandle.get<Long>(GAME_ID)) { "gameId manquant" }
@@ -53,22 +56,22 @@ class SkyjoGameViewModel(
     val deleted: StateFlow<Boolean> = _deleted.asStateFlow()
 
     fun deleteGame() {
-        viewModelScope.launch {
+        launchAction(errors) {
             gameRepository.deleteGame(gameId)
             _deleted.value = true
         }
     }
 
     fun finishGame() {
-        viewModelScope.launch { skyjoRepository.finishGame(gameId) }
+        launchAction(errors) { skyjoRepository.finishGame(gameId) }
     }
 
     fun deleteLastRound() {
-        viewModelScope.launch { skyjoRepository.deleteLastRound(gameId) }
+        launchAction(errors) { skyjoRepository.deleteLastRound(gameId) }
     }
 
     fun setKitUsed(player: PlayerId, used: Boolean) {
-        viewModelScope.launch { skyjoRepository.setKitUsed(gameId, player, used) }
+        launchAction(errors) { skyjoRepository.setKitUsed(gameId, player, used) }
     }
 
     /** Rouvre la partie terminée ; fin déjà atteinte : il faut d'abord la repousser. */
@@ -80,7 +83,7 @@ class SkyjoGameViewModel(
     fun confirmEnd(end: SkyjoGameEnd) {
         val request = endRequest.value ?: return
         endRequest.value = null
-        viewModelScope.launch { reopen(request.action, end) }
+        launchAction(errors) { reopen(request.action, end) }
     }
 
     fun dismissEnd() {
@@ -92,8 +95,8 @@ class SkyjoGameViewModel(
     }
 
     private fun request(action: SkyjoEndAction) {
-        viewModelScope.launch {
-            val game = skyjoRepository.observeGame(gameId).first() ?: return@launch
+        launchAction(errors) {
+            val game = skyjoRepository.observeGame(gameId).first() ?: return@launchAction
             val request = SkyjoEndRequest.of(game, action)
             if (request == null) reopen(action, end = null) else endRequest.value = request
         }
