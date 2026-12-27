@@ -83,7 +83,7 @@ private fun DealerText(text: String, selected: Boolean, modifier: Modifier) {
 @Composable
 fun SeatName(name: String, isDealer: Boolean, modifier: Modifier = Modifier) {
     Column(modifier = modifier) {
-        Text(text = name, style = MaterialTheme.typography.bodyLarge)
+        PlayerName(name, MaterialTheme.typography.bodyLarge)
         if (isDealer) {
             Text(
                 text = stringResource(Res.string.dealer),

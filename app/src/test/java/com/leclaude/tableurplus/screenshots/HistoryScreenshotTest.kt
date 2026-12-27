@@ -83,6 +83,10 @@ class HistoryScreenshotTest : ScreenshotTest() {
     fun openGame() = capture("history_open") { History(state(), open = 1) }
 
     @Test
+    @Config(sdk = [35], qualifiers = SMALL_PHONE)
+    fun openGameSmallPhone() = capture("history_open_small") { History(state(), open = 1) }
+
+    @Test
     fun openGameDark() = capture("history_open_dark", darkTheme = true) { History(state(), open = 2) }
 
     @Test

@@ -4,6 +4,11 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 
 ## [Non publié]
 
+### Corrigé
+
+- Téléphone étroit : les noms des joueurs et la recherche de l'historique ne sont plus coupés.
+- Skyjo : les explications d'un score (« Fermeture réussie »…) s'affichent sous la ligne du joueur, sur toute la largeur.
+
 ### Projet
 
 - Code propre à un jeu : nom du jeu dans toutes les classes, fonctions et constantes publiques, même secondaires. Contrôlé par la CI (`verifier-decoupage`).

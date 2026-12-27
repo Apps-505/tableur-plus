@@ -46,6 +46,12 @@ class SkyjoRoundEntryScreenshotTest : ScreenshotTest() {
     }
 
     @Test
+    @Config(sdk = [35], qualifiers = SMALL_PHONE)
+    fun smallPhone() = capture("skyjo_round_entry_small") {
+        SkyjoRoundEntryScreen(state("20", "12", "19", "-3", closer = 0), SkyjoRoundEntryActions())
+    }
+
+    @Test
     fun impossible() = capture("skyjo_round_entry_impossible_dark", darkTheme = true) {
         SkyjoRoundEntryScreen(state("5", "150", "12", correcting = true), SkyjoRoundEntryActions())
     }

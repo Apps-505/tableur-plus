@@ -56,6 +56,7 @@ import com.leclaude.tableurplus.resources.start_title
 import com.leclaude.tableurplus.ui.components.DealerLine
 import com.leclaude.tableurplus.ui.components.MainButton
 import com.leclaude.tableurplus.ui.components.PlayerAvatar
+import com.leclaude.tableurplus.ui.components.PlayerName
 import com.leclaude.tableurplus.ui.components.ScreenHeader
 import com.leclaude.tableurplus.ui.components.SecondaryButton
 import com.leclaude.tableurplus.ui.components.SectionTitle
@@ -152,9 +153,9 @@ private fun PassCard(round: PapayooRoundStartUi) {
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     PlayerAvatar(pass.from.name, pass.from.colorIndex, size = 32.dp)
-                    Text(pass.from.name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                    PlayerName(pass.from.name, MaterialTheme.typography.bodyLarge, Modifier.weight(1f))
                     Text("→", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-                    Text(pass.to.name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                    PlayerName(pass.to.name, MaterialTheme.typography.bodyLarge, Modifier.weight(1f))
                     PlayerAvatar(pass.to.name, pass.to.colorIndex, size = 32.dp)
                 }
             }
@@ -238,7 +239,7 @@ private fun BetRow(seat: PapayooSeatUi, bet: Int?, onBet: (PlayerId, Int?) -> Un
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         PlayerAvatar(seat.name, seat.colorIndex, size = 36.dp)
-        Text(seat.name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        PlayerName(seat.name, MaterialTheme.typography.bodyLarge, Modifier.weight(1f))
         if (bet == null) {
             SecondaryButton(stringResource(Res.string.start_bet_place), onClick = { onBet(seat.id, 0) })
         } else {

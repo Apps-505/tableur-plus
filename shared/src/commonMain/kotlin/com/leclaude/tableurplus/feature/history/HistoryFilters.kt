@@ -8,7 +8,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -20,6 +22,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.history_search
 import com.leclaude.tableurplus.resources.history_status_all
@@ -45,7 +48,13 @@ internal fun HistoryFilters(filter: HistoryFilter, actions: HistoryActions) {
                 value = filter.query,
                 onValueChange = actions.onQuery,
                 placeholder = {
-                    Text(stringResource(Res.string.history_search), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        text = stringResource(Res.string.history_search),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        // Petit téléphone : le texte rétrécit au lieu d'être coupé.
+                        autoSize = TextAutoSize.StepBased(11.sp, LocalTextStyle.current.fontSize, 0.5.sp),
+                    )
                 },
                 leadingIcon = { Icon(painterResource(Res.drawable.ic_search), contentDescription = null) },
                 singleLine = true,
