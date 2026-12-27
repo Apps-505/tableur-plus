@@ -21,6 +21,7 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 ### Projet
 
 - Code propre à un jeu : nom du jeu dans toutes les classes, fonctions et constantes publiques, même secondaires. Contrôlé par la CI (`verifier-decoupage`).
+- Fenêtres des joueurs et tests des parties de Papayoo découpés en fichiers de moins de 300 lignes, sans changement de comportement.
 - Agents : le hook de rappel des règles leur donne aussi les pièges connus du code (fichier commun).
 
 ## [0.4.0] - 2026-12-26
