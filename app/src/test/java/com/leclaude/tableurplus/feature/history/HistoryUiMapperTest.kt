@@ -69,6 +69,7 @@ class HistoryUiMapperTest {
         assertEquals("Sam", finished.last().name)
         assertEquals(3, finished.last().colorIndex)
         assertTrue(running.none { it.winner })
+        assertTrue((finished + running).all { checkNotNull(it.progress) in 0f..1f })
         assertEquals(running.sortedBy { it.total }, running)
     }
 }

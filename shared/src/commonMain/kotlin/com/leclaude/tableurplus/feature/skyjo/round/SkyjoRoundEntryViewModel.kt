@@ -23,12 +23,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlin.Boolean
-import kotlin.Int
-import kotlin.Long
-import kotlin.String
-import kotlin.collections.List
-import kotlin.collections.Map
 
 /** Un joueur en jeu. */
 data class SkyjoSeatUi(val id: PlayerId, val name: String, val colorIndex: Int)
@@ -136,8 +130,8 @@ class SkyjoRoundEntryViewModel(
     fun setScore(player: PlayerId, text: String) =
         form.update { it.copy(scores = it.scores + (player to SkyjoRoundEntryLogic.clean(text))) }
 
-    fun toggleSign(player: PlayerId) = form.update {
-        it.copy(scores = it.scores + (player to SkyjoRoundEntryLogic.toggleSign(it.scores[player].orEmpty())))
+    fun step(player: PlayerId, delta: Int) = form.update {
+        it.copy(scores = it.scores + (player to SkyjoRoundEntryLogic.step(it.scores[player].orEmpty(), delta)))
     }
 
     fun setCloser(player: PlayerId) = form.update { it.copy(closer = player) }

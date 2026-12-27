@@ -8,37 +8,27 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoAdjustment
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoClosing
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoPlayerRound
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.entry_close_failed
 import com.leclaude.tableurplus.resources.entry_closed
@@ -55,21 +45,16 @@ import com.leclaude.tableurplus.resources.entry_rescued
 import com.leclaude.tableurplus.resources.entry_scores
 import com.leclaude.tableurplus.resources.entry_scores_hint
 import com.leclaude.tableurplus.resources.entry_title
-import com.leclaude.tableurplus.resources.entry_toggle_sign
 import com.leclaude.tableurplus.resources.entry_validate
 import com.leclaude.tableurplus.ui.components.MainButton
 import com.leclaude.tableurplus.ui.components.PlayerAvatar
 import com.leclaude.tableurplus.ui.components.PlayerName
 import com.leclaude.tableurplus.ui.components.ScreenHeader
-import com.leclaude.tableurplus.ui.components.numberKeyboard
 import com.leclaude.tableurplus.ui.format.score
 import com.leclaude.tableurplus.ui.format.signed
 import com.leclaude.tableurplus.ui.theme.ScoreTextStyle
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
-import kotlin.String
-import kotlin.Unit
-import kotlin.collections.List
 
 @Composable
 fun SkyjoRoundEntryRoute(
@@ -88,7 +73,7 @@ fun SkyjoRoundEntryRoute(
             onBack = onBack,
             onCloser = viewModel::setCloser,
             onScore = viewModel::setScore,
-            onToggleSign = viewModel::toggleSign,
+            onStep = viewModel::step,
             onSave = viewModel::save,
         ),
         modifier = modifier,
@@ -184,45 +169,38 @@ private fun ScoreLine(entry: SkyjoRoundEntryUi, seat: SkyjoSeatUi, actions: Skyj
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         PlayerAvatar(seat.name, seat.colorIndex)
-        PlayerName(seat.name, MaterialTheme.typography.titleSmall, Modifier.weight(1f))
-        val sign = stringResource(Res.string.entry_toggle_sign, seat.name)
-        TextButton(
-            onClick = { actions.onToggleSign(seat.id) },
-            contentPadding = PaddingValues(0.dp),
-            modifier = Modifier
-                .size(48.dp)
-                .clearAndSetSemantics {
-                    contentDescription = sign
-                    role = Role.Button
-                    onClick {
-                        actions.onToggleSign(seat.id)
-                        true
-                    }
-                },
-        ) { Text("±", style = MaterialTheme.typography.titleMedium) }
-        OutlinedTextField(
-            value = entry.form.scores[seat.id].orEmpty(),
-            onValueChange = { actions.onScore(seat.id, it) },
-            singleLine = true,
-            isError = impossible,
-            textStyle = ScoreTextStyle.copy(fontSize = 18.sp, textAlign = TextAlign.Center),
-            keyboardOptions = numberKeyboard.copy(imeAction = if (isLast) ImeAction.Done else ImeAction.Next),
-            modifier = Modifier
-                .width(FIELD_WIDTH.dp)
-                .semantics { contentDescription = seat.name },
-        )
-        Column(horizontalAlignment = Alignment.End, modifier = Modifier.width(RESULT_WIDTH.dp)) {
-            if (preview != null) {
-                Text(signed(preview.result.score), style = ScoreTextStyle.copy(fontSize = 17.sp))
-                Text(
-                    text = "= " + score(preview.result.totalAfter),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+        Column(modifier = Modifier.weight(1f)) {
+            PlayerName(seat.name, MaterialTheme.typography.titleSmall)
+            if (preview != null) ScoreResult(preview.result)
         }
+        SkyjoScoreStepper(
+            name = seat.name,
+            value = entry.form.scores[seat.id].orEmpty(),
+            impossible = impossible,
+            isLast = isLast,
+            onValue = { actions.onScore(seat.id, it) },
+            onStep = { actions.onStep(seat.id, it) },
+        )
     }
     ScoreNotes(impossible, preview)
+}
+
+/** « +20 = 70 » : score retenu, puis total. */
+@Composable
+private fun ScoreResult(result: SkyjoPlayerRound) {
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(
+            text = signed(result.score),
+            style = ScoreTextStyle.copy(fontSize = 14.sp, lineHeight = 18.sp),
+            modifier = Modifier.alignByBaseline(),
+        )
+        Text(
+            text = "= " + score(result.totalAfter),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.alignByBaseline(),
+        )
+    }
 }
 
 /** Explications sous la ligne du joueur, sur toute la largeur : elles peuvent être longues. */
@@ -282,6 +260,3 @@ private fun notes(preview: SkyjoPlayerPreview): List<String> {
         if (preview.getsKit) stringResource(Res.string.entry_gets_kit) else null,
     )
 }
-
-private const val FIELD_WIDTH = 72
-private const val RESULT_WIDTH = 52

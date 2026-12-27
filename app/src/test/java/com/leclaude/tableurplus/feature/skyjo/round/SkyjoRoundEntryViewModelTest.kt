@@ -46,7 +46,8 @@ class SkyjoRoundEntryViewModelTest {
 
         viewModel.setCloser(ids[0])
         ids.take(3).forEach { viewModel.setScore(it, "7") }
-        viewModel.toggleSign(ids[0])
+        viewModel.setScore(ids[0], "-6")
+        viewModel.step(ids[0], -1)
         assertEquals("-7", viewModel.entry.form.scores[ids[0]])
         // Le total part de la manche précédente.
         assertEquals(-2, viewModel.entry.evaluation.previews.getValue(ids[0]).result.totalAfter)

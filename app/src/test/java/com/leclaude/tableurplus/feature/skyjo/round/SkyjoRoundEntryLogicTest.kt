@@ -34,10 +34,13 @@ class SkyjoRoundEntryLogicTest {
     }
 
     @Test
-    fun `the sign can be toggled without a minus key`() {
-        assertEquals("-5", SkyjoRoundEntryLogic.toggleSign("5"))
-        assertEquals("5", SkyjoRoundEntryLogic.toggleSign("-5"))
-        assertEquals("-", SkyjoRoundEntryLogic.toggleSign(""))
+    fun `a score can be adjusted by one, down to a negative one, within the possible scores`() {
+        assertEquals("6", SkyjoRoundEntryLogic.step("5", 1))
+        assertEquals("-1", SkyjoRoundEntryLogic.step("0", -1))
+        assertEquals("-1", SkyjoRoundEntryLogic.step("", -1))
+        assertEquals("1", SkyjoRoundEntryLogic.step("-", 1))
+        assertEquals("-17", SkyjoRoundEntryLogic.step("-17", -1))
+        assertEquals("142", SkyjoRoundEntryLogic.step("142", 1))
     }
 
     @Test

@@ -5,9 +5,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
@@ -22,7 +23,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.leclaude.tableurplus.feature.gamelist.GameListItem
@@ -39,7 +40,10 @@ import com.leclaude.tableurplus.resources.players_count
 import com.leclaude.tableurplus.resources.rounds_count
 import com.leclaude.tableurplus.ui.components.ActionButton
 import com.leclaude.tableurplus.ui.components.PlayerAvatar
+import com.leclaude.tableurplus.ui.components.PlayerName
+import com.leclaude.tableurplus.ui.components.ScoreBar
 import com.leclaude.tableurplus.ui.components.SecondaryButton
+import com.leclaude.tableurplus.ui.components.playerColor
 import com.leclaude.tableurplus.ui.format.relativeDate
 import com.leclaude.tableurplus.ui.format.score
 import com.leclaude.tableurplus.ui.games.GameIcon
@@ -47,10 +51,6 @@ import com.leclaude.tableurplus.ui.theme.ScoreTextStyle
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import kotlin.Boolean
-import kotlin.Long
-import kotlin.Unit
-import kotlin.collections.List
 
 /** Partie de l'historique ; dépliée : scores de tous les joueurs, réglages et boutons. */
 @Composable
@@ -139,43 +139,37 @@ private fun SummaryText(item: GameListItem, now: Long, withOutcome: Boolean, mod
     }
 }
 
-/** Icône, score et nom de chaque joueur, dans l'ordre du classement. */
+/** Un joueur par ligne, dans l'ordre du classement, avec la barre de l'accueil. */
 @Composable
 private fun PlayerScores(players: List<HistoryPlayerUi>) {
-    // Une ligne jusqu'à 5 joueurs, sinon deux lignes : 3 + 3, 4 + 3 ou 4 + 4.
-    val perRow = if (players.size <= ONE_ROW) players.size.coerceAtLeast(1) else (players.size + 1) / 2
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        players.chunked(perRow).forEach { row ->
-            Row(modifier = Modifier.fillMaxWidth()) {
-                row.forEach { player ->
-                    Column(
-                        modifier = Modifier
-                            .weight(1f)
-                            .clearAndSetSemantics { contentDescription = "${player.name} : ${score(player.total)}" },
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        PlayerAvatar(player.name, player.colorIndex, size = 38.dp, winner = player.winner)
-                        Text(
-                            text = score(player.total),
-                            style = ScoreTextStyle.copy(fontSize = 18.sp),
-                            modifier = Modifier.padding(top = 4.dp),
-                        )
-                        Text(
-                            text = player.name,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                }
-                // Dernière ligne incomplète : mêmes colonnes que la première.
-                repeat(perRow - row.size) { Spacer(Modifier.weight(1f)) }
-            }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { players.forEach { PlayerLine(it) } }
+}
+
+@Composable
+private fun PlayerLine(player: HistoryPlayerUi) {
+    Row(
+        modifier = Modifier.clearAndSetSemantics { contentDescription = "${player.name} : ${score(player.total)}" },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        PlayerAvatar(player.name, player.colorIndex, size = 36.dp, winner = player.winner)
+        PlayerName(player.name, MaterialTheme.typography.titleSmall, Modifier.weight(1f))
+        player.progress?.let {
+            ScoreBar(
+                progress = it,
+                color = playerColor(player.colorIndex),
+                track = MaterialTheme.colorScheme.outlineVariant,
+                modifier = Modifier.width(66.dp),
+            )
         }
+        Text(
+            text = score(player.total),
+            style = ScoreTextStyle.copy(fontSize = 18.sp),
+            textAlign = TextAlign.End,
+            modifier = Modifier.widthIn(min = 40.dp),
+        )
     }
 }
 
 private val NarrowCard = 340.dp
-private const val ONE_ROW = 5
 private const val HALF_TURN = 180f

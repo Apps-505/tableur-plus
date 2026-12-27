@@ -4,6 +4,11 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 
 ## [Non publié]
 
+### Modifié
+
+- Skyjo : les boutons « − » et « + » autour du score remplacent le bouton « ± » ; le résultat s'affiche sous le nom.
+- Historique : le détail d'une partie montre un joueur par ligne, avec sa barre vers la limite ou la cible.
+
 ### Corrigé
 
 - Téléphone étroit : les noms des joueurs et la recherche de l'historique ne sont plus coupés.

@@ -7,11 +7,6 @@ import com.leclaude.tableurplus.domain.skyjo.model.SkyjoRoundDraft
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoRoundInput
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoRoundRules
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoRoundScorer
-import kotlin.Boolean
-import kotlin.Int
-import kotlin.String
-import kotlin.collections.Map
-import kotlin.collections.Set
 
 /** Saisie en cours : texte de chaque champ et joueur qui a fermé. */
 data class SkyjoRoundEntryForm(val scores: Map<PlayerId, String> = emptyMap(), val closer: PlayerId? = null) {
@@ -56,8 +51,12 @@ object SkyjoRoundEntryLogic {
         return sign + trimmed.filter { it in '0'..'9' }.take(maxDigits)
     }
 
-    /** Change le signe : le clavier numérique de certains téléphones n'a pas de touche moins. */
-    fun toggleSign(text: String): String = if (text.startsWith('-')) text.drop(1) else "-$text"
+    /**
+     * Ajoute [delta] au score, dans les limites possibles ; un champ vide compte pour 0. Descendre sous 0 donne un
+     * score négatif : le clavier numérique de certains téléphones n'a pas de touche moins.
+     */
+    fun step(text: String, delta: Int): String =
+        ((text.toIntOrNull() ?: 0) + delta).coerceIn(SkyjoGameLimits.ROUND_SCORE).toString()
 
     /** [totals] : totaux avant la manche des joueurs en jeu. */
     fun evaluate(form: SkyjoRoundEntryForm, rules: SkyjoRoundRules, totals: Map<PlayerId, Int>): SkyjoRoundEvaluation {
