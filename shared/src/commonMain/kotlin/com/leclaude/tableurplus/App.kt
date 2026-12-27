@@ -18,7 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
-import com.leclaude.tableurplus.data.settings.ThemeMode
+import com.leclaude.tableurplus.domain.settings.ThemeMode
 import com.leclaude.tableurplus.feature.backup.EndOfGameBackupHost
 import com.leclaude.tableurplus.ui.icons.LocalPlayerIcons
 import com.leclaude.tableurplus.ui.navigation.TableurPlusNavHost

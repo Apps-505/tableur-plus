@@ -56,6 +56,9 @@ jobs:
         with:
           jeux: papayoo skyjo
 
+      # Échecs signalés, ViewModels testés, couches étanches : regles/code.md du repo standards, § 5.
+      - uses: Apps-505/standards/.github/actions/verifier-robustesse@main
+
       - name: Style (ktlint) et analyse statique (detekt)
         run: ./gradlew ktlintCheck detekt
 

@@ -1,7 +1,11 @@
-package com.leclaude.tableurplus.data.backup
+package com.leclaude.tableurplus.feature.backup
 
 import com.leclaude.tableurplus.core.TimeSource
-import com.leclaude.tableurplus.data.settings.SettingsRepository
+import com.leclaude.tableurplus.domain.backup.BackupFileException
+import com.leclaude.tableurplus.domain.backup.BackupFileStore
+import com.leclaude.tableurplus.domain.backup.BackupRepository
+import com.leclaude.tableurplus.domain.settings.SettingsRepository
+import com.leclaude.tableurplus.ui.format.Dates
 
 /** Fait les sauvegardes et note leur date. Une écriture impossible lève une [BackupFileException]. */
 class BackupExporter(
@@ -26,3 +30,6 @@ class BackupExporter(
     /** Nom proposé pour un export. */
     fun suggestedFileName(): String = backupFileName(timeSource.now())
 }
+
+/** Nom proposé pour un export ou un partage fait à [now] : `tableur-plus-2026-12-21.json` (date locale). */
+fun backupFileName(now: Long): String = "tableur-plus-${Dates.local(now).date}.json"

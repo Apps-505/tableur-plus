@@ -12,35 +12,16 @@ import com.leclaude.tableurplus.data.db.papayoo.PapayooGameWriter
 import com.leclaude.tableurplus.data.db.papayoo.PapayooMapper
 import com.leclaude.tableurplus.data.db.skyjo.SkyjoGameWriter
 import com.leclaude.tableurplus.data.db.skyjo.SkyjoMapper
+import com.leclaude.tableurplus.domain.backup.BackupRepository
+import com.leclaude.tableurplus.domain.backup.CheckedBackup
+import com.leclaude.tableurplus.domain.backup.ImportMode
+import com.leclaude.tableurplus.domain.backup.ImportResult
 import com.leclaude.tableurplus.domain.model.GameType
 import com.leclaude.tableurplus.domain.model.Player
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.model.PlayerNames
 import com.leclaude.tableurplus.ui.icons.PlayerIcons
 import kotlinx.coroutines.flow.map
-
-/** Fusionner : ajouter ce qui manque. Remplacer : effacer les données actuelles, puis importer. */
-enum class ImportMode { MERGE, REPLACE }
-
-/** Bilan d'un import : parties ajoutées, parties déjà présentes (ignorées), joueurs créés. */
-data class ImportResult(val gamesAdded: Int, val gamesSkipped: Int, val playersAdded: Int)
-
-/** Export et import de toutes les données (joueurs et parties de tous les jeux). */
-interface BackupRepository {
-    /** Texte du fichier de sauvegarde. */
-    suspend fun export(): String
-
-    /** Vrai si l'application contient au moins un joueur ou une partie. */
-    suspend fun hasData(): Boolean
-
-    /**
-     * Importe un fichier déjà vérifié ([BackupMapper.decode]), en une transaction.
-     *
-     * Les joueurs sont rapprochés par leur nom, comme à l'ajout ; les autres sont créés. En fusion, une partie déjà
-     * présente (même jeu, même date de création, mêmes joueurs aux mêmes places) est ignorée.
-     */
-    suspend fun import(file: BackupFile, mode: ImportMode): ImportResult
-}
 
 class DefaultBackupRepository(private val database: TableurPlusDatabase, private val timeSource: TimeSource) :
     BackupRepository {
@@ -63,7 +44,13 @@ class DefaultBackupRepository(private val database: TableurPlusDatabase, private
     // Une partie a toujours des joueurs : il suffit de regarder les joueurs.
     override suspend fun hasData(): Boolean = playerDao.getAll().isNotEmpty()
 
-    override suspend fun import(file: BackupFile, mode: ImportMode): ImportResult = database.withWriteTransaction {
+    override fun check(text: String): CheckedBackup {
+        val file = BackupMapper.decode(text)
+        return CheckedBackup(text, gameCount = file.papayoo.size + file.skyjo.size)
+    }
+
+    override suspend fun import(backup: CheckedBackup, mode: ImportMode): ImportResult = database.withWriteTransaction {
+        val file = BackupMapper.decode(backup.text)
         if (mode == ImportMode.REPLACE) {
             seriesDao.deleteAll()
             gameDao.deleteAll()

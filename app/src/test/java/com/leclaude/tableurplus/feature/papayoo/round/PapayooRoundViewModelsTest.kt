@@ -68,6 +68,27 @@ class PapayooRoundViewModelsTest {
     }
 
     @Test
+    fun `a failed save is reported, keeps the entry and can be retried`() {
+        val viewModel = PapayooRoundEntryViewModel(handle(), players, games)
+        listOf(15, 52, 6, 169, 8).forEachIndexed { index, points -> viewModel.setTotal(ids[index], points.toString()) }
+        viewModel.setPayooOneHolder(ids[4])
+        games.failing = true
+        viewModel.save()
+        val failed = assertNotNull(viewModel.uiState.value.entry)
+        assertTrue(failed.saveFailed)
+        assertFalse(failed.saved || failed.saving)
+        assertEquals("15", failed.form.totals[ids[0]])
+        assertEquals(1, games.games.value.single().records.size)
+
+        games.failing = false
+        viewModel.save()
+        val saved = assertNotNull(viewModel.uiState.value.entry)
+        assertTrue(saved.saved)
+        assertFalse(saved.saveFailed)
+        assertEquals(2, games.games.value.single().records.size)
+    }
+
+    @Test
     fun `a round being entered is found again after leaving the screen`() {
         val viewModel = PapayooRoundEntryViewModel(handle(), players, games)
         viewModel.setTotal(ids[0], "100")

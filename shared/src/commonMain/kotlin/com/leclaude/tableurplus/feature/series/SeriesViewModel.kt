@@ -4,11 +4,11 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.leclaude.tableurplus.core.TimeSource
-import com.leclaude.tableurplus.data.repository.PapayooRepository
-import com.leclaude.tableurplus.data.repository.PlayerRepository
-import com.leclaude.tableurplus.data.repository.SeriesNameError
-import com.leclaude.tableurplus.data.repository.SeriesRepository
-import com.leclaude.tableurplus.data.repository.SkyjoRepository
+import com.leclaude.tableurplus.domain.repository.PapayooRepository
+import com.leclaude.tableurplus.domain.repository.PlayerRepository
+import com.leclaude.tableurplus.domain.repository.SeriesNameError
+import com.leclaude.tableurplus.domain.repository.SeriesRepository
+import com.leclaude.tableurplus.domain.repository.SkyjoRepository
 import com.leclaude.tableurplus.feature.gamelist.GameSummaries
 import com.leclaude.tableurplus.feature.players.NameError
 import kotlinx.coroutines.flow.MutableStateFlow

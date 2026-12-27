@@ -1,4 +1,4 @@
-package com.leclaude.tableurplus.data.repository
+package com.leclaude.tableurplus.domain.repository
 
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooEntryDraft

@@ -6,14 +6,14 @@ Kotlin Multiplatform et Compose Multiplatform, comme papayo-reloaded et skyjobar
 
 | Module | Contenu | Dépend de |
 |---|---|---|
-| `domain` | Règles des noms de joueurs, types de jeux, et un paquet par jeu (`papayoo`, `skyjo`) avec ses règles. Kotlin pur | rien |
+| `domain` | Règles des noms de joueurs, types de jeux, un paquet par jeu (`papayoo`, `skyjo`) avec ses règles, et les interfaces des dépôts (`repository`, `settings`, `backup`). Kotlin pur | rien |
 | `shared` | Base Room, dépôts, ViewModels, écrans, thème, textes, icônes | `domain` |
 | `app` | Point d'entrée Android, base sur Android, tests d'écran et tests sur émulateur | `shared` |
 | `web` | Point d'entrée du navigateur, base sur le web, page et fichiers du site | `shared` |
 
 ## Couches
 
-Écran Compose → ViewModel → dépôt (interface) → DAO Room. Les ViewModels ne connaissent que des interfaces ; Koin assemble le tout (`di/`, et `data/di/` pour ce qui est propre à Android).
+Écran Compose → ViewModel → dépôt (interface) → DAO Room. Les ViewModels ne connaissent que des interfaces ; celles des dépôts sont dans `domain`, leur mise en œuvre (`Default…`) dans `data`, qu'un écran n'importe jamais (contrôlé par la CI, `verifier-robustesse`). Koin assemble le tout (`di/`, et `data/di/` pour ce qui est propre à Android).
 
 ## Navigation
 
@@ -38,7 +38,7 @@ Décision et format : [ADR 0004](adr/0004-sauvegarde-json.md). Règles : [REGLES
 |---|---|
 | `data/backup/BackupMapper` | Écrit le fichier ; le lit et le vérifie en entier |
 | `PapayooBackupMapper`, `SkyjoBackupMapper` | Partie d'un jeu ↔ fichier |
-| `BackupRepository` | Export, et import en une transaction |
+| `BackupRepository` | Export, vérification (`CheckedBackup`), et import en une transaction |
 | `BackupExporter` | Fait une sauvegarde et note sa date |
 | `BackupFileStore` | Accès aux fichiers, propre à la plateforme (`AndroidBackupFiles`) |
 | `rememberBackupLaunchers` | Fenêtres de la plateforme : choix d'un fichier, partage |

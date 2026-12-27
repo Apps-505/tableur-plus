@@ -1,23 +1,29 @@
 package com.leclaude.tableurplus.testing
 
-import com.leclaude.tableurplus.data.backup.BackupFile
-import com.leclaude.tableurplus.data.backup.BackupFileException
-import com.leclaude.tableurplus.data.backup.BackupFileStore
-import com.leclaude.tableurplus.data.backup.BackupRepository
-import com.leclaude.tableurplus.data.backup.ImportMode
-import com.leclaude.tableurplus.data.backup.ImportResult
+import com.leclaude.tableurplus.data.backup.BackupMapper
+import com.leclaude.tableurplus.domain.backup.BackupFileException
+import com.leclaude.tableurplus.domain.backup.BackupFileStore
+import com.leclaude.tableurplus.domain.backup.BackupRepository
+import com.leclaude.tableurplus.domain.backup.CheckedBackup
+import com.leclaude.tableurplus.domain.backup.ImportMode
+import com.leclaude.tableurplus.domain.backup.ImportResult
 
 /** Exporte toujours [FakeBackupRepository.EXPORT] et note les imports. [data] : l'application contient des données. */
 class FakeBackupRepository(private val data: Boolean = true) : BackupRepository {
-    val imports = mutableListOf<Pair<BackupFile, ImportMode>>()
+    val imports = mutableListOf<Pair<CheckedBackup, ImportMode>>()
 
     override suspend fun export(): String = EXPORT
 
     override suspend fun hasData(): Boolean = data
 
-    override suspend fun import(file: BackupFile, mode: ImportMode): ImportResult {
-        imports += file to mode
-        return ImportResult(gamesAdded = file.skyjo.size, gamesSkipped = 0, playersAdded = 0)
+    override fun check(text: String): CheckedBackup {
+        val file = BackupMapper.decode(text)
+        return CheckedBackup(text, gameCount = file.papayoo.size + file.skyjo.size)
+    }
+
+    override suspend fun import(backup: CheckedBackup, mode: ImportMode): ImportResult {
+        imports += backup to mode
+        return ImportResult(gamesAdded = backup.gameCount, gamesSkipped = 0, playersAdded = 0)
     }
 
     companion object {

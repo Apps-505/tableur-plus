@@ -1,7 +1,6 @@
 package com.leclaude.tableurplus.feature.backup
 
-import com.leclaude.tableurplus.data.backup.BackupExporter
-import com.leclaude.tableurplus.data.settings.BackupSettings
+import com.leclaude.tableurplus.domain.backup.BackupSettings
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooFinishState
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoFinishState
 import com.leclaude.tableurplus.testing.FakeBackupFileStore

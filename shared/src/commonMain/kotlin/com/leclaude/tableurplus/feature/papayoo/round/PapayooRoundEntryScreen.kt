@@ -25,7 +25,7 @@ import com.leclaude.tableurplus.resources.entry_remaining
 import com.leclaude.tableurplus.resources.entry_title
 import com.leclaude.tableurplus.resources.entry_validate
 import com.leclaude.tableurplus.ui.components.ChoiceRow
-import com.leclaude.tableurplus.ui.components.MainButton
+import com.leclaude.tableurplus.ui.components.SaveButton
 import com.leclaude.tableurplus.ui.components.ScreenHeader
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -99,10 +99,11 @@ fun PapayooRoundEntryScreen(
             }
             if (entry.evaluation.errors.isNotEmpty()) item(key = "error") { ErrorLine(entry) }
             item(key = "save") {
-                MainButton(
+                SaveButton(
                     label = stringResource(Res.string.entry_validate),
                     onClick = actions.onSave,
                     enabled = entry.evaluation.score != null && !entry.saving,
+                    failed = entry.saveFailed,
                 )
             }
         }

@@ -1,6 +1,4 @@
-package com.leclaude.tableurplus.data.backup
-
-import com.leclaude.tableurplus.data.settings.BackupSettings
+package com.leclaude.tableurplus.domain.backup
 
 /**
  * Rappel de sauvegarde, affiché sur l'accueil quand :

@@ -3,9 +3,9 @@ package com.leclaude.tableurplus.web
 import androidx.room3.Room
 import androidx.sqlite.driver.web.WebWorkerSQLiteDriver
 import com.leclaude.tableurplus.core.AppInfo
-import com.leclaude.tableurplus.data.backup.BackupFileException
-import com.leclaude.tableurplus.data.backup.BackupFileStore
 import com.leclaude.tableurplus.data.db.TableurPlusDatabase
+import com.leclaude.tableurplus.domain.backup.BackupFileException
+import com.leclaude.tableurplus.domain.backup.BackupFileStore
 import org.koin.dsl.module
 import org.w3c.dom.Worker
 

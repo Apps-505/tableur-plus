@@ -1,6 +1,5 @@
 package com.leclaude.tableurplus.testing
 
-import com.leclaude.tableurplus.data.repository.PapayooRepository
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooEntryDraft
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooRoundDraft
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooRoundInput
@@ -10,6 +9,7 @@ import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameLifecycle
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameSetup
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooRoundRecord
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSavedGame
+import com.leclaude.tableurplus.domain.repository.PapayooRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -19,6 +19,9 @@ class FakePapayooRepository(initialGames: List<PapayooSavedGame> = emptyList()) 
     val games = MutableStateFlow(initialGames)
     val created = mutableListOf<CreatedGame>()
     val drafts = mutableMapOf<Long, PapayooRoundDraft>()
+
+    /** Fait échouer les enregistrements d'une manche ou d'une modification. */
+    var failing = false
 
     override fun observeGames(): Flow<List<PapayooSavedGame>> = games
 
@@ -38,7 +41,7 @@ class FakePapayooRepository(initialGames: List<PapayooSavedGame> = emptyList()) 
 
     override suspend fun saveEntry(gameId: Long, entry: PapayooEntryDraft) = update(gameId) { it.copy(entry = entry) }
 
-    override suspend fun addRound(gameId: Long, input: PapayooRoundInput) = update(gameId) { game ->
+    override suspend fun addRound(gameId: Long, input: PapayooRoundInput) = save(gameId) { game ->
         game.copy(
             records = game.records + PapayooRoundRecord(input, game.target),
             draft = PapayooRoundDraft.EMPTY,
@@ -46,11 +49,11 @@ class FakePapayooRepository(initialGames: List<PapayooSavedGame> = emptyList()) 
         )
     }
 
-    override suspend fun replaceLastRound(gameId: Long, input: PapayooRoundInput) = update(gameId) { game ->
+    override suspend fun replaceLastRound(gameId: Long, input: PapayooRoundInput) = save(gameId) { game ->
         game.copy(records = game.records.dropLast(1) + game.records.last().copy(input = input))
     }
 
-    override suspend fun editGame(gameId: Long, edit: PapayooGameEdit) = update(gameId) { game ->
+    override suspend fun editGame(gameId: Long, edit: PapayooGameEdit) = save(gameId) { game ->
         val next = game.records.size + 1
         game.copy(
             changes =
@@ -85,6 +88,11 @@ class FakePapayooRepository(initialGames: List<PapayooSavedGame> = emptyList()) 
         )
         games.value = listOf(copy) + games.value
         return copy.id
+    }
+
+    private fun save(gameId: Long, change: (PapayooSavedGame) -> PapayooSavedGame) {
+        check(!failing) { "Enregistrement refusé par le test" }
+        update(gameId, change)
     }
 
     private fun update(gameId: Long, change: (PapayooSavedGame) -> PapayooSavedGame) {

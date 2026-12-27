@@ -1,10 +1,10 @@
 package com.leclaude.tableurplus.feature.backup
 
-import com.leclaude.tableurplus.data.backup.BackupError
-import com.leclaude.tableurplus.data.backup.BackupFile
-import com.leclaude.tableurplus.data.backup.BackupReminder
-import com.leclaude.tableurplus.data.backup.ImportMode
-import com.leclaude.tableurplus.data.backup.ImportResult
+import com.leclaude.tableurplus.domain.backup.BackupError
+import com.leclaude.tableurplus.domain.backup.BackupReminder
+import com.leclaude.tableurplus.domain.backup.CheckedBackup
+import com.leclaude.tableurplus.domain.backup.ImportMode
+import com.leclaude.tableurplus.domain.backup.ImportResult
 
 /** Message affiché après une sauvegarde ou un import. */
 sealed interface BackupMessage {
@@ -35,7 +35,7 @@ data class BackupUiState(
     val now: Long = 0,
     val reminder: BackupReminder.Reminder? = null,
     val busy: Boolean = false,
-    val importRequest: BackupFile? = null,
+    val importRequest: CheckedBackup? = null,
     val message: BackupMessage? = null,
     val shareUri: String? = null,
     val restoreOffer: Boolean = false,

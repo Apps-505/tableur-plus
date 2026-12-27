@@ -1,28 +1,12 @@
 package com.leclaude.tableurplus.data.settings
 
 import com.leclaude.tableurplus.data.db.SettingsDao
+import com.leclaude.tableurplus.domain.backup.BackupSettings
+import com.leclaude.tableurplus.domain.settings.SettingsRepository
+import com.leclaude.tableurplus.domain.settings.ThemeMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
-
-/** Réglages de l'application. */
-interface SettingsRepository {
-    fun observeThemeMode(): Flow<ThemeMode>
-
-    suspend fun setThemeMode(mode: ThemeMode)
-
-    fun observeBackup(): Flow<BackupSettings>
-
-    /** Choisit le fichier de la sauvegarde automatique ; rien n'y est encore écrit. */
-    suspend fun setAutoBackupFile(uri: String)
-
-    /** Une sauvegarde vient d'être faite ; [automatic] : dans le fichier automatique. */
-    suspend fun backupDone(at: Long, automatic: Boolean)
-
-    suspend fun snoozeBackupReminder(until: Long)
-
-    suspend fun setRestoreOfferDone()
-}
 
 class DefaultSettingsRepository(private val settingsDao: SettingsDao) : SettingsRepository {
     /** Une valeur inconnue (version plus récente) revient au choix par défaut. */

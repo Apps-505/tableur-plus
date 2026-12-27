@@ -77,6 +77,10 @@ Les mêmes sur tous les écrans ([ADR 0003](adr/0003-boutons-communs.md)) :
 - contour : les autres actions (« Dupliquer », « Terminer la partie ») ;
 - rouge : ce qui supprime des données, toujours après confirmation.
 
+### Enregistrement impossible
+
+Valider ou corriger une manche, modifier une partie : si l'enregistrement échoue, l'écran reste ouvert avec toute la saisie et affiche « Enregistrement impossible. Réessayer. » au-dessus du bouton, qui permet un nouvel essai.
+
 ### Historique
 
 Toutes les parties, tous jeux confondus, de la dernière utilisée à la plus ancienne, groupées par mois. L'année n'est écrite que si ce n'est pas l'année en cours.

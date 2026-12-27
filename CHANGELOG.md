@@ -8,6 +8,16 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 
 - Version web, en construction : l'application dans le navigateur, installable et utilisable hors ligne. La sauvegarde dans un fichier n'y fonctionne pas encore.
 
+### Corrigé
+
+- Valider une manche ou modifier une partie : si l'enregistrement échoue, un message le dit et la saisie reste à l'écran. Avant, rien ne se passait.
+
+### Projet
+
+- Un test pour chaque ViewModel, échec de l'enregistrement compris.
+- Interfaces des dépôts dans le module `domain` : un écran n'utilise plus la couche `data`, sans changement de comportement. Contrôlé par la CI (`verifier-robustesse`).
+- Modèle de PR : un bug corrigé vient avec un test qui échouait avant la correction (fichier commun).
+
 ## [0.5.0] - 2026-12-27
 
 ### Ajouté

@@ -1,5 +1,7 @@
 package com.leclaude.tableurplus.data.backup
 
+import com.leclaude.tableurplus.domain.backup.BackupError
+import com.leclaude.tableurplus.domain.backup.BackupException
 import com.leclaude.tableurplus.domain.model.GameType
 import com.leclaude.tableurplus.domain.model.Player
 import com.leclaude.tableurplus.domain.model.PlayerId
@@ -9,11 +11,6 @@ import com.leclaude.tableurplus.domain.series.Series
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoSavedGame
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.json.Json
-
-/** Raison du refus d'un fichier à importer. */
-enum class BackupError { NOT_A_BACKUP, NEWER_VERSION, INVALID_CONTENT }
-
-class BackupException(val error: BackupError, message: String, cause: Throwable? = null) : Exception(message, cause)
 
 /** Écriture et lecture du fichier de sauvegarde. */
 object BackupMapper {

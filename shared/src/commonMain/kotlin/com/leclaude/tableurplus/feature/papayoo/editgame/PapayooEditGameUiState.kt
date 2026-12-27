@@ -73,6 +73,7 @@ data class PapayooEditGameUiState(
     val nameError: NameError? = null,
     val saving: Boolean = false,
     val saved: Boolean = false,
+    val saveFailed: Boolean = false,
 )
 
 /** Passage de la saisie à la modification du domaine, et état affiché (fonctions pures, testées). */

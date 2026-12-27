@@ -38,7 +38,6 @@ import com.leclaude.tableurplus.feature.game.ResultCell
 import com.leclaude.tableurplus.feature.game.RoundsTable
 import com.leclaude.tableurplus.feature.game.ShowWinnerOnFinish
 import com.leclaude.tableurplus.feature.game.UndoDialog
-import com.leclaude.tableurplus.feature.papayoo.game.PapayooTargetDialog
 import com.leclaude.tableurplus.feature.series.GameSeriesLinks
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.game_finish_now

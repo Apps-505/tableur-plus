@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.leclaude.tableurplus.data.backup.BackupReminder
+import com.leclaude.tableurplus.domain.backup.BackupReminder
 import com.leclaude.tableurplus.feature.backup.BackupUiState
 import com.leclaude.tableurplus.feature.gamelist.GameListItem
 import com.leclaude.tableurplus.feature.gamelist.GameSettingsUi

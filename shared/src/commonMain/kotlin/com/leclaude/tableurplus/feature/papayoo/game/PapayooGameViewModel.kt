@@ -3,11 +3,9 @@ package com.leclaude.tableurplus.feature.papayoo.game
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.leclaude.tableurplus.data.repository.GameRepository
-import com.leclaude.tableurplus.data.repository.PapayooRepository
-import com.leclaude.tableurplus.data.repository.PlayerRepository
-import com.leclaude.tableurplus.feature.papayoo.game.PapayooTargetAction
-import com.leclaude.tableurplus.feature.papayoo.game.PapayooTargetRequest
+import com.leclaude.tableurplus.domain.repository.GameRepository
+import com.leclaude.tableurplus.domain.repository.PapayooRepository
+import com.leclaude.tableurplus.domain.repository.PlayerRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow

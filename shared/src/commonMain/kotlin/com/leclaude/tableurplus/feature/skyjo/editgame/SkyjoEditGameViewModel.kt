@@ -3,9 +3,10 @@ package com.leclaude.tableurplus.feature.skyjo.editgame
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.leclaude.tableurplus.data.repository.PlayerRepository
-import com.leclaude.tableurplus.data.repository.SkyjoRepository
+import com.leclaude.tableurplus.core.trySave
 import com.leclaude.tableurplus.domain.model.PlayerId
+import com.leclaude.tableurplus.domain.repository.PlayerRepository
+import com.leclaude.tableurplus.domain.repository.SkyjoRepository
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoSavedGame
 import com.leclaude.tableurplus.feature.players.nameErrorOf
@@ -100,15 +101,15 @@ class SkyjoEditGameViewModel(
         }
     }
 
-    /** Enregistre la modification ; l'écran se ferme ensuite. */
+    /** Enregistre la modification ; l'écran se ferme ensuite, ou garde la saisie et prévient en cas d'échec. */
     fun save() {
         val state = uiState.value
         if (state.saving || state.edit?.canSave != true) return
         val edit = SkyjoEditGameLogic.toEdit(checkNotNull(form.value), checkNotNull(game.value))
-        screen.update { it.copy(saving = true) }
+        screen.update { it.copy(saving = true, saveFailed = false) }
         viewModelScope.launch {
-            val saved = runCatching { skyjoRepository.editGame(gameId, edit) }.isSuccess
-            screen.update { it.copy(saving = false, saved = saved) }
+            val saved = trySave { skyjoRepository.editGame(gameId, edit) }
+            screen.update { it.copy(saving = false, saved = saved, saveFailed = !saved) }
         }
     }
 
