@@ -39,10 +39,14 @@ Une série cumule les scores de plusieurs parties d'un même jeu, par exemple ce
 - **Joueur absent** : qui a manqué une partie est affiché à part, sans rang. Une partie en cours compte une fois terminée.
 - **Renommer ou supprimer** : le stylo en haut, ou « Supprimer la série » tout en bas. Les parties restent dans l'historique.
 
+## Saisir les points
+
+La touche Entrée du clavier passe à la case du joueur suivant ; sur la dernière, elle ferme le clavier. Il reste à toucher « Valider la manche ».
+
 ## Papayoo
 
 - **Début de manche** : « Lancer la manche » indique le donneur et à qui passer l'écart. La couleur du Papayoo et les paris se saisissent ici.
-- **Fin de manche** : saisir les points de chacun (« Total ») ou cocher les Payoos ramassés (« Détail »). Le dernier score est proposé : toucher ✓ pour l'accepter. Le compteur « Reste » doit arriver à 0 pour valider.
+- **Fin de manche** : saisir les points de chacun (« Total ») ou cocher les Payoos ramassés (« Détail »). Le dernier score est proposé : toucher ✓ pour l'accepter, ou appuyer sur Entrée dans sa case. Le compteur « Reste » doit arriver à 0 pour valider.
 - **Corriger ou supprimer** : seule la dernière manche peut être corrigée, en la touchant dans le tableau, ou supprimée, avec la flèche en haut.
 - **Modifier la partie** : le stylo en haut change les joueurs, le donneur, la cible ou les variantes à partir de la manche suivante.
 - **Partie terminée** : « Nouvelle partie » recommence avec les mêmes joueurs et réglages, « Statistiques » compare les joueurs, « Reprendre » la continue, « Dupliquer » en crée une copie.

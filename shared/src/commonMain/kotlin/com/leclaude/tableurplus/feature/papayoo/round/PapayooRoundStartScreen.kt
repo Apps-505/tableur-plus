@@ -19,7 +19,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -53,15 +52,17 @@ import com.leclaude.tableurplus.resources.start_papayoo_value
 import com.leclaude.tableurplus.resources.start_pass
 import com.leclaude.tableurplus.resources.start_roll
 import com.leclaude.tableurplus.resources.start_title
+import com.leclaude.tableurplus.ui.components.ChainedNumberField
 import com.leclaude.tableurplus.ui.components.DealerLine
 import com.leclaude.tableurplus.ui.components.MainButton
+import com.leclaude.tableurplus.ui.components.NumberFieldChain
 import com.leclaude.tableurplus.ui.components.PlayerAvatar
 import com.leclaude.tableurplus.ui.components.PlayerName
 import com.leclaude.tableurplus.ui.components.ScreenHeader
 import com.leclaude.tableurplus.ui.components.SecondaryButton
 import com.leclaude.tableurplus.ui.components.SectionTitle
 import com.leclaude.tableurplus.ui.components.digitsOnly
-import com.leclaude.tableurplus.ui.components.numberKeyboard
+import com.leclaude.tableurplus.ui.components.rememberNumberFieldChain
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -218,6 +219,8 @@ private fun SuitButton(suit: PapayooSuit, selected: Boolean, onClick: () -> Unit
 
 @Composable
 private fun BetsCard(round: PapayooRoundStartUi, onBet: (PlayerId, Int?) -> Unit) {
+    // Seuls les joueurs qui parient ont une case.
+    val chain = rememberNumberFieldChain(round.seats.map { it.id }.filter { round.bets[it] != null })
     Card(shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SectionTitle(stringResource(Res.string.start_bets))
@@ -226,13 +229,13 @@ private fun BetsCard(round: PapayooRoundStartUi, onBet: (PlayerId, Int?) -> Unit
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            round.seats.forEach { seat -> BetRow(seat, round.bets[seat.id], onBet) }
+            round.seats.forEach { seat -> BetRow(chain, seat, round.bets[seat.id], onBet) }
         }
     }
 }
 
 @Composable
-private fun BetRow(seat: PapayooSeatUi, bet: Int?, onBet: (PlayerId, Int?) -> Unit) {
+private fun BetRow(chain: NumberFieldChain, seat: PapayooSeatUi, bet: Int?, onBet: (PlayerId, Int?) -> Unit) {
     Row(
         modifier = Modifier.heightIn(min = 56.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -244,15 +247,15 @@ private fun BetRow(seat: PapayooSeatUi, bet: Int?, onBet: (PlayerId, Int?) -> Un
             SecondaryButton(stringResource(Res.string.start_bet_place), onClick = { onBet(seat.id, 0) })
         } else {
             var text by rememberSaveable(seat.id.value) { mutableStateOf(bet.toString()) }
-            OutlinedTextField(
+            ChainedNumberField(
+                chain = chain,
+                fieldKey = seat.id,
                 value = text,
-                onValueChange = { value ->
+                onValue = { value ->
                     text = digitsOnly(value, PAPAYOO_MAX_POINT_DIGITS)
                     text.toIntOrNull()?.let { onBet(seat.id, it) }
                 },
                 label = { Text(stringResource(Res.string.start_bet_points)) },
-                singleLine = true,
-                keyboardOptions = numberKeyboard,
                 modifier = Modifier.width(BET_FIELD_WIDTH.dp),
             )
             IconButton(onClick = { onBet(seat.id, null) }) {
