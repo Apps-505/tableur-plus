@@ -570,4 +570,24 @@
     <string name="database_error_text">Les données enregistrées dans ce navigateur ne s’ouvrent pas. L’application reste fermée, car aucune saisie ne serait enregistrée.</string>
     <string name="database_error_help">Vérifier la connexion, fermer les autres onglets de l’application, puis réessayer. Si le problème persiste, quitter la navigation privée ou mettre à jour le navigateur.</string>
     <string name="database_error_retry">Réessayer</string>
+
+    <!-- Version web : installation, protection des données, mise à jour, sauvegarde à la demande -->
+    <string name="backup_game">Sauvegarder</string>
+    <string name="backup_manual">Pas de sauvegarde automatique</string>
+    <string name="backup_manual_text">Ce navigateur ne le permet pas.</string>
+    <string name="backup_manual_save">Enregistrer une sauvegarde</string>
+    <string name="backup_download_detail">Télécharger</string>
+    <string name="backup_permission_text">Le navigateur demande de nouveau l’autorisation d’écrire dans le fichier de sauvegarde.</string>
+    <string name="backup_permission">Autoriser</string>
+    <string name="install_title">Installer l’application</string>
+    <string name="install_text">Icône sur l’écran d’accueil, plein écran, sans réseau.</string>
+    <string name="install_action">Installer</string>
+    <string name="install_ios_title">Installer sur l’iPhone ou l’iPad</string>
+    <string name="install_ios_text">Dans Safari, toucher le bouton Partager, puis « Sur l’écran d’accueil ».</string>
+    <string name="install_ios_data">L’application installée s’ouvre sans les parties de Safari. Pour les retrouver : exporter une sauvegarde avant, puis l’importer dans l’application installée.</string>
+    <string name="storage_title">Sauvegarde conseillée</string>
+    <string name="storage_text">Ce navigateur peut effacer les parties, par exemple s’il manque de place. Une sauvegarde régulière permet de les retrouver, et installer l’application réduit le risque.</string>
+    <string name="update_title">Nouvelle version disponible</string>
+    <string name="update_reload">Recharger</string>
+    <string name="update_close">Fermer</string>
 </resources>

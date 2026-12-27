@@ -18,6 +18,8 @@ import com.leclaude.tableurplus.resources.backup_choose_other
 import com.leclaude.tableurplus.resources.backup_failed_text
 import com.leclaude.tableurplus.resources.backup_failed_title
 import com.leclaude.tableurplus.resources.backup_later
+import com.leclaude.tableurplus.resources.backup_permission
+import com.leclaude.tableurplus.resources.backup_permission_text
 import com.leclaude.tableurplus.resources.backup_saved
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -37,26 +39,36 @@ fun EndOfGameBackupHost(snackbar: SnackbarHostState, viewModel: EndOfGameBackupV
     state.prompt?.let {
         EndOfGamePromptDialog(
             prompt = it,
-            onChooseFile = { launchers.chooseAutoFile(AUTO_BACKUP_FILE_NAME) },
+            onConfirm = {
+                when (it) {
+                    EndOfGamePrompt.PERMISSION -> launchers.authorizeAutoFile(viewModel::onPermission)
+
+                    EndOfGamePrompt.CHOOSE_FILE, EndOfGamePrompt.FAILED ->
+                        launchers.chooseAutoFile(AUTO_BACKUP_FILE_NAME)
+                }
+            },
             onDismiss = viewModel::dismiss,
         )
     }
 }
 
 @Composable
-fun EndOfGamePromptDialog(prompt: EndOfGamePrompt, onChooseFile: () -> Unit, onDismiss: () -> Unit) {
+fun EndOfGamePromptDialog(prompt: EndOfGamePrompt, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     val (title, text, action) = when (prompt) {
         EndOfGamePrompt.CHOOSE_FILE ->
             Triple(Res.string.backup_auto_title, Res.string.backup_auto_text, Res.string.backup_choose_file)
 
         EndOfGamePrompt.FAILED ->
             Triple(Res.string.backup_failed_title, Res.string.backup_failed_text, Res.string.backup_choose_other)
+
+        EndOfGamePrompt.PERMISSION ->
+            Triple(Res.string.backup_auto_title, Res.string.backup_permission_text, Res.string.backup_permission)
     }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(title)) },
         text = { Text(stringResource(text)) },
-        confirmButton = { TextButton(onClick = onChooseFile) { Text(stringResource(action)) } },
+        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(action)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.backup_later)) } },
     )
 }

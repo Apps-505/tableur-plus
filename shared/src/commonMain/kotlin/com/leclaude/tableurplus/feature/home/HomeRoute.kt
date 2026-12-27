@@ -14,6 +14,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.leclaude.tableurplus.core.InstallOption
+import com.leclaude.tableurplus.core.PlatformNotice
 import com.leclaude.tableurplus.domain.backup.AUTO_BACKUP_FILE_NAME
 import com.leclaude.tableurplus.feature.backup.BackupActions
 import com.leclaude.tableurplus.feature.backup.BackupLaunchers
@@ -22,12 +24,16 @@ import com.leclaude.tableurplus.feature.backup.BackupViewModel
 import com.leclaude.tableurplus.feature.backup.ImportDialog
 import com.leclaude.tableurplus.feature.backup.backupMessageText
 import com.leclaude.tableurplus.feature.backup.rememberBackupLaunchers
+import com.leclaude.tableurplus.feature.platform.IosInstallDialog
+import com.leclaude.tableurplus.feature.platform.PlatformActions
+import com.leclaude.tableurplus.feature.platform.PlatformViewModel
 import com.leclaude.tableurplus.feature.settings.SettingsSheet
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.backup_share_title
 import com.leclaude.tableurplus.ui.games.PlayableGame
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import kotlin.Long
 
 @Composable
 fun HomeRoute(
@@ -36,11 +42,18 @@ fun HomeRoute(
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = koinViewModel(),
     backupViewModel: BackupViewModel = koinViewModel(),
+    platformViewModel: PlatformViewModel = koinViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val backup by backupViewModel.uiState.collectAsStateWithLifecycle()
+    val platform by platformViewModel.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     var settings by rememberSaveable { mutableStateOf(false) }
+    var iosHelp by rememberSaveable { mutableStateOf(false) }
+    val install = {
+        if (platform.install == InstallOption.IOS_INSTRUCTIONS) iosHelp = true else platformViewModel.install()
+        platformViewModel.answer(PlatformNotice.INSTALL)
+    }
     val launchers = rememberBackupLaunchers(
         onExportFile = backupViewModel::exportTo,
         onImportFile = backupViewModel::importFrom,
@@ -55,10 +68,20 @@ fun HomeRoute(
             Modifier,
             backup,
             actions,
+            platform.notices,
+            PlatformActions(install, platformViewModel::answer),
         )
         SnackbarHost(snackbar, modifier = Modifier.align(Alignment.BottomCenter))
     }
-    if (settings) SettingsSheet(backup, actions, onDismiss = { settings = false })
+    if (settings) {
+        SettingsSheet(
+            backup = backup,
+            actions = actions,
+            onDismiss = { settings = false },
+            onInstall = install.takeIf { platform.install != InstallOption.NONE },
+        )
+    }
+    if (iosHelp) IosInstallDialog(onDismiss = { iosHelp = false })
     backup.importRequest?.let { ImportDialog(it, actions.onAnswerImport, onDismiss = { actions.onAnswerImport(null) }) }
 }
 

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.leclaude.tableurplus.core.PlatformNotice
 import com.leclaude.tableurplus.domain.backup.BackupReminder
 import com.leclaude.tableurplus.feature.backup.BackupUiState
 import com.leclaude.tableurplus.feature.gamelist.GameListItem
@@ -16,6 +17,7 @@ import com.leclaude.tableurplus.feature.home.HomePlayerUi
 import com.leclaude.tableurplus.feature.home.HomeScreen
 import com.leclaude.tableurplus.feature.home.HomeUiMapper
 import com.leclaude.tableurplus.feature.home.HomeUiState
+import com.leclaude.tableurplus.feature.platform.UpdateBanner
 import com.leclaude.tableurplus.feature.series.SeriesPlaceUi
 import com.leclaude.tableurplus.feature.startup.DatabaseErrorScreen
 import com.leclaude.tableurplus.testing.SampleGames
@@ -30,6 +32,8 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import java.time.LocalDateTime
 import java.time.ZoneId
+import kotlin.Int
+import kotlin.Long
 
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [35], qualifiers = "fr-w411dp-h891dp-xxhdpi")
@@ -73,8 +77,12 @@ class HomeScreenshotTest : ScreenshotTest() {
     )
 
     @Composable
-    private fun Home(state: HomeUiState, backup: BackupUiState = BackupUiState()) = Column {
-        Box(Modifier.weight(1f)) { HomeScreen(state, HomeActions(), backup = backup) }
+    private fun Home(
+        state: HomeUiState,
+        backup: BackupUiState = BackupUiState(),
+        notices: Set<PlatformNotice> = emptySet(),
+    ) = Column {
+        Box(Modifier.weight(1f)) { HomeScreen(state, HomeActions(), backup = backup, notices = notices) }
         BottomBar(TopLevel.HOME, onSelect = {})
     }
 
@@ -121,6 +129,31 @@ class HomeScreenshotTest : ScreenshotTest() {
     @Test
     fun restoreOffer() = capture("home_restore") {
         Home(HomeUiState(loading = false), BackupUiState(restoreOffer = true))
+    }
+
+    @Test
+    fun install() = capture("home_install") {
+        Home(state.copy(currentGame = null), notices = setOf(PlatformNotice.INSTALL, PlatformNotice.STORAGE))
+    }
+
+    /** Premier lancement : l'installation d'abord, la restauration ensuite. */
+    @Test
+    @Config(sdk = [35], qualifiers = "en-w360dp-h640dp-xhdpi")
+    fun installFirst() = capture("home_install_empty_en") {
+        Home(HomeUiState(loading = false), BackupUiState(restoreOffer = true), setOf(PlatformNotice.INSTALL))
+    }
+
+    @Test
+    fun storage() = capture("home_storage") {
+        Home(state.copy(currentGame = null), notices = setOf(PlatformNotice.STORAGE))
+    }
+
+    @Test
+    fun update() = capture("home_update") {
+        Column {
+            UpdateBanner(onReload = {}, onClose = {})
+            Home(state.copy(currentGame = null))
+        }
     }
 
     @Test

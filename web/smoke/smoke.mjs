@@ -6,6 +6,9 @@
 //   arrive lentement (visite à part, réseau lent simulé), et survit au rechargement ;
 // - si la base ne s'ouvre pas (visite à part), un message le dit, et « Réessayer » relance l'appli ;
 // - si le navigateur coupe l'affichage graphique (visite à part), la page se recharge et rouvre le même écran ;
+// - une sauvegarde s'importe, puis s'enregistre en téléchargement si le navigateur n'a pas de fenêtre d'enregistrement,
+//   comme Safari et Firefox (visite à part) ;
+// - une nouvelle version du site est annoncée, et « Recharger » l'ouvre (visite à part) ;
 // - le service worker est installé, tous les fichiers listés pour le hors ligne ;
 // - le site se recharge sans réseau (version hors ligne), base comprise.
 // Capture d'écran : smoke-screenshot.png.
@@ -35,6 +38,7 @@ const types = {
 let slow = false
 let slowRequests = 0
 let broken = false
+let newVersion = false
 const server = createServer(async (req, res) => {
     if (broken && req.url.includes('vfs=opfs')) {
         res.writeHead(404)
@@ -48,7 +52,8 @@ const server = createServer(async (req, res) => {
     const path = decodeURIComponent(new URL(req.url, 'http://localhost').pathname)
     const file = join(root, normalize(path === '/' ? '/index.html' : path))
     try {
-        const body = await readFile(file)
+        let body = await readFile(file)
+        if (newVersion && path === '/sw.js') body = body.toString().replace(/const VERSION = '/, "const VERSION = 'nouvelle-")
         res.writeHead(200, {
             'Content-Type': types[extname(file)] ?? 'application/octet-stream',
             'Cross-Origin-Opener-Policy': 'same-origin',
@@ -164,10 +169,73 @@ async function checkDisplayLost() {
     await lostContext.close()
 }
 
+/** Touche un élément de Compose, trouvé dans son arbre d'accessibilité. */
+async function tap(target, button) {
+    await button.waitFor({ state: 'attached', timeout: 30000 })
+    await target.waitForTimeout(500) // Fin des animations.
+    const box = await button.boundingBox()
+    await target.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+}
+
+// Sauvegarde sans fenêtre d'enregistrement : import d'une partie terminée, puis téléchargement depuis cette partie.
+async function checkBackup() {
+    const backupContext = await browser.newContext({ serviceWorkers: 'block', locale: 'en-US' })
+    const backupPage = await backupContext.newPage()
+    await backupPage.addInitScript(() => Object.defineProperty(window, 'showSaveFilePicker', { value: undefined }))
+    try {
+        await backupPage.goto(`http://localhost:${port}/`)
+        const chooser = backupPage.waitForEvent('filechooser', { timeout: 40000 })
+        await tap(backupPage, backupPage.getByRole('button', { name: 'Restore', exact: true }))
+        await (await chooser).setFiles('backup.json')
+        await tap(backupPage, backupPage.getByText(/Alice won/).first())
+        const download = backupPage.waitForEvent('download', { timeout: 40000 })
+        await tap(backupPage, backupPage.getByRole('button', { name: 'Save', exact: true }))
+        const saved = JSON.parse(await readFile(await (await download).path(), 'utf8'))
+        const before = JSON.parse(await readFile('backup.json', 'utf8'))
+        const names = (backup) => backup.players.map((p) => p.name).join()
+        if (names(saved) !== names(before)) problems.push(`Sauvegarde : joueurs ${names(saved)}`)
+        const scores = (backup) => JSON.stringify(backup.skyjo[0].rounds[0].scores.map((s) => s.cards))
+        if (scores(saved) !== scores(before)) problems.push(`Sauvegarde : scores ${scores(saved)}`)
+    } catch (error) {
+        problems.push(`Sauvegarde : ${error.message}`)
+    }
+    await backupPage.screenshot({ path: 'smoke-backup.png' })
+    await backupContext.close()
+}
+
+// Nouvelle version mise en ligne pendant que l'appli est ouverte.
+async function checkUpdate() {
+    const updateContext = await browser.newContext({ locale: 'en-US' })
+    const updatePage = await updateContext.newPage()
+    const versions = () => updatePage.evaluate(async () => {
+        return (await caches.keys()).filter((key) => key.startsWith('tableur-plus-')).join()
+    })
+    try {
+        await updatePage.goto(`http://localhost:${port}/`)
+        await updatePage.evaluate(async () => { await navigator.serviceWorker.ready })
+        await updatePage.waitForFunction(() => navigator.serviceWorker.controller !== null, null, { timeout: 30000 })
+        newVersion = true
+        await updatePage.evaluate(async () => (await navigator.serviceWorker.ready).update())
+        const reload = updatePage.getByRole('button', { name: 'Reload' })
+        await reload.waitFor({ state: 'attached', timeout: 60000 })
+        await updatePage.screenshot({ path: 'smoke-update.png' })
+        const reloaded = updatePage.waitForEvent('load', { timeout: 30000 })
+        await tap(updatePage, reload)
+        await reloaded
+        if (!(await waitForDatabase(updatePage))) problems.push('Nouvelle version : base absente')
+        if (!/^tableur-plus-nouvelle-[^,]*$/.test(await versions())) problems.push(`Nouvelle version : cache ${await versions()}`)
+    } catch (error) {
+        problems.push(`Nouvelle version : ${error.message}`)
+    }
+    newVersion = false
+    await updateContext.close()
+}
+
 try {
     await checkSlowNetwork()
     await checkDatabaseError()
     await checkDisplayLost()
+    await Promise.all([checkBackup(), checkUpdate()])
     await page.goto(`http://localhost:${port}/`)
     if (!(await page.evaluate(() => crossOriginIsolated))) problems.push('Page non isolée (en-têtes COOP/COEP)')
     if (!(await waitForDatabase())) problems.push('Base tableur-plus.db absente de l\'OPFS')

@@ -86,6 +86,33 @@ class EndOfGameBackupViewModelTest {
     }
 
     @Test
+    fun `a browser that lost its permission asks for it, then writes`() = runTest {
+        val vm = viewModel(FakeSettingsRepository(BackupSettings(autoBackupUri = "auto")))
+        files.locked += "auto"
+        finishPapayoo()
+        assertEquals(EndOfGamePrompt.PERMISSION, vm.uiState.value.prompt)
+        vm.onPermission(granted = false)
+        assertNull(vm.uiState.value.prompt)
+        assertTrue(files.written.isEmpty())
+
+        files.locked.clear()
+        vm.onPermission(granted = true)
+        assertEquals("auto", files.written.single().first)
+        assertTrue(vm.uiState.value.saved)
+    }
+
+    @Test
+    fun `without automatic backup, nothing is asked at the end of a game`() = runTest {
+        val settings = FakeSettingsRepository()
+        val manual = FakeBackupFileStore(canAutoSave = false)
+        val exporter = BackupExporter(FakeBackupRepository(), settings, manual) { 42L }
+        val vm = EndOfGameBackupViewModel(papayoo, skyjo, settings, exporter)
+        finishPapayoo()
+        assertNull(vm.uiState.value.prompt)
+        assertTrue(manual.written.isEmpty())
+    }
+
+    @Test
     fun `an imported finished game or another change is not an end of game`() = runTest {
         viewModel(FakeSettingsRepository(BackupSettings(autoBackupUri = "auto")))
         skyjo.games.update { it + it.single().copy(id = 3, finish = SkyjoFinishState(1, manual = true)) }

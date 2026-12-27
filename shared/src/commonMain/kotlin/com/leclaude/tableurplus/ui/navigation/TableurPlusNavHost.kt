@@ -1,6 +1,6 @@
 package com.leclaude.tableurplus.ui.navigation
 
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -31,6 +31,7 @@ import com.leclaude.tableurplus.feature.papayoo.editgame.PapayooEditGameRoute
 import com.leclaude.tableurplus.feature.papayoo.game.PapayooGameRoute
 import com.leclaude.tableurplus.feature.papayoo.round.PapayooRoundEntryRoute
 import com.leclaude.tableurplus.feature.papayoo.round.PapayooRoundStartRoute
+import com.leclaude.tableurplus.feature.platform.UpdateBannerHost
 import com.leclaude.tableurplus.feature.players.PlayersRoute
 import com.leclaude.tableurplus.feature.series.SeriesRoute
 import com.leclaude.tableurplus.feature.skyjo.editgame.SkyjoEditGameRoute
@@ -49,6 +50,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
+import kotlin.Long
 import kotlin.reflect.KClass
 
 /** Destinations de l'application. Leur nom de série est l'adresse affichée par le navigateur (version web). */
@@ -121,6 +123,16 @@ enum class TopLevel(val route: Any, val routeClass: KClass<*>, val label: String
     PLAYERS(PlayersDestination, PlayersDestination::class, Res.string.nav_players, Res.drawable.ic_players),
 }
 
+/** Écrans de saisie : la nouvelle version y attend, car recharger la page effacerait la saisie. */
+private val entryScreens = listOf(
+    NewGameDestination::class,
+    PapayooRoundStartDestination::class,
+    PapayooRoundEntryDestination::class,
+    PapayooEditGameDestination::class,
+    SkyjoRoundEntryDestination::class,
+    SkyjoEditGameDestination::class,
+)
+
 /** Largeur maximale du contenu : sur grand écran (navigateur, tablette), les écrans restent lisibles et centrés. */
 private val MaxContentWidth = 640.dp
 
@@ -134,17 +146,21 @@ fun TableurPlusNavHost(modifier: Modifier = Modifier, onNavHostReady: suspend (N
         modifier = modifier,
         bottomBar = { current?.let { BottomBar(selected = it, onSelect = navController::openTab) } },
     ) { padding ->
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
                 .consumeWindowInsets(padding),
-            contentAlignment = Alignment.TopCenter,
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
+            if (entryScreens.none { backStackEntry?.destination?.hasRoute(it) == true }) {
+                UpdateBannerHost(Modifier.widthIn(max = MaxContentWidth))
+            }
             NavHost(
                 navController = navController,
                 startDestination = HomeDestination,
                 modifier = Modifier
+                    .weight(1f)
                     .widthIn(max = MaxContentWidth)
                     .fillMaxSize(),
             ) {

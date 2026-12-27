@@ -60,9 +60,11 @@ class BackupViewModel(
         val now = timeSource.now()
         state.copy(
             now = now,
-            reminder = BackupReminder.check(now, settings, games),
+            reminder = BackupReminder.check(now, settings, games, files.canAutoSave),
             restoreOffer = !settings.restoreOfferDone && players.isEmpty(),
             autoBackup = settings.autoBackupUri?.let { AutoBackupUi(fileName, settings.autoBackupAt) },
+            canAutoSave = files.canAutoSave,
+            lastBackupAt = settings.lastBackupAt,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), BackupUiState())
 

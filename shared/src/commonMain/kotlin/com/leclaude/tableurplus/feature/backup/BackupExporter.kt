@@ -14,6 +14,9 @@ class BackupExporter(
     private val files: BackupFileStore,
     private val timeSource: TimeSource,
 ) {
+    /** Voir [BackupFileStore.canAutoSave]. */
+    val canAutoSave: Boolean get() = files.canAutoSave
+
     /** Écrit une sauvegarde dans [uri] ; [automatic] : fichier de la sauvegarde automatique. */
     suspend fun writeTo(uri: String, automatic: Boolean) {
         files.write(uri, backupRepository.export())

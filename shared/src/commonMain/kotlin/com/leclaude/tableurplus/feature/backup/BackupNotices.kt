@@ -47,8 +47,9 @@ internal fun ReminderCard(reminder: BackupReminder.Reminder, busy: Boolean, acti
     dismiss = stringResource(Res.string.backup_later) to actions.onSnooze,
 )
 
+/** Message de l'accueil, avec une action et une autre pour le fermer. */
 @Composable
-private fun Notice(title: String, text: String, action: Pair<String, () -> Unit>, dismiss: Pair<String, () -> Unit>) {
+internal fun Notice(title: String, text: String, action: Pair<String, () -> Unit>, dismiss: Pair<String, () -> Unit>) {
     Card(shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
