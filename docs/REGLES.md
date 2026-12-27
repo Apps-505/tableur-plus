@@ -107,6 +107,14 @@ Toutes les parties, tous jeux confondus, de la dernière utilisée à la plus an
 - **Toucher une partie** déplie son détail : un joueur par ligne dans l'ordre du classement, avec sa barre vers la limite ou la cible et son score, puis fin de partie, variantes, « Ouvrir », « Dupliquer » et le choix de ses séries. Une seule partie est dépliée à la fois.
 - « Dupliquer » suit les règles de chaque jeu, puis ouvre la copie.
 
+### Partie en cours
+
+Même disposition pour tous les jeux :
+
+- **Manche suivante** (« Lancer la manche », « Saisir la manche ») : en haut, sous le titre, avant le classement ; dessous, le donneur (Papayoo) ou qui commence (Skyjo). Le bouton défile avec la page.
+- Puis le classement, le graphe et le tableau des manches ; « Terminer la partie » et « Dupliquer » (Papayoo) restent en bas.
+- **Graphe de progression** : il occupe toute la largeur de sa carte. Le score de la cible ou de la limite est écrit au-dessus de sa ligne. Par défaut, le haut du graphe est 10 % au-dessus du plus haut score ; « Voir la cible » ou « Voir la limite » l'étend. À partir de 80 % de la cible ou de la limite, elle est toujours visible.
+
 ### Titre d'une partie
 
 « Partie du 20 déc. », sur une ligne, écrit plus petit au besoin. Sur un petit téléphone, il passe sur deux lignes plutôt que de couper la date.

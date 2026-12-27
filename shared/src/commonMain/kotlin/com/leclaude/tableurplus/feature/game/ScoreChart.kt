@@ -49,7 +49,7 @@ private class ChartFrame(
     val rounds: Int,
     values: IntRange,
 ) {
-    private val minValue = values.first
+    val minValue = values.first
     val maxValue = values.last
 
     fun x(round: Int): Float = left + width * round / rounds.coerceAtLeast(1)
@@ -158,9 +158,9 @@ private fun DrawScope.drawSelected(frame: ChartFrame, line: ScoreSeries, textMea
 }
 
 private fun Density.frame(width: Float, height: Float, rounds: Int, minValue: Int, maxValue: Int) = ChartFrame(
-    left = LEFT_MARGIN.dp.toPx(),
+    left = SIDE_MARGIN.dp.toPx(),
     top = TOP_MARGIN.dp.toPx(),
-    width = width - (LEFT_MARGIN + RIGHT_MARGIN).dp.toPx(),
+    width = width - (2 * SIDE_MARGIN).dp.toPx(),
     height = height - (TOP_MARGIN + BOTTOM_MARGIN).dp.toPx(),
     rounds = rounds,
     values = minValue..maxValue,
@@ -189,16 +189,11 @@ private fun DrawScope.drawGrid(
             pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx())),
         )
     }
-    // Graduations : 0, et la limite ou le haut du cadre.
-    listOf(0, limit ?: frame.maxValue).forEach { value ->
+    // Au-dessus de leur ligne, pour laisser toute la largeur aux courbes : la limite ou le haut du cadre, et 0
+    // quand des scores négatifs l'éloignent du bas (sinon, le 0 des manches suffit).
+    listOfNotNull(limit ?: frame.maxValue, 0.takeIf { frame.minValue < 0 }).forEach { value ->
         val label = textMeasurer.measure(value.toString(), labelStyle)
-        drawText(
-            label,
-            topLeft = Offset(
-                frame.left - label.size.width - 4.dp.toPx(),
-                frame.y(value) - label.size.height / 2f,
-            ),
-        )
+        drawText(label, topLeft = Offset(0f, frame.y(value) - label.size.height - 1.dp.toPx()))
     }
     val step = ceil(frame.rounds / MAX_ROUND_LABELS.toFloat()).toInt().coerceAtLeast(1)
     for (round in 0..frame.rounds step step) {
@@ -230,9 +225,10 @@ private fun DrawScope.drawSeries(frame: ChartFrame, series: ScoreSeries, alpha: 
     )
 }
 
-private const val CHART_HEIGHT = 220
-private const val LEFT_MARGIN = 36
-private const val RIGHT_MARGIN = 12
+private const val CHART_HEIGHT = 290
+
+/** La place du premier et du dernier numéro de manche, centrés sous leur point. */
+private const val SIDE_MARGIN = 4
 private const val TOP_MARGIN = 20
 private const val BOTTOM_MARGIN = 22
 private const val TAP_RADIUS = 24

@@ -108,7 +108,7 @@ fun PapayooGameRoute(
 
 /**
  * Partie : [series] sous le titre, [backup] sous le gagnant,
- * classement, progression, manches, manche suivante ou fin de partie.
+ * manche suivante, classement, progression, manches et autres actions.
  */
 @Composable
 fun PapayooGameScreen(
@@ -158,6 +158,8 @@ fun PapayooGameScreen(
                         backup()
                     }
                 }
+            } else {
+                item(key = "next") { NextRound(game, actions.onNextRound) }
             }
             item(key = "ranking") { RankingCard(game.ranking, game.departed, game.finished) }
             if (game.finished) {
@@ -171,15 +173,8 @@ fun PapayooGameScreen(
                 }
                 item(key = "rounds") { RoundsCard(game, onEditLastRound = actions.onEditLastRound) }
             }
-            if (!game.finished) {
-                item(key = "next") {
-                    NextRoundButtons(
-                        game = game,
-                        onNextRound = actions.onNextRound,
-                        onFinish = { confirmFinish = true },
-                        onDuplicate = actions.onDuplicate,
-                    )
-                }
+            if (!game.finished && game.rounds.isNotEmpty()) {
+                item(key = "actions") { OtherActions({ confirmFinish = true }, actions.onDuplicate) }
             }
             item(key = "delete") { DeleteGameButton(actions.onDelete) }
         }
@@ -243,19 +238,19 @@ private fun RoundsCard(game: PapayooGameUi, onEditLastRound: () -> Unit) {
     ) { round, player -> ResultCell(game.rounds[round - 1].results[player]) }
 }
 
+/** Action principale, en haut : visible dès l'ouverture de la partie. */
 @Composable
-private fun NextRoundButtons(
-    game: PapayooGameUi,
-    onNextRound: () -> Unit,
-    onFinish: () -> Unit,
-    onDuplicate: () -> Unit,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+private fun NextRound(game: PapayooGameUi, onNextRound: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         MainButton(stringResource(Res.string.game_next_round, game.nextRound), onClick = onNextRound)
         DealerLine(game.nextDealer, modifier = Modifier.align(Alignment.CenterHorizontally))
-        if (game.rounds.isNotEmpty()) {
-            SecondaryButton(stringResource(Res.string.game_finish_now), onFinish, Modifier.fillMaxWidth())
-            SecondaryButton(stringResource(Res.string.history_duplicate), onDuplicate, Modifier.fillMaxWidth())
-        }
+    }
+}
+
+@Composable
+private fun OtherActions(onFinish: () -> Unit, onDuplicate: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        SecondaryButton(stringResource(Res.string.game_finish_now), onFinish, Modifier.fillMaxWidth())
+        SecondaryButton(stringResource(Res.string.history_duplicate), onDuplicate, Modifier.fillMaxWidth())
     }
 }

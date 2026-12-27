@@ -53,6 +53,15 @@ class SkyjoGameScreenshotTest : ScreenshotTest() {
         SkyjoGameScreen(state(rounds.copy(finish = SkyjoFinishState(at = 1, manual = false))), SkyjoGameActions())
     }
 
+    /** Total négatif : le 0 du graphe n'est plus en bas. */
+    @Test
+    fun negativeTotal() = capture("skyjo_game_negative") {
+        SkyjoGameScreen(
+            state(SkyjoGames.game(SkyjoGameSettings(), round(4, -8, 31, 18), round(27, -5, 9, 13))),
+            SkyjoGameActions(),
+        )
+    }
+
     /** Navigateur sans sauvegarde automatique : proposée sous le gagnant. */
     @Test
     fun finishedWithBackup() = capture("skyjo_game_finished_backup") {

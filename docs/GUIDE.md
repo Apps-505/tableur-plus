@@ -45,7 +45,7 @@ La touche Entrée du clavier passe à la case du joueur suivant ; sur la derniè
 
 ## Papayoo
 
-- **Début de manche** : « Lancer la manche » indique le donneur et à qui passer l'écart. La couleur du Papayoo et les paris se saisissent ici.
+- **Début de manche** : « Lancer la manche », en haut de la partie, indique le donneur et à qui passer l'écart. La couleur du Papayoo et les paris se saisissent ici.
 - **Rappel des règles** : le « ? » en haut de la partie donne les points des cartes, la cible, l'écart de la prochaine manche et les variantes de la partie.
 - **Fin de manche** : saisir les points de chacun (« Total ») ou cocher les Payoos ramassés (« Détail »). Le dernier score est proposé : toucher ✓ pour l'accepter, ou appuyer sur Entrée dans sa case. Le compteur « Reste » doit arriver à 0 pour valider.
 - **Corriger ou supprimer** : seule la dernière manche peut être corrigée, en la touchant dans le tableau, ou supprimée, avec la flèche en haut.
@@ -56,7 +56,7 @@ La touche Entrée du clavier passe à la case du joueur suivant ; sur la derniè
 
 - **Modes** : Classique (règles de base), Skyjobar (avec les variantes de la maison), Survie (dépasser 100 points élimine). Tout réglage modifié donne un mode « Personnalisé ».
 - **Pendant la manche** : le joueur qui a le kit de secours a une case « Utilisé » sous son nom. Le « ? » en haut rappelle les règles et les variantes de la partie.
-- **Fin de manche** : « Saisir la manche », toucher le joueur qui a fermé, puis saisir le score des cartes de chacun. Les boutons « − » et « + » ajustent le score de 1 ; sous 0, il devient négatif. Bonus, doublement, paliers et sauvetage sont calculés et expliqués.
+- **Fin de manche** : « Saisir la manche », en haut de la partie, toucher le joueur qui a fermé, puis saisir le score des cartes de chacun. Les boutons « − » et « + » ajustent le score de 1 ; sous 0, il devient négatif. Bonus, doublement, paliers et sauvetage sont calculés et expliqués.
 - **Quitter en cours de saisie** : les scores déjà saisis sont retrouvés au retour.
 - **Corriger ou supprimer** : seule la dernière manche peut être corrigée, en la touchant dans le tableau, ou supprimée, avec la flèche en haut.
 - **Modifier la partie** : le stylo en haut change les joueurs, la fin de partie ou les variantes à partir de la manche suivante.

@@ -40,12 +40,6 @@ class PapayooFullGameTest : FullGameTest() {
         choices.assertCountEquals(2)[1].performScrollTo().performClick()
     }
 
-    /** Manche enregistrée : son prochain donneur, sous le tableau des manches, puis retour au classement, en haut. */
-    private fun waitForDealer(name: String) {
-        scrollTo(hasText("Donneur : $name"))
-        scrollTo(hasText("1."))
-    }
-
     /** Cible 250, Grand Chelem et Payoo 1 bonus. */
     private fun chooseTargetAndVariants() {
         tapDescribed("Modifier le score cible")
@@ -70,12 +64,12 @@ class PapayooFullGameTest : FullGameTest() {
 
         // Léa a le Payoo 1 : 60 − 10. Totaux : Camille 100, Paul 90, Léa 50.
         playRound(1, mapOf("Camille" to 100, "Paul" to 90), mapOf("Léa" to 60), payooOne = "Léa")
-        waitForDealer("Léa")
+        waitFor("Donneur : Léa")
         assertEquals(listOf("1. Léa 50", "2. Paul 90", "3. Camille 100"), ranking(players))
 
         // Paul a le Payoo 1 : 40 − 10. Totaux : Camille 170, Paul 120, Léa 190.
         playRound(2, mapOf("Camille" to 70, "Paul" to 40), mapOf("Léa" to 140), payooOne = "Paul")
-        waitForDealer("Camille")
+        waitFor("Donneur : Camille")
         assertEquals(listOf("1. Paul 120", "2. Camille 170", "3. Léa 190"), ranking(players))
 
         // Grand Chelem de Paul, Payoo 1 compris : −10, et 250 pour les deux autres, qui dépassent la cible de 250.

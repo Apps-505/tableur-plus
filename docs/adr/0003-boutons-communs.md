@@ -21,8 +21,9 @@ Les boutons viennent de `ui/components/Buttons.kt` ; un écran n'utilise pas `Bu
 
 Emplacement :
 
-- **Formulaire et partie en cours** : actions en dernier, l'une sous l'autre.
-- **« Nouvelle partie »** : « Commencer la partie » reste visible en bas de l'écran. Tant qu'il manque un choix, un bouton bleu canard de même taille le remplace et y mène. Seule exception, voulue par le propriétaire.
+- **Formulaire** : actions en dernier, l'une sous l'autre.
+- **Partie en cours** : la manche suivante en haut, sous le titre (demande du propriétaire, 2026-12-27 ; avant, en bas au Papayoo et sous le classement au Skyjo) ; les autres actions en dernier, l'une sous l'autre.
+- **« Nouvelle partie »** : « Commencer la partie » reste visible en bas de l'écran. Tant qu'il manque un choix, un bouton bleu canard de même taille le remplace et y mène. Seul bouton fixe, voulu par le propriétaire.
 - **Partie terminée** : « Nouvelle partie » en bouton principal sous le classement, puis « Statistiques », « Reprendre » et « Dupliquer » en trois cases à icône (`ActionTile`, comme la sauvegarde dans les réglages).
 - **Carte** : actions en bas ; la plus utile à gauche. **Fenêtre et volet** : « Annuler » avant l'action.
 
