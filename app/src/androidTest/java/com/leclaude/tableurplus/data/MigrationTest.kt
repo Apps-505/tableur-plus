@@ -9,6 +9,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.leclaude.tableurplus.data.db.TableurPlusDatabase
 import com.leclaude.tableurplus.data.repository.DefaultPapayooRepository
 import com.leclaude.tableurplus.data.repository.DefaultPlayerRepository
+import com.leclaude.tableurplus.data.repository.DefaultSeriesRepository
 import com.leclaude.tableurplus.data.repository.DefaultSkyjoRepository
 import com.leclaude.tableurplus.data.settings.BackupSettings
 import com.leclaude.tableurplus.data.settings.DefaultSettingsRepository
@@ -16,6 +17,7 @@ import com.leclaude.tableurplus.data.settings.ThemeMode
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameSetup
+import com.leclaude.tableurplus.domain.series.SeriesChoice
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameEnd
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
@@ -175,6 +177,39 @@ class MigrationTest {
         val setup = game.setup.copy(settings = SkyjoGameSettings(variants = SkyjoVariants(meFirst = true)))
         repository.createGame(setup)
         assertEquals(setup, repository.observeGames().first().single { it.id != 4L }.setup)
+        database.close()
+    }
+
+    @Test
+    fun migrate5To6KeepsTheGamesAndAcceptsSeries() = runTest {
+        helper.createDatabase(5).apply {
+            execSQL(
+                "INSERT INTO players (id, name, name_key, created_at, icon) VALUES " +
+                    "(1, 'Élodie', 'élodie', 5, 'fox'), (2, 'Paul', 'paul', 6, 'cat')",
+            )
+            execSQL(
+                "INSERT INTO games (id, type, created_at, last_activity_at, finished_manually) " +
+                    "VALUES (4, 'skyjo', 8, 9, 0)",
+            )
+            execSQL("INSERT INTO game_players (game_id, seat, player_id) VALUES (4, 0, 1), (4, 1, 2)")
+            execSQL(
+                "INSERT INTO skyjo_games (game_id, setting_point_limit, setting_closing_bonus, setting_rescue, " +
+                    "setting_survival, setting_rescue_kit, setting_identical_row, setting_straight, " +
+                    "setting_gambler, setting_gambler_on_last_turn, setting_double_discard, setting_me_first) " +
+                    "VALUES (4, 100, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1)",
+            )
+            close()
+        }
+
+        helper.runMigrationsAndValidate(6).close()
+
+        val database = openDatabase()
+        val game = DefaultSkyjoRepository(database, FakeTimeSource()).observeGames().first().single()
+        assertEquals(SkyjoGameSettings(variants = SkyjoVariants(meFirst = true)), game.setup.settings)
+        val series = DefaultSeriesRepository(database)
+        assertEquals(emptyList(), series.observeSeries().first())
+        series.setSeries(game.id, SeriesChoice(created = listOf("Réveillon")))
+        assertEquals(setOf(4L), series.observeSeries().first().single().gameIds)
         database.close()
     }
 

@@ -9,10 +9,12 @@ import com.leclaude.tableurplus.data.db.TableurPlusDatabase
 import com.leclaude.tableurplus.data.repository.DefaultGameRepository
 import com.leclaude.tableurplus.data.repository.DefaultPapayooRepository
 import com.leclaude.tableurplus.data.repository.DefaultPlayerRepository
+import com.leclaude.tableurplus.data.repository.DefaultSeriesRepository
 import com.leclaude.tableurplus.data.repository.DefaultSkyjoRepository
 import com.leclaude.tableurplus.data.repository.GameRepository
 import com.leclaude.tableurplus.data.repository.PapayooRepository
 import com.leclaude.tableurplus.data.repository.PlayerRepository
+import com.leclaude.tableurplus.data.repository.SeriesRepository
 import com.leclaude.tableurplus.data.repository.SkyjoRepository
 import com.leclaude.tableurplus.data.settings.DefaultSettingsRepository
 import com.leclaude.tableurplus.data.settings.SettingsRepository
@@ -27,6 +29,7 @@ import org.koin.dsl.module
 val repositoryModule = module {
     single { get<TableurPlusDatabase>().playerDao() }
     single { get<TableurPlusDatabase>().gameDao() }
+    single { get<TableurPlusDatabase>().seriesDao() }
     single { get<TableurPlusDatabase>().papayooDao() }
     single { get<TableurPlusDatabase>().skyjoDao() }
     single { get<TableurPlusDatabase>().settingsDao() }
@@ -34,6 +37,7 @@ val repositoryModule = module {
     singleOf(::SystemTimeSource) { bind<TimeSource>() }
     singleOf(::DefaultPlayerRepository) { bind<PlayerRepository>() }
     singleOf(::DefaultGameRepository) { bind<GameRepository>() }
+    singleOf(::DefaultSeriesRepository) { bind<SeriesRepository>() }
     singleOf(::DefaultPapayooRepository) { bind<PapayooRepository>() }
     singleOf(::DefaultSkyjoRepository) { bind<SkyjoRepository>() }
     singleOf(::DefaultSettingsRepository) { bind<SettingsRepository>() }

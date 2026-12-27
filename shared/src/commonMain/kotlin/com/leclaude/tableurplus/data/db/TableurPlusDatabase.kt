@@ -39,6 +39,8 @@ import com.leclaude.tableurplus.data.db.skyjo.SkyjoUsedKitEntity
         PapayooSetupChangeEntity::class,
         PapayooDraftBetEntity::class,
         PapayooDraftScoreEntity::class,
+        SeriesEntity::class,
+        SeriesGameEntity::class,
         SkyjoDraftScoreEntity::class,
         SkyjoGameEntity::class,
         SkyjoRoundEntity::class,
@@ -46,14 +48,15 @@ import com.leclaude.tableurplus.data.db.skyjo.SkyjoUsedKitEntity
         SkyjoSetupChangeEntity::class,
         SkyjoUsedKitEntity::class,
     ],
-    version = 5,
+    version = 6,
     // Version 2 : tables du Papayoo ; version 3 : tables du Skyjo ; version 4 : réglages de la sauvegarde ;
-    // version 5 : variante « Moi d'abord » du Skyjo.
+    // version 5 : variante « Moi d'abord » du Skyjo ; version 6 : séries.
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
         AutoMigration(from = 3, to = 4),
         AutoMigration(from = 4, to = 5),
+        AutoMigration(from = 5, to = 6),
     ],
     exportSchema = true,
 )
@@ -62,6 +65,8 @@ abstract class TableurPlusDatabase : RoomDatabase() {
     abstract fun playerDao(): PlayerDao
 
     abstract fun gameDao(): GameDao
+
+    abstract fun seriesDao(): SeriesDao
 
     abstract fun papayooDao(): PapayooDao
 

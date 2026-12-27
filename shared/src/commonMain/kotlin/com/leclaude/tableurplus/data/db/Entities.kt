@@ -143,6 +143,42 @@ data class SetupChangePlayerEntity(
     @ColumnInfo(name = "arrival_score") val arrivalScore: Int? = null,
 )
 
+/** Série de parties d'un jeu, dont les scores se cumulent (docs/adr/0005-series.md). */
+@Entity(tableName = "series", indices = [Index(value = ["type", "name_key"], unique = true)])
+data class SeriesEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    /** Jeu de toutes ses parties (`GameType.code`). */
+    val type: String,
+    val name: String,
+    /** Clé d'unicité du nom (`PlayerNames.key`). */
+    @ColumnInfo(name = "name_key") val nameKey: String,
+)
+
+/** Partie d'une série ; elle peut être dans plusieurs. */
+@Entity(
+    tableName = "series_games",
+    primaryKeys = ["series_id", "game_id"],
+    foreignKeys = [
+        ForeignKey(
+            entity = SeriesEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["series_id"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+        ForeignKey(
+            entity = GameEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["game_id"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [Index("game_id")],
+)
+data class SeriesGameEntity(
+    @ColumnInfo(name = "series_id") val seriesId: Long,
+    @ColumnInfo(name = "game_id") val gameId: Long,
+)
+
 /** Une seule ligne (id 0) : réglages de l'application. */
 @Entity(tableName = "app_settings")
 data class AppSettingsEntity(

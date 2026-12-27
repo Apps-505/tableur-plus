@@ -4,6 +4,9 @@ import androidx.compose.runtime.key
 import androidx.room3.withWriteTransaction
 import com.leclaude.tableurplus.core.TimeSource
 import com.leclaude.tableurplus.data.db.PlayerEntity
+import com.leclaude.tableurplus.data.db.SeriesEntity
+import com.leclaude.tableurplus.data.db.SeriesGameEntity
+import com.leclaude.tableurplus.data.db.SeriesWithGames
 import com.leclaude.tableurplus.data.db.TableurPlusDatabase
 import com.leclaude.tableurplus.data.db.papayoo.PapayooGameWriter
 import com.leclaude.tableurplus.data.db.papayoo.PapayooMapper
@@ -43,6 +46,7 @@ class DefaultBackupRepository(private val database: TableurPlusDatabase, private
     BackupRepository {
     private val playerDao = database.playerDao()
     private val gameDao = database.gameDao()
+    private val seriesDao = database.seriesDao()
     private val papayooWriter = PapayooGameWriter(database)
     private val skyjoWriter = SkyjoGameWriter(database)
 
@@ -51,6 +55,7 @@ class DefaultBackupRepository(private val database: TableurPlusDatabase, private
             players = playerDao.getAll().map { Player(PlayerId(it.id), it.name, it.icon) },
             papayoo = database.papayooDao().getAll().map(PapayooMapper::toDomain),
             skyjo = database.skyjoDao().getAll().map(SkyjoMapper::toDomain),
+            series = seriesDao.getAll().mapNotNull(SeriesWithGames::toDomain),
             exportedAt = timeSource.now(),
         )
     }
@@ -60,6 +65,7 @@ class DefaultBackupRepository(private val database: TableurPlusDatabase, private
 
     override suspend fun import(file: BackupFile, mode: ImportMode): ImportResult = database.withWriteTransaction {
         if (mode == ImportMode.REPLACE) {
+            seriesDao.deleteAll()
             gameDao.deleteAll()
             playerDao.deleteAll()
         }
@@ -76,7 +82,18 @@ class DefaultBackupRepository(private val database: TableurPlusDatabase, private
                 skyjoWriter.insert(it.copy(sourceGameId = ids[it.sourceGameId]))
             }
         }
+        file.series.forEach { importSeries(it, games) }
         ImportResult(games.added, games.skipped, playersAdded = playerDao.getAll().size - playersBefore)
+    }
+
+    /** Ajoute les parties à la série de même nom, ou à une nouvelle. */
+    private suspend fun importSeries(series: BackupSeries, games: GameImport) {
+        if (series.games.isEmpty()) return
+        val name = PlayerNames.clean(series.name)
+        val key = PlayerNames.key(name)
+        val id = seriesDao.findByKey(series.type, key)?.id
+            ?: seriesDao.insert(SeriesEntity(type = series.type, name = name, nameKey = key))
+        seriesDao.addGames(series.games.map { SeriesGameEntity(id, games.idOf(it)) })
     }
 
     /** Joueur de même nom, avec son icône actuelle, ou nouveau joueur avec l'icône du fichier. */
@@ -108,6 +125,9 @@ class DefaultBackupRepository(private val database: TableurPlusDatabase, private
             private set
         var skipped = 0
             private set
+
+        /** Identifiant dans la base d'une partie du fichier, déjà importée. */
+        fun idOf(fileId: Long): Long = ids.getValue(fileId)
 
         /** [insert] reçoit les identifiants déjà connus, pour relier une copie à sa partie d'origine. */
         suspend fun add(

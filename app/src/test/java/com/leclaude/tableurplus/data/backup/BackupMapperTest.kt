@@ -1,9 +1,11 @@
 package com.leclaude.tableurplus.data.backup
 
+import com.leclaude.tableurplus.domain.model.GameType
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooRoundDraft
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooSuit
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSetupChange
+import com.leclaude.tableurplus.domain.series.Series
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameEnd
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoRoundDraft
@@ -44,7 +46,13 @@ class BackupMapperTest {
         )
     }
 
-    private val text = BackupMapper.encode(SampleGames.players, listOf(papayoo), listOf(skyjo, copy), exportedAt = 3)
+    private val series = listOf(
+        Series(7, GameType.PAPAYOO, "Réveillon", setOf(papayoo.id)),
+        Series(8, GameType.SKYJO, "Réveillon", setOf(2, 3)),
+    )
+
+    private val text =
+        BackupMapper.encode(SampleGames.players, listOf(papayoo), listOf(skyjo, copy), exportedAt = 3, series)
 
     private fun refusal(text: String) = assertFailsWith<BackupException> { BackupMapper.decode(text) }.error
 
@@ -54,12 +62,19 @@ class BackupMapperTest {
         assertEquals(SampleGames.players.map { it.name to it.icon }, file.players.map { it.name to it.icon })
         assertEquals(listOf(papayoo), file.papayoo.map { PapayooBackupMapper.toDomain(it, ::PlayerId) })
         assertEquals(listOf(skyjo, copy), file.skyjo.map { SkyjoBackupMapper.toDomain(it, ::PlayerId) })
+        assertEquals(
+            listOf(
+                BackupSeries("papayoo", "Réveillon", listOf(papayoo.id)),
+                BackupSeries("skyjo", "Réveillon", listOf(2, 3)),
+            ),
+            file.series,
+        )
     }
 
     @Test
     fun `the round being entered is not in the file`() {
         val entered = skyjo.copy(draft = SkyjoRoundDraft(mapOf(ids[0] to 12)))
-        assertEquals(text, BackupMapper.encode(SampleGames.players, listOf(papayoo), listOf(entered, copy), 3))
+        assertEquals(text, BackupMapper.encode(SampleGames.players, listOf(papayoo), listOf(entered, copy), 3, series))
     }
 
     @Test
@@ -90,12 +105,23 @@ class BackupMapperTest {
             // Champ obligatoire absent, deux joueurs de même nom, deux parties de même identifiant.
             text.replaceFirst(Regex("\"createdAt\": \\d+,"), ""),
             text.replaceFirst("\"name\": \"Paul\"", "\"name\": \"camille\""),
+            // Séries : jeu inconnu, partie d'un autre jeu, nom vide.
+            text.replaceFirst("\"type\": \"papayoo\"", "\"type\": \"belote\""),
+            text.replaceFirst("\"type\": \"papayoo\"", "\"type\": \"skyjo\""),
+            text.replaceFirst("\"name\": \"Réveillon\"", "\"name\": \" \""),
             text.replaceFirst("\"id\": 3,\n            \"createdAt\"", "\"id\": 1,\n            \"createdAt\""),
         )
         damaged.forEachIndexed { index, file ->
             assertTrue(file != text, "Le fichier d'essai $index n'a pas été abîmé")
             assertEquals(BackupError.INVALID_CONTENT, refusal(file), "Fichier d'essai $index")
         }
+    }
+
+    @Test
+    fun `a file made before the series is still accepted`() {
+        val old = text.replace(Regex(",\\s*\"series\": \\[.*]", RegexOption.DOT_MATCHES_ALL), "")
+        assertTrue(old != text)
+        assertEquals(emptyList(), BackupMapper.decode(old).series)
     }
 
     @Test

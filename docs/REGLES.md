@@ -387,7 +387,7 @@ Comme le téléphone (par défaut), clair ou sombre.
 
 ### Contenu d'une sauvegarde
 
-- Un seul fichier contient tous les joueurs et toutes les parties, de tous les jeux.
+- Un seul fichier contient tous les joueurs, toutes les parties et toutes les séries, de tous les jeux.
 - Il contient aussi le début de la manche en cours : couleur du Papayoo, paris, kits de secours utilisés. Une fin de manche commencée mais pas validée n'y est pas.
 - Les réglages de l'appli n'y sont pas.
 - Les sauvegardes de papayo-reloaded et de skyjobar ne peuvent pas être importées.
@@ -411,9 +411,23 @@ Comme le téléphone (par défaut), clair ou sombre.
   - **Fusionner** ajoute les parties absentes et garde les autres ;
   - **Remplacer** efface tous les joueurs et toutes les parties, puis importe.
 - Les joueurs sont rapprochés par leur nom ; un joueur déjà présent garde son icône.
+- Une série rejoint celle de même nom et de même jeu, s'il y en a une.
 - Une partie est déjà présente si elle a le même jeu, la même date de création et les mêmes joueurs aux mêmes places. Elle est alors ignorée, même si elle a avancé depuis dans l'un des deux.
 
-## 9. Prévu
+## 9. Séries
+
+Une série regroupe des parties d'un même jeu sous un nom et cumule leurs scores.
+
+- Une partie peut être dans plusieurs séries, ou dans aucune. Papayoo et Skyjo ne se mélangent pas : leurs points ne se comparent pas.
+- Le nom est unique pour chaque jeu ; les majuscules ne comptent pas.
+- Le plus petit cumul est en tête. Les ex æquo partagent leur place et la suivante est sautée (1, 1, 3).
+- La moyenne est le cumul divisé par le nombre de parties jouées.
+- Une partie en cours ne compte qu'une fois terminée.
+- Un joueur absent d'une partie terminée au moins sort du classement ; il est affiché à part avec son nombre de parties. Un joueur parti en cours de partie est compté comme absent de cette partie.
+- Dupliquer une partie laisse la copie hors de ses séries : les mêmes manches compteraient deux fois.
+- Supprimer une série garde ses parties. Une série sans partie disparaît.
+
+## 10. Prévu
 
 - Volet « Réglages » : s'il doit recevoir plus de réglages, il deviendra une page.
 - Étape 5, version web : reprendre les corrections de papayo-reloaded pour Safari et l'écran blanc, listées dans [ARCHITECTURE.md](ARCHITECTURE.md#à-reprendre-avec-le-module-web-étape-5).

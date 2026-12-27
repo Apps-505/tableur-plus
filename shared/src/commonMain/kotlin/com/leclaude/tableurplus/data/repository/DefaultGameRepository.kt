@@ -21,6 +21,7 @@ class DefaultGameRepository(private val database: TableurPlusDatabase) : GameRep
             gameDao.setSource(copy.id, if (index == 0) game.sourceGameId else copies.first().id)
         }
         gameDao.deleteGame(gameId)
+        database.seriesDao().deleteEmpty()
     }
 
     /** Donne chaque manche jouée dans la partie à la première copie qui l'a encore. */

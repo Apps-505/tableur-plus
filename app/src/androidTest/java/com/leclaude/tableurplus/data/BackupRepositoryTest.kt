@@ -8,10 +8,12 @@ import com.leclaude.tableurplus.data.backup.ImportResult
 import com.leclaude.tableurplus.data.db.TableurPlusDatabase
 import com.leclaude.tableurplus.data.repository.DefaultPapayooRepository
 import com.leclaude.tableurplus.data.repository.DefaultPlayerRepository
+import com.leclaude.tableurplus.data.repository.DefaultSeriesRepository
 import com.leclaude.tableurplus.data.repository.DefaultSkyjoRepository
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooRoundInput
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameSetup
+import com.leclaude.tableurplus.domain.series.SeriesChoice
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameEnd
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoRoundInput
@@ -35,6 +37,7 @@ class BackupRepositoryTest {
         val players = DefaultPlayerRepository(database.playerDao(), time)
         val papayoo = DefaultPapayooRepository(database, time)
         val skyjo = DefaultSkyjoRepository(database, time)
+        val series = DefaultSeriesRepository(database)
         val backup = DefaultBackupRepository(database, time)
 
         suspend fun names() = players.observePlayers().first().associate { it.id to it.name }
@@ -48,6 +51,7 @@ class BackupRepositoryTest {
             skyjo.addRound(skyjoId, SkyjoRoundInput(seats.zip(listOf(5, 30, 12)).toMap(), closer = seats[0]))
             skyjo.setKitUsed(skyjoId, seats[1], used = true)
             skyjo.duplicateGame(skyjoId, SkyjoGameEnd.RoundCount(4))
+            series.setSeries(skyjoId, SeriesChoice(created = listOf("Réveillon")))
             return this
         }
     }
@@ -91,7 +95,10 @@ class BackupRepositoryTest {
         assertEquals(SkyjoGameEnd.RoundCount(4), copies.single().progress.setup.settings.end)
         assertEquals(listOf("élodie"), originals.single().usedKits.map { names[it] })
 
+        assertEquals(setOf(originals.single().id), target.series.observeSeries().first().single().gameIds)
+
         assertEquals(ImportResult(0, 3, 0), target.backup.import(file, ImportMode.MERGE))
+        assertEquals(1, target.series.observeSeries().first().size)
         assertEquals(2, target.skyjo.observeGames().first().size)
     }
 
@@ -102,6 +109,7 @@ class BackupRepositoryTest {
         assertEquals(ImportResult(3, 0, 3), target.backup.import(file, ImportMode.REPLACE))
         assertEquals(listOf("Camille", "Julie", "Paul"), target.names().values.toList())
         assertEquals(1, target.papayoo.observeGames().first().size)
+        assertEquals(1, target.series.observeSeries().first().size)
         assertEquals(2, target.skyjo.observeGames().first().size)
     }
 
