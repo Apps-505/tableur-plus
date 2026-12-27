@@ -18,6 +18,8 @@ import com.leclaude.tableurplus.feature.papayoo.setup.PapayooSeatingInfo
 import com.leclaude.tableurplus.feature.papayoo.setup.PapayooVariantTag
 import com.leclaude.tableurplus.feature.papayoo.setup.papayooVariantLabel
 import com.leclaude.tableurplus.feature.players.NewPlayerDialog
+import com.leclaude.tableurplus.feature.series.SeriesPanelActions
+import com.leclaude.tableurplus.feature.series.seriesSummary
 import com.leclaude.tableurplus.feature.setup.SeatActions
 import com.leclaude.tableurplus.feature.setup.SettingRow
 import com.leclaude.tableurplus.resources.Res
@@ -34,14 +36,13 @@ import com.leclaude.tableurplus.resources.new_game_variants_edit
 import com.leclaude.tableurplus.resources.new_game_variants_none
 import com.leclaude.tableurplus.resources.rotation_clockwise_short
 import com.leclaude.tableurplus.resources.rotation_counterclockwise_short
+import com.leclaude.tableurplus.resources.series_edit
+import com.leclaude.tableurplus.resources.series_title
 import com.leclaude.tableurplus.ui.games.PlayableGame
 import kotlinx.coroutines.flow.map
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
-import kotlin.Long
-import kotlin.String
-import kotlin.Unit
 
 @Composable
 fun PapayooNewGameRoute(
@@ -66,6 +67,7 @@ fun PapayooNewGameRoute(
         onTarget = viewModel::setTarget,
         onVariantsEnabled = viewModel::setVariantsEnabled,
         onVariants = viewModel::setVariants,
+        series = SeriesPanelActions(viewModel::toggleSeries, viewModel::createSeries),
         onShowNewPlayerDialog = viewModel::showNewPlayerDialog,
         onAddNewPlayer = viewModel::addNewPlayer,
         onStart = viewModel::start,
@@ -131,6 +133,13 @@ private fun SettingsCard(state: PapayooNewGameUiState, onOpenPanel: (PapayooNewG
             },
             edit = stringResource(Res.string.new_game_variants_edit),
             onEdit = { onOpenPanel(PapayooNewGamePanel.VARIANTS) },
+        )
+        HorizontalDivider()
+        SettingRow(
+            title = stringResource(Res.string.series_title),
+            summary = seriesSummary(state.series),
+            edit = stringResource(Res.string.series_edit),
+            onEdit = { onOpenPanel(PapayooNewGamePanel.SERIES) },
         )
     }
 }

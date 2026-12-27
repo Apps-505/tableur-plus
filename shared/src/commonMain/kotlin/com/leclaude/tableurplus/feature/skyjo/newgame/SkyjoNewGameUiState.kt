@@ -2,26 +2,29 @@ package com.leclaude.tableurplus.feature.skyjo.newgame
 
 import com.leclaude.tableurplus.domain.model.Player
 import com.leclaude.tableurplus.domain.model.PlayerId
+import com.leclaude.tableurplus.domain.series.SeriesChoice
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameLimits
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoGameSetup
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoNewGameSettings
 import com.leclaude.tableurplus.feature.newgame.SettingsSource
 import com.leclaude.tableurplus.feature.players.NameError
+import com.leclaude.tableurplus.feature.series.SeriesOptionUi
 import com.leclaude.tableurplus.feature.setup.SeatedPlayer
-import kotlin.Boolean
-import kotlin.Long
-import kotlin.collections.List
 
 /** Réglage ouvert dans un volet. */
-enum class SkyjoNewGamePanel { PLAYERS, END, VARIANTS }
+enum class SkyjoNewGamePanel { PLAYERS, END, VARIANTS, SERIES }
 
 /**
  * Réglages d'une partie de Skyjo en préparation.
  *
  * @property players joueurs dans l'ordre autour de la table.
  */
-data class SkyjoNewGameForm(val players: List<PlayerId>, val settings: SkyjoGameSettings) {
+data class SkyjoNewGameForm(
+    val players: List<PlayerId>,
+    val settings: SkyjoGameSettings,
+    val series: SeriesChoice = SeriesChoice(),
+) {
     /** Partie à créer, ou null tant qu'il manque des joueurs. */
     val setup: SkyjoGameSetup? get() = if (players.size in
         SkyjoGameLimits.PLAYERS
@@ -42,6 +45,7 @@ data class SkyjoNewGameForm(val players: List<PlayerId>, val settings: SkyjoGame
  * État de l'écran « Nouvelle partie ».
  *
  * @property source choix affiché par le sélecteur ; null sans partie de ce jeu : le sélecteur est absent.
+ * @property series séries de ce jeu, cochées ou non.
  * @property createdGameId partie créée : l'écran se ferme.
  */
 data class SkyjoNewGameUiState(
@@ -50,6 +54,7 @@ data class SkyjoNewGameUiState(
     val form: SkyjoNewGameForm = SkyjoNewGameForm.BLANK,
     val seats: List<SeatedPlayer> = emptyList(),
     val available: List<Player> = emptyList(),
+    val series: List<SeriesOptionUi> = emptyList(),
     val panel: SkyjoNewGamePanel? = null,
     val newPlayerDialog: Boolean = false,
     val nameError: NameError? = null,

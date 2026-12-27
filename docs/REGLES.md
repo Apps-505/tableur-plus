@@ -41,6 +41,7 @@ Référence vivante des règles appliquées par l'application ; ce fichier fait 
   - Égalité : même numéro, puis on saute le rang suivant (1, 1, 3).
   - Partie à 2 ou 3 joueurs : seul le premier rang est indiqué.
   - Partie sans manche : aucun numéro.
+- Sous le nom du jeu, si la partie est dans une série : « Réveillon · partie 3 » ; dans plusieurs séries, leurs noms seuls.
 - Sous les joueurs : date de la dernière sauvegarde et fin de partie (« cible 350 », « limite 100 », « en 5 manches »).
 
 ### Dernières parties
@@ -80,11 +81,12 @@ Les mêmes sur tous les écrans ([ADR 0003](adr/0003-boutons-communs.md)) :
 
 Toutes les parties, tous jeux confondus, de la dernière utilisée à la plus ancienne, groupées par mois. L'année n'est écrite que si ce n'est pas l'année en cours.
 
-- **Recherche** par nom de joueur, sans tenir compte des majuscules ni des accents. Plusieurs mots : la partie doit les contenir tous. Un joueur parti en cours de partie compte aussi.
+- **Séries** : les parties d'une série sont réunies dans une carte à son nom, à la date de la dernière utilisée, avec leur nombre et le joueur en tête du cumul. Toucher son titre ouvre la série. Une partie de plusieurs séries apparaît dans chacune.
+- **Recherche** par nom de joueur ou de série, sans tenir compte des majuscules ni des accents. Plusieurs mots : la partie doit les contenir tous. Un joueur parti en cours de partie compte aussi.
 - **Icônes des jeux** : toucher une icône ne montre que ce jeu ; la toucher de nouveau montre tous les jeux.
 - **Toutes / En cours / Terminées**. Les filtres et la recherche s'ajoutent.
 - **Une partie** : icône du jeu, « Paul a gagné » ou « Camille en tête », joueurs et manches, date, puis « En cours » ou l'icône couronnée du gagnant.
-- **Toucher une partie** déplie son détail : un joueur par ligne dans l'ordre du classement, avec sa barre vers la limite ou la cible et son score, puis fin de partie, variantes, « Ouvrir » et « Dupliquer ». Une seule partie est dépliée à la fois.
+- **Toucher une partie** déplie son détail : un joueur par ligne dans l'ordre du classement, avec sa barre vers la limite ou la cible et son score, puis fin de partie, variantes, « Ouvrir », « Dupliquer » et le choix de ses séries. Une seule partie est dépliée à la fois.
 - « Dupliquer » suit les règles de chaque jeu, puis ouvre la copie.
 
 ### Supprimer une partie
@@ -426,6 +428,22 @@ Une série regroupe des parties d'un même jeu sous un nom et cumule leurs score
 - Un joueur absent d'une partie terminée au moins sort du classement ; il est affiché à part avec son nombre de parties. Un joueur parti en cours de partie est compté comme absent de cette partie.
 - Dupliquer une partie laisse la copie hors de ses séries : les mêmes manches compteraient deux fois.
 - Supprimer une série garde ses parties. Une série sans partie disparaît.
+
+### Choisir les séries d'une partie
+
+- Dans « Nouvelle partie », ligne « Série » : plusieurs séries peuvent être cochées, ou aucune. « Nouvelle série » en ajoute une, créée au lancement de la partie.
+- « Dernière partie » : les séries de cette partie sont cochées d'avance. « Réglages vierges » : aucune.
+- Dans l'historique, sur une partie dépliée : « Ajouter à une série » ou « Modifier les séries ».
+
+### Écran d'une série
+
+- **Cumul** : un joueur par ligne, du premier au dernier, avec sa moyenne sous son nom, ses parties et son total. Les parties glissent entre les noms et les totaux, et s'ouvrent sur les dernières. Le gagnant de chaque partie est en gras.
+- Joueurs absents d'une partie au moins : sous le classement, avec leur nombre de parties, leur moyenne et leur total.
+- **Partie suivante** : réglages de la dernière partie de la série, seule cette série est cochée.
+- **Parties** : numérotées dans l'ordre où elles ont commencé, la dernière en haut. Dépliées, elles s'ouvrent ou se retirent de la série.
+- **Ajouter des parties déjà jouées** : les parties du même jeu qui n'y sont pas, à cocher.
+- Le stylo renomme la série. Supprimer la série, ou en retirer la seule partie, demande une confirmation.
+- L'écran d'une partie montre ses séries sous le titre ; en toucher une l'ouvre.
 
 ## 10. Prévu
 

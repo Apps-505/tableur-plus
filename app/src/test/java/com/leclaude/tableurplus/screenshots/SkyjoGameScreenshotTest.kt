@@ -7,6 +7,8 @@ import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoVariants
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoFinishState
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoSavedGame
+import com.leclaude.tableurplus.feature.series.SeriesLinks
+import com.leclaude.tableurplus.feature.series.SeriesPlaceUi
 import com.leclaude.tableurplus.feature.skyjo.game.SkyjoEndAction
 import com.leclaude.tableurplus.feature.skyjo.game.SkyjoEndDialog
 import com.leclaude.tableurplus.feature.skyjo.game.SkyjoEndRequest
@@ -37,7 +39,9 @@ class SkyjoGameScreenshotTest : ScreenshotTest() {
 
     @Test
     fun survival() = capture("skyjo_game_survival_dark", darkTheme = true) {
-        SkyjoGameScreen(state(SkyjoGames.survival()), SkyjoGameActions())
+        SkyjoGameScreen(state(SkyjoGames.survival()), SkyjoGameActions()) {
+            SeriesLinks(listOf(SeriesPlaceUi(1, "Réveillon", 3), SeriesPlaceUi(2, "Vacances", 12)), onOpen = {})
+        }
     }
 
     @Test

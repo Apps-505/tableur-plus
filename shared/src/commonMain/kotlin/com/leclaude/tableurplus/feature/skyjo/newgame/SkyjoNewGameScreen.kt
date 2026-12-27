@@ -11,11 +11,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
 import com.leclaude.tableurplus.feature.newgame.NewGameFrame
 import com.leclaude.tableurplus.feature.newgame.NewGameFrameState
 import com.leclaude.tableurplus.feature.newgame.PlayersCard
 import com.leclaude.tableurplus.feature.players.NewPlayerDialog
+import com.leclaude.tableurplus.feature.series.SeriesPanelActions
+import com.leclaude.tableurplus.feature.series.seriesSummary
 import com.leclaude.tableurplus.feature.setup.SeatActions
 import com.leclaude.tableurplus.feature.setup.SettingRow
 import com.leclaude.tableurplus.feature.skyjo.setup.SkyjoModeSection
@@ -28,12 +29,12 @@ import com.leclaude.tableurplus.resources.new_game_end_edit
 import com.leclaude.tableurplus.resources.new_game_variants
 import com.leclaude.tableurplus.resources.new_game_variants_edit
 import com.leclaude.tableurplus.resources.new_game_variants_none
+import com.leclaude.tableurplus.resources.series_edit
+import com.leclaude.tableurplus.resources.series_title
 import com.leclaude.tableurplus.resources.skyjo_players_missing
 import com.leclaude.tableurplus.ui.games.PlayableGame
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
-import kotlin.Long
-import kotlin.Unit
 
 @Composable
 fun SkyjoNewGameRoute(
@@ -55,6 +56,7 @@ fun SkyjoNewGameRoute(
         onMoveSeat = viewModel::moveSeat,
         seats = SeatActions(onUnseat = viewModel::unseat, onShift = viewModel::shiftSeat),
         onSettings = viewModel::setSettings,
+        series = SeriesPanelActions(viewModel::toggleSeries, viewModel::createSeries),
         onShowNewPlayerDialog = viewModel::showNewPlayerDialog,
         onAddNewPlayer = viewModel::addNewPlayer,
         onStart = viewModel::start,
@@ -89,12 +91,13 @@ fun SkyjoNewGameScreen(state: SkyjoNewGameUiState, actions: SkyjoNewGameActions,
                 onDealer = null,
             ) { SkyjoSeatingInfo(state.seats.size) }
         }
-        item(key = "settings") { SettingsCard(state.form.settings, actions) }
+        item(key = "settings") { SettingsCard(state, actions) }
     }
 }
 
 @Composable
-private fun SettingsCard(settings: SkyjoGameSettings, actions: SkyjoNewGameActions) {
+private fun SettingsCard(state: SkyjoNewGameUiState, actions: SkyjoNewGameActions) {
+    val settings = state.form.settings
     Card(shape = RoundedCornerShape(16.dp)) {
         SkyjoModeSection(settings, actions.onSettings, Modifier.padding(16.dp))
         HorizontalDivider()
@@ -110,6 +113,13 @@ private fun SettingsCard(settings: SkyjoGameSettings, actions: SkyjoNewGameActio
             summary = skyjoVariantsLabel(settings) ?: stringResource(Res.string.new_game_variants_none),
             edit = stringResource(Res.string.new_game_variants_edit),
             onEdit = { actions.onOpenPanel(SkyjoNewGamePanel.VARIANTS) },
+        )
+        HorizontalDivider()
+        SettingRow(
+            title = stringResource(Res.string.series_title),
+            summary = seriesSummary(state.series),
+            edit = stringResource(Res.string.series_edit),
+            onEdit = { actions.onOpenPanel(SkyjoNewGamePanel.SERIES) },
         )
     }
 }

@@ -28,15 +28,19 @@ data class PapayooNewGameSettings(
                 PapayooDealerRotation.CLOCKWISE,
             )
 
+        private val lastFirst =
+            compareByDescending<PapayooSavedGame> { it.lastActivityAt }.thenByDescending { it.createdAt }
+
+        /** Partie utilisée en dernier. */
+        fun last(games: List<PapayooSavedGame>): PapayooSavedGame? = games.minWithOrNull(lastFirst)
+
         /**
          * Réglages de la partie de [games] utilisée en dernier, tels qu'ils étaient à la fin ; null sans partie.
          * Si elle n'avait aucune variante, celles de la partie précédente qui en avait sont gardées en réserve,
          * pour les retrouver en réactivant les variantes.
          */
         fun fromLast(games: List<PapayooSavedGame>): PapayooNewGameSettings? {
-            val recent = games.sortedWith(
-                compareByDescending<PapayooSavedGame> { it.lastActivityAt }.thenByDescending { it.createdAt },
-            )
+            val recent = games.sortedWith(lastFirst)
             val last = recent.firstOrNull() ?: return null
             val setup = last.progress.setup
             return PapayooNewGameSettings(

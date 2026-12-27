@@ -9,11 +9,12 @@ import com.leclaude.tableurplus.feature.papayoo.setup.PapayooDealingSection
 import com.leclaude.tableurplus.feature.papayoo.setup.PapayooSeatingInfo
 import com.leclaude.tableurplus.feature.papayoo.setup.PapayooTargetSection
 import com.leclaude.tableurplus.feature.papayoo.setup.PapayooVariantsSection
+import com.leclaude.tableurplus.feature.series.SeriesPanel
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.new_game_players_hint
 import com.leclaude.tableurplus.ui.components.FormSheet
+import com.leclaude.tableurplus.ui.games.PlayableGame
 import org.jetbrains.compose.resources.stringResource
-import kotlin.Unit
 
 /** Volet du bas d'un réglage. */
 @Composable
@@ -68,4 +69,6 @@ private fun SettingPanel(state: PapayooNewGameUiState, panel: PapayooNewGamePane
             onEnabled = actions.onVariantsEnabled,
             onVariants = actions.onVariants,
         )
+
+        PapayooNewGamePanel.SERIES -> SeriesPanel(PlayableGame.PAPAYOO, state.series, actions.series)
     }

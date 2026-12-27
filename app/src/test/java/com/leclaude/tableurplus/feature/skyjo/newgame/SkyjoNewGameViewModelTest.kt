@@ -1,11 +1,16 @@
 package com.leclaude.tableurplus.feature.skyjo.newgame
 
+import androidx.lifecycle.SavedStateHandle
+import com.leclaude.tableurplus.domain.model.GameType
+import com.leclaude.tableurplus.domain.series.Series
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoGameSetup
+import com.leclaude.tableurplus.feature.newgame.NewGameSeries
 import com.leclaude.tableurplus.feature.newgame.SettingsSource
 import com.leclaude.tableurplus.feature.players.NameError
 import com.leclaude.tableurplus.feature.skyjo.setup.SkyjoEndChoices
 import com.leclaude.tableurplus.testing.FakePlayerRepository
+import com.leclaude.tableurplus.testing.FakeSeriesRepository
 import com.leclaude.tableurplus.testing.FakeSkyjoRepository
 import com.leclaude.tableurplus.testing.MainDispatcherRule
 import com.leclaude.tableurplus.testing.SampleGames
@@ -28,7 +33,10 @@ class SkyjoNewGameViewModelTest {
     private val noGame = FakeSkyjoRepository()
     private val oneGame = FakeSkyjoRepository(listOf(SkyjoGames.game(SkyjoGameMode.SURVIVAL.settings)))
 
-    private fun viewModel(games: FakeSkyjoRepository = noGame) = SkyjoNewGameViewModel(players, games)
+    private val series = FakeSeriesRepository()
+
+    private fun viewModel(games: FakeSkyjoRepository = noGame, nextOf: Long = NewGameSeries.NO_SERIES) =
+        SkyjoNewGameViewModel(SavedStateHandle(mapOf(NewGameSeries.SERIES_ID to nextOf)), players, games, series)
 
     private val SkyjoNewGameViewModel.state get() = uiState.value
 
@@ -73,6 +81,45 @@ class SkyjoNewGameViewModelTest {
         viewModel.start()
         assertEquals(listOf(SkyjoGameSetup(ids.take(2), SkyjoGameMode.SKYJOBAR.settings)), noGame.created)
         assertEquals(1L, viewModel.state.createdGameId)
+    }
+
+    private fun checked(viewModel: SkyjoNewGameViewModel) = viewModel.state.series.filter { it.checked }.map { it.name }
+
+    @Test
+    fun `the series of the last game are checked, none with blank settings`() {
+        series.series.value = listOf(
+            Series(1, GameType.SKYJO, "Réveillon", setOf(1)),
+            Series(2, GameType.SKYJO, "Vacances", setOf(9)),
+            Series(3, GameType.PAPAYOO, "Autre jeu", setOf(8)),
+        )
+        val viewModel = viewModel(oneGame)
+        assertEquals(listOf("Vacances", "Réveillon"), viewModel.state.series.map { it.name })
+        assertEquals(listOf("Réveillon"), checked(viewModel))
+        viewModel.toggleSeries(viewModel.state.series.first { it.name == "Vacances" })
+        viewModel.createSeries("Noël")
+        viewModel.start()
+        assertEquals(
+            listOf("Réveillon", "Vacances", "Noël"),
+            series.series.value.filter { 1L in it.gameIds }.map { it.name },
+        )
+
+        viewModel.selectSource(SettingsSource.BLANK)
+        assertTrue(checked(viewModel).isEmpty())
+    }
+
+    @Test
+    fun `the next game of a series starts from its own last game`() {
+        val inSeries = SkyjoGames.game(SkyjoGameMode.SURVIVAL.settings).copy(id = 4, lastActivityAt = 10)
+        val later = SkyjoGames.game(SkyjoGameMode.CLASSIC.settings).copy(id = 5, lastActivityAt = 20)
+        series.series.value = listOf(
+            Series(1, GameType.SKYJO, "Réveillon", setOf(4)),
+            Series(2, GameType.SKYJO, "Vacances", setOf(4, 5)),
+        )
+        val viewModel = viewModel(FakeSkyjoRepository(listOf(inSeries, later)), nextOf = 1)
+        assertEquals(SkyjoGameMode.SURVIVAL.settings, viewModel.state.form.settings)
+        assertEquals(listOf("Réveillon"), checked(viewModel))
+        viewModel.selectSource(SettingsSource.BLANK)
+        assertEquals(listOf("Réveillon"), checked(viewModel))
     }
 
     @Test

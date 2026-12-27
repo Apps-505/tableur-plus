@@ -5,6 +5,7 @@ import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.home_leaders
 import com.leclaude.tableurplus.resources.home_winners
 import com.leclaude.tableurplus.resources.names_and
+import com.leclaude.tableurplus.resources.series_leaders
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -20,6 +21,10 @@ private fun enumeration(names: List<String>): String = if (names.size < 2) {
 @Composable
 fun winnersText(names: List<String>): String =
     pluralStringResource(Res.plurals.home_winners, names.size, enumeration(names))
+
+/** « Camille en tête du cumul ». */
+@Composable
+fun seriesLeadersText(names: List<String>): String = stringResource(Res.string.series_leaders, enumeration(names))
 
 /** « Camille en tête », « Inès et Sam en tête ». */
 @Composable

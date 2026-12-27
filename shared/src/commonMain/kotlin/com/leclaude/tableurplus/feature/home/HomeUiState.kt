@@ -4,19 +4,16 @@ import com.leclaude.tableurplus.domain.model.Player
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.model.PlayerNames
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSavedGame
+import com.leclaude.tableurplus.domain.series.Series
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoSavedGame
 import com.leclaude.tableurplus.feature.gamelist.GameListItem
 import com.leclaude.tableurplus.feature.gamelist.GameSettingsUi
 import com.leclaude.tableurplus.feature.gamelist.GameSummaries
 import com.leclaude.tableurplus.feature.gamelist.GameSummary
+import com.leclaude.tableurplus.feature.series.SeriesPlaceUi
+import com.leclaude.tableurplus.feature.series.SeriesPlaces
 import com.leclaude.tableurplus.ui.games.PlayableGame
 import kotlinx.coroutines.flow.map
-import kotlin.Boolean
-import kotlin.Int
-import kotlin.Long
-import kotlin.String
-import kotlin.collections.List
-import kotlin.collections.Map
 
 /**
  * État de l'accueil.
@@ -32,13 +29,14 @@ data class HomeUiState(
     val recentGames: List<GameListItem> = emptyList(),
 )
 
-/** Partie en cours ; [players] : par ordre alphabétique. */
+/** Partie en cours ; [players] : par ordre alphabétique, [series] : ses séries. */
 data class CurrentGameUi(
     val game: PlayableGame,
     val gameId: Long,
     val players: List<HomePlayerUi>,
     val savedAt: Long,
     val settings: GameSettingsUi,
+    val series: List<SeriesPlaceUi> = emptyList(),
 )
 
 /**
@@ -58,6 +56,7 @@ object HomeUiMapper {
         skyjo: List<SkyjoSavedGame>,
         players: List<Player>,
         now: Long,
+        series: List<Series> = emptyList(),
     ): HomeUiState {
         val names = players.associate { it.id to it.name }
         val games = GameSummaries.of(papayoo, skyjo)
@@ -65,7 +64,7 @@ object HomeUiMapper {
         return HomeUiState(
             loading = false,
             now = now,
-            currentGame = current?.let { currentGame(it, names) },
+            currentGame = current?.let { currentGame(it, names, SeriesPlaces.of(it.id, series, games)) },
             recentGames = games.filter { it !== current }.take(RECENT_GAMES).map { it.toListItem(names) },
         )
     }
@@ -76,21 +75,23 @@ object HomeUiMapper {
         return place.takeIf { game.roundsPlayed > 0 && it <= last }
     }
 
-    private fun currentGame(game: GameSummary, names: Map<PlayerId, String>) = CurrentGameUi(
-        game = game.game,
-        gameId = game.id,
-        players = game.ranking
-            .map { ranked ->
-                HomePlayerUi(
-                    name = names[ranked.player].orEmpty(),
-                    colorIndex = game.everyone.indexOf(ranked.player),
-                    total = ranked.total,
-                    progress = ranked.progress,
-                    badge = badge(ranked.place, game),
-                )
-            }
-            .sortedBy { PlayerNames.sortKey(it.name) },
-        savedAt = game.lastActivityAt,
-        settings = game.settings,
-    )
+    private fun currentGame(game: GameSummary, names: Map<PlayerId, String>, series: List<SeriesPlaceUi>) =
+        CurrentGameUi(
+            game = game.game,
+            gameId = game.id,
+            players = game.ranking
+                .map { ranked ->
+                    HomePlayerUi(
+                        name = names[ranked.player].orEmpty(),
+                        colorIndex = game.everyone.indexOf(ranked.player),
+                        total = ranked.total,
+                        progress = ranked.progress,
+                        badge = badge(ranked.place, game),
+                    )
+                }
+                .sortedBy { PlayerNames.sortKey(it.name) },
+            savedAt = game.lastActivityAt,
+            settings = game.settings,
+            series = series,
+        )
 }

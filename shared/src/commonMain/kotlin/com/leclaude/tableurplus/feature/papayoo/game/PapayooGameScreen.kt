@@ -39,6 +39,7 @@ import com.leclaude.tableurplus.feature.game.RoundsTable
 import com.leclaude.tableurplus.feature.game.ShowWinnerOnFinish
 import com.leclaude.tableurplus.feature.game.UndoDialog
 import com.leclaude.tableurplus.feature.papayoo.game.PapayooTargetDialog
+import com.leclaude.tableurplus.feature.series.GameSeriesLinks
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.game_finish_now
 import com.leclaude.tableurplus.resources.game_next_round
@@ -53,11 +54,6 @@ import kotlinx.coroutines.flow.map
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
-import kotlin.Boolean
-import kotlin.Int
-import kotlin.Long
-import kotlin.Unit
-import kotlin.collections.List
 
 @Composable
 fun PapayooGameRoute(
@@ -67,6 +63,7 @@ fun PapayooGameRoute(
     modifier: Modifier = Modifier,
     onEditGame: () -> Unit = {},
     onOpenCopy: (Long) -> Unit = {},
+    onOpenSeries: (Long) -> Unit = {},
     viewModel: PapayooGameViewModel = koinViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -95,12 +92,18 @@ fun PapayooGameRoute(
             onDismissTarget = viewModel::dismissTarget,
         ),
         modifier = modifier,
+        series = { GameSeriesLinks(onOpenSeries) },
     )
 }
 
-/** Partie : classement, progression, manches, manche suivante ou fin de partie. */
+/** Partie : [series] sous le titre, classement, progression, manches, manche suivante ou fin de partie. */
 @Composable
-fun PapayooGameScreen(state: PapayooGameUiState, actions: PapayooGameActions, modifier: Modifier = Modifier) {
+fun PapayooGameScreen(
+    state: PapayooGameUiState,
+    actions: PapayooGameActions,
+    modifier: Modifier = Modifier,
+    series: @Composable () -> Unit = {},
+) {
     var confirmFinish by rememberSaveable { mutableStateOf(false) }
     var confirmUndo by rememberSaveable { mutableStateOf(false) }
     var selected by rememberSaveable { mutableStateOf<Int?>(null) }
@@ -130,6 +133,7 @@ fun PapayooGameScreen(state: PapayooGameUiState, actions: PapayooGameActions, mo
                     onUndo = { confirmUndo = true },
                     onEdit = actions.onEditGame,
                 )
+                series()
             }
             if (game.finished) item(key = "finished") { FinishedBanner(game.winners) }
             item(key = "ranking") { RankingCard(game.ranking, game.departed, game.finished) }

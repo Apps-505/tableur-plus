@@ -18,22 +18,26 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.leclaude.tableurplus.feature.newgame.PanelFrame
+import com.leclaude.tableurplus.feature.newgame.ScrollingPanel
 import com.leclaude.tableurplus.feature.papayoo.game.PapayooTargetDialog
+import com.leclaude.tableurplus.feature.series.SeriesPanel
+import com.leclaude.tableurplus.feature.series.SeriesPanelActions
 import com.leclaude.tableurplus.feature.skyjo.game.SkyjoEndDialog
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.history_empty
 import com.leclaude.tableurplus.resources.history_no_match
 import com.leclaude.tableurplus.resources.nav_history
+import com.leclaude.tableurplus.ui.components.FormSheet
 import com.leclaude.tableurplus.ui.format.monthName
 import com.leclaude.tableurplus.ui.games.PlayableGame
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
-import kotlin.Long
-import kotlin.Unit
 
 @Composable
 fun HistoryRoute(
     onOpenGame: (PlayableGame, Long) -> Unit,
+    onOpenSeries: (Long) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HistoryViewModel = koinViewModel(),
 ) {
@@ -53,6 +57,10 @@ fun HistoryRoute(
             onStatus = viewModel::setStatus,
             onOpen = onOpenGame,
             onDuplicate = viewModel::duplicate,
+            onOpenSeries = onOpenSeries,
+            onEditSeries = viewModel::editSeries,
+            series = SeriesPanelActions(viewModel::toggleSeries, viewModel::createSeries),
+            onCloseSeries = viewModel::closeSeries,
             onConfirmTarget = viewModel::confirmTarget,
             onConfirmEnd = viewModel::confirmEnd,
             onDismissCopy = viewModel::dismissCopy,
@@ -67,7 +75,7 @@ fun HistoryScreen(
     state: HistoryUiState,
     actions: HistoryActions,
     modifier: Modifier = Modifier,
-    initiallyOpen: Long? = null,
+    initiallyOpen: String? = null,
 ) {
     var open by rememberSaveable { mutableStateOf(initiallyOpen) }
     LazyColumn(
@@ -91,20 +99,50 @@ fun HistoryScreen(
         if (state.months.isEmpty()) item(key = "noMatch") { Hint(stringResource(Res.string.history_no_match)) }
         state.months.forEach { month ->
             item(key = "month-${month.year}-${month.month}") { MonthTitle(month) }
-            items(month.games, key = { it.item.gameId }) { game ->
-                val id = game.item.gameId
-                HistoryCard(
-                    game = game,
-                    now = state.now,
-                    open = open == id,
-                    onToggle = { open = id.takeIf { open != id } },
-                    actions = actions,
-                )
+            items(month.entries, key = ::entryKey) { entry ->
+                Entry(entry, state.now, open, onToggle = { key -> open = key.takeIf { open != key } }, actions)
             }
         }
     }
     state.targetRequest?.let { PapayooTargetDialog(it, actions.onConfirmTarget, onDismiss = actions.onDismissCopy) }
+    state.seriesPicker?.let { picker ->
+        FormSheet(onDismiss = actions.onCloseSeries) {
+            PanelFrame(onClose = actions.onCloseSeries) { frame ->
+                ScrollingPanel(frame) { SeriesPanel(picker.game, picker.options, actions.series) }
+            }
+        }
+    }
     state.endRequest?.let { SkyjoEndDialog(it, onConfirm = actions.onConfirmEnd, onDismiss = actions.onDismissCopy) }
+}
+
+/** Désigne une partie de la liste : la même peut être dans plusieurs séries, une seule est dépliée. */
+fun historyKey(gameId: Long, seriesId: Long? = null): String = "${seriesId ?: "-"}/$gameId"
+
+private fun entryKey(entry: HistoryEntryUi): String = when (entry) {
+    is HistoryEntryUi.OfGame -> historyKey(entry.game.item.gameId)
+    is HistoryEntryUi.OfSeries -> "series-${entry.id}"
+}
+
+@Composable
+private fun Entry(
+    entry: HistoryEntryUi,
+    now: Long,
+    open: String?,
+    onToggle: (String) -> Unit,
+    actions: HistoryActions,
+) = when (entry) {
+    is HistoryEntryUi.OfGame -> {
+        val key = historyKey(entry.game.item.gameId)
+        HistoryCard(entry.game, now, open == key, onToggle = { onToggle(key) }, actions)
+    }
+
+    is HistoryEntryUi.OfSeries -> HistorySeriesCard(
+        series = entry,
+        now = now,
+        openGame = entry.games.map { it.item.gameId }.firstOrNull { open == historyKey(it, entry.id) },
+        onToggle = { onToggle(historyKey(it, entry.id)) },
+        actions = actions,
+    )
 }
 
 @Composable

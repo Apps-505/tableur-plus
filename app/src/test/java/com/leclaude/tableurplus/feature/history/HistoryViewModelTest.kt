@@ -6,6 +6,7 @@ import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoFinishState
 import com.leclaude.tableurplus.feature.papayoo.game.PapayooTargetAction
 import com.leclaude.tableurplus.testing.FakePapayooRepository
 import com.leclaude.tableurplus.testing.FakePlayerRepository
+import com.leclaude.tableurplus.testing.FakeSeriesRepository
 import com.leclaude.tableurplus.testing.FakeSkyjoRepository
 import com.leclaude.tableurplus.testing.MainDispatcherRule
 import com.leclaude.tableurplus.testing.SampleGames
@@ -20,7 +21,6 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
-import kotlin.OptIn
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -39,16 +39,18 @@ class HistoryViewModelTest {
     private val over = SkyjoGames.game(SkyjoGameMode.CLASSIC.settings, SkyjoGames.round(4, 110, 20, 18))
         .copy(finish = SkyjoFinishState(at = 2, manual = false))
 
+    private val series = FakeSeriesRepository()
+
     private fun TestScope.viewModel(
         skyjo: FakeSkyjoRepository = FakeSkyjoRepository(listOf(running)),
     ): HistoryViewModel {
-        val viewModel = HistoryViewModel(papayoo, skyjo, FakePlayerRepository(SampleGames.players)) { NOW }
+        val viewModel = HistoryViewModel(papayoo, skyjo, FakePlayerRepository(SampleGames.players), series) { NOW }
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
         return viewModel
     }
 
     private fun shown(viewModel: HistoryViewModel) =
-        viewModel.uiState.value.months.flatMap { month -> month.games.map { it.item.game } }
+        viewModel.uiState.value.months.flatMap { month -> month.entries.flatMap { it.games }.map { it.item.game } }
 
     @Test
     fun `a game icon keeps only its games, then shows all again`() = runTest {
@@ -102,6 +104,25 @@ class HistoryViewModelTest {
         second.confirmEnd(SkyjoGameEnd.PointLimit(200))
         assertNull(second.uiState.value.endRequest)
         assertEquals(PlayableGame.SKYJO to 2L, second.openCopy.value)
+    }
+
+    @Test
+    fun `the series of a game are saved when their choice is closed`() = runTest {
+        val viewModel = viewModel()
+        viewModel.editSeries(PlayableGame.SKYJO, 1)
+        viewModel.createSeries("Réveillon")
+        viewModel.createSeries("Vacances")
+        assertTrue(series.series.value.isEmpty())
+        viewModel.closeSeries()
+        assertNull(viewModel.uiState.value.seriesPicker)
+        assertEquals(listOf("Réveillon", "Vacances"), series.series.value.map { it.name })
+
+        viewModel.editSeries(PlayableGame.SKYJO, 1)
+        val options = assertNotNull(viewModel.uiState.value.seriesPicker).options
+        assertTrue(options.all { it.checked })
+        viewModel.toggleSeries(options.first { it.name == "Réveillon" })
+        viewModel.closeSeries()
+        assertEquals(listOf("Vacances"), series.series.value.map { it.name })
     }
 
     private companion object {

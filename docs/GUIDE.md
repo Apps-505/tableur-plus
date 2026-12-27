@@ -15,6 +15,7 @@ Onglet **Historique** : toutes les parties, mois par mois.
 
 - **Retrouver une partie** : saisir le nom d'un joueur, toucher l'icône d'un jeu pour ne voir que lui, ou choisir « En cours » ou « Terminées ».
 - **Voir les scores** : toucher la partie. « Ouvrir » l'affiche en entier, « Dupliquer » en crée une copie à continuer.
+- **Cumuler plusieurs parties** : dans le détail d'une partie, « Ajouter à une série ».
 - **Supprimer une partie** : l'ouvrir, puis « Supprimer la partie » tout en bas.
 
 ## Nouvelle partie
@@ -26,6 +27,17 @@ Onglet **Historique** : toutes les parties, mois par mois.
 5. « Commencer la partie ».
 
 Les joueurs se placent dans l'ordre autour de la table. Au Papayoo, dans le sens des aiguilles d'une montre : l'application en déduit à qui chacun donne ses cartes.
+
+## Séries
+
+Une série cumule les scores de plusieurs parties d'un même jeu, par exemple celles d'un réveillon.
+
+- **Créer** : dans « Nouvelle partie », stylo de la ligne « Série », puis « Nouvelle série ». Une partie peut être dans plusieurs séries ; celles de la partie précédente sont cochées d'avance.
+- **Voir le cumul** : toucher le nom de la série dans l'historique ou en haut d'une partie. Faire glisser les parties pour revoir les premières.
+- **Continuer** : « Partie suivante », sur l'écran de la série.
+- **Ajouter des parties déjà jouées** : le bouton du même nom, sous les parties de la série.
+- **Joueur absent** : qui a manqué une partie est affiché à part, sans rang. Une partie en cours compte une fois terminée.
+- **Renommer ou supprimer** : le stylo en haut, ou « Supprimer la série » tout en bas. Les parties restent dans l'historique.
 
 ## Papayoo
 

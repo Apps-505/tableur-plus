@@ -15,9 +15,12 @@ data class SkyjoNewGameSettings(val players: List<PlayerId>, val settings: Skyjo
         val BLANK = SkyjoNewGameSettings(emptyList(), SkyjoGameMode.CLASSIC.settings)
 
         /** Ceux de la partie de [games] utilisée en dernier, tels qu'ils étaient à la fin ; null sans partie. */
-        fun fromLast(games: List<SkyjoSavedGame>): SkyjoNewGameSettings? = games
-            .maxWithOrNull(compareBy<SkyjoSavedGame> { it.lastActivityAt }.thenBy { it.createdAt })
+        fun fromLast(games: List<SkyjoSavedGame>): SkyjoNewGameSettings? = last(games)
             ?.progress?.setup
             ?.let { SkyjoNewGameSettings(it.players, it.settings) }
+
+        /** Partie utilisée en dernier. */
+        fun last(games: List<SkyjoSavedGame>): SkyjoSavedGame? =
+            games.maxWithOrNull(compareBy<SkyjoSavedGame> { it.lastActivityAt }.thenBy { it.createdAt })
     }
 }

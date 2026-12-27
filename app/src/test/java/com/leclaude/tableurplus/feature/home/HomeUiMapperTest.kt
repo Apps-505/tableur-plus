@@ -1,5 +1,6 @@
 package com.leclaude.tableurplus.feature.home
 
+import com.leclaude.tableurplus.domain.model.GameType
 import com.leclaude.tableurplus.domain.model.Player
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooRoundInput
@@ -8,6 +9,7 @@ import com.leclaude.tableurplus.domain.papayoo.rules.PapayooFinishState
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameSetup
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooRoundRecord
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSavedGame
+import com.leclaude.tableurplus.domain.series.Series
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameEnd
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
 import com.leclaude.tableurplus.feature.gamelist.GameSettingsUi
@@ -20,9 +22,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.toList
 import org.junit.Test
-import kotlin.Boolean
-import kotlin.Int
-import kotlin.Long
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -87,6 +86,18 @@ class HomeUiMapperTest {
         assertEquals(50L, state.currentGame?.savedAt)
         assertEquals(listOf(3L, 2L), state.recentGames.map { it.gameId })
         assertEquals(99L, state.now)
+    }
+
+    @Test
+    fun `the current game gives its place in its series`() {
+        val games = listOf(3L, 1L, 2L).map { game(50, 100, 100, id = it, finished = it != 3L) }
+        val series = listOf(
+            Series(1, GameType.PAPAYOO, "Vacances", setOf(3)),
+            Series(2, GameType.PAPAYOO, "Réveillon", setOf(1, 3)),
+            Series(3, GameType.PAPAYOO, "Autre", setOf(2)),
+        )
+        val current = HomeUiMapper.map(games, emptyList(), players, now = 99, series).currentGame!!
+        assertEquals(listOf("Réveillon" to 2, "Vacances" to 1), current.series.map { it.name to it.number })
     }
 
     @Test
