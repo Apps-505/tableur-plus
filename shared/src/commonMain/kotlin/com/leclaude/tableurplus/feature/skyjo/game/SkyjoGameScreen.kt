@@ -104,7 +104,7 @@ private enum class OpenDialog { RULES, FINISH, UNDO }
 
 /**
  * Partie : [series] sous le titre, [backup] sous le gagnant,
- * classement, manche suivante ou reprise, progression et manches.
+ * manche suivante, classement, progression, manches et fin de partie.
  */
 @Composable
 fun SkyjoGameScreen(
@@ -142,19 +142,21 @@ fun SkyjoGameScreen(
                         backup()
                     }
                 }
+            } else {
+                item(key = "next") { NextRound(game, actions.onEnterRound) }
             }
             item(key = "ranking") { SkyjoRankingCard(game, actions.onKitUsed) }
             if (game.departed.isNotEmpty()) item(key = "departed") { DepartedCard(game.departed) }
-            if (game.finished) {
-                item(key = "replay") { FinishedGameButtons(actions.finished) }
-            } else {
-                item(key = "next") {
-                    NextRoundButtons(game, actions.onEnterRound, onFinish = { dialog = OpenDialog.FINISH })
-                }
-            }
+            if (game.finished) item(key = "replay") { FinishedGameButtons(actions.finished) }
             if (game.rounds.isNotEmpty()) {
                 item(key = "chart") { ProgressCard(game, selected, onSelect = { selected = it }) }
                 item(key = "rounds") { SkyjoRoundsCard(game, actions.onCorrectLastRound) }
+            }
+            if (!game.finished && game.rounds.isNotEmpty()) {
+                item(key = "actions") {
+                    val finish = { dialog = OpenDialog.FINISH }
+                    SecondaryButton(stringResource(Res.string.game_finish), finish, Modifier.fillMaxWidth())
+                }
             }
             item(key = "delete") { DeleteGameButton(actions.onDelete) }
         }
@@ -193,9 +195,11 @@ private fun Header(game: SkyjoGameUi, actions: SkyjoGameActions, onDialog: (Open
     )
 }
 
+/** Action principale, en haut : visible dès l'ouverture de la partie. */
 @Composable
-private fun NextRoundButtons(game: SkyjoGameUi, onEnterRound: () -> Unit, onFinish: () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+private fun NextRound(game: SkyjoGameUi, onEnterRound: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        MainButton(stringResource(Res.string.game_enter_round, game.nextRound), onClick = onEnterRound)
         Text(
             text = listOfNotNull(
                 stringResource(Res.string.game_who_starts),
@@ -206,10 +210,6 @@ private fun NextRoundButtons(game: SkyjoGameUi, onEnterRound: () -> Unit, onFini
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
         )
-        MainButton(stringResource(Res.string.game_enter_round, game.nextRound), onClick = onEnterRound)
-        if (game.rounds.isNotEmpty()) {
-            SecondaryButton(stringResource(Res.string.game_finish), onFinish, Modifier.fillMaxWidth())
-        }
     }
 }
 
