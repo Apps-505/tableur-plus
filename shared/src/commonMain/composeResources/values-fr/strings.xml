@@ -545,7 +545,9 @@
     <string name="series_leaders">%1$s en tête du cumul</string>
     <string name="series_column_total">Total</string>
     <string name="series_game_short">P%1$d</string>
-    <string name="series_average">moy. %1$s</string>
+    <string name="series_mean">Moyenne</string>
+    <string name="series_column_mean">Moy.</string>
+    <string name="series_average">moyenne %1$s</string>
     <string name="series_absent_title">Absents d’une partie au moins</string>
     <string name="series_games_out_of">%1$s sur %2$d</string>
     <string name="series_winner_hint">En gras : gagnant de la partie.</string>

@@ -84,6 +84,12 @@ class SeriesScreenshotTest : ScreenshotTest() {
     fun manyGames() = capture("series_many") { SeriesScreen(state(), SeriesActions()) }
 
     @Test
+    @Config(sdk = [35], qualifiers = SMALL_PHONE)
+    fun averages() = capture("series_averages", prepare = { onNodeWithText("Moyenne").performClick() }) {
+        SeriesScreen(state(), SeriesActions())
+    }
+
+    @Test
     fun openGameDark() = capture("series_open_dark", darkTheme = true) {
         SeriesScreen(state(count = 2), SeriesActions(), initiallyOpen = 2)
     }
