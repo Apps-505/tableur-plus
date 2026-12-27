@@ -334,7 +334,8 @@
     <string name="entry_scores_hint">Without bonus or doubling: worked out afterwards.</string>
     <string name="entry_incomplete">Still needed: who closed and a score for everyone.</string>
     <string name="entry_impossible">From −17 to 142</string>
-    <string name="entry_toggle_sign">Change the sign of %1$s’s score</string>
+    <string name="entry_step_down">Take 1 from the score of %1$s</string>
+    <string name="entry_step_up">Add 1 to the score of %1$s</string>
     <string name="entry_closed">Closed well</string>
     <string name="entry_closing_bonus">Double hit: %1$s − 5</string>
     <string name="entry_close_failed">Failed closing</string>

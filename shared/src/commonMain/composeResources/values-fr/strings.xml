@@ -344,7 +344,8 @@
     <string name="entry_scores_hint">Sans bonus ni doublement : calculés ensuite.</string>
     <string name="entry_incomplete">Il manque qui a fermé ou le score d’un joueur.</string>
     <string name="entry_impossible">De −17 à 142</string>
-    <string name="entry_toggle_sign">Changer le signe du score de %1$s</string>
+    <string name="entry_step_down">Retirer 1 au score de %1$s</string>
+    <string name="entry_step_up">Ajouter 1 au score de %1$s</string>
     <string name="entry_closed">Fermeture réussie</string>
     <string name="entry_closing_bonus">Coup double : %1$s − 5</string>
     <string name="entry_close_failed">Fermeture ratée</string>

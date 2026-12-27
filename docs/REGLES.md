@@ -84,7 +84,7 @@ Toutes les parties, tous jeux confondus, de la dernière utilisée à la plus an
 - **Icônes des jeux** : toucher une icône ne montre que ce jeu ; la toucher de nouveau montre tous les jeux.
 - **Toutes / En cours / Terminées**. Les filtres et la recherche s'ajoutent.
 - **Une partie** : icône du jeu, « Paul a gagné » ou « Camille en tête », joueurs et manches, date, puis « En cours » ou l'icône couronnée du gagnant.
-- **Toucher une partie** déplie son détail : score de chaque joueur dans l'ordre du classement, fin de partie, variantes, « Ouvrir » et « Dupliquer ». Une seule partie est dépliée à la fois.
+- **Toucher une partie** déplie son détail : un joueur par ligne dans l'ordre du classement, avec sa barre vers la limite ou la cible et son score, puis fin de partie, variantes, « Ouvrir » et « Dupliquer ». Une seule partie est dépliée à la fois.
 - « Dupliquer » suit les règles de chaque jeu, puis ouvre la copie.
 
 ### Supprimer une partie
@@ -305,7 +305,7 @@ Un total **exactement égal à la limite** est divisé par deux (100 → 50). Il
 
 - **Nouvelle partie** : le mode se choisit directement ; « Personnalisé » s'affiche, sans mode choisi, dès qu'un réglage s'en écarte. La fin de partie et les variantes se modifient dans un volet.
 - **Partie** : classement avec une barre vers la limite, à la couleur du joueur (pas de barre sans limite de points). Un éliminé affiche sa manche de sortie. Le détenteur du kit de secours a une case « Utilisé » sous son nom.
-- **Fin de manche** : qui a fermé, puis le score des cartes de chacun, de −17 à 142. Le bouton « ± » change le signe. Quand tout est saisi, le résultat s'affiche avec une explication par ligne : « Fermeture ratée : 9 × 2 », « Pile 100 : Sauvetage, 100 → 50 », « Palier 50 : −10 », « Reçoit le kit de secours ».
+- **Fin de manche** : qui a fermé, puis le score des cartes de chacun, de −17 à 142. Les boutons « − » et « + » ajustent le score de 1 ; descendre sous 0 donne un score négatif. Quand tout est saisi, le résultat s'affiche avec une explication par ligne : « Fermeture ratée : 9 × 2 », « Pile 100 : Sauvetage, 100 → 50 », « Palier 50 : −10 », « Reçoit le kit de secours ».
 - **Rappel des règles** : le « ? » en haut d'une partie liste les règles et les variantes en vigueur.
 
 ### Reprendre ou dupliquer

@@ -14,12 +14,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.number
-import kotlin.Boolean
-import kotlin.Int
-import kotlin.Long
-import kotlin.String
-import kotlin.collections.List
-import kotlin.collections.Map
 
 /** Avancement des parties à montrer. */
 enum class HistoryStatus { ALL, IN_PROGRESS, FINISHED }
@@ -31,8 +25,14 @@ data class HistoryFilter(
     val status: HistoryStatus = HistoryStatus.ALL,
 )
 
-/** Joueur d'une partie dépliée, dans l'ordre du classement. */
-data class HistoryPlayerUi(val name: String, val colorIndex: Int, val total: Int, val winner: Boolean)
+/** Joueur d'une partie dépliée, dans l'ordre du classement. [progress] : voir [RankedPlayer]. */
+data class HistoryPlayerUi(
+    val name: String,
+    val colorIndex: Int,
+    val total: Int,
+    val winner: Boolean,
+    val progress: Float?,
+)
 
 /** Partie de l'historique : la ligne visible, puis ce qui se déplie. */
 data class HistoryGameUi(val item: GameListItem, val players: List<HistoryPlayerUi>, val settings: GameSettingsUi)
@@ -99,6 +99,7 @@ object HistoryUiMapper {
                 colorIndex = game.everyone.indexOf(it.player),
                 total = it.total,
                 winner = game.finished && it.player in game.winners,
+                progress = it.progress,
             )
         },
         settings = game.settings,
