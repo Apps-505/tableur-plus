@@ -18,6 +18,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -34,16 +38,17 @@ import kotlin.collections.List
 
 /**
  * Joueurs dans l'ordre de la table. En toucher un le désigne comme premier donneur ([onDealer]) : l'icône de
- * cartes le marque. Dans un jeu sans donneur, [onDealer] est null et les pastilles ne se touchent pas.
- * Au-delà de [ONE_ROW] joueurs, sur deux rangées.
+ * cartes le marque, et un contour pointillé invite à le choisir. Dans un jeu sans donneur, [onDealer] est null et
+ * les pastilles ne se touchent pas. Au-delà de [ONE_ROW] joueurs, sur deux rangées.
  */
 @Composable
 internal fun SeatAvatars(seats: List<SeatedPlayer>, onDealer: ((PlayerId) -> Unit)?) {
+    val toChoose = onDealer != null && seats.none { it.isDealer }
     val perRow = if (seats.size <= ONE_ROW) seats.size.coerceAtLeast(1) else (seats.size + 1) / 2
     Column(modifier = Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         seats.chunked(perRow).forEach { row ->
             Row {
-                row.forEach { SeatAvatar(it, onDealer, Modifier.weight(1f)) }
+                row.forEach { SeatAvatar(it, onDealer, toChoose, Modifier.weight(1f)) }
                 repeat(perRow - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
@@ -51,7 +56,7 @@ internal fun SeatAvatars(seats: List<SeatedPlayer>, onDealer: ((PlayerId) -> Uni
 }
 
 @Composable
-private fun SeatAvatar(seat: SeatedPlayer, onDealer: ((PlayerId) -> Unit)?, modifier: Modifier) {
+private fun SeatAvatar(seat: SeatedPlayer, onDealer: ((PlayerId) -> Unit)?, toChoose: Boolean, modifier: Modifier) {
     val name = seat.player.name
     val choice = if (onDealer == null) {
         Modifier
@@ -69,8 +74,9 @@ private fun SeatAvatar(seat: SeatedPlayer, onDealer: ((PlayerId) -> Unit)?, modi
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Box(modifier = Modifier.size(56.dp)) {
-            PlayerAvatar(name, seat.colorIndex, size = 52.dp)
+        val ring = if (toChoose) Modifier.dashedRing(MaterialTheme.colorScheme.secondary) else Modifier
+        Box(modifier = Modifier.size(56.dp).then(ring)) {
+            PlayerAvatar(name, seat.colorIndex, Modifier.align(Alignment.Center), size = 52.dp)
             if (seat.isDealer) {
                 Box(
                     modifier = Modifier
@@ -89,6 +95,16 @@ private fun SeatAvatar(seat: SeatedPlayer, onDealer: ((PlayerId) -> Unit)?, modi
             modifier = Modifier.padding(horizontal = 2.dp),
         )
     }
+}
+
+/** Contour pointillé autour d'une pastille à toucher. */
+private fun Modifier.dashedRing(color: Color) = drawBehind {
+    val dash = 5.dp.toPx()
+    drawCircle(
+        color = color,
+        radius = size.minDimension / 2 + 1.dp.toPx(),
+        style = Stroke(2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, dash))),
+    )
 }
 
 private const val ONE_ROW = 5

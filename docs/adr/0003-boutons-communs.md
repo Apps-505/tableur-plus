@@ -22,7 +22,7 @@ Les boutons viennent de `ui/components/Buttons.kt` ; un écran n'utilise pas `Bu
 Emplacement :
 
 - **Formulaire et partie en cours** : actions en dernier, l'une sous l'autre.
-- **« Nouvelle partie »** : « Commencer la partie » reste visible en bas de l'écran. Seule exception, voulue par le propriétaire.
+- **« Nouvelle partie »** : « Commencer la partie » reste visible en bas de l'écran. Tant qu'il manque un choix, un bouton bleu canard de même taille le remplace et y mène. Seule exception, voulue par le propriétaire.
 - **Partie terminée** : « Reprendre » et « Dupliquer » côte à côte sous le classement.
 - **Carte** : actions en bas ; la plus utile à gauche. **Fenêtre et volet** : « Annuler » avant l'action.
 

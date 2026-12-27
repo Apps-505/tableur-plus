@@ -1,6 +1,7 @@
 package com.leclaude.tableurplus
 
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -114,6 +115,8 @@ class AppFlowTest {
         waitFor("100 points, sans variante")
         tap("Papayoo")
         waitFor("420 points")
+        // Sans donneur, le bouton du bas mène à son choix.
+        composeRule.onNodeWithText("Choisir qui distribue").assertIsEnabled()
         composeRule.onNodeWithContentDescription("Premier donneur : Paul").performClick()
         waitFor("Paul commence, sens horaire")
         tap("Commencer la partie")

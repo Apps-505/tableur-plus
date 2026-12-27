@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooDealerRotation
+import com.leclaude.tableurplus.feature.newgame.MissingChoice
 import com.leclaude.tableurplus.feature.newgame.NewGameFrame
 import com.leclaude.tableurplus.feature.newgame.NewGameFrameState
 import com.leclaude.tableurplus.feature.newgame.PlayersCard
@@ -87,10 +88,18 @@ fun PapayooNewGameRoute(
 @Composable
 fun PapayooNewGameScreen(state: PapayooNewGameUiState, actions: PapayooNewGameActions, modifier: Modifier = Modifier) {
     NewGameFrame(
-        state = NewGameFrameState(PlayableGame.PAPAYOO, state.loading, state.source, state.canStart),
+        state = NewGameFrameState(PlayableGame.PAPAYOO, state.loading, state.source, state.missing, state.canStart),
         onBack = actions.onBack,
         onGame = actions.onGame,
         onSource = actions.onSource,
+        onMissing = {
+            actions.onOpenPanel(
+                when (it) {
+                    MissingChoice.PLAYERS -> PapayooNewGamePanel.PLAYERS
+                    MissingChoice.DEALER -> PapayooNewGamePanel.DEALING
+                },
+            )
+        },
         onStart = actions.onStart,
         modifier = modifier,
     ) {
@@ -114,6 +123,7 @@ private fun SettingsCard(state: PapayooNewGameUiState, onOpenPanel: (PapayooNewG
             summary = dealingSummary(state.dealer?.name, state.form.rotation),
             edit = stringResource(Res.string.new_game_dealer_edit),
             onEdit = { onOpenPanel(PapayooNewGamePanel.DEALING) },
+            missing = state.missing == MissingChoice.DEALER,
         )
         HorizontalDivider()
         SettingRow(

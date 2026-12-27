@@ -7,6 +7,7 @@ import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameLimits
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoGameSetup
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoNewGameSettings
+import com.leclaude.tableurplus.feature.newgame.MissingChoice
 import com.leclaude.tableurplus.feature.newgame.SettingsSource
 import com.leclaude.tableurplus.feature.players.NameError
 import com.leclaude.tableurplus.feature.series.SeriesOptionUi
@@ -61,5 +62,7 @@ data class SkyjoNewGameUiState(
     val creating: Boolean = false,
     val createdGameId: Long? = null,
 ) {
+    val missing: MissingChoice? get() = if (form.setup == null) MissingChoice.PLAYERS else null
+
     val canStart: Boolean get() = !loading && form.setup != null && !creating && createdGameId == null
 }

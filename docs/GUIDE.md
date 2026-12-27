@@ -22,7 +22,7 @@ Onglet **Historique** : toutes les parties, mois par mois.
 
 1. Choisir le jeu.
 2. Choisir le point de départ : « Dernière partie » reprend les joueurs et les réglages de la précédente, « Réglages vierges » repart de zéro.
-3. Papayoo : toucher le joueur qui distribue en premier, c'est obligatoire à chaque partie. Skyjo : choisir le mode.
+3. Papayoo : toucher le joueur qui distribue en premier, c'est obligatoire à chaque partie ; le bouton du bas le rappelle. Skyjo : choisir le mode.
 4. Pour changer les joueurs ou un réglage, toucher le stylo de la ligne.
 5. « Commencer la partie ».
 
@@ -42,7 +42,7 @@ Une série cumule les scores de plusieurs parties d'un même jeu, par exemple ce
 ## Papayoo
 
 - **Début de manche** : « Lancer la manche » indique le donneur et à qui passer l'écart. La couleur du Papayoo et les paris se saisissent ici.
-- **Fin de manche** : saisir les points de chacun (« Total ») ou cocher les Payoos ramassés (« Détail »). Le compteur « Reste » doit arriver à 0 pour valider.
+- **Fin de manche** : saisir les points de chacun (« Total ») ou cocher les Payoos ramassés (« Détail »). Le dernier score est proposé : toucher ✓ pour l'accepter. Le compteur « Reste » doit arriver à 0 pour valider.
 - **Corriger ou supprimer** : seule la dernière manche peut être corrigée, en la touchant dans le tableau, ou supprimée, avec la flèche en haut.
 - **Modifier la partie** : le stylo en haut change les joueurs, le donneur, la cible ou les variantes à partir de la manche suivante.
 - **Partie terminée** : « Reprendre » la continue, « Dupliquer » en crée une copie.

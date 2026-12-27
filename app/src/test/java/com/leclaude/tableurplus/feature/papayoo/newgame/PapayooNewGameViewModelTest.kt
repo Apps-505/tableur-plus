@@ -7,6 +7,7 @@ import com.leclaude.tableurplus.domain.papayoo.model.PapayooDealerRotation
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariantChoice
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameSetup
+import com.leclaude.tableurplus.feature.newgame.MissingChoice
 import com.leclaude.tableurplus.feature.newgame.SettingsSource
 import com.leclaude.tableurplus.feature.papayoo.setup.PapayooTarget
 import com.leclaude.tableurplus.feature.players.NameError
@@ -80,6 +81,7 @@ class PapayooNewGameViewModelTest {
         assertEquals(PapayooNewGameForm.BLANK, state.form)
         assertEquals(350, state.form.target)
         assertEquals(SampleGames.players, state.available)
+        assertEquals(MissingChoice.PLAYERS, state.missing)
         assertFalse(state.canStart)
     }
 
@@ -91,8 +93,10 @@ class PapayooNewGameViewModelTest {
         assertEquals(500, viewModel.state.form.target)
         assertEquals(SampleGames.variants, viewModel.state.form.variants.effective)
         assertNull(viewModel.state.dealer)
+        assertEquals(MissingChoice.DEALER, viewModel.state.missing)
         assertFalse(viewModel.state.canStart)
         viewModel.setFirstDealer(ids[1])
+        assertNull(viewModel.state.missing)
         assertTrue(viewModel.state.canStart)
     }
 

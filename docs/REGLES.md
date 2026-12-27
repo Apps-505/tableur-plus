@@ -126,7 +126,7 @@ Toutes les parties, tous jeux confondus, de la dernière utilisée à la plus an
 - **Réglages vierges** : aucun joueur, sens horaire, cible 350, aucune variante.
 - Dans les deux cas, le premier donneur reste à choisir.
 - Chaque point de départ garde ses changements quand on passe de l'un à l'autre.
-- « Commencer la partie » reste grisé tant qu'il manque des joueurs ou le premier donneur.
+- **Ce qui manque** : tant qu'aucun donneur n'est choisi, « Qui distribue en premier ? » s'affiche en couleur au-dessus des joueurs, entourés d'un pointillé. Le bouton du bas dit ce qui manque (« Choisir les joueurs », « Choisir qui distribue ») et ouvre le choix ; il devient ensuite « Commencer la partie ».
 - Sans aucune partie de Papayoo, le choix n'est pas affiché et les réglages sont vierges.
 
 ### Points d'une manche
@@ -189,7 +189,7 @@ Tomber pile sur la cible divise le score par deux (arrondi inférieur) ; la part
   - saisie rapide : points des plis de chacun (chiffres seulement, clavier numérique) ;
   - saisie détaillée : Payoos et Papayoo cochés par joueur.
 - **Points restants** : un compteur au-dessus de la saisie part de 250 et descend jusqu'à 0 (« Reste : 177 »). Il reste visible quand l'écran défile. En cas de dépassement : « 12 points de trop ».
-- **Dernier score** (saisie rapide) : quand il ne manque qu'un joueur, les points restants s'affichent en gris dans sa case ; un appui les valide. Si les 250 points sont atteints et que plusieurs cases sont vides, 0 est proposé dans chacune. Rien n'est rempli sans appui, et rien n'est proposé en cas de dépassement.
+- **Dernier score** (saisie rapide) : quand il ne manque qu'un joueur, les points restants sont proposés dans sa case, au contour pointillé, avec « Score à valider » sous son nom. Un appui sur la case ou sur le ✓ à côté les valide. Si les 250 points sont atteints et que plusieurs cases sont vides, 0 est proposé dans chacune. Rien n'est rempli sans appui, et rien n'est proposé en cas de dépassement.
 - Seule la **dernière manche** peut être corrigée (points, détenteurs, paris) ou supprimée. Une manche corrigée garde ses règles et sa cible.
 - Supprimer la dernière manche supprime aussi un changement de paramètres prévu après elle.
 
@@ -231,6 +231,7 @@ Un mode modifié à la main s'affiche « Personnalisé » ; il retrouve son nom 
 
 - **Dernière partie** (choisi d'avance) : joueurs dans l'ordre autour de la table, fin de partie et variantes de la partie de Skyjo utilisée en dernier, tels qu'ils étaient à la fin.
 - **Réglages vierges** : aucun joueur, mode Classique, sans variante ; les trois modes sont à portée de main.
+- Tant qu'il manque des joueurs, le bouton du bas est « Choisir les joueurs ».
 - Pas de donneur : avant chaque manche, l'application rappelle que la plus haute somme des deux cartes révélées commence.
 
 ### Fin de partie

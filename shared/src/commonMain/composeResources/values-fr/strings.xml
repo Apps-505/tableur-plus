@@ -65,7 +65,7 @@
     <string name="papayoo_player_count">De 3 à 8 joueurs</string>
     <string name="new_game_dealer_title">Distribution</string>
     <string name="new_game_dealer_edit">Modifier la distribution</string>
-    <string name="new_game_dealer_tap">Toucher le joueur qui distribue en premier</string>
+    <string name="new_game_dealer_tap">Qui distribue en premier ? Toucher un joueur.</string>
     <string name="new_game_dealer_after_players">Les joueurs d’abord : le donneur est l’un d’eux.</string>
     <string name="new_game_dealing_first">%1$s commence, %2$s</string>
     <string name="new_game_dealing_missing">Premier donneur à choisir, %1$s</string>
@@ -80,6 +80,8 @@
     <string name="new_game_variants">Variantes</string>
     <string name="new_game_variants_edit">Modifier les variantes</string>
     <string name="new_game_variants_none">Aucune</string>
+    <string name="new_game_choose_players">Choisir les joueurs</string>
+    <string name="new_game_choose_dealer">Choisir qui distribue</string>
     <string name="new_game_start">Commencer la partie</string>
     <string name="action_done">Terminé</string>
     <string name="game_last_round_hint">Toucher la dernière manche pour la corriger</string>
@@ -210,6 +212,7 @@
         <item quantity="many">%1$d points de trop</item>
         <item quantity="other">%1$d points de trop</item>
     </plurals>
+    <string name="entry_suggestion_to_accept">Score à valider</string>
     <string name="entry_accept_suggestion">%1$s : mettre %2$d</string>
     <string name="entry_error_payoo_one">Il manque le joueur qui a ramassé le Payoo 1</string>
     <string name="entry_error_holder">%1$s n’a pas assez de points pour cette carte</string>

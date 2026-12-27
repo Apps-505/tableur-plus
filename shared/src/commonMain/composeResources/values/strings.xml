@@ -63,7 +63,7 @@
     <string name="papayoo_player_count">From 3 to 8 players</string>
     <string name="new_game_dealer_title">Dealing</string>
     <string name="new_game_dealer_edit">Edit the dealing</string>
-    <string name="new_game_dealer_tap">Tap the player who deals first</string>
+    <string name="new_game_dealer_tap">Who deals first? Tap a player.</string>
     <string name="new_game_dealer_after_players">Players come first: the dealer is one of them.</string>
     <string name="new_game_dealing_first">%1$s starts, %2$s</string>
     <string name="new_game_dealing_missing">First dealer to choose, %1$s</string>
@@ -77,6 +77,8 @@
     <string name="new_game_variants">Variants</string>
     <string name="new_game_variants_edit">Edit the variants</string>
     <string name="new_game_variants_none">None</string>
+    <string name="new_game_choose_players">Choose the players</string>
+    <string name="new_game_choose_dealer">Choose who deals</string>
     <string name="new_game_start">Start the game</string>
     <string name="action_done">Done</string>
     <string name="game_last_round_hint">Tap the last round to correct it</string>
@@ -202,6 +204,7 @@
         <item quantity="one">%1$d point too many</item>
         <item quantity="other">%1$d points too many</item>
     </plurals>
+    <string name="entry_suggestion_to_accept">Score to confirm</string>
     <string name="entry_accept_suggestion">%1$s: enter %2$d</string>
     <string name="entry_error_payoo_one">Choose who took the Payoo 1</string>
     <string name="entry_error_holder">%1$s doesn’t have enough points for that card</string>
