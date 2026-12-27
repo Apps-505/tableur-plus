@@ -20,8 +20,8 @@ class SettingsViewModelTest {
     @Test
     fun `the chosen theme is stored and shown`() = runTest {
         val settings = FakeSettingsRepository()
-        val viewModel = SettingsViewModel(settings, AppInfo("1.2.3"), ActionErrors())
-        assertEquals("1.2.3", viewModel.version)
+        val viewModel = SettingsViewModel(settings, AppInfo("1.2.3", "Pixel 8"), ActionErrors())
+        assertEquals("1.2.3", viewModel.appInfo.version)
         viewModel.setThemeMode(ThemeMode.LIGHT)
         assertEquals(ThemeMode.LIGHT, settings.theme.value)
         assertEquals(ThemeMode.LIGHT, viewModel.themeMode.first { it != ThemeMode.SYSTEM })
@@ -31,7 +31,7 @@ class SettingsViewModelTest {
     fun `a theme that cannot be saved is reported`() = runTest {
         val settings = FakeSettingsRepository().apply { failing = true }
         val errors = ActionErrors()
-        SettingsViewModel(settings, AppInfo("1.2.3"), errors).setThemeMode(ThemeMode.DARK)
+        SettingsViewModel(settings, AppInfo("1.2.3", "Pixel 8"), errors).setThemeMode(ThemeMode.DARK)
         errors.assertReported()
         assertEquals(ThemeMode.SYSTEM, settings.theme.value)
     }

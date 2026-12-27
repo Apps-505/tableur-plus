@@ -389,7 +389,9 @@ Toucher un joueur dans la liste ouvre ses statistiques. Le stylo modifie son nom
 
 ## 8. Réglages et sauvegarde
 
-Le menu ⋮ de l'accueil ouvre le volet « Réglages » : thème, sauvegarde, « À propos » (version et licences).
+Le menu ⋮ de l'accueil ouvre le volet « Réglages » : thème, sauvegarde, « Signaler un problème », « À propos » (version et licences).
+
+« Signaler un problème » : par e-mail à l'éditeur, ou sur GitHub (compte nécessaire, message public). La version de l'application et l'appareil (modèle et version d'Android, ou navigateur) sont déjà remplis ; l'utilisateur relit et envoie lui-même. Sans application pour ouvrir le lien, l'adresse e-mail s'affiche.
 
 ### Thème
 

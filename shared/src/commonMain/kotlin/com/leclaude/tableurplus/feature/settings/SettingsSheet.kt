@@ -39,6 +39,8 @@ import com.leclaude.tableurplus.resources.about_version
 import com.leclaude.tableurplus.resources.action_ok
 import com.leclaude.tableurplus.resources.app_name
 import com.leclaude.tableurplus.resources.ic_expand
+import com.leclaude.tableurplus.resources.report_problem
+import com.leclaude.tableurplus.resources.report_summary
 import com.leclaude.tableurplus.resources.settings_theme
 import com.leclaude.tableurplus.resources.settings_title
 import com.leclaude.tableurplus.resources.theme_dark
@@ -61,6 +63,7 @@ internal fun SettingsSheet(
 ) {
     val theme by viewModel.themeMode.collectAsStateWithLifecycle()
     var about by rememberSaveable { mutableStateOf(false) }
+    var reporting by rememberSaveable { mutableStateOf(false) }
 
     fun closing(action: () -> Unit): () -> Unit = {
         onDismiss()
@@ -77,15 +80,17 @@ internal fun SettingsSheet(
                 onImport = closing(actions.onImport),
                 onChooseAutoFile = closing(actions.onChooseAutoFile),
             ),
-            version = viewModel.version,
+            version = viewModel.appInfo.version,
+            onReport = { reporting = true },
             onAbout = { about = true },
             onInstall = onInstall?.let(::closing),
         )
     }
-    if (about) AboutDialog(viewModel.version, onDismiss = { about = false })
+    if (about) AboutDialog(viewModel.appInfo.version, onDismiss = { about = false })
+    if (reporting) ReportProblemDialog(viewModel.appInfo, onDismiss = { reporting = false })
 }
 
-/** Contenu du volet : installation si elle est possible, thème, sauvegarde, à propos. */
+/** Contenu du volet : installation si elle est possible, thème, sauvegarde, signalement, à propos. */
 @Composable
 fun SettingsForm(
     theme: ThemeMode,
@@ -93,6 +98,7 @@ fun SettingsForm(
     backup: BackupUiState,
     actions: BackupActions,
     version: String,
+    onReport: () -> Unit,
     onAbout: () -> Unit,
     onInstall: (() -> Unit)? = null,
 ) {
@@ -119,7 +125,10 @@ fun SettingsForm(
             onSelect = onTheme,
         )
         BackupSection(backup, actions)
-        AboutLine(version, onAbout)
+        Column {
+            SettingsLine(stringResource(Res.string.report_problem), stringResource(Res.string.report_summary), onReport)
+            SettingsLine(stringResource(Res.string.about), stringResource(Res.string.about_summary, version), onAbout)
+        }
     }
 }
 
@@ -134,8 +143,9 @@ internal fun SettingsHeading(text: String) {
     )
 }
 
+/** Ligne qui ouvre une fenêtre : [title], puis [detail] en petit. */
 @Composable
-private fun AboutLine(version: String, onClick: () -> Unit) {
+private fun SettingsLine(title: String, detail: String, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -144,9 +154,9 @@ private fun AboutLine(version: String, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(stringResource(Res.string.about), style = MaterialTheme.typography.titleSmall)
+            Text(title, style = MaterialTheme.typography.titleSmall)
             Text(
-                text = stringResource(Res.string.about_summary, version),
+                text = detail,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

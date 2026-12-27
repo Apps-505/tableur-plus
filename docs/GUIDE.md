@@ -75,6 +75,7 @@ Menu ⋮ de l'accueil.
 - **Exporter** enregistre une copie dans un dossier, **Partager** l'envoie par mail, Drive, etc.
 - **Importer** : choisir un fichier de sauvegarde. « Fusionner » ajoute les parties absentes, « Remplacer » efface d'abord tout ce qui est dans l'application.
 - **Changer de téléphone** : exporter ou partager depuis l'ancien ; sur le nouveau, « Restaurer » au premier lancement.
+- **Signaler un problème** : par e-mail, ou sur GitHub avec un compte. Décrire ce qui se passe, relire, puis envoyer.
 - **À propos** : version et licences.
 
 ## Dans un navigateur

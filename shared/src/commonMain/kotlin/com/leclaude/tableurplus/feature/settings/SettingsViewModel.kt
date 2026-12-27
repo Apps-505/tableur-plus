@@ -15,11 +15,9 @@ import kotlinx.coroutines.launch
 /** Réglages de l'appli, hors sauvegarde : le thème. */
 class SettingsViewModel(
     private val settingsRepository: SettingsRepository,
-    appInfo: AppInfo,
+    val appInfo: AppInfo,
     private val errors: ActionErrors,
 ) : ViewModel() {
-
-    val version: String = appInfo.version
 
     val themeMode: StateFlow<ThemeMode> = settingsRepository.observeThemeMode()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), ThemeMode.SYSTEM)
