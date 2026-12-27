@@ -24,8 +24,15 @@ adb reverse tcp:8123 tcp:8123 # http://localhost:8123 du téléphone = site serv
 adb shell 'echo "chrome --disable-fre --no-first-run --no-default-browser-check" > /data/local/tmp/chrome-command-line'
 adb shell am set-debug-app --persistent com.android.chrome
 adb shell pm grant com.android.chrome android.permission.POST_NOTIFICATIONS
-node run.mjs chrome "$1" || { failed=1; adb exec-out screencap -p > chrome-final.png; }
-adb shell am force-stop com.android.chrome
-adb install -r "$2"/*.apk
-node run.mjs app || { failed=1; adb exec-out screencap -p > app-final.png; }
+adb logcat -c
+for n in 1 2 3 4; do
+  echo "=== partie $n"
+  node run.mjs chrome "$1" || { failed=1; adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp'; }
+  adb shell am force-stop com.android.chrome
+  adb shell pm clear com.android.chrome
+  adb shell pm grant com.android.chrome android.permission.POST_NOTIFICATIONS
+  adb shell am set-debug-app --persistent com.android.chrome
+done
+echo "=== activités et fenêtres (heure du téléphone : $(adb shell date))"
+adb logcat -d -v time -b events,system,main | grep -E 'wm_(on_)?(paused|resumed|stop|create_activity|restart|set_resumed|pause_activity)|input_focus|am_anr|am_crash|ANR in|am_kill.*chrome' | tail -400
 exit $failed

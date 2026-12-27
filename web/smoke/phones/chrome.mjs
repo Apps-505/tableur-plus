@@ -62,6 +62,10 @@ async function connect(url) {
     let lastId = 0
     socket.onmessage = ({ data }) => {
         const message = JSON.parse(data)
+        if (message.method === 'Runtime.consoleAPICalled') {
+            const text = message.params.args.map((a) => a.value ?? '').join(' ')
+            if (text.startsWith('ESSAI')) console.log(`  ${text}`)
+        }
         if (message.method === 'Runtime.exceptionThrown') {
             const { exception, text } = message.params.exceptionDetails
             console.log(`Erreur JavaScript : ${exception?.description ?? text}`.slice(0, 500))
@@ -80,6 +84,13 @@ async function connect(url) {
         socket.send(JSON.stringify({ id, method, params }))
     })
     await send('Runtime.enable')
+    await send('Page.enable')
+    await send('Page.addScriptToEvaluateOnNewDocument', { source: `
+        const note = (t) => console.log('ESSAI ' + new Date().toISOString().slice(11, 23) + ' ' + t)
+        note('page chargée')
+        document.addEventListener('visibilitychange', () => note('visibilité ' + document.visibilityState))
+        for (const n of ['blur', 'focus']) window.addEventListener(n, (e) => e.target === window && note(n))
+        for (const n of ['touchstart', 'touchend', 'touchcancel']) window.addEventListener(n, () => note(n), true)` })
     return send
 }
 
@@ -100,6 +111,7 @@ async function drive(url, send, own) {
         },
         readScreen: () => phone.evaluate(READ_SCREEN),
         async tap(x, y) {
+            console.log(`  APPUI ${new Date().toISOString().slice(11, 23)} ${Math.round(x)},${Math.round(y)}`)
             await dispatchTouch('touchStart', [{ x, y }])
             await sleep(80)
             await dispatchTouch('touchEnd', [])
