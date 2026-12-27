@@ -6,6 +6,7 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 
 ### Ajouté
 
+- Politique de confidentialité ([`PRIVACY.md`](PRIVACY.md)), ouverte depuis « À propos ».
 - Statistiques comparées des joueurs d'une partie : victoires, places et moyenne par manche, côte à côte.
 - Réglages : « Signaler un problème », par e-mail ou sur GitHub, avec la version et l'appareil déjà remplis.
 - Version web, en construction : l'application dans le navigateur, installable et utilisable hors ligne. Sauvegarde dans un fichier : automatique dans Chrome et Edge, proposée dans la partie terminée ailleurs. Installation, protection des données et nouvelle version annoncées dans l'application.

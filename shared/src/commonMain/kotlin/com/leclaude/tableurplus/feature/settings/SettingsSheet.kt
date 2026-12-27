@@ -21,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -34,6 +35,7 @@ import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.about
 import com.leclaude.tableurplus.resources.about_licenses
 import com.leclaude.tableurplus.resources.about_licenses_title
+import com.leclaude.tableurplus.resources.about_privacy
 import com.leclaude.tableurplus.resources.about_summary
 import com.leclaude.tableurplus.resources.about_version
 import com.leclaude.tableurplus.resources.action_ok
@@ -170,9 +172,13 @@ private fun SettingsLine(title: String, detail: String, onClick: () -> Unit) {
     }
 }
 
-/** À propos : version et licences des composants utilisés. */
+/** Page publique, exigée par le Play Store : ne pas déplacer `PRIVACY.md` sans changer cette adresse. */
+const val PRIVACY_URL = "https://github.com/Apps-505/tableur-plus/blob/main/PRIVACY.md"
+
+/** À propos : version, licences des composants utilisés et politique de confidentialité. */
 @Composable
 fun AboutDialog(version: String, onDismiss: () -> Unit) {
+    val uriHandler = LocalUriHandler.current
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.app_name)) },
@@ -187,6 +193,9 @@ fun AboutDialog(version: String, onDismiss: () -> Unit) {
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_ok)) } },
+        dismissButton = {
+            TextButton(onClick = { uriHandler.tryOpen(PRIVACY_URL) }) { Text(stringResource(Res.string.about_privacy)) }
+        },
     )
 }
 

@@ -77,7 +77,7 @@ Menu ⋮ de l'accueil.
 - **Changer de téléphone** : exporter ou partager depuis l'ancien ; sur le nouveau, « Restaurer » au premier lancement.
 - **Venir de « Tableur Plus »** (ancien nom, sur Android) : « Sans rancune » s'installe à côté, sans les parties. Exporter depuis l'ancienne application, « Restaurer » au premier lancement de la nouvelle, vérifier l'historique, puis désinstaller l'ancienne. Choisir à nouveau le fichier de la sauvegarde automatique.
 - **Signaler un problème** : par e-mail, ou sur GitHub avec un compte. Décrire ce qui se passe, relire, puis envoyer.
-- **À propos** : version et licences.
+- **À propos** : version, licences et politique de confidentialité.
 
 ## Dans un navigateur
 

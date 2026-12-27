@@ -31,4 +31,5 @@ Avant tout travail, lire les règles communes des projets Apps-505 : le sommaire
 - Architecture : [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 - Décisions techniques : [docs/adr/](docs/adr/README.md).
 - Guide utilisateur : [docs/GUIDE.md](docs/GUIDE.md).
+- Politique de confidentialité : [PRIVACY.md](PRIVACY.md), à mettre à jour si les données utilisées, les autorisations ou l'accès à Internet changent.
 - Fonctionnalités retenues, dans l'ordre, et idées gardées : [docs/PROPOSITIONS.md](docs/PROPOSITIONS.md).
