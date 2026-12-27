@@ -4,7 +4,7 @@
 
 Application pour **compter les points au Papayoo et au Skyjo**, avec les mêmes joueurs et un seul historique. Elle regroupe [papayo-reloaded](https://github.com/Apps-505/papayo-reloaded) et [skyjobar](https://github.com/Apps-505/skyjobar). Android d'abord, puis version web installable, utilisable hors ligne.
 
-> Nom et logo officiels depuis le 2026-12-27 ([ADR 0008](docs/adr/0008-nom-et-identifiant.md)). Le dépôt et le code gardent le nom de travail `tableur-plus`. L'identifiant Android et l'adresse du site restent à changer.
+> Nom et logo officiels depuis le 2026-12-27 ([ADR 0008](docs/adr/0008-nom-et-identifiant.md)). Le dépôt et le code gardent le nom de travail `tableur-plus`. L'adresse du site reste à changer.
 
 ## Avancement
 
@@ -69,7 +69,7 @@ Procédure détaillée : [README du repo standards](https://github.com/Apps-505/
 
 Clé de test : secrets de l'organisation `DEBUG_KEYSTORE_BASE64` et `DEBUG_KEYSTORE_PASSWORD`, à rendre accessibles à ce dépôt. Un nouvel APK s'installe alors par-dessus le précédent sans perdre les données. Sans eux, la CI de `main` et `release.yml` échouent ; une PR est compilée avec une clé jetable.
 
-Clé de publication : à créer avec l'identifiant définitif. D'ici là, seul l'APK signé avec la clé de test est joint aux Releases.
+Clé de publication : à créer avant la première publication. D'ici là, seul l'APK signé avec la clé de test est joint aux Releases.
 
 ## Licence
 

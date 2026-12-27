@@ -2,7 +2,7 @@
 import { execFileSync } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
 
-const APP = 'com.leclaude.tableurplus'
+const APP = 'com.apps505.sansrancune'
 const adb = (...args) => execFileSync('adb', args, { encoding: 'utf8', maxBuffer: 1 << 26, timeout: 60000 })
 const shell = (command) => adb('shell', command)
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
