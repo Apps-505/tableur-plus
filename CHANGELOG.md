@@ -4,6 +4,8 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 
 ## [Non publié]
 
+## [0.5.0] - 2026-12-27
+
 ### Ajouté
 
 - Séries : plusieurs parties d'un même jeu sous un nom, avec leur cumul et la moyenne de chacun. Choix dans « Nouvelle partie », dans l'historique ou depuis la série, y compris pour des parties déjà jouées. Les séries sont dans la sauvegarde.
@@ -58,5 +60,6 @@ Première version d'essai, Android seulement.
 - Publication par une Release GitHub (APK joints).
 - Fonctions Compose limitées à moins de 100 lignes, vérifié par detekt (`detektCompose`).
 
-[Non publié]: https://github.com/Apps-505/tableur-plus/compare/v0.4.0...HEAD
+[Non publié]: https://github.com/Apps-505/tableur-plus/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/Apps-505/tableur-plus/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/Apps-505/tableur-plus/releases/tag/v0.4.0
