@@ -38,7 +38,7 @@ class PapayooGameFinishScrollTest {
                 PapayooGameScreen(state, PapayooGameActions())
             }
         }
-        composeRule.onNode(hasScrollToKeyAction()).performScrollToKey("next")
+        composeRule.onNode(hasScrollToKeyAction()).performScrollToKey("actions")
 
         game = finished
 
