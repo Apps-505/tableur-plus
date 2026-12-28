@@ -95,6 +95,13 @@ class SeriesScreenshotTest : ScreenshotTest() {
         SeriesScreen(state(count = 2), SeriesActions(), initiallyOpen = 2)
     }
 
+    /** « Détails » et « Retirer » côte à côte, sur un petit téléphone. */
+    @Test
+    @Config(sdk = [35], qualifiers = "fr-w360dp-h1000dp-xhdpi")
+    fun openGameSmallPhone() = capture("series_open_small") {
+        SeriesScreen(state(count = 2), SeriesActions(), initiallyOpen = 2)
+    }
+
     @Test
     @Config(sdk = [35], qualifiers = SMALL_PHONE)
     fun smallPhone() = capture("series_small") {

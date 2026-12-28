@@ -538,7 +538,7 @@ Une série regroupe des parties d'un même jeu sous un nom et cumule leurs score
 - **Cumul** : un joueur par ligne, du premier au dernier, avec ses parties et son total. « Total / Moyenne » remplace les totaux par les moyennes ; le classement ne change pas. Les parties glissent entre les noms et les résultats, et s'ouvrent sur les dernières. Le gagnant de chaque partie est en gras.
 - Joueurs absents d'une partie au moins : sous le classement, avec leur nombre de parties, et leur total ou leur moyenne.
 - **Partie suivante** : réglages de la dernière partie de la série, seule cette série est cochée.
-- **Parties** : numérotées dans l'ordre où elles ont commencé, la dernière en haut. Dépliées, elles s'ouvrent ou se retirent de la série.
+- **Parties** : numérotées dans l'ordre où elles ont commencé, la dernière en haut. Dépliées : « Détails » (terminée) ou « Ouvrir » (en cours) ouvre la partie, « Retirer » l'enlève de la série.
 - **Ajouter des parties déjà jouées** : les parties du même jeu qui n'y sont pas, à cocher.
 - Le stylo renomme la série. Supprimer la série, ou en retirer la seule partie, demande une confirmation.
 - L'écran d'une partie montre ses séries sous le titre ; en toucher une l'ouvre.

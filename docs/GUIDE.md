@@ -37,6 +37,7 @@ Une série cumule les scores de plusieurs parties d'un même jeu, par exemple ce
 - **Voir le cumul** : toucher le nom de la série dans l'historique ou en haut d'une partie. Faire glisser les parties pour revoir les premières ; « Moyenne » remplace les totaux par les moyennes par partie.
 - **Continuer** : « Partie suivante », sur l'écran de la série.
 - **Ajouter des parties déjà jouées** : le bouton du même nom, sous les parties de la série.
+- **Revoir ou retirer une partie** : la toucher sous le cumul, puis « Détails » (« Ouvrir » si elle est en cours) ou « Retirer ». Une partie retirée reste dans l'historique.
 - **Joueur absent** : qui a manqué une partie est affiché à part, sans rang. Une partie en cours compte une fois terminée.
 - **Renommer ou supprimer** : le stylo en haut, ou « Supprimer la série » tout en bas. Les parties restent dans l'historique.
 
