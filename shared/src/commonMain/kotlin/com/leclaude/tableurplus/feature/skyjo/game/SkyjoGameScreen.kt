@@ -43,6 +43,7 @@ import com.leclaude.tableurplus.resources.game_enter_round
 import com.leclaude.tableurplus.resources.game_finish
 import com.leclaude.tableurplus.resources.game_who_is_second
 import com.leclaude.tableurplus.resources.game_who_starts
+import com.leclaude.tableurplus.resources.history_duplicate
 import com.leclaude.tableurplus.ui.components.MainButton
 import com.leclaude.tableurplus.ui.components.SecondaryButton
 import com.leclaude.tableurplus.ui.games.PlayableGame
@@ -84,6 +85,7 @@ fun SkyjoGameRoute(
             onEditGame = onEditGame,
             onKitUsed = viewModel::setKitUsed,
             onFinish = viewModel::finishGame,
+            onDuplicate = viewModel::duplicate,
             onDelete = viewModel::deleteGame,
             onDeleteLastRound = viewModel::deleteLastRound,
             finished = FinishedGameActions(onNewGame, onOpenStats, viewModel::resume, viewModel::duplicate),
@@ -149,10 +151,7 @@ fun SkyjoGameScreen(
                 item(key = "rounds") { SkyjoRoundsCard(game, actions.onCorrectLastRound) }
             }
             if (!game.finished && game.rounds.isNotEmpty()) {
-                item(key = "actions") {
-                    val finish = { dialog = OpenDialog.FINISH }
-                    SecondaryButton(stringResource(Res.string.game_finish), finish, Modifier.fillMaxWidth())
-                }
+                item(key = "actions") { OtherActions({ dialog = OpenDialog.FINISH }, actions.onDuplicate) }
             }
             item(key = "delete") { DeleteGameButton(actions.onDelete) }
         }
@@ -199,6 +198,14 @@ private fun NextRound(game: SkyjoGameUi, onEnterRound: () -> Unit) {
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
         )
+    }
+}
+
+@Composable
+private fun OtherActions(onFinish: () -> Unit, onDuplicate: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        SecondaryButton(stringResource(Res.string.game_finish), onFinish, Modifier.fillMaxWidth())
+        SecondaryButton(stringResource(Res.string.history_duplicate), onDuplicate, Modifier.fillMaxWidth())
     }
 }
 

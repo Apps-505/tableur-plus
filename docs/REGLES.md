@@ -112,7 +112,7 @@ Toutes les parties, tous jeux confondus, de la dernière utilisée à la plus an
 Même disposition pour tous les jeux :
 
 - **Manche suivante** (« Lancer la manche », « Saisir la manche ») : en haut, sous le titre, avant le classement ; dessous, le donneur (Papayoo) ou qui commence (Skyjo). Le bouton défile avec la page.
-- Puis le classement, le graphe et le tableau des manches ; « Terminer la partie » et « Dupliquer » (Papayoo) restent en bas.
+- Puis le classement, le graphe et le tableau des manches ; « Terminer la partie » et « Dupliquer » sont en bas, dès la première manche jouée.
 - **Graphe de progression** : il occupe toute la largeur de sa carte. Le score de la cible ou de la limite est écrit au-dessus de sa ligne. Par défaut, le haut du graphe est 10 % au-dessus du plus haut score ; « Voir la cible » ou « Voir la limite » l'étend. À partir de 80 % de la cible ou de la limite, elle est toujours visible.
 
 ### Titre d'une partie
