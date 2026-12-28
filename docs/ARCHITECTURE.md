@@ -34,7 +34,7 @@ Un `when` sur `GameType`, `PlayableGame`, `SavedGame` ou un type par jeu (`GameS
 - `feature/papayoo` et `feature/skyjo` : un paquet par jeu, avec `newgame`, `setup` (réglages), `game`, `round` et `editgame`. Un jeu n'utilise jamais le paquet de l'autre.
 - Code propre à un jeu, dans tous les modules : il porte le nom du jeu (`PapayooGameScreen`, `skyjoChangeText`), selon la règle commune « Découpage et noms » (`regles/code.md`, § 4), contrôlée par la CI.
 - Le contenu de chaque volet est séparé de sa fenêtre, pour être capturé par les tests d'écran.
-- Boutons : toujours ceux de `ui/components/Buttons.kt` ([ADR 0003](adr/0003-boutons-communs.md)).
+- Boutons : toujours ceux de `ui/components/Buttons.kt` (ADR [0003](adr/0003-boutons-communs.md) et [0011](adr/0011-rejouer.md)).
 
 ## Sauvegarde
 

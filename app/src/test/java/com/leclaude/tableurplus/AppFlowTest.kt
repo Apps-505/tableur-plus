@@ -90,7 +90,7 @@ class AppFlowTest {
         tap("Accueil")
     }
 
-    /** Fin de partie : statistiques comparées, puis une nouvelle partie aux mêmes réglages. */
+    /** Fin de partie : statistiques comparées, puis « Rejouer » de la partie, de l'accueil et de l'historique. */
     private fun replayAFinishedGame(skyjo: SkyjoRepository) {
         waitFor("Reprendre")
         tap("Reprendre")
@@ -101,9 +101,42 @@ class AppFlowTest {
         waitFor("Joueurs de cette partie")
         back()
         waitFor("Statistiques")
-        tap("Nouvelle partie")
+        replay()
+        waitFor("Statistiques")
+        tap("Accueil")
+        waitFor("Dernières parties")
+        replay()
+        waitFor("Dernières parties")
+        tap("Détails")
+        waitFor("Statistiques")
+        back()
+
+        waitFor("Historique")
+        tap("Historique")
+        waitFor("Terminées")
+        tap("Terminées")
+        composeRule.waitUntil(TIMEOUT_MS) {
+            composeRule.onAllNodesWithText("Pas encore de manche").fetchSemanticsNodes().size == 1
+        }
+        tap("Pas encore de manche")
+        waitFor("Rejouer")
+        replay()
+        // Partie ouverte depuis l'historique : « Accueil » ne revient pas à l'historique.
+        waitFor("Détails")
+        tap("Détails")
+        waitFor("Statistiques")
+        tap("Accueil")
+        waitFor("Dernières parties")
+        waitFor("Nouvelle partie")
+    }
+
+    /** « Rejouer » reprend le jeu et les réglages de la partie ; Retour revient à l'écran d'avant. */
+    private fun replay() {
+        tap("Rejouer")
         waitFor("Mêmes réglages")
         waitFor("100 points, sans variante")
+        waitFor("Réveillon")
+        back()
     }
 
     /** Un seul parcours : la base est gardée d'un test à l'autre. */

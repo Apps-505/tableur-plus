@@ -32,7 +32,7 @@ Référence vivante des règles appliquées par l'application ; ce fichier fait 
 - En haut : le logo, puis le nom de l'appli. À droite, le menu ⋮ ouvre les réglages (§ 8).
 - Application vide : proposition de restaurer une sauvegarde, jusqu'à « Commencer sans » ou un import réussi.
 - Rappel de sauvegarde : sous « Nouvelle partie » (§ 8).
-- L'accueil propose la dernière partie utilisée, tous jeux confondus.
+- L'accueil montre en haut la dernière partie utilisée, tous jeux confondus : en cours, avec « Reprendre » ; terminée, avec « Rejouer ».
 - Le jeu se choisit à « Nouvelle partie ». Le jeu de la partie utilisée en dernier est proposé ; passer d'un jeu à l'autre ne perd aucun réglage.
 
 ### Partie en cours
@@ -46,6 +46,12 @@ Référence vivante des règles appliquées par l'application ; ce fichier fait 
 - Sous le nom du jeu, si la partie est dans une série : « Réveillon · partie 3 » ; dans plusieurs séries, leurs noms seuls.
 - Sous les joueurs : date de la dernière sauvegarde et fin de partie (« cible 350 », « limite 100 », « en 5 manches »).
 
+### Dernière partie terminée
+
+- Même en-tête et même ligne de séries que pour une partie en cours, puis l'icône couronnée du ou des gagnants et « Paul a gagné ». Les scores ne sont pas affichés.
+- Dessous : la date et la fin de partie.
+- **Rejouer** (§ 4), et **Détails**, qui ouvre la partie. « Nouvelle partie » reste l'action principale.
+
 ### Dernières parties
 
 - À gauche : l'icône du jeu, sans son nom.
@@ -53,8 +59,8 @@ Référence vivante des règles appliquées par l'application ; ce fichier fait 
 - À droite : « En cours », ou l'icône du ou des gagnants, avec une petite couronne.
 - Dessous : la date.
 - Une ligne par partie, dans une seule carte. Toucher une ligne ouvre la partie.
-- **Trois parties au plus**, celles utilisées en dernier. Les autres sont dans l'onglet Historique, sans lien depuis l'accueil.
-- **Page sans défilement** : si la place manque, seules les parties qui tiennent à l'écran sont affichées (2, 1 ou aucune). La page ne défile que si la partie en cours et « Nouvelle partie » ne tiennent pas à elles seules.
+- **Trois parties au plus**, celles utilisées en dernier, sans celle du haut. Si celle du haut est terminée, la dernière partie en cours est toujours dans la liste, au besoin à la place de la plus ancienne ligne. Les autres sont dans l'onglet Historique, sans lien depuis l'accueil.
+- **Page sans défilement** : si la place manque, seules les parties qui tiennent à l'écran sont affichées (2, 1 ou aucune). La page ne défile que si la partie du haut et « Nouvelle partie » ne tiennent pas à elles seules.
 
 ### Dates
 
@@ -72,10 +78,10 @@ Référence vivante des règles appliquées par l'application ; ce fichier fait 
 
 ### Boutons
 
-Les mêmes sur tous les écrans ([ADR 0003](adr/0003-boutons-communs.md)) :
+Les mêmes sur tous les écrans (ADR [0003](adr/0003-boutons-communs.md) et [0011](adr/0011-rejouer.md)) :
 
-- orange, grand, sur toute la largeur : l'action principale, une seule par écran ;
-- bleu canard : l'action la plus utile d'une carte ou d'un volet (« Reprendre », « Terminé ») ;
+- orange, grand, sur toute la largeur : l'action principale, une seule par écran. Sur une partie terminée, « Accueil » est à sa gauche, sur la même ligne ;
+- bleu canard : l'action la plus utile d'une carte ou d'un volet (« Reprendre », « Rejouer », « Terminé ») ;
 - contour : les autres actions (« Dupliquer », « Terminer la partie ») ;
 - rouge : ce qui supprime des données, toujours après confirmation.
 
@@ -104,7 +110,8 @@ Toutes les parties, tous jeux confondus, de la dernière utilisée à la plus an
 - **Icônes des jeux** : toucher une icône ne montre que ce jeu ; la toucher de nouveau montre tous les jeux.
 - **Toutes / En cours / Terminées**. Les filtres et la recherche s'ajoutent.
 - **Une partie** : icône du jeu, « Paul a gagné » ou « Camille en tête », joueurs et manches, date, puis « En cours » ou l'icône couronnée du gagnant.
-- **Toucher une partie** déplie son détail : un joueur par ligne dans l'ordre du classement, avec sa barre vers la limite ou la cible et son score, puis fin de partie, variantes, « Ouvrir », « Dupliquer » et le choix de ses séries. Une seule partie est dépliée à la fois.
+- **Toucher une partie** déplie son détail : un joueur par ligne dans l'ordre du classement, avec sa barre vers la limite ou la cible et son score, puis fin de partie, variantes et boutons. Une seule partie est dépliée à la fois.
+- **Boutons** : « Rejouer » (partie terminée, plus bas) et « Détails », qui ouvre la partie, si elle est terminée ; « Ouvrir » si elle est en cours. Dans les deux cas, « Dupliquer » et le choix de ses séries.
 - « Dupliquer » suit les règles de chaque jeu, puis ouvre la copie.
 
 ### Partie en cours
@@ -123,7 +130,8 @@ Même disposition pour tous les jeux :
 
 Mêmes boutons pour tous les jeux, sous le classement :
 
-- **Nouvelle partie** : ouvre « Nouvelle partie » avec ce jeu, les joueurs, les réglages et les séries de cette partie (« Mêmes réglages »), même si une autre a été jouée depuis.
+- **Accueil** : revient à l'accueil, d'où que la partie ait été ouverte. Retour quitte ensuite l'application, comme depuis l'accueil.
+- **Rejouer** : ouvre « Nouvelle partie » avec ce jeu, les joueurs, les réglages et les séries de cette partie (« Mêmes réglages »), même si une autre a été jouée depuis.
 - **Statistiques** : compare les joueurs de la partie (§ 7).
 - **Reprendre** et **Dupliquer** : selon les règles de chaque jeu.
 

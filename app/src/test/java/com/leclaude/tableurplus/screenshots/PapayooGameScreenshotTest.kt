@@ -1,8 +1,15 @@
 package com.leclaude.tableurplus.screenshots
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooFinishState
+import com.leclaude.tableurplus.feature.game.FinishedGameActions
+import com.leclaude.tableurplus.feature.game.FinishedGameButtons
 import com.leclaude.tableurplus.feature.papayoo.game.PapayooGameActions
 import com.leclaude.tableurplus.feature.papayoo.game.PapayooGameScreen
 import com.leclaude.tableurplus.feature.papayoo.game.PapayooGameUiMapper
@@ -56,6 +63,22 @@ class PapayooGameScreenshotTest : ScreenshotTest() {
             PapayooGameActions(),
         )
     }
+
+    /** « Accueil » et « Rejouer » côte à côte, sur un petit téléphone. */
+    @Test
+    @Config(sdk = [35], qualifiers = SMALL_PHONE)
+    fun finishedButtons() = capture("game_finished_buttons") { FinishedButtons() }
+
+    @Test
+    @Config(sdk = [35], qualifiers = SMALL_PHONE)
+    fun finishedButtonsDark() = capture("game_finished_buttons_dark", darkTheme = true) { FinishedButtons() }
+
+    @Test
+    @Config(sdk = [35], qualifiers = "en-w360dp-h800dp-xhdpi")
+    fun finishedButtonsEnglish() = capture("game_finished_buttons_en") { FinishedButtons() }
+
+    @Composable
+    private fun FinishedButtons() = Box(Modifier.padding(20.dp)) { FinishedGameButtons(FinishedGameActions()) }
 
     @Test
     fun noRoundYet() = capture("papayoo_game_new") {

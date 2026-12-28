@@ -6,7 +6,7 @@ Chaque décision structurante est notée dans un fichier numéroté. Une décisi
 |---|---|---|
 | [0001](0001-une-seule-appli.md) | Une seule appli pour le Papayoo et le Skyjo | Acceptée |
 | [0002](0002-base-commune.md) | Base commune à tous les jeux | Acceptée |
-| [0003](0003-boutons-communs.md) | Boutons communs à tous les écrans | Acceptée |
+| [0003](0003-boutons-communs.md) | Boutons communs à tous les écrans | Acceptée, complétée par 0011 |
 | [0004](0004-sauvegarde-json.md) | Sauvegarde dans un seul fichier JSON | Acceptée |
 | [0005](0005-series.md) | Séries de parties | Acceptée |
 | [0006](0006-version-web.md) | Version web sur Cloudflare Pages | Acceptée |
@@ -14,3 +14,4 @@ Chaque décision structurante est notée dans un fichier numéroté. Une décisi
 | [0008](0008-nom-et-identifiant.md) | Nom « Sans rancune », logo et identifiant Android | Acceptée |
 | [0009](0009-lecture-commune.md) | Lecture commune des parties | Acceptée |
 | [0010](0010-version-sauvegarde.md) | Version de la sauvegarde quand une donnée change un score | Acceptée |
+| [0011](0011-rejouer.md) | « Rejouer » et boutons d'une partie terminée | Acceptée |

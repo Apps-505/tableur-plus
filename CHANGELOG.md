@@ -6,6 +6,8 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 
 ### Ajouté
 
+- « Rejouer » : nouvelle partie avec les joueurs, les réglages et les séries d'une partie terminée, depuis la partie, l'accueil ou l'historique.
+- Partie terminée : « Accueil » y revient directement.
 - Skyjo : « Dupliquer » en bas d'une partie en cours, comme au Papayoo.
 - Saisie des points et des paris : la touche Entrée passe à la case du joueur suivant, et valide le score proposé au Papayoo. Au Skyjo, avec un vrai clavier, elle s'arrêtait sur le bouton « + ».
 - Papayoo : « ? » en haut de la partie, pour rappeler les points des cartes, la cible, l'écart de la manche et les variantes actives.
@@ -22,7 +24,9 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 - Version web : nouvelle adresse, `sans-rancune.pages.dev`. Les parties restent à l'ancienne adresse : y exporter une sauvegarde, puis l'importer.
 - Android : nouvel identifiant, `com.apps505.sansrancune`. L'application s'installe à côté de « Tableur Plus » sans reprendre ses parties : y exporter une sauvegarde, puis l'importer (voir le guide).
 - L'application s'appelle **Sans rancune** et a un nouveau logo : une carte couronnée fait un clin d'œil à une carte triste. Le logo est aussi à gauche du nom, sur l'accueil. Version à une seule couleur pour les icônes à thème d'Android.
-- Partie terminée : « Nouvelle partie » reprend les joueurs et les réglages de la partie. « Statistiques », « Reprendre » et « Dupliquer » sont en cases dessous.
+- Accueil : la dernière partie utilisée reste en haut une fois terminée, avec son gagnant. La dernière partie en cours est toujours dans « Dernières parties ».
+- Historique : « Détails » remplace « Ouvrir » sur une partie terminée, et les boutons ont des icônes.
+- Partie terminée : « Statistiques », « Reprendre » et « Dupliquer » sont en cases dessous.
 - Nouvelle partie : la question du premier donneur est bien visible, et le bouton du bas dit ce qui manque au lieu d'être grisé.
 - Papayoo, fin de manche : le dernier score proposé se distingue d'un score saisi (contour pointillé, « Score à valider », bouton ✓).
 

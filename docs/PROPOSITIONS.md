@@ -10,7 +10,6 @@ La complexité est relative. Les points encore ouverts sont à trancher avec le 
 
 | Étape | Fonctionnalité | Complexité |
 |---|---|---|
-| 2 | Rejouer | Petite |
 | 3 | Classement des joueurs | Petite à moyenne |
 | 4 | Papayoo : variante « Vengeance » | Moyenne |
 | 5 | Succès à déverrouiller | Moyenne |
@@ -27,13 +26,6 @@ Avant la première étape. Chacun dans sa PR, sans changement visible.
 | B. Lecture commune des parties | Un seul endroit réunit les jeux ; un jeu oublié ne compile pas. Les moteurs de calcul restent séparés | Fait |
 | C. Cadre écrit | [Listes à suivre](AJOUTER.md) pour ajouter un jeu, une variante ou une donnée. Réorganisation et nouveauté jamais dans la même PR | Fait |
 | D. Outils de compilation | Environnement « tableur-plus » des sessions cloud | Fait |
-
-### 2. Rejouer
-
-- Même libellé partout, « Rejouer », y compris sur une partie terminée, où il remplace « Nouvelle partie ». Il ouvre « Nouvelle partie » avec les joueurs, les réglages et les séries de la partie.
-- **Accueil** : si la dernière partie utilisée est terminée, elle est affichée avec « Rejouer ». Une partie plus ancienne encore en cours reste dans « Dernières parties ».
-- **Historique** : « Rejouer » dans le détail d'une partie terminée.
-- **Partie terminée** : « Rejouer » avec une icône de flèches en cercle en plus du texte, dans le style des autres icônes de l'appli. « Accueil », plus petit, à sa gauche sur la même ligne.
 
 ### 3. Classement des joueurs
 

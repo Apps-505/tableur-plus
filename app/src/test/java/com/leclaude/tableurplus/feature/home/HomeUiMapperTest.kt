@@ -78,16 +78,61 @@ class HomeUiMapperTest {
     }
 
     @Test
-    fun `the current game is the unfinished one used last, others are listed by last use`() {
+    fun `the game used last is on top while in progress, others are listed by last use`() {
         val state = map(
-            game(50, 100, 100, id = 1).copy(lastActivityAt = 50),
+            game(50, 100, 100, id = 1).copy(lastActivityAt = 80),
             game(50, 100, 100, id = 2).copy(lastActivityAt = 10),
-            game(50, 50, 150, id = 3, finished = true).copy(lastActivityAt = 80),
+            game(50, 50, 150, id = 3, finished = true).copy(lastActivityAt = 50),
         )
         assertEquals(1L, state.currentGame?.gameId)
-        assertEquals(50L, state.currentGame?.savedAt)
+        assertEquals(80L, state.currentGame?.savedAt)
+        assertNull(state.finishedGame)
         assertEquals(listOf(3L, 2L), state.recentGames.map { it.gameId })
         assertEquals(99L, state.now)
+    }
+
+    @Test
+    fun `the game used last is on top once finished, an older one in progress is listed`() {
+        val series = listOf(Series(1, GameType.PAPAYOO, "Réveillon", setOf(1, 3)))
+        val games = listOf(
+            game(50, 100, 100, id = 1).copy(lastActivityAt = 50),
+            game(50, 50, 150, id = 3, finished = true).copy(lastActivityAt = 80),
+        )
+        val state = HomeUiMapper.map(savedGames(papayoo = games), players, now = 99, series)
+        assertNull(state.currentGame)
+        val finished = state.finishedGame!!
+        assertEquals(3L, finished.item.gameId)
+        assertEquals(listOf("Élodie", "Paul"), finished.item.leaders.map { it.name })
+        assertEquals(80L, finished.item.savedAt)
+        assertEquals(GameSettingsUi.Papayoo(TARGET, emptyList()), finished.settings)
+        assertEquals(listOf("Réveillon" to 2), finished.series.map { it.name to it.number })
+        assertEquals(listOf(1L), state.recentGames.map { it.gameId })
+    }
+
+    @Test
+    fun `under a finished game, the last game in progress is always listed`() {
+        val finished = (4L..8L).map { game(50, 100, 100, id = it, finished = true) }
+        val state = map(*finished.toTypedArray(), game(50, 100, 100, id = 1), game(50, 100, 100, id = 2))
+        assertEquals(8L, state.finishedGame?.item?.gameId)
+        assertEquals(listOf(7L, 6L, 2L), state.recentGames.map { it.gameId })
+        assertEquals(listOf(7L, 2L), state.recentGames(2).map { it.gameId })
+        assertEquals(listOf(2L), state.recentGames(1).map { it.gameId })
+        assertTrue(state.recentGames(0).isEmpty())
+    }
+
+    @Test
+    fun `under a finished game, the last games are listed in order when they include the one in progress`() {
+        val state = map(*(1L..5L).map { game(50, 100, 100, id = it, finished = it == 5L || it == 3L) }.toTypedArray())
+        assertEquals(listOf(4L, 3L, 2L), state.recentGames.map { it.gameId })
+        assertEquals(listOf(4L), state.recentGames(1).map { it.gameId })
+    }
+
+    @Test
+    fun `under a game in progress, the last games are listed without exception`() {
+        val finished = (2L..5L).map { game(50, 100, 100, id = it, finished = true) }
+        val state = map(*finished.toTypedArray(), game(50, 100, 100, id = 1), game(50, 100, 100, id = 6))
+        assertEquals(6L, state.currentGame?.gameId)
+        assertEquals(listOf(5L, 4L, 3L), state.recentGames.map { it.gameId })
     }
 
     @Test
@@ -114,8 +159,8 @@ class HomeUiMapperTest {
         val state = map(
             game(50, 50, 150, id = 1, finished = true),
             game(0, 0, 0, id = 2, played = false, finished = true),
+            game(50, 100, 100, id = 3),
         )
-        assertNull(state.currentGame)
         val (notPlayed, won) = state.recentGames
         assertTrue(notPlayed.leaders.isEmpty())
         assertEquals(listOf(LeaderUi("Élodie", 1), LeaderUi("Paul", 0)), won.leaders)
