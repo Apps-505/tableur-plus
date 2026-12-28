@@ -56,7 +56,7 @@ class ProtoScreenshotTest : ScreenshotTest() {
         val games = GameSummaries.of(savedGames(papayoo = listOf(done, SampleGames.game(rounds.take(1), id = 3).copy(lastActivityAt = at("2026-12-12T21:15")))))
         val f = HistoryFilter()
         HistoryScreen(HistoryUiState(loading = false, now = now, filter = f, hasGames = true, months = HistoryUiMapper.map(games, SampleGames.players, f, now, emptyList())), HistoryActions(), initiallyOpen = historyKey(1)) }
-    @Test fun hA() = capture(out + "hist_A") { Hist("A") }
-    @Test fun hB() = capture(out + "hist_B") { Hist("B") }
-    @Test fun hC() = capture(out + "hist_C") { Hist("C") }
+    @Test fun h1() = capture(out + "hist2_A1") { Hist("A1") }
+    @Test fun h2() = capture(out + "hist2_B2") { Hist("B2") }
+    @Test fun h3() = capture(out + "hist2_B3") { Hist("B3") }
 }

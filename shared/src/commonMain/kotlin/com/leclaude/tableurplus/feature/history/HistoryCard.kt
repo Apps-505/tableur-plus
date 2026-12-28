@@ -25,6 +25,17 @@ import com.leclaude.tableurplus.feature.gamelist.GameListItem
 import com.leclaude.tableurplus.feature.gamelist.GameRow
 import com.leclaude.tableurplus.feature.gamelist.GameRowUi
 import com.leclaude.tableurplus.resources.Res
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
+import com.leclaude.tableurplus.resources.stats_title
+import com.leclaude.tableurplus.resources.ic_duplicate
+import com.leclaude.tableurplus.resources.ic_stats
+import com.leclaude.tableurplus.resources.ic_series_3
+import com.leclaude.tableurplus.resources.ic_series_2
+import com.leclaude.tableurplus.resources.ic_series_1
 import com.leclaude.tableurplus.resources.game_replay
 import com.leclaude.tableurplus.resources.ic_replay
 import com.leclaude.tableurplus.resources.games_count
@@ -109,35 +120,41 @@ private fun SeriesTitle(series: HistoryEntryUi.OfSeries, onOpen: () -> Unit) {
 @Composable
 private fun GameButtons(item: GameListItem, seriesLabel: StringResource, actions: HistoryActions) {
     val mode = com.leclaude.tableurplus.feature.home.Proto.history
-    val replay = stringResource(Res.string.game_replay)
-    val icon = Res.drawable.ic_replay
     val gap = Arrangement.spacedBy(8.dp)
     val open = { actions.onOpen(item.game, item.gameId) }
-    val duplicate = { actions.onDuplicate(item.game, item.gameId) }
-    val series = { actions.onEditSeries(item.game, item.gameId) }
-    val w = Modifier.fillMaxWidth()
-    Column(verticalArrangement = gap) {
-        Row(horizontalArrangement = gap) {
-            val half = Modifier.weight(1f)
-            if (mode == "B") {
-                ActionButton(replay, {}, half, icon)
-                SecondaryButton(stringResource(Res.string.history_open), open, half)
-            } else {
-                ActionButton(stringResource(Res.string.history_open), open, half)
-                SecondaryButton(replay, {}, half)
-            }
-        }
-        if (mode == "C") {
-            SecondaryButton(stringResource(Res.string.history_duplicate), duplicate, w)
-            SecondaryButton(stringResource(seriesLabel), series, w)
-        } else {
-            Row(horizontalArrangement = gap) {
-                val half = Modifier.weight(1f)
-                SecondaryButton(stringResource(Res.string.history_duplicate), duplicate, half)
-                SecondaryButton(stringResource(seriesLabel), series, half)
-            }
-        }
+    val seriesIcon = when (mode.last()) {
+        '1' -> Res.drawable.ic_series_1
+        '2' -> Res.drawable.ic_series_2
+        else -> Res.drawable.ic_series_3
     }
+    val row = Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Max)
+    Column(verticalArrangement = gap) {
+        Row(row, horizontalArrangement = gap) {
+            val half = Modifier.weight(1f).fillMaxHeight()
+            ProtoButton(stringResource(Res.string.game_replay), Res.drawable.ic_replay, half, main = true)
+            ProtoButton(stringResource(Res.string.stats_title), Res.drawable.ic_stats, half)
+        }
+        Row(row, horizontalArrangement = gap) {
+            val half = Modifier.weight(1f).fillMaxHeight()
+            ProtoButton(stringResource(Res.string.history_duplicate), Res.drawable.ic_duplicate, half)
+            ProtoButton(stringResource(seriesLabel), seriesIcon, half)
+        }
+        if (mode.startsWith("A")) SecondaryButton(stringResource(Res.string.history_open), open, Modifier.fillMaxWidth())
+    }
+}
+
+@Composable
+private fun ProtoButton(label: String, icon: org.jetbrains.compose.resources.DrawableResource, modifier: Modifier, main: Boolean = false) {
+    val shape = RoundedCornerShape(12.dp)
+    val padding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp, vertical = 6.dp)
+    val content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {
+        Icon(painterResource(icon), null, Modifier.size(20.dp))
+        androidx.compose.foundation.layout.Spacer(Modifier.width(8.dp))
+        Text(label, style = MaterialTheme.typography.labelLarge)
+    }
+    val m = modifier.heightIn(min = 48.dp)
+    if (main) androidx.compose.material3.Button({}, m, shape = shape, contentPadding = padding, content = content)
+    else androidx.compose.material3.OutlinedButton({}, m, shape = shape, contentPadding = padding, content = content)
 }
 
 private const val TO_THE_RIGHT = -90f
