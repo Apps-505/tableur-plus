@@ -10,6 +10,7 @@ import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooFinishState
 import org.junit.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 
 class PapayooMapperTest {
 
@@ -106,6 +107,14 @@ class PapayooMapperTest {
             payooOneHolder = PlayerId(12),
             papayooGiver = PlayerId(10),
         )
+        val rows = PapayooEntryMapper.toEntities(gameId = 9, entry = entry)
+        assertEquals(entry, PapayooEntryMapper.toDomain(detailed = false, scores = rows))
+    }
+
+    @Test
+    fun `an entry with only who played the papayoo is kept`() {
+        val entry = PapayooEntryDraft(papayooGiver = PlayerId(10))
+        assertFalse(entry.isEmpty)
         val rows = PapayooEntryMapper.toEntities(gameId = 9, entry = entry)
         assertEquals(entry, PapayooEntryMapper.toDomain(detailed = false, scores = rows))
     }
