@@ -14,6 +14,9 @@ import com.leclaude.tableurplus.data.repository.DefaultSkyjoRepository
 import com.leclaude.tableurplus.data.settings.DefaultSettingsRepository
 import com.leclaude.tableurplus.domain.backup.BackupSettings
 import com.leclaude.tableurplus.domain.model.PlayerId
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooEntryDraft
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooRevengeVariant
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooRoundInput
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameSetup
 import com.leclaude.tableurplus.domain.series.SeriesChoice
@@ -210,6 +213,62 @@ class MigrationTest {
         assertEquals(emptyList(), series.observeSeries().first())
         series.setSeries(game.id, SeriesChoice(created = listOf("Réveillon")))
         assertEquals(setOf(4L), series.observeSeries().first().single().gameIds)
+        database.close()
+    }
+
+    @Test
+    fun migrate6To7KeepsThePapayooGamesAndAcceptsRevenges() = runTest {
+        helper.createDatabase(6).apply {
+            execSQL(
+                "INSERT INTO players (id, name, name_key, created_at, icon) VALUES " +
+                    "(1, 'Élodie', 'élodie', 5, 'fox'), (2, 'Paul', 'paul', 6, 'cat'), (3, 'Sam', 'sam', 7, 'dog')",
+            )
+            execSQL(
+                "INSERT INTO games (id, type, created_at, last_activity_at, finished_manually) " +
+                    "VALUES (4, 'papayoo', 8, 9, 0)",
+            )
+            execSQL("INSERT INTO game_players (game_id, seat, player_id) VALUES (4, 0, 1), (4, 1, 2), (4, 2, 3)")
+            execSQL(
+                "INSERT INTO papayoo_games (game_id, target, variant_grand_slam, variant_payoo_one_bonus, " +
+                    "variant_pass_no_pass_round, variant_exact_score, first_dealer_id, dealer_rotation, " +
+                    "draft_detailed) VALUES (4, 350, 1, 0, 0, 0, 2, 'CLOCKWISE', 0)",
+            )
+            execSQL("INSERT INTO rounds (id, game_id, number, inherited) VALUES (6, 4, 1, 0)")
+            execSQL("INSERT INTO papayoo_rounds (round_id, target, papayoo_holder_id) VALUES (6, 350, 2)")
+            execSQL(
+                "INSERT INTO papayoo_scores (round_id, player_id, trick_points) " +
+                    "VALUES (6, 1, 100), (6, 2, 150), (6, 3, 0)",
+            )
+            // Manche en cours de saisie.
+            execSQL(
+                "INSERT INTO papayoo_draft_scores (game_id, player_id, trick_points, has_papayoo, " +
+                    "has_payoo_one, payoos, has_detail_papayoo, is_detail_player) VALUES (4, 1, 30, 1, 0, 0, 0, 0)",
+            )
+            close()
+        }
+
+        helper.runMigrationsAndValidate(7).close()
+
+        val database = openDatabase()
+        val repository = DefaultPapayooRepository(database, FakeTimeSource())
+        val game = repository.observeGames().first().single()
+        val players = game.setup.players
+        assertEquals(PapayooVariants(grandSlam = true), game.setup.variants)
+        assertEquals(listOf(100, 150, 0), players.map { game.progress.totals[it] })
+        assertEquals(PlayerId(2) to null, game.records.single().input.let { it.papayooHolder to it.papayooGiver })
+        assertEquals(PapayooEntryDraft(trickPoints = mapOf(PlayerId(1) to 30), papayooHolder = PlayerId(1)), game.entry)
+
+        val setup = PapayooGameSetup(players, PapayooVariants(revenge = PapayooRevengeVariant(35)))
+        val id = repository.createGame(setup, target = 350)
+        val input = PapayooRoundInput(
+            trickPoints = players.zip(listOf(100, 100, 50)).toMap(),
+            papayooHolder = PlayerId(1),
+            papayooGiver = PlayerId(3),
+        )
+        repository.addRound(id, input)
+        val saved = repository.observeGames().first().single { it.id == id }
+        assertEquals(setup, saved.setup)
+        assertEquals(input, saved.records.single().input)
         database.close()
     }
 

@@ -115,7 +115,7 @@ fun PapayooGameRoute(
 
 /**
  * Partie : [series] sous le titre, [backup] sous le gagnant,
- * manche suivante, classement, progression, manches et autres actions.
+ * manche suivante, vengeances possibles, classement, progression, manches et autres actions.
  */
 @Composable
 fun PapayooGameScreen(
@@ -167,6 +167,9 @@ fun PapayooGameScreen(
                 }
             } else {
                 item(key = "next") { NextRound(game, actions.onNextRound) }
+            }
+            if (game.revenges.isNotEmpty()) {
+                item(key = "revenges") { PapayooRevengesCard(game.revenges, game.players) }
             }
             item(key = "ranking") { RankingCard(game.ranking, game.departed, game.finished) }
             if (game.finished) {
@@ -242,6 +245,7 @@ private fun RoundsCard(game: PapayooGameUi, onEditLastRound: () -> Unit) {
                 ChangeLine(round, change.items.map { papayooChangeText(it) })
             }
         },
+        after = { round -> game.rounds[round - 1].revenge?.let { PapayooRevengeLine(it, game.players) } },
     ) { round, player -> ResultCell(game.rounds[round - 1].results[player]) }
 }
 

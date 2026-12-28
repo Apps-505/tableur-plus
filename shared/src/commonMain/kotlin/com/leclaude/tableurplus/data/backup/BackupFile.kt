@@ -6,8 +6,9 @@ import kotlinx.serialization.Serializable
  * Fichier de sauvegarde (JSON) : joueurs communs, puis les parties de chaque jeu. Les identifiants n'ont de sens qu'à
  * l'intérieur du fichier ; ceux des parties sont uniques, tous jeux confondus.
  *
- * Évolution : ajouter un champ facultatif garde la [version]. Tout autre changement l'incrémente, y compris un jeu de
- * plus : une version précédente de l'appli refuse alors le fichier au lieu d'en perdre une partie.
+ * Évolution : ajouter un champ facultatif sans effet sur un score garde la [version]. Tout autre changement
+ * l'incrémente, y compris un jeu de plus : une version précédente de l'appli refuse alors le fichier au lieu d'en
+ * perdre une partie ou d'afficher un score faux.
  */
 @Serializable
 data class BackupFile(
@@ -22,7 +23,9 @@ data class BackupFile(
     companion object {
         /** Propre à cette appli : le fichier d'une autre est refusé, même s'il lui ressemble. */
         const val FORMAT = "tableur-plus"
-        const val CURRENT_VERSION = 1
+
+        /** Version 2 : variante « Vengeance » du Papayoo. */
+        const val CURRENT_VERSION = 2
     }
 }
 

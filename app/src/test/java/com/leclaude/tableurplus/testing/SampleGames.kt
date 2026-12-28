@@ -5,6 +5,7 @@ import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooBetPenalty
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooBetVariant
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooPassRotation
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooRevengeVariant
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooRoundInput
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameSetup
@@ -46,6 +47,13 @@ object SampleGames {
             papayooHolder = papayoo?.let { ids[it] },
             bets = bets.mapKeys { ids[it.key] },
         )
+
+    /** Partie avec la variante « Vengeance » : pour chaque manche, qui joue le Papayoo et qui le ramasse. */
+    fun revengeGame(vararg papayoos: Pair<Int, Int>, points: Int = PapayooRevengeVariant.DEFAULT_POINTS) = game(
+        papayoos.map { (giver, holder) ->
+            round(50, 50, 50, 50, 50, papayoo = holder).copy(papayooGiver = ids[giver], payooOneHolder = null)
+        },
+    ).let { it.copy(setup = it.setup.copy(variants = PapayooVariants(revenge = PapayooRevengeVariant(points)))) }
 
     fun game(records: List<PapayooRoundInput>, target: Int = 350, id: Long = 1) = PapayooSavedGame(
         id = id,

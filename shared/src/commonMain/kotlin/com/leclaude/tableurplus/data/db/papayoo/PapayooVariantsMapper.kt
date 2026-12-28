@@ -3,6 +3,7 @@ package com.leclaude.tableurplus.data.db.papayoo
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooBetPenalty
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooBetVariant
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooPassRotation
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooRevengeVariant
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
 
 /**
@@ -34,6 +35,7 @@ object PapayooVariantsMapper {
             },
             passNoPassRound = (rotation as? PapayooPassRotation.LeftRight)?.withNoPassRound ?: false,
             exactScore = variants.exactScore,
+            revengePoints = variants.revenge?.points,
         )
     }
 
@@ -58,5 +60,6 @@ object PapayooVariantsMapper {
             else -> error("Rotation d'écart inconnue : ${columns.passRotation}")
         },
         exactScore = columns.exactScore,
+        revenge = columns.revengePoints?.let(::PapayooRevengeVariant),
     )
 }

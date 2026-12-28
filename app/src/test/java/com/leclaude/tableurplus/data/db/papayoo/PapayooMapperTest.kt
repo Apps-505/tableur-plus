@@ -10,6 +10,7 @@ import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooFinishState
 import org.junit.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 
 class PapayooMapperTest {
 
@@ -38,6 +39,7 @@ class PapayooMapperTest {
             papayooSuit = "HEARTS",
             papayooHolderId = 12,
             payooOneHolderId = null,
+            papayooGiverId = 11,
         ),
         scores = points.mapIndexed { index, value ->
             PapayooScoreEntity(roundId = number.toLong(), playerId = 10L + index, trickPoints = value, bet = bet)
@@ -61,6 +63,7 @@ class PapayooMapperTest {
         val first = saved.records.first().input
         assertEquals(PapayooSuit.HEARTS, first.papayooSuit)
         assertEquals(PlayerId(12), first.papayooHolder)
+        assertEquals(PlayerId(11), first.papayooGiver)
         assertEquals(mapOf(PlayerId(10) to 50, PlayerId(11) to 50, PlayerId(12) to 50), first.bets)
     }
 
@@ -70,6 +73,7 @@ class PapayooMapperTest {
         val entity = PapayooMapper.toRoundEntity(roundId = 1, record = record)
         assertEquals("HEARTS", entity.papayooSuit)
         assertEquals(12L, entity.papayooHolderId)
+        assertEquals(11L, entity.papayooGiverId)
         assertEquals(true, record.inherited)
         assertEquals(listOf(150, 50, 50), PapayooMapper.toScoreEntities(1, record.input).map { it.trickPoints })
     }
@@ -101,7 +105,16 @@ class PapayooMapperTest {
             trickPoints = mapOf(PlayerId(10) to 100, PlayerId(11) to 90, PlayerId(12) to 60),
             papayooHolder = PlayerId(11),
             payooOneHolder = PlayerId(12),
+            papayooGiver = PlayerId(10),
         )
+        val rows = PapayooEntryMapper.toEntities(gameId = 9, entry = entry)
+        assertEquals(entry, PapayooEntryMapper.toDomain(detailed = false, scores = rows))
+    }
+
+    @Test
+    fun `an entry with only who played the papayoo is kept`() {
+        val entry = PapayooEntryDraft(papayooGiver = PlayerId(10))
+        assertFalse(entry.isEmpty)
         val rows = PapayooEntryMapper.toEntities(gameId = 9, entry = entry)
         assertEquals(entry, PapayooEntryMapper.toDomain(detailed = false, scores = rows))
     }

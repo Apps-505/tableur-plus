@@ -14,6 +14,11 @@ sealed interface PapayooRoundError {
 
     data object PayooOneHolderMissing : PapayooRoundError
 
+    /** Variante « Vengeance » : il faut savoir qui a joué le Papayoo et qui l'a ramassé. */
+    data object PapayooGiverMissing : PapayooRoundError
+
+    data object PapayooHolderMissing : PapayooRoundError
+
     /** Le joueur désigné pour le Payoo 1 ou le Papayoo n'a pas assez de points pour l'avoir ramassé. */
     data class HolderWithoutPoints(val player: PlayerId) : PapayooRoundError
 

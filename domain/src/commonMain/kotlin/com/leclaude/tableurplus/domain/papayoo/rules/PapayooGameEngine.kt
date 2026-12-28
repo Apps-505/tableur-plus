@@ -51,6 +51,7 @@ data class PapayooRoundRecord(val input: PapayooRoundInput, val target: Int, val
  *
  * @property passRound rang de la manche dans le cycle d'écart (repart à 1 quand la rotation de l'écart
  *   ou le nombre de joueurs change en cours de partie).
+ * @property revenges vengeances en attente avant la manche (variante « Vengeance »).
  */
 data class PapayooRoundRules(
     val number: Int,
@@ -58,6 +59,7 @@ data class PapayooRoundRules(
     val variants: PapayooVariants,
     val dealer: PlayerId,
     val passRound: Int,
+    val revenges: List<PapayooRevenge> = emptyList(),
 ) {
     /** Dons d'écart de la manche, vide pour une manche sans écart. */
     val passes: List<PapayooPass> get() = PapayooPassPlanner.passes(passRound, players, variants.passRotation)
@@ -165,6 +167,9 @@ object PapayooGameEngine {
         val everyone = LinkedHashSet(setup.players)
         val departed = LinkedHashMap<PlayerId, Int>()
 
+        /** Vengeances en attente avant la prochaine manche. */
+        private var revenges = emptyList<PapayooRevenge>()
+
         /** Première manche des paramètres en vigueur (donneur) et du cycle d'écart en cours. */
         private var segmentStart = 1
         private var passStart = 1
@@ -187,6 +192,10 @@ object PapayooGameEngine {
             val passChanged = change.setup.variants.passRotation != setup.variants.passRotation
             if (passChanged || after.size != before.size) passStart = change.beforeRound
             segmentStart = change.beforeRound
+            // Un départ ou l'arrêt de la variante efface les vengeances en attente, même en cas de retour.
+            revenges = revenges.filter {
+                change.setup.variants.revenge != null && it.avenger in after && it.culprit in after
+            }
             setup = change.setup
         }
 
@@ -196,11 +205,13 @@ object PapayooGameEngine {
             variants = setup.variants,
             dealer = setup.dealer(number - segmentStart + 1),
             passRound = number - passStart + 1,
+            revenges = revenges,
         )
 
         fun play(number: Int, record: PapayooRoundRecord): PapayooProgressRound {
             val rules = rules(number)
-            val score = PapayooRoundScorer.score(record.input, rules.players, rules.variants)
+            val score = PapayooRoundScorer.score(record.input, rules.players, rules.variants, rules.revenges)
+            if (rules.variants.revenge != null) revenges = PapayooRevengeRules.after(revenges, record.input)
             rules.players.forEach { totals[it] = totals.getValue(it) + score.totalOf(it) }
             val halved = applyExactScore(totals, record.target, rules.variants)
             return PapayooProgressRound(number, record, rules, score, halved, totals.toMap())

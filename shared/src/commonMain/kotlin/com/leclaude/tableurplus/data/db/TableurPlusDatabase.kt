@@ -48,15 +48,17 @@ import com.leclaude.tableurplus.data.db.skyjo.SkyjoUsedKitEntity
         SkyjoSetupChangeEntity::class,
         SkyjoUsedKitEntity::class,
     ],
-    version = 6,
+    version = 7,
     // Version 2 : tables du Papayoo ; version 3 : tables du Skyjo ; version 4 : réglages de la sauvegarde ;
-    // version 5 : variante « Moi d'abord » du Skyjo ; version 6 : séries.
+    // version 5 : variante « Moi d'abord » du Skyjo ; version 6 : séries ;
+    // version 7 : variante « Vengeance » du Papayoo.
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
         AutoMigration(from = 3, to = 4),
         AutoMigration(from = 4, to = 5),
         AutoMigration(from = 5, to = 6),
+        AutoMigration(from = 6, to = 7),
     ],
     exportSchema = true,
 )

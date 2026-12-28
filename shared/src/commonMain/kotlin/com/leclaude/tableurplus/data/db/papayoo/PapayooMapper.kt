@@ -59,6 +59,7 @@ object PapayooMapper {
             papayooHolder = round.details.papayooHolderId?.let(::PlayerId),
             payooOneHolder = round.details.payooOneHolderId?.let(::PlayerId),
             bets = round.scores.mapNotNull { score -> score.bet?.let { PlayerId(score.playerId) to it } }.toMap(),
+            papayooGiver = round.details.papayooGiverId?.let(::PlayerId),
         ),
         target = round.details.target,
         inherited = round.round.inherited,
@@ -70,6 +71,7 @@ object PapayooMapper {
         papayooSuit = record.input.papayooSuit?.name,
         papayooHolderId = record.input.papayooHolder?.value,
         payooOneHolderId = record.input.payooOneHolder?.value,
+        papayooGiverId = record.input.papayooGiver?.value,
     )
 
     fun toScoreEntities(roundId: Long, input: PapayooRoundInput): List<PapayooScoreEntity> =

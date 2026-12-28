@@ -74,7 +74,7 @@ Ce qui est propre à un jeu est dans des tables à son nom, qui complètent `gam
 | Table | Contenu |
 |---|---|
 | `papayoo_games` | Cible, variantes, premier donneur, sens ; couleur et mode de la saisie en cours |
-| `papayoo_rounds`, `papayoo_scores` | Cible de la manche, couleur et détenteurs ; points des plis et paris |
+| `papayoo_rounds`, `papayoo_scores` | Cible de la manche, couleur, qui a joué et ramassé le Papayoo, qui a ramassé le Payoo 1 ; points des plis et paris |
 | `papayoo_setup_changes` | Réglages après un changement en cours de partie |
 | `papayoo_draft_bets`, `papayoo_draft_scores` | Saisie de la manche en cours, pas encore validée |
 
@@ -103,6 +103,7 @@ Le dépôt d'un jeu (`PapayooRepository`, `SkyjoRepository`) écrit les deux fam
 | 4 | Réglages de la sauvegarde dans `app_settings` |
 | 5 | Variante « Moi d'abord » du Skyjo (`me_first`), désactivée dans les parties déjà enregistrées |
 | 6 | Tables des séries |
+| 7 | Variante « Vengeance » du Papayoo : ses points et qui a joué le Papayoo ; désactivée dans les parties déjà enregistrées |
 
 ## Séries
 

@@ -33,6 +33,7 @@ data class PapayooBackupVariants(
     val passRotation: String? = null,
     val passNoPassRound: Boolean = false,
     val exactScore: Boolean = false,
+    val revengePoints: Int? = null,
 )
 
 @Serializable
@@ -42,6 +43,7 @@ data class PapayooBackupRound(
     val papayooSuit: String? = null,
     val papayooHolder: Long? = null,
     val payooOneHolder: Long? = null,
+    val papayooGiver: Long? = null,
     val scores: List<PapayooBackupScore>,
 )
 

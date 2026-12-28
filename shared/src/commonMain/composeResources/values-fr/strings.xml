@@ -122,6 +122,9 @@
     <string name="variant_rotation_no_pass">Manche sans écart en fin de cycle</string>
     <string name="variant_exact_score">Score exact</string>
     <string name="variant_exact_score_desc">Tomber pile sur la cible divise le score par deux (arrondi inférieur).</string>
+    <string name="variant_revenge">Vengeance</string>
+    <string name="variant_revenge_desc">Rendre le Papayoo à qui l’a donné, à une manche suivante : il prend des points de plus.</string>
+    <string name="variant_revenge_points">Points par Papayoo rendu</string>
     <string name="pass_left">gauche</string>
     <string name="pass_right">droite</string>
     <string name="pass_left_plus">gauche +%1$d</string>
@@ -169,6 +172,9 @@
     <string name="game_series_detail">%1$s : score après chaque manche</string>
     <string name="game_round_short">M%1$d</string>
     <string name="game_rounds">Manches</string>
+    <string name="game_revenges">Vengeances possibles</string>
+    <string name="game_revenge_pending">%1$s peut se venger de %2$s : +%3$d</string>
+    <string name="game_revenge_taken">%1$s se venge de %2$s : +%3$d</string>
     <string name="game_next_round">Lancer la manche %1$d</string>
     <string name="game_finish_now">Terminer la partie maintenant</string>
     <string name="game_finish_confirm_title">Terminer la partie ?</string>
@@ -216,12 +222,22 @@
     <string name="entry_suggestion_to_accept">Score à valider</string>
     <string name="entry_accept_suggestion">%1$s : mettre %2$d</string>
     <string name="entry_error_payoo_one">Il manque le joueur qui a ramassé le Payoo 1</string>
+    <string name="entry_error_papayoo_giver">Il manque le joueur qui a joué le Papayoo</string>
+    <string name="entry_error_papayoo_holder">Il manque le joueur qui a ramassé le Papayoo</string>
     <string name="entry_error_holder">%1$s n’a pas assez de points pour cette carte</string>
     <string name="entry_error_negative">Les points ne peuvent pas être négatifs</string>
     <string name="entry_bet_won">Pari %1$d réussi</string>
     <string name="entry_bet_lost">Pari %1$d raté : +%2$d</string>
     <string name="entry_payoo_one_bonus">Payoo 1 : −10</string>
     <string name="entry_grand_slam">Grand Chelem !</string>
+    <string name="entry_revenge_points">Vengeance : +%1$d</string>
+    <string name="entry_revenge">%1$s se venge : %2$s prend +%3$d</string>
+    <string name="entry_papayoo_title">Papayoo</string>
+    <string name="entry_played_by">Joué par</string>
+    <string name="entry_taken_by">Ramassé par</string>
+    <string name="entry_player_choice">%1$s : %2$s</string>
+    <string name="entry_papayoo_kept_hint">Gardé par celui qui le joue : le choisir deux fois.</string>
+    <string name="entry_papayoo_played_by">Papayoo joué par</string>
     <string name="entry_validate">Valider la manche</string>
     <string name="save_failed">Enregistrement impossible. Réessayer.</string>
     <string name="action_failed">Action impossible. Réessayer.</string>
@@ -356,6 +372,11 @@
     </plurals>
     <string name="rules_bet_equal">Annonce ratée : autant de points en plus.</string>
     <string name="rules_bet_none">Annonce ratée : pas de pénalité.</string>
+    <plurals name="rules_revenge">
+        <item quantity="one">Qui ramasse le Papayoo joué par un autre peut se venger jusqu’à la fin de la partie : s’il le lui donne à son tour, l’autre prend %1$d point de plus par Papayoo à venger. Une vengeance ne se venge pas.</item>
+        <item quantity="many">Qui ramasse le Papayoo joué par un autre peut se venger jusqu’à la fin de la partie : s’il le lui donne à son tour, l’autre prend %1$d points de plus par Papayoo à venger. Une vengeance ne se venge pas.</item>
+        <item quantity="other">Qui ramasse le Papayoo joué par un autre peut se venger jusqu’à la fin de la partie : s’il le lui donne à son tour, l’autre prend %1$d points de plus par Papayoo à venger. Une vengeance ne se venge pas.</item>
+    </plurals>
     <string name="rules_rotation_left_right">Gauche, puis droite, et ainsi de suite.</string>
     <string name="rules_rotation_left_right_none">Gauche, droite, puis une manche sans écart.</string>
     <string name="rules_rotation_progressive">Gauche, gauche +1, et ainsi de suite jusqu’au voisin de droite, puis une manche sans écart.</string>
@@ -487,6 +508,8 @@
     <string name="stats_deviation">Écart type par manche</string>
     <string name="stats_bets">Paris réussis</string>
     <string name="stats_papayoo">Papayoo ramassé</string>
+    <string name="stats_papayoo_given">Papayoo donné</string>
+    <string name="stats_revenges">Vengeances réussies</string>
     <string name="stats_grand_slams">Grand Chelem</string>
     <string name="stats_zero_rounds">Manches sans point ramassé</string>
     <string name="stats_closings">Fermetures réussies</string>

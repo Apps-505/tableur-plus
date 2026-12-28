@@ -27,8 +27,10 @@ import com.leclaude.tableurplus.resources.stats_kits
 import com.leclaude.tableurplus.resources.stats_median
 import com.leclaude.tableurplus.resources.stats_milestones
 import com.leclaude.tableurplus.resources.stats_papayoo
+import com.leclaude.tableurplus.resources.stats_papayoo_given
 import com.leclaude.tableurplus.resources.stats_percent
 import com.leclaude.tableurplus.resources.stats_rescues
+import com.leclaude.tableurplus.resources.stats_revenges
 import com.leclaude.tableurplus.resources.stats_worst
 import com.leclaude.tableurplus.resources.stats_zero_rounds
 import com.leclaude.tableurplus.ui.format.decimal
@@ -62,13 +64,13 @@ internal fun GameDetails(stats: GameStatsUi, now: Long) {
 
 @Composable
 private fun PapayooDetails(stats: PapayooPlayerStats) {
-    val taken = if (stats.papayooKnownRounds == 0) {
-        NO_VALUE
-    } else {
-        stringResource(Res.string.stats_percent, percent(stats.papayooTaken, stats.papayooKnownRounds))
-    }
     StatLine(stringResource(Res.string.stats_bets), ratio(stats.betsWon, stats.betsPlaced))
-    StatLine(stringResource(Res.string.stats_papayoo), taken)
+    StatLine(stringResource(Res.string.stats_papayoo), share(stats.papayooTaken, stats.papayooKnownRounds))
+    StatLine(
+        stringResource(Res.string.stats_papayoo_given),
+        share(stats.papayooGiven, stats.papayooGiverKnownRounds),
+    )
+    StatLine(stringResource(Res.string.stats_revenges), ratio(stats.revengesTaken, stats.revengesOpened))
     StatLine(stringResource(Res.string.stats_grand_slams), stats.grandSlams.toString())
     StatLine(stringResource(Res.string.stats_zero_rounds), stats.roundsWithoutPoints.toString())
 }
@@ -110,6 +112,11 @@ internal fun StatLine(label: String, value: String, detail: String? = null) {
         Text(value, style = ScoreTextStyle.copy(fontSize = 18.sp))
     }
 }
+
+/** « 25 % », ou un tiret si rien n'est à compter. */
+@Composable
+private fun share(part: Int, whole: Int): String =
+    if (whole == 0) NO_VALUE else stringResource(Res.string.stats_percent, percent(part, whole))
 
 /** « 5 / 8 », ou un tiret si rien n'est à compter. */
 internal fun ratio(part: Int, whole: Int): String = if (whole == 0) NO_VALUE else "$part / $whole"

@@ -2,9 +2,11 @@ package com.leclaude.tableurplus.data
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooDealerRotation
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooRevengeVariant
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameLifecycle
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameSetup
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooRevenge
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
@@ -123,5 +125,23 @@ class PapayooRepositoryTest : PapayooRepositoryTestBase() {
 
         games.touchGame(second)
         assertEquals(second, PapayooGameLifecycle.current(games.observeGames().first())?.id)
+    }
+
+    @Test
+    fun aRevengeIsStoredAndFollowsTheCorrectionOfItsRound() = runTest {
+        val setup = PapayooGameSetup(seating, PapayooVariants(revenge = PapayooRevengeVariant(35)))
+        val id = games.createGame(setup, 500)
+
+        fun given(giver: Int, holder: Int) =
+            round(100, 50, 100).copy(papayooGiver = seating[giver], papayooHolder = seating[holder])
+        assertFailsWith<IllegalArgumentException> { games.addRound(id, round(100, 50, 100)) }
+        games.addRound(id, given(0, 1))
+        games.addRound(id, given(1, 0))
+        assertEquals(235, game(id).progress.totals.getValue(seating[0]))
+
+        games.replaceLastRound(id, given(2, 0))
+        assertEquals(200, game(id).progress.totals.getValue(seating[0]))
+        games.deleteLastRound(id)
+        assertEquals(listOf(PapayooRevenge(seating[1], seating[0])), game(id).progress.nextRound.revenges)
     }
 }

@@ -173,7 +173,8 @@ Mêmes boutons pour tous les jeux, sous le classement :
 - Les Payoos (1 à 20) valent leur nombre de points ; le Papayoo (7 de la couleur tirée au dé) vaut 40.
 - Une manche vaut toujours 250 points de plis : la saisie n'est validée que si le total fait 250.
 - La couleur du Papayoo est facultative.
-- Qui a ramassé le Papayoo est facultatif en saisie rapide. S'il est indiqué, ce joueur doit avoir au moins 40 points.
+- Qui a ramassé le Papayoo est facultatif en saisie rapide, sauf avec la variante « Vengeance ». S'il est indiqué, ce joueur doit avoir au moins 40 points.
+- Qui a joué le Papayoo n'est demandé, et obligatoire, qu'avec la variante « Vengeance ».
 - Qui a ramassé le Payoo 1 est obligatoire avec la variante « Payoo 1 bonus ». Ce joueur doit avoir au moins 1 point.
 
 ### Fin de partie
@@ -220,13 +221,31 @@ Le 1 garde sa valeur (+1) et donne en plus −10 à qui le ramasse.
 
 Tomber pile sur la cible divise le score par deux (arrondi inférieur) ; la partie continue.
 
+#### Vengeance
+
+Un joueur qui a reçu le Papayoo peut le rendre à celui qui le lui a donné, à une manche suivante : ce dernier prend alors des points de plus.
+
+- **Donner** : jouer le Papayoo dans un pli ramassé par un autre. Un Papayoo gardé (joué et ramassé par le même) ne change rien : les vengeances en attente restent possibles.
+- **Points** : de 1 à 250 par Papayoo rendu, 20 par défaut. Si le réglage change en cours de partie, c'est celui de la manche où la vengeance est prise qui compte.
+- Possible jusqu'à la fin de la partie, une seule fois par Papayoo reçu. Une vengeance ne peut pas être vengée ; un nouveau Papayoo donné ensuite, si.
+- **Plusieurs Papayoos reçus du même joueur** : vengés tous d'un coup, dès le premier rendu. Camille en a donné deux à Sam ; Sam lui en rend un : +40.
+- **Ordre des règles** : les plis font toujours 250, les points de vengeance s'ajoutent en dernier.
+  - Pari : jugé sans eux. Annonce de 60, 60 points de plis, vengeance subie : 60 − 60 + 20 = 20.
+  - Grand Chelem : la vengeance compte. Son auteur, à qui le Papayoo est rendu, marque 0 + 20 = 20 ; les autres, 250.
+  - Score exact et fin à la cible : vérifiés après. 270 + 60 + 20 = 350, pile sur la cible : 175.
+- **Départ** de l'un des deux joueurs : la vengeance est effacée, même s'il revient.
+- **Variante activée en cours de partie** : seuls comptent les Papayoos donnés ensuite. La désactiver efface les vengeances en attente.
+- Corriger ou supprimer la dernière manche recalcule les vengeances. Une partie dupliquée ou reprise garde celles en attente.
+- **Affichage** : « Vengeances possibles », en haut d'une partie en cours, dit qui peut se venger de qui et pour combien de points ; rien s'il n'y en a pas. Dans le tableau, une ligne sous la manche : « Camille se venge de Sam : +20 ».
+
 ### Saisie et correction
 
 - Le début de manche (couleur du Papayoo, paris) est enregistré au fil de la saisie ; il est effacé quand la manche est validée.
 - La fin de manche est aussi enregistrée au fil de la saisie, dans les deux modes : on la retrouve en revenant sur l'écran, même après la fermeture de l'appli. Elle est effacée quand la manche est validée. Une correction non validée n'est pas gardée : la manche enregistrée reste intacte.
 - Fin de manche, deux modes :
   - saisie rapide : points des plis de chacun (chiffres seulement, clavier numérique) ;
-  - saisie détaillée : Payoos et Papayoo cochés par joueur.
+  - saisie détaillée : Payoos et Papayoo cochés par joueur ;
+  - avec « Vengeance », dans les deux modes : qui a joué le Papayoo, choisi par son icône (et qui l'a ramassé, en saisie rapide). Le même joueur deux fois : Papayoo gardé. Une vengeance est annoncée dès que les deux sont désignés.
 - **Points restants** : un compteur au-dessus de la saisie part de 250 et descend jusqu'à 0 (« Reste : 177 »). Il reste visible quand l'écran défile. En cas de dépassement : « 12 points de trop ».
 - **Dernier score** (saisie rapide) : quand il ne manque qu'un joueur, les points restants sont proposés dans sa case, au contour pointillé, avec « Score à valider » sous son nom. Un appui sur la case ou sur le ✓ à côté, ou Entrée dans la case, les valide. Si les 250 points sont atteints et que plusieurs cases sont vides, 0 est proposé dans chacune. Rien n'est rempli sans l'une de ces actions, et rien n'est proposé en cas de dépassement.
 - Seule la **dernière manche** peut être corrigée (points, détenteurs, paris) ou supprimée. Une manche corrigée garde ses règles et sa cible.
@@ -241,7 +260,7 @@ Tomber pile sur la cible divise le score par deux (arrondi inférieur) ; la part
   - score cible ;
   - cartes retirées : les quatre « 1 » des couleurs, seulement à 7 ou 8 joueurs ;
   - écart : « Manche 4 : 4 cartes à donner, gauche +3 », ou « Manche 5 : pas d'écart ». Partie terminée : le nombre de cartes sans la manche, et « à gauche » si l'écart ne tourne pas.
-- **Variantes** : après un trait et le titre « Variantes », seulement celles qui sont actives, avec leurs réglages (pénalité du Pari, cycle de l'Écart tournant). Avec « Payoo 1 bonus », le Grand Chelem précise que le −10 est gardé. Sans variante, ni trait ni titre.
+- **Variantes** : après un trait et le titre « Variantes », seulement celles qui sont actives, avec leurs réglages (pénalité du Pari, cycle de l'Écart tournant, points de la Vengeance). Avec « Payoo 1 bonus », le Grand Chelem précise que le −10 est gardé. Sans variante, ni trait ni titre.
 
 ### Modifier une partie en cours
 
@@ -451,13 +470,15 @@ Ouvert par la carte « Classement » de l'onglet Joueurs. Il porte sur tous les 
 
 | Statistique | Papayoo | Skyjo |
 |---|---|---|
-| Score d'une manche | Résultat final, après Grand Chelem, bonus et paris | Score retenu, après Coup double ou doublement, avant Sauvetage et Palier |
+| Score d'une manche | Résultat final, après Grand Chelem, bonus, paris et vengeance | Score retenu, après Coup double ou doublement, avant Sauvetage et Palier |
 | Moyenne, médiane, écart type, meilleure et pire manche | Oui | Oui |
 | Répartition | ≤ 0, 1–20, 21–40, 41–60, 61–80, 81–120, 121 et plus | ≤ 0, 1–10, 11–20, 21–30, 31–40, 41–60, 61 et plus |
 
 - **Papayoo** :
   - paris réussis, sur les manches où il a parié ;
   - Papayoo ramassé, en pourcentage des seules manches où son détenteur a été saisi ;
+  - Papayoo donné, en pourcentage des seules manches jouées avec la variante « Vengeance » ;
+  - vengeances réussies : Papayoos rendus, sur ceux reçus d'un autre joueur avec cette variante (« 2 / 5 »). Deux vengés d'un coup comptent pour deux ; celui reçu lors d'une vengeance ne compte pas ;
   - Grands Chelems ;
   - manches sans aucun point ramassé dans les plis.
 - **Skyjo** :

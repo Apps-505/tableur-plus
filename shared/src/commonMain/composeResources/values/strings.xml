@@ -119,6 +119,9 @@
     <string name="variant_rotation_no_pass">Round without pass at the end of the cycle</string>
     <string name="variant_exact_score">Exact score</string>
     <string name="variant_exact_score_desc">Landing exactly on the target halves the score (rounded down).</string>
+    <string name="variant_revenge">Revenge</string>
+    <string name="variant_revenge_desc">Give the Papayoo back to whoever gave it, in a later round: they take extra points.</string>
+    <string name="variant_revenge_points">Points per Papayoo returned</string>
     <string name="pass_left">left</string>
     <string name="pass_right">right</string>
     <string name="pass_left_plus">left +%1$d</string>
@@ -162,6 +165,9 @@
     <string name="game_series_detail">%1$s: score after each round</string>
     <string name="game_round_short">R%1$d</string>
     <string name="game_rounds">Rounds</string>
+    <string name="game_revenges">Possible revenges</string>
+    <string name="game_revenge_pending">%1$s can get revenge on %2$s: +%3$d</string>
+    <string name="game_revenge_taken">%1$s gets revenge on %2$s: +%3$d</string>
     <string name="game_next_round">Start round %1$d</string>
     <string name="game_finish_now">Finish the game now</string>
     <string name="game_finish_confirm_title">Finish the game?</string>
@@ -208,12 +214,22 @@
     <string name="entry_suggestion_to_accept">Score to confirm</string>
     <string name="entry_accept_suggestion">%1$s: enter %2$d</string>
     <string name="entry_error_payoo_one">Choose who took the Payoo 1</string>
+    <string name="entry_error_papayoo_giver">Choose who played the Papayoo</string>
+    <string name="entry_error_papayoo_holder">Choose who took the Papayoo</string>
     <string name="entry_error_holder">%1$s doesn’t have enough points for that card</string>
     <string name="entry_error_negative">Points can’t be negative</string>
     <string name="entry_bet_won">Bet won (%1$d)</string>
     <string name="entry_bet_lost">Bet missed (%1$d): +%2$d</string>
     <string name="entry_payoo_one_bonus">Payoo 1: −10</string>
     <string name="entry_grand_slam">Grand Slam!</string>
+    <string name="entry_revenge_points">Revenge: +%1$d</string>
+    <string name="entry_revenge">%1$s gets revenge: %2$s takes +%3$d</string>
+    <string name="entry_papayoo_title">Papayoo</string>
+    <string name="entry_played_by">Played by</string>
+    <string name="entry_taken_by">Taken by</string>
+    <string name="entry_player_choice">%1$s: %2$s</string>
+    <string name="entry_papayoo_kept_hint">Kept by whoever played it: choose them twice.</string>
+    <string name="entry_papayoo_played_by">Papayoo played by</string>
     <string name="entry_validate">Validate the round</string>
     <string name="save_failed">Could not save. Try again.</string>
     <string name="action_failed">That did not work. Try again.</string>
@@ -344,6 +360,10 @@
     </plurals>
     <string name="rules_bet_equal">Missed announce: that many extra points.</string>
     <string name="rules_bet_none">Missed announce: no penalty.</string>
+    <plurals name="rules_revenge">
+        <item quantity="one">Whoever takes a Papayoo played by someone else can get revenge until the end of the game: if they give it back, the other player takes %1$d extra point per Papayoo to avenge. A revenge cannot be avenged.</item>
+        <item quantity="other">Whoever takes a Papayoo played by someone else can get revenge until the end of the game: if they give it back, the other player takes %1$d extra points per Papayoo to avenge. A revenge cannot be avenged.</item>
+    </plurals>
     <string name="rules_rotation_left_right">Left, then right, and so on.</string>
     <string name="rules_rotation_left_right_none">Left, right, then a round without pass.</string>
     <string name="rules_rotation_progressive">Left, left +1, and so on up to the right-hand neighbour, then a round without pass.</string>
@@ -467,6 +487,8 @@
     <string name="stats_deviation">Standard deviation per round</string>
     <string name="stats_bets">Bets won</string>
     <string name="stats_papayoo">Papayoo taken</string>
+    <string name="stats_papayoo_given">Papayoo given</string>
+    <string name="stats_revenges">Revenges taken</string>
     <string name="stats_grand_slams">Grand Slam</string>
     <string name="stats_zero_rounds">Rounds without any point taken</string>
     <string name="stats_closings">Successful closings</string>

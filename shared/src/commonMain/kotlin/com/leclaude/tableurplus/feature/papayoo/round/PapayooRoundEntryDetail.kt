@@ -33,6 +33,7 @@ import com.leclaude.tableurplus.resources.entry_detail_hint
 import com.leclaude.tableurplus.resources.entry_detail_title
 import com.leclaude.tableurplus.resources.entry_papayoo_button
 import com.leclaude.tableurplus.resources.entry_papayoo_missing
+import com.leclaude.tableurplus.resources.entry_papayoo_played_by
 import com.leclaude.tableurplus.resources.entry_payoo_item
 import com.leclaude.tableurplus.resources.entry_unassigned
 import com.leclaude.tableurplus.ui.theme.ScoreTextStyle
@@ -78,6 +79,15 @@ internal fun PapayooDetailCard(entry: PapayooRoundEntryUi, actions: PapayooRound
                 }
             }
             PapayooToggle(entry, checked = form.detailPapayooHolder == player, onToggle = actions.onToggleDetailPapayoo)
+            if (entry.variants.revenge != null) {
+                PapayooPlayerTiles(
+                    label = stringResource(Res.string.entry_papayoo_played_by),
+                    seats = entry.seats,
+                    selected = form.papayooGiver,
+                    onSelect = actions.onPapayooGiver,
+                )
+                PapayooRevengeNote(entry)
+            }
             val unassigned = form.tally.unassignedPayoos.size
             Text(
                 text = when {

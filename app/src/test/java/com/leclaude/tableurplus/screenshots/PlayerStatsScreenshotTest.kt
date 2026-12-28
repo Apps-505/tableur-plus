@@ -97,6 +97,15 @@ class PlayerStatsScreenshotTest : ScreenshotTest() {
     @Config(sdk = [35], qualifiers = "en-w411dp-h1300dp-xhdpi")
     fun oneGameEnglish() = capture("stats_papayoo_en") { Stats(state(PlayableGame.PAPAYOO)) }
 
+    /** Papayoos donnés et vengeances, sur les seules manches jouées avec la variante. */
+    @Test
+    @Config(sdk = [35], qualifiers = "fr-w360dp-h1300dp-xhdpi")
+    fun revenges() = capture("stats_papayoo_revenge") {
+        val revenge = SampleGames.revengeGame(3 to 0, 0 to 3, 1 to 0, 0 to 2).copy(id = 9, lastActivityAt = now)
+        val stats = GameStatsUi.Papayoo(PapayooPlayerStats.of(camille.id, papayoo + revenge))
+        Stats(PlayerStatsUiMapper.map(camille, listOf(stats), selected = PlayableGame.PAPAYOO, now = now))
+    }
+
     private fun compared(selected: PlayableGame?, playerCount: Int): CompareStatsUiState {
         val players = playerRows(SampleGames.players.take(playerCount), emptyMap())
         val stats = players.map {

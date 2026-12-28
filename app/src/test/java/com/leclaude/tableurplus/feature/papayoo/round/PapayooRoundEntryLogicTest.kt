@@ -1,5 +1,9 @@
 package com.leclaude.tableurplus.feature.papayoo.round
 
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooRevengeVariant
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooRevenge
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooRevengeTaken
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooRoundError
 import com.leclaude.tableurplus.testing.SampleGames
 import com.leclaude.tableurplus.testing.SampleGames.ids
@@ -94,5 +98,36 @@ class PapayooRoundEntryLogicTest {
             )
         val evaluation = PapayooRoundEntryLogic.evaluate(form, ids, variants, null, emptyMap())
         assertEquals(listOf<PapayooRoundError>(PapayooRoundError.InvalidBet(ids[0])), evaluation.errors)
+    }
+
+    private val revenge = PapayooVariants(revenge = PapayooRevengeVariant())
+    private val pending = listOf(PapayooRevenge(avenger = ids[3], culprit = ids[0]))
+
+    @Test
+    fun `the revenge is announced before the points and counts in the score`() {
+        val form = PapayooRoundEntryForm(papayooGiver = ids[3], papayooHolder = ids[0])
+        val started = PapayooRoundEntryLogic.evaluate(form, ids, revenge, null, emptyMap(), pending)
+        assertEquals(PapayooRevengeTaken(pending.single(), points = 20), started.revenge)
+        assertNull(started.score)
+        val twice = PapayooRevenge(avenger = ids[3], culprit = ids[0], papayoos = 2)
+        val both = PapayooRoundEntryLogic.evaluate(form, ids, revenge, null, emptyMap(), listOf(twice))
+        assertEquals(PapayooRevengeTaken(twice, points = 40), both.revenge)
+        val filled = form.copy(totals = totals(50, 50, 50, 50, 50))
+        val score = assertNotNull(
+            PapayooRoundEntryLogic.evaluate(filled, ids, revenge, null, emptyMap(), pending).score,
+        )
+        assertEquals(listOf(70, 50, 50, 50, 50), ids.map { score.totalOf(it) })
+    }
+
+    @Test
+    fun `without the variant nobody has to say who played the papayoo`() {
+        val form = PapayooRoundEntryForm(totals = totals(50, 50, 50, 50, 50), papayooGiver = ids[3])
+        val evaluation = PapayooRoundEntryLogic.evaluate(form, ids, PapayooVariants.NONE, null, emptyMap())
+        assertNull(evaluation.input?.papayooGiver)
+        assertEquals(emptyList(), evaluation.errors)
+        assertEquals(
+            listOf(PapayooRoundError.PapayooHolderMissing),
+            PapayooRoundEntryLogic.evaluate(form, ids, revenge, null, emptyMap()).errors,
+        )
     }
 }

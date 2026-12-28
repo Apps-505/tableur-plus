@@ -7,6 +7,7 @@ import com.leclaude.tableurplus.resources.variant_bet
 import com.leclaude.tableurplus.resources.variant_exact_score
 import com.leclaude.tableurplus.resources.variant_grand_slam
 import com.leclaude.tableurplus.resources.variant_payoo_one
+import com.leclaude.tableurplus.resources.variant_revenge
 import com.leclaude.tableurplus.resources.variant_rotation
 import org.jetbrains.compose.resources.stringResource
 
@@ -17,6 +18,7 @@ enum class PapayooVariantTag {
     BET,
     ROTATION,
     EXACT_SCORE,
+    REVENGE,
     ;
 
     companion object {
@@ -27,6 +29,7 @@ enum class PapayooVariantTag {
             if (variants.bet != null) add(BET)
             if (variants.passRotation != null) add(ROTATION)
             if (variants.exactScore) add(EXACT_SCORE)
+            if (variants.revenge != null) add(REVENGE)
         }
     }
 }
@@ -40,5 +43,6 @@ internal fun papayooVariantLabel(tag: PapayooVariantTag): String = stringResourc
         PapayooVariantTag.BET -> Res.string.variant_bet
         PapayooVariantTag.ROTATION -> Res.string.variant_rotation
         PapayooVariantTag.EXACT_SCORE -> Res.string.variant_exact_score
+        PapayooVariantTag.REVENGE -> Res.string.variant_revenge
     },
 )

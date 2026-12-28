@@ -3,6 +3,7 @@ package com.leclaude.tableurplus.data.db.papayoo
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooBetPenalty
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooBetVariant
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooPassRotation
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooRevengeVariant
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
 import org.junit.Test
 import kotlin.test.assertEquals
@@ -23,6 +24,7 @@ class PapayooVariantsMapperTest {
             PapayooVariants(passRotation = PapayooPassRotation.LeftRight()),
             PapayooVariants(passRotation = PapayooPassRotation.LeftRight(withNoPassRound = true)),
             PapayooVariants(passRotation = PapayooPassRotation.Progressive),
+            PapayooVariants(revenge = PapayooRevengeVariant(points = 35)),
         )
         samples.forEach { assertEquals(it, roundTrip(it)) }
     }

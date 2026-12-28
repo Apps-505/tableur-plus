@@ -6,6 +6,7 @@ import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooRoundDraft
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooSuit
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooFinishState
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooRevenge
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSavedGame
 import com.leclaude.tableurplus.domain.series.Series
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoAdjustment
@@ -26,6 +27,9 @@ class BackupSamplesTest {
 
     private val papayooFile = read("papayoo-v1.json")
     private val papayoo = papayooFile.papayoo.associate { it.id to PapayooBackupMapper.toDomain(it, ::PlayerId) }
+
+    private val revengeFile = read("papayoo-v2.json")
+    private val revenges = revengeFile.papayoo.associate { it.id to PapayooBackupMapper.toDomain(it, ::PlayerId) }
 
     private val skyjoFile = read("skyjo-v1.json")
     private val skyjo = skyjoFile.skyjo.associate { it.id to SkyjoBackupMapper.toDomain(it, ::PlayerId) }
@@ -97,6 +101,48 @@ class BackupSamplesTest {
     }
 
     @Test
+    fun `a Papayoo game with revenges`() {
+        val game = revenges.getValue(301)
+        assertEquals(
+            listOf(
+                // Camille donne le Papayoo à Paul ; son pari est réussi (50 − 50).
+                "Camille 0, Paul 100, Julie 60, Sam 40",
+                // Sam le donne à Paul.
+                "Camille 60, Paul 190, Julie 110, Sam 90",
+                // Camille le donne encore à Paul.
+                "Camille 70, Paul 270, Julie 210, Sam 150",
+                // Paul le rend à Camille : deux Papayoos à 30 points ; pari réussi (90 − 90 + 60).
+                "Camille 130, Paul 290, Julie 280, Sam 220",
+                // Julie garde le sien. Paul tombe pile sur 350 : 175.
+                "Camille 170, Paul 175, Julie 340, Sam 310",
+                // La vengeance ne vaut plus que 10 points : Paul rend le sien à Sam (120 + 10).
+                "Camille 270, Paul 185, Julie 360, Sam 440",
+            ),
+            game.totals(),
+        )
+        assertEquals(listOf("1. Paul 185", "2. Camille 270", "3. Julie 360", "4. Sam 440"), game.places())
+        assertEquals(PapayooFinishState(at = 1_767_307_200_000, manual = false), game.finish)
+    }
+
+    @Test
+    fun `a Papayoo game in progress, with a revenge still possible`() {
+        val game = revenges.getValue(302)
+        assertEquals(
+            listOf(
+                "Julie 100, Sam 50, Léa 100",
+                // Grand Chelem de Julie, à qui Léa rend le Papayoo : 0 + 20.
+                "Julie 120, Sam 300, Léa 350",
+                "Julie 220, Sam 400, Léa 400",
+            ),
+            game.totals(),
+        )
+        assertEquals(
+            listOf(PapayooRevenge(avenger = PlayerId(13), culprit = PlayerId(14))),
+            game.progress.nextRound.revenges,
+        )
+    }
+
+    @Test
     fun `a Skyjo game with the house variants`() {
         val game = skyjo.getValue(201)
         assertEquals(
@@ -158,7 +204,7 @@ class BackupSamplesTest {
 
     @Test
     fun `saving the samples again loses nothing`() {
-        listOf(papayooFile, skyjoFile).forEach { file ->
+        listOf(papayooFile, revengeFile, skyjoFile).forEach { file ->
             val again = BackupMapper.encode(
                 players = file.players.map { Player(PlayerId(it.id), it.name, assertNotNull(it.icon)) },
                 games = savedGames(
@@ -170,7 +216,8 @@ class BackupSamplesTest {
                     Series(index + 1L, assertNotNull(GameType.fromCode(series.type)), series.name, series.games.toSet())
                 },
             )
-            assertEquals(file, BackupMapper.decode(again))
+            // Un ancien fichier est réécrit dans le format actuel, avec le même contenu.
+            assertEquals(file.copy(version = BackupFile.CURRENT_VERSION), BackupMapper.decode(again))
         }
     }
 }

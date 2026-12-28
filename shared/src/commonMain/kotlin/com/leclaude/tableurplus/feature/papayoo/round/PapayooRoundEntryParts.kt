@@ -28,6 +28,8 @@ import com.leclaude.tableurplus.resources.entry_bets_title
 import com.leclaude.tableurplus.resources.entry_error_bet
 import com.leclaude.tableurplus.resources.entry_error_holder
 import com.leclaude.tableurplus.resources.entry_error_negative
+import com.leclaude.tableurplus.resources.entry_error_papayoo_giver
+import com.leclaude.tableurplus.resources.entry_error_papayoo_holder
 import com.leclaude.tableurplus.resources.entry_error_payoo_one
 import com.leclaude.tableurplus.resources.entry_papayoo
 import com.leclaude.tableurplus.resources.entry_payoo_one
@@ -44,6 +46,10 @@ import org.jetbrains.compose.resources.stringResource
 internal fun papayooErrorMessage(error: PapayooRoundError, names: Map<PlayerId, String>): String? = when (error) {
     PapayooRoundError.PayooOneHolderMissing -> stringResource(Res.string.entry_error_payoo_one)
 
+    PapayooRoundError.PapayooGiverMissing -> stringResource(Res.string.entry_error_papayoo_giver)
+
+    PapayooRoundError.PapayooHolderMissing -> stringResource(Res.string.entry_error_papayoo_holder)
+
     is PapayooRoundError.HolderWithoutPoints -> stringResource(
         Res.string.entry_error_holder,
         names[error.player].orEmpty(),
@@ -56,16 +62,21 @@ internal fun papayooErrorMessage(error: PapayooRoundError, names: Map<PlayerId, 
     else -> null
 }
 
-/** Qui a ramassé le Papayoo (facultatif) et le Payoo 1 (variante « Payoo 1 bonus »). */
+/**
+ * Qui a ramassé le Papayoo (facultatif) et le Payoo 1 (variante « Payoo 1 bonus »). Avec la variante « Vengeance »,
+ * le Papayoo est demandé par [PapayooGiftCard].
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun PapayooHoldersCard(entry: PapayooRoundEntryUi, actions: PapayooRoundEntryActions) {
     Card(shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(Res.string.entry_who_took), style = MaterialTheme.typography.titleSmall)
-            val papayooLabel = stringResource(Res.string.entry_papayoo) +
-                (entry.papayooSuit?.let { " (7 ${papayooSuitSymbol(it)})" } ?: "")
-            HolderChoice(papayooLabel, entry.seats, entry.form.papayooHolder, actions.onPapayooHolder)
+            if (entry.variants.revenge == null) {
+                val papayooLabel = stringResource(Res.string.entry_papayoo) +
+                    (entry.papayooSuit?.let { " (7 ${papayooSuitSymbol(it)})" } ?: "")
+                HolderChoice(papayooLabel, entry.seats, entry.form.papayooHolder, actions.onPapayooHolder)
+            }
             if (entry.variants.payooOneBonus) {
                 HolderChoice(
                     stringResource(Res.string.entry_payoo_one),
