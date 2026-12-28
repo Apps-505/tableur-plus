@@ -57,6 +57,7 @@ La touche Entrée du clavier passe à la case du joueur suivant ; sur la derniè
 - **Modes** : Classique (règles de base), Skyjobar (avec les variantes de la maison), Survie (dépasser 100 points élimine). Tout réglage modifié donne un mode « Personnalisé ».
 - **Pendant la manche** : le joueur qui a le kit de secours a une case « Utilisé » sous son nom. Le « ? » en haut rappelle les règles et les variantes de la partie.
 - **Fin de manche** : « Saisir la manche », en haut de la partie, toucher le joueur qui a fermé, puis saisir le score des cartes de chacun. Les boutons « − » et « + » ajustent le score de 1 ; sous 0, il devient négatif. Bonus, doublement, paliers et sauvetage sont calculés et expliqués.
+- **Copier la partie en cours** : « Dupliquer », en bas de la partie. L'originale ne change pas.
 - **Quitter en cours de saisie** : les scores déjà saisis sont retrouvés au retour.
 - **Corriger ou supprimer** : seule la dernière manche peut être corrigée, en la touchant dans le tableau, ou supprimée, avec la flèche en haut.
 - **Modifier la partie** : le stylo en haut change les joueurs, la fin de partie ou les variantes à partir de la manche suivante.

@@ -6,6 +6,7 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 
 ### Ajouté
 
+- Skyjo : « Dupliquer » en bas d'une partie en cours, comme au Papayoo.
 - Saisie des points et des paris : la touche Entrée passe à la case du joueur suivant, et valide le score proposé au Papayoo. Au Skyjo, avec un vrai clavier, elle s'arrêtait sur le bouton « + ».
 - Papayoo : « ? » en haut de la partie, pour rappeler les points des cartes, la cible, l'écart de la manche et les variantes actives.
 - Politique de confidentialité ([`PRIVACY.md`](PRIVACY.md)), ouverte depuis « À propos ».

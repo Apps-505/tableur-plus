@@ -14,6 +14,7 @@ data class SkyjoGameActions(
     val onEditGame: () -> Unit = {},
     val onKitUsed: (PlayerId, Boolean) -> Unit = { _, _ -> },
     val onFinish: () -> Unit = {},
+    val onDuplicate: () -> Unit = {},
     val onDelete: () -> Unit = {},
     val onDeleteLastRound: () -> Unit = {},
     val finished: FinishedGameActions = FinishedGameActions(),
