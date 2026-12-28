@@ -23,6 +23,7 @@ Cette fiche complète l'[ADR 0003](0003-boutons-communs.md) et y remplace la lig
 - **`MainSideButton`** : nouveau bouton, seulement à gauche d'un `MainButton` et sur la même ligne. Contour, texte sans icône, 56 dp de haut au moins, arrondi 16 dp.
 - **Icônes facultatives** dans `ActionButton` et `SecondaryButton` : 20 dp, marges réduites pour que deux boutons tiennent côte à côte à 360 dp. Une action garde la même icône partout.
 - **« Détails »** ouvre une partie terminée ; **« Ouvrir »**, une partie en cours, qu'on ouvre pour jouer.
+- **Plusieurs gagnants** sur l'accueil : leur texte est plus petit, pour que la partie en cours tienne encore dans « Dernières parties » sur un petit téléphone.
 - « Accueil » ferme les écrans ouverts depuis l'accueil : Retour quitte alors l'appli, comme depuis l'accueil.
 
 ## Conséquences
