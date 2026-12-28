@@ -38,6 +38,7 @@ Avant la première étape. Chacun dans sa PR, sans changement visible.
 ### 5. Succès à déverrouiller
 
 - Communs à tous les jeux, et propres à chaque jeu. Un succès est acquis à un joueur, sur toutes ses parties.
+- Comme une victoire (REGLES.md, § 7), un succès est daté de la fin de la partie ; une correction ultérieure ne le déplace pas.
 - Le récapitulatif d'une partie terminée affiche les succès qu'elle a fait obtenir.
 - Calculés à partir de l'historique, jamais enregistrés : les parties déjà jouées comptent, et supprimer une partie peut en retirer un.
 - Une partie dupliquée puis terminée ne donne pas de succès.
