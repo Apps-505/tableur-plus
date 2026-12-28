@@ -109,6 +109,9 @@ class PapayooRoundEntryLogicTest {
         val started = PapayooRoundEntryLogic.evaluate(form, ids, revenge, null, emptyMap(), pending)
         assertEquals(PapayooRevengeTaken(pending.single(), points = 20), started.revenge)
         assertNull(started.score)
+        val twice = PapayooRevenge(avenger = ids[3], culprit = ids[0], papayoos = 2)
+        val both = PapayooRoundEntryLogic.evaluate(form, ids, revenge, null, emptyMap(), listOf(twice))
+        assertEquals(PapayooRevengeTaken(twice, points = 40), both.revenge)
         val filled = form.copy(totals = totals(50, 50, 50, 50, 50))
         val score = assertNotNull(
             PapayooRoundEntryLogic.evaluate(filled, ids, revenge, null, emptyMap(), pending).score,
