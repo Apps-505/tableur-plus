@@ -18,15 +18,28 @@ import kotlinx.coroutines.flow.map
  * État de l'accueil.
  *
  * @property now heure à laquelle l'état a été calculé : les dates sont relatives (« Aujourd'hui », « Hier »).
- * @property currentGame partie non terminée utilisée en dernier.
- * @property recentGames les trois autres parties utilisées en dernier.
+ * @property currentGame dernière partie utilisée, si elle est en cours.
+ * @property finishedGame dernière partie utilisée, si elle est terminée.
+ * @property recentGames trois autres parties au plus ; celles à afficher : fonction du même nom.
  */
 data class HomeUiState(
     val loading: Boolean = true,
     val now: Long = 0,
     val currentGame: CurrentGameUi? = null,
+    val finishedGame: FinishedGameUi? = null,
     val recentGames: List<GameListItem> = emptyList(),
-)
+) {
+    /**
+     * Les [count] parties à lister : les dernières utilisées. Si la carte du haut montre une partie terminée, la
+     * dernière partie en cours reste toujours dans la liste, au besoin à la place de la plus ancienne.
+     */
+    fun recentGames(count: Int): List<GameListItem> {
+        val last = recentGames.take(count)
+        val current = recentGames.firstOrNull { !it.finished }
+        val missing = count > 0 && finishedGame != null && current != null && current !in last
+        return if (missing) last.dropLast(1) + current else last
+    }
+}
 
 /** Partie en cours ; [players] : par ordre alphabétique, [series] : ses séries. */
 data class CurrentGameUi(
@@ -34,6 +47,13 @@ data class CurrentGameUi(
     val gameId: Long,
     val players: List<HomePlayerUi>,
     val savedAt: Long,
+    val settings: GameSettingsUi,
+    val series: List<SeriesPlaceUi> = emptyList(),
+)
+
+/** Partie terminée ; [item] : ses gagnants et sa date, [series] : ses séries. */
+data class FinishedGameUi(
+    val item: GameListItem,
     val settings: GameSettingsUi,
     val series: List<SeriesPlaceUi> = emptyList(),
 )
@@ -58,13 +78,16 @@ object HomeUiMapper {
     ): HomeUiState {
         val names = players.associate { it.id to it.name }
         val games = GameSummaries.of(saved)
-        val current = games.firstOrNull { !it.finished }
-        return HomeUiState(
+        val last = games.firstOrNull() ?: return HomeUiState(loading = false, now = now)
+        val places = SeriesPlaces.of(last.id, series, games)
+        val state = HomeUiState(
             loading = false,
             now = now,
-            currentGame = current?.let { currentGame(it, names, SeriesPlaces.of(it.id, series, games)) },
-            recentGames = games.filter { it !== current }.take(RECENT_GAMES).map { it.toListItem(names) },
+            currentGame = if (last.finished) null else currentGame(last, names, places),
+            finishedGame = if (last.finished) FinishedGameUi(last.toListItem(names), last.settings, places) else null,
+            recentGames = games.drop(1).map { it.toListItem(names) },
         )
+        return state.copy(recentGames = state.recentGames(RECENT_GAMES))
     }
 
     /** Rang à afficher : les trois premiers, ou le seul premier jusqu'à [SMALL_TABLE] joueurs ; rien sans manche. */

@@ -6,5 +6,6 @@ import com.leclaude.tableurplus.ui.games.PlayableGame
 data class HomeActions(
     val onNewGame: () -> Unit = {},
     val onOpenGame: (PlayableGame, Long) -> Unit = { _, _ -> },
+    val onReplay: (PlayableGame, Long) -> Unit = { _, _ -> },
     val onSettings: () -> Unit = {},
 )

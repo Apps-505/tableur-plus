@@ -43,7 +43,7 @@ import com.leclaude.tableurplus.ui.icons.PlayerIcons
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-/** Accueil : partie en cours, nouvelle partie, dernières parties ; proposition de restauration ou rappel. */
+/** Accueil : dernière partie utilisée, nouvelle partie, dernières parties ; proposition de restauration ou rappel. */
 @Composable
 fun HomeScreen(
     state: HomeUiState,
@@ -54,10 +54,9 @@ fun HomeScreen(
     notices: Set<PlatformNotice> = emptySet(),
     platformActions: PlatformActions = PlatformActions(),
 ) {
-    val recent = state.recentGames
     Box(modifier = modifier) {
         FittingPage(
-            rows = recent.size,
+            rows = state.recentGames.size,
             main = {
                 MainPart(
                     state = state,
@@ -83,14 +82,14 @@ fun HomeScreen(
                 )
             },
             lines = { count ->
-                RecentGames(recent.take(count), state.now, onOpen = { actions.onOpenGame(it.game, it.gameId) })
+                RecentGames(state.recentGames(count), state.now, onOpen = { actions.onOpenGame(it.game, it.gameId) })
             },
         )
     }
 }
 
 /**
- * Titre, partie en cours et « Nouvelle partie », ou invitation à jouer s'il n'y a aucune partie. Un seul message à la
+ * Titre, dernière partie et « Nouvelle partie », ou invitation à jouer s'il n'y a aucune partie. Un seul message à la
  * fois : [above] au-dessus de « Nouvelle partie », sinon [below] sous le bouton.
  */
 @Composable
@@ -107,11 +106,20 @@ private fun MainPart(
         Title(actions.onSettings)
         if (state.loading) return@Column
         val current = state.currentGame
-        if (current == null && state.recentGames.isEmpty()) {
+        val finished = state.finishedGame
+        if (current == null && finished == null) {
             above?.invoke()
             FirstGame(actions.onNewGame, compact = above != null)
         } else {
             current?.let { CurrentGameCard(it, state.now, onOpen = { actions.onOpenGame(it.game, it.gameId) }) }
+            finished?.let {
+                FinishedGameCard(
+                    game = it,
+                    now = state.now,
+                    onReplay = { actions.onReplay(it.item.game, it.item.gameId) },
+                    onDetails = { actions.onOpenGame(it.item.game, it.item.gameId) },
+                )
+            }
             above?.invoke()
             NewGameButton(actions.onNewGame)
             if (above == null) below()

@@ -1,6 +1,6 @@
 # 0003. Boutons communs à tous les écrans
 
-- Statut : Acceptée
+- Statut : Acceptée, complétée par [0011](0011-rejouer.md) (partie terminée, icônes)
 - Date : 2026-12-26
 
 ## Contexte

@@ -10,22 +10,41 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.leclaude.tableurplus.resources.Res
+import com.leclaude.tableurplus.resources.game_replay
 import com.leclaude.tableurplus.resources.history_duplicate
 import com.leclaude.tableurplus.resources.history_resume
-import com.leclaude.tableurplus.resources.home_new_game
 import com.leclaude.tableurplus.resources.ic_duplicate
+import com.leclaude.tableurplus.resources.ic_replay
 import com.leclaude.tableurplus.resources.ic_resume
 import com.leclaude.tableurplus.resources.ic_stats
+import com.leclaude.tableurplus.resources.nav_home
 import com.leclaude.tableurplus.resources.stats_title
 import com.leclaude.tableurplus.ui.components.ActionTile
 import com.leclaude.tableurplus.ui.components.MainButton
+import com.leclaude.tableurplus.ui.components.MainSideButton
 import org.jetbrains.compose.resources.stringResource
 
-/** « Nouvelle partie » en grand, puis « Statistiques », « Reprendre » et « Dupliquer » en cases. */
+/** « Accueil » et « Rejouer » sur une ligne, puis « Statistiques », « Reprendre » et « Dupliquer » en cases. */
 @Composable
-internal fun FinishedGameButtons(actions: FinishedGameActions) {
+fun FinishedGameButtons(actions: FinishedGameActions) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        MainButton(stringResource(Res.string.home_new_game), actions.onNewGame)
+        Row(modifier = Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            MainSideButton(
+                label = stringResource(Res.string.nav_home),
+                onClick = actions.onHome,
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight(),
+            )
+            MainButton(
+                label = stringResource(Res.string.game_replay),
+                onClick = actions.onReplay,
+                modifier = Modifier
+                    .weight(2f)
+                    .fillMaxHeight(),
+                icon = Res.drawable.ic_replay,
+            )
+        }
         Row(
             modifier = Modifier.height(IntrinsicSize.Max),
             horizontalArrangement = Arrangement.spacedBy(10.dp),

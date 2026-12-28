@@ -4,17 +4,18 @@
 
 ## Accueil
 
-- La dernière partie en cours est en haut : « Reprendre » l'ouvre.
+- La dernière partie utilisée est en haut. En cours, « Reprendre » l'ouvre. Terminée, « Rejouer » en prépare une autre avec les mêmes joueurs et réglages, « Détails » l'ouvre.
 - « Nouvelle partie » prépare une partie.
 - Le menu ⋮, en haut à droite, ouvre les réglages.
-- « Dernières parties » montre les trois autres parties utilisées en dernier, ou moins si la place manque. En toucher une l'ouvre.
+- « Dernières parties » montre trois autres parties, ou moins si la place manque, dont la dernière encore en cours. En toucher une l'ouvre.
 
 ## Historique
 
 Onglet **Historique** : toutes les parties, mois par mois.
 
 - **Retrouver une partie** : saisir le nom d'un joueur, toucher l'icône d'un jeu pour ne voir que lui, ou choisir « En cours » ou « Terminées ».
-- **Voir les scores** : toucher la partie. « Ouvrir » l'affiche en entier, « Dupliquer » en crée une copie à continuer.
+- **Voir les scores** : toucher la partie. « Ouvrir » (en cours) ou « Détails » (terminée) l'affiche en entier, « Dupliquer » en crée une copie à continuer.
+- **Rejouer** : sur une partie terminée, prépare une nouvelle partie avec les mêmes joueurs et réglages.
 - **Cumuler plusieurs parties** : dans le détail d'une partie, « Ajouter à une série ».
 - **Supprimer une partie** : l'ouvrir, puis « Supprimer la partie » tout en bas.
 
@@ -50,7 +51,7 @@ La touche Entrée du clavier passe à la case du joueur suivant ; sur la derniè
 - **Fin de manche** : saisir les points de chacun (« Total ») ou cocher les Payoos ramassés (« Détail »). Le dernier score est proposé : toucher ✓ pour l'accepter, ou appuyer sur Entrée dans sa case. Le compteur « Reste » doit arriver à 0 pour valider.
 - **Corriger ou supprimer** : seule la dernière manche peut être corrigée, en la touchant dans le tableau, ou supprimée, avec la flèche en haut.
 - **Modifier la partie** : le stylo en haut change les joueurs, le donneur, la cible ou les variantes à partir de la manche suivante.
-- **Partie terminée** : « Nouvelle partie » recommence avec les mêmes joueurs et réglages, « Statistiques » compare les joueurs, « Reprendre » la continue, « Dupliquer » en crée une copie.
+- **Partie terminée** : « Rejouer » recommence avec les mêmes joueurs et réglages, « Accueil » revient à l'accueil, « Statistiques » compare les joueurs, « Reprendre » la continue, « Dupliquer » en crée une copie.
 
 ## Skyjo
 
@@ -61,7 +62,7 @@ La touche Entrée du clavier passe à la case du joueur suivant ; sur la derniè
 - **Quitter en cours de saisie** : les scores déjà saisis sont retrouvés au retour.
 - **Corriger ou supprimer** : seule la dernière manche peut être corrigée, en la touchant dans le tableau, ou supprimée, avec la flèche en haut.
 - **Modifier la partie** : le stylo en haut change les joueurs, la fin de partie ou les variantes à partir de la manche suivante.
-- **Partie terminée** : « Nouvelle partie » recommence avec les mêmes joueurs et réglages, « Statistiques » compare les joueurs, « Reprendre » la continue, « Dupliquer » en crée une copie. Si la limite est atteinte, il faut d'abord la relever.
+- **Partie terminée** : « Rejouer » recommence avec les mêmes joueurs et réglages, « Accueil » revient à l'accueil, « Statistiques » compare les joueurs, « Reprendre » la continue, « Dupliquer » en crée une copie. Si la limite est atteinte, il faut d'abord la relever.
 
 ## Joueurs
 

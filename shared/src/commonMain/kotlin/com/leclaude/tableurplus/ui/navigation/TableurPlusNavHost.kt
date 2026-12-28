@@ -59,9 +59,6 @@ private fun gameDestination(game: PlayableGame, gameId: Long): Any = when (game)
     PlayableGame.SKYJO -> SkyjoGameDestination(gameId)
 }
 
-/** Nouvelle partie aux réglages d'une partie terminée. */
-private fun newGameFrom(game: PlayableGame, gameId: Long) = NewGameDestination(game = game.name, gameId = gameId)
-
 /** Onglets de la barre du bas, affichée sur ces seuls écrans. */
 enum class TopLevel(val route: Any, val routeClass: KClass<*>, val label: StringResource, val icon: DrawableResource) {
     HOME(HomeDestination, HomeDestination::class, Res.string.nav_home, Res.drawable.ic_home),
@@ -124,12 +121,14 @@ private fun NavGraphBuilder.topLevelScreens(navController: NavHostController) {
         HomeRoute(
             onNewGame = { navController.navigate(NewGameDestination()) },
             onOpenGame = { game, gameId -> navController.navigate(gameDestination(game, gameId)) },
+            onReplay = navController::replay,
         )
     }
     composable<HistoryDestination> {
         HistoryRoute(
             onOpenGame = { game, gameId -> navController.navigate(gameDestination(game, gameId)) },
             onOpenSeries = navController::openSeries,
+            onReplay = navController::replay,
         )
     }
     composable<SeriesDestination> { entry ->
@@ -176,7 +175,8 @@ private fun NavGraphBuilder.papayooScreens(navController: NavHostController) {
                     popUpTo(PapayooGameDestination(gameId)) { inclusive = true }
                 }
             },
-            onNewGame = { navController.navigate(newGameFrom(PlayableGame.PAPAYOO, gameId)) },
+            onHome = navController::backToHome,
+            onReplay = { navController.replay(PlayableGame.PAPAYOO, gameId) },
             onOpenStats = { navController.navigate(CompareStatsDestination(PlayableGame.PAPAYOO.name, gameId)) },
             onOpenSeries = navController::openSeries,
         )
@@ -212,7 +212,8 @@ private fun NavGraphBuilder.skyjoScreens(navController: NavHostController) {
                     popUpTo(SkyjoGameDestination(gameId)) { inclusive = true }
                 }
             },
-            onNewGame = { navController.navigate(newGameFrom(PlayableGame.SKYJO, gameId)) },
+            onHome = navController::backToHome,
+            onReplay = { navController.replay(PlayableGame.SKYJO, gameId) },
             onOpenStats = { navController.navigate(CompareStatsDestination(PlayableGame.SKYJO.name, gameId)) },
             onOpenSeries = navController::openSeries,
         )
@@ -231,6 +232,18 @@ private fun NavGraphBuilder.skyjoScreens(navController: NavHostController) {
 private fun NavHostController.openSeries(seriesId: Long) {
     val series = SeriesDestination(seriesId)
     if (!popBackStack(series, inclusive = false)) navigate(series)
+}
+
+/** « Rejouer » : « Nouvelle partie » avec les joueurs, les réglages et les séries d'une partie terminée. */
+private fun NavHostController.replay(game: PlayableGame, gameId: Long) =
+    navigate(NewGameDestination(game = game.name, gameId = gameId))
+
+/** « Accueil » d'une partie terminée : ferme tous les écrans ouverts depuis l'accueil. */
+private fun NavHostController.backToHome() {
+    // Page rechargée sur la partie (version web) : l'accueil peut manquer dans la pile.
+    if (!popBackStack(HomeDestination, inclusive = false)) {
+        navigate(HomeDestination) { popUpTo(graph.id) { inclusive = true } }
+    }
 }
 
 /** Revient à la partie après la validation d'une manche. */

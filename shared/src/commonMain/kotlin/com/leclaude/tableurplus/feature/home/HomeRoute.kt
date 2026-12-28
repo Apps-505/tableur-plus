@@ -39,6 +39,7 @@ import kotlin.Long
 fun HomeRoute(
     onNewGame: () -> Unit,
     onOpenGame: (PlayableGame, Long) -> Unit,
+    onReplay: (PlayableGame, Long) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = koinViewModel(),
     backupViewModel: BackupViewModel = koinViewModel(),
@@ -64,7 +65,7 @@ fun HomeRoute(
     Box(modifier = modifier.fillMaxSize()) {
         HomeScreen(
             state,
-            HomeActions(onNewGame, onOpenGame, onSettings = { settings = true }),
+            HomeActions(onNewGame, onOpenGame, onReplay, onSettings = { settings = true }),
             Modifier,
             backup,
             actions,

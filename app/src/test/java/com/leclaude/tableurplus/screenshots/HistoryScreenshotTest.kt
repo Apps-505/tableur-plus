@@ -89,8 +89,16 @@ class HistoryScreenshotTest : ScreenshotTest() {
     fun openGame() = capture("history_open") { History(state(), open = 1) }
 
     @Test
-    @Config(sdk = [35], qualifiers = SMALL_PHONE)
+    @Config(sdk = [35], qualifiers = "fr-w360dp-h1000dp-xhdpi")
     fun openGameSmallPhone() = capture("history_open_small") { History(state(), open = 1) }
+
+    @Test
+    @Config(sdk = [35], qualifiers = "fr-w360dp-h1000dp-xhdpi")
+    fun openGameInProgress() = capture("history_open_current_small") { History(state(), open = 3) }
+
+    @Test
+    @Config(sdk = [35], qualifiers = "en-w360dp-h1000dp-xhdpi")
+    fun openGameEnglish() = capture("history_open_en") { History(state(), open = 1) }
 
     @Test
     fun openGameDark() = capture("history_open_dark", darkTheme = true) { History(state(), open = 2) }

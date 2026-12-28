@@ -244,6 +244,8 @@
     <string name="entry_bets_title">Paris</string>
     <string name="entry_bets_hint">Laisser vide si le joueur n’a pas parié.</string>
     <string name="entry_error_bet">Le pari de %1$s doit être entre 0 et 250.</string>
+    <string name="game_replay">Rejouer</string>
+    <string name="game_details">Détails</string>
     <string name="history_resume">Reprendre</string>
     <string name="history_duplicate">Dupliquer</string>
     <string name="target_resume_title">Nouvelle cible</string>

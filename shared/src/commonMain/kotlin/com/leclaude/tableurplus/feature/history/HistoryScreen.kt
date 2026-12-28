@@ -38,6 +38,7 @@ import org.koin.compose.viewmodel.koinViewModel
 fun HistoryRoute(
     onOpenGame: (PlayableGame, Long) -> Unit,
     onOpenSeries: (Long) -> Unit,
+    onReplay: (PlayableGame, Long) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HistoryViewModel = koinViewModel(),
 ) {
@@ -56,6 +57,7 @@ fun HistoryRoute(
             onGame = viewModel::toggleGame,
             onStatus = viewModel::setStatus,
             onOpen = onOpenGame,
+            onReplay = onReplay,
             onDuplicate = viewModel::duplicate,
             onOpenSeries = onOpenSeries,
             onEditSeries = viewModel::editSeries,

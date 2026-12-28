@@ -147,8 +147,19 @@ export async function play(phone, server) {
         await tap('Retour', { role: 'button' })
     })
 
-    await step('Skyjo : nouvelle partie depuis la partie terminée', async () => {
-        await tap('Nouvelle partie', { role: 'button' })
+    await step('« Rejouer » depuis la partie terminée, puis retour à l\'accueil', async () => {
+        await tap('Rejouer', { role: 'button' })
+        await see('Mêmes réglages')
+        await tap('Retour', { role: 'button' })
+        await see('Rejouer', { role: 'button' })
+        // Page rechargée sur la partie : « Accueil » doit y ramener quand même.
+        if (phone.evaluate) await reload()
+        await tap('Accueil', { role: 'button' })
+        await see('Nouvelle partie', { role: 'button' })
+        await phone.screenshot('5-accueil-partie-terminee')
+    })
+    await step('Skyjo : « Rejouer » depuis l\'accueil, puis changement de jeu', async () => {
+        await tap('Rejouer', { role: 'button' })
         await see('Mêmes réglages')
         await tap('Skyjo', { notRole: 'heading' })
         await tap('Choisir les joueurs', { role: 'button' })

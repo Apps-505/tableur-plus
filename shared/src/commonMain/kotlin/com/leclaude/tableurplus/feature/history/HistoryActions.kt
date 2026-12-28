@@ -10,6 +10,7 @@ data class HistoryActions(
     val onGame: (PlayableGame) -> Unit = {},
     val onStatus: (HistoryStatus) -> Unit = {},
     val onOpen: (PlayableGame, Long) -> Unit = { _, _ -> },
+    val onReplay: (PlayableGame, Long) -> Unit = { _, _ -> },
     val onDuplicate: (PlayableGame, Long) -> Unit = { _, _ -> },
     val onOpenSeries: (Long) -> Unit = {},
     val onEditSeries: (PlayableGame, Long) -> Unit = { _, _ -> },

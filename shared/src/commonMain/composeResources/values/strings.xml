@@ -234,6 +234,8 @@
     <string name="entry_bets_title">Bets</string>
     <string name="entry_bets_hint">Leave empty if the player did not bet.</string>
     <string name="entry_error_bet">%1$s’s bet must be between 0 and 250.</string>
+    <string name="game_replay">Play again</string>
+    <string name="game_details">Details</string>
     <string name="history_resume">Resume</string>
     <string name="history_duplicate">Duplicate</string>
     <string name="target_resume_title">New target</string>

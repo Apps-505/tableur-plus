@@ -12,6 +12,7 @@ import com.leclaude.tableurplus.feature.gamelist.GameListItem
 import com.leclaude.tableurplus.feature.gamelist.GameSettingsUi
 import com.leclaude.tableurplus.feature.gamelist.LeaderUi
 import com.leclaude.tableurplus.feature.home.CurrentGameUi
+import com.leclaude.tableurplus.feature.home.FinishedGameUi
 import com.leclaude.tableurplus.feature.home.HomeActions
 import com.leclaude.tableurplus.feature.home.HomePlayerUi
 import com.leclaude.tableurplus.feature.home.HomeScreen
@@ -77,6 +78,21 @@ class HomeScreenshotTest : ScreenshotTest() {
         ),
     )
 
+    /** Dernière partie terminée. */
+    private val finishedState = state.copy(
+        currentGame = null,
+        finishedGame = FinishedGameUi(
+            item = recent(1, "2026-12-26T14:05", true, LeaderUi("Hugo", 4)),
+            settings = GameSettingsUi.Papayoo(350, emptyList()),
+            series = listOf(SeriesPlaceUi(1, "Réveillon", 3)),
+        ),
+        recentGames = listOf(
+            recent(3, "2026-12-25T22:40", false, LeaderUi("Camille", 0), game = PlayableGame.SKYJO),
+            recent(2, "2026-12-22T21:15", true, LeaderUi("Paul", 1)),
+            recent(4, "2026-12-12T20:00", true, LeaderUi("Inès", 2), LeaderUi("Sam", 3)),
+        ),
+    )
+
     @Composable
     private fun Home(
         state: HomeUiState,
@@ -118,11 +134,24 @@ class HomeScreenshotTest : ScreenshotTest() {
     fun databaseError() = capture("database_error") { DatabaseErrorScreen(onRetry = {}) }
 
     @Test
-    fun recentGames() = capture("home_recent") { Home(state.copy(currentGame = null)) }
+    fun recentGames() = capture("home_recent") { Home(finishedState) }
 
     @Test
     @Config(sdk = [35], qualifiers = "en-w411dp-h891dp-xxhdpi")
-    fun recentGamesEnglish() = capture("home_recent_en") { Home(state.copy(currentGame = null)) }
+    fun recentGamesEnglish() = capture("home_recent_en") { Home(finishedState) }
+
+    /** Petit téléphone, trois gagnants : la partie en cours reste dans la liste. */
+    @Test
+    @Config(sdk = [35], qualifiers = "fr-w360dp-h640dp-xhdpi")
+    fun finishedSmallPhone() = capture("home_finished_small") {
+        val winners = arrayOf(LeaderUi("Camille", 0), LeaderUi("Hugo", 4), LeaderUi("Maximilien-Alexandre", 1))
+        val game = finishedState.finishedGame!!.copy(item = recent(1, "2026-12-26T14:05", true, *winners))
+        Home(finishedState.copy(finishedGame = game))
+    }
+
+    @Test
+    @Config(sdk = [35], qualifiers = SMALL_PHONE)
+    fun finishedDark() = capture("home_finished_dark", darkTheme = true) { Home(finishedState) }
 
     @Test
     fun noGame() = capture("home_empty") { Home(HomeUiState(loading = false)) }
@@ -134,7 +163,7 @@ class HomeScreenshotTest : ScreenshotTest() {
 
     @Test
     fun install() = capture("home_install") {
-        Home(state.copy(currentGame = null), notices = setOf(PlatformNotice.INSTALL, PlatformNotice.STORAGE))
+        Home(finishedState, notices = setOf(PlatformNotice.INSTALL, PlatformNotice.STORAGE))
     }
 
     /** Premier lancement : l'installation d'abord, la restauration ensuite. */
@@ -146,19 +175,19 @@ class HomeScreenshotTest : ScreenshotTest() {
 
     @Test
     fun storage() = capture("home_storage") {
-        Home(state.copy(currentGame = null), notices = setOf(PlatformNotice.STORAGE))
+        Home(finishedState, notices = setOf(PlatformNotice.STORAGE))
     }
 
     @Test
     fun update() = capture("home_update") {
         Column {
             UpdateBanner(onReload = {}, onClose = {})
-            Home(state.copy(currentGame = null))
+            Home(finishedState)
         }
     }
 
     @Test
     fun backupReminder() = capture("home_reminder") {
-        Home(state.copy(currentGame = null), BackupUiState(reminder = BackupReminder.Reminder(35)))
+        Home(finishedState, BackupUiState(reminder = BackupReminder.Reminder(35)))
     }
 }

@@ -1,8 +1,10 @@
 package com.leclaude.tableurplus.ui.components
 
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -54,24 +56,55 @@ fun MainButton(
     }
 }
 
+/** À gauche de [MainButton], sur la même ligne : contour et texte seuls (docs/adr/0011-rejouer.md). */
+@Composable
+fun MainSideButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = modifier.heightIn(min = MainHeight),
+        shape = MainShape,
+        contentPadding = PaddingValues(horizontal = 8.dp),
+    ) { Text(label, style = MaterialTheme.typography.labelLarge) }
+}
+
 /** Action la plus utile d'une carte, d'un volet ou d'un message : bleu canard. */
 @Composable
-fun ActionButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun ActionButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, icon: DrawableResource? = null) {
     Button(
         onClick = onClick,
         modifier = modifier.heightIn(min = StandardHeight),
         shape = StandardShape,
-    ) { Text(label, style = MaterialTheme.typography.labelLarge) }
+        contentPadding = standardPadding(icon),
+    ) { StandardLabel(label, icon) }
 }
 
 /** Autre action possible : contour seul. */
 @Composable
-fun SecondaryButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun SecondaryButton(
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    icon: DrawableResource? = null,
+) {
     OutlinedButton(
         onClick = onClick,
         modifier = modifier.heightIn(min = StandardHeight),
         shape = StandardShape,
-    ) { Text(label, style = MaterialTheme.typography.labelLarge) }
+        contentPadding = standardPadding(icon),
+    ) { StandardLabel(label, icon) }
+}
+
+/** Avec une icône, marges réduites : deux boutons tiennent côte à côte sur un petit téléphone. */
+private fun standardPadding(icon: DrawableResource?): PaddingValues =
+    if (icon == null) ButtonDefaults.ContentPadding else PaddingValues(horizontal = 10.dp, vertical = 6.dp)
+
+@Composable
+private fun StandardLabel(label: String, icon: DrawableResource?) {
+    icon?.let {
+        Icon(painterResource(it), contentDescription = null, modifier = Modifier.size(20.dp))
+        Spacer(Modifier.width(8.dp))
+    }
+    Text(label, style = MaterialTheme.typography.labelLarge)
 }
 
 /** Action qui supprime des données pour de bon : rouge. */
