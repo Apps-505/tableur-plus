@@ -12,8 +12,10 @@ La complexité est relative. Les points encore ouverts sont à trancher avec le 
 |---|---|---|
 | 4 | Papayoo : variante « Vengeance » | Moyenne |
 | 5 | Succès à déverrouiller | Moyenne |
-| 6 | Skull King | Grande |
-| 7 | Compteur libre paramétrable | Grande |
+| 6 | Homogénéité des pages | Moyenne |
+| 7 | Code des variantes | Moyenne à grande |
+| 8 | Skull King | Grande |
+| 9 | Compteur libre paramétrable | Grande |
 
 ### Travaux préalables
 
@@ -44,13 +46,30 @@ Avant la première étape. Chacun dans sa PR, sans changement visible.
 - Une partie dupliquée puis terminée ne donne pas de succès.
 - **À décider** : la liste, les noms et les seuils.
 
-### 6. Skull King
+### 6. Homogénéité des pages
+
+Avant Skull King, pour que le prochain jeu parte d'écrans cohérents.
+
+- Vérifier toutes les pages, jeu par jeu et sur Android comme sur le web : style, emplacement des boutons, logique de saisie, textes, messages, retour.
+- Rendre un tableau des écarts, avec des images, et une correction proposée pour chacun.
+- **À décider** : les écarts à corriger. Chaque règle retenue est écrite ; les corrections suivent, par sujet.
+
+### 7. Code des variantes
+
+Avant Skull King, pour ajouter une variante sans risque pour les autres.
+
+- Analyser le code des variantes de chaque jeu : code propre à chaque variante, façon dont le calcul la prend en compte et dans quel ordre, effets d'une variante sur une autre.
+- Proposer une organisation, et un contrôle d'impact entre variantes par les tests.
+- Sans changement visible ni score modifié. Les jeux gardent des moteurs de calcul séparés.
+- **À décider** : l'organisation retenue, et les combinaisons de variantes dont la règle n'est pas claire.
+
+### 8. Skull King
 
 - Règles de base, avec un seul total de bonus par joueur et par manche. Extensions plus tard.
 - Premier jeu où le plus grand score gagne : séries, meilleure manche, moyennes et graphe supposent aujourd'hui l'inverse.
 - **À décider** : règles à vérifier dans le livret du propriétaire.
 
-### 7. Compteur libre paramétrable
+### 9. Compteur libre paramétrable
 
 - Pour tout jeu sans écrans à lui : nom, sens du score, fin de partie (score, nombre de manches ou à la main), scores négatifs.
 - **À décider** : réglages exacts, compteurs gardés et proposés de nouveau, statistiques et séries propres à chaque compteur.
