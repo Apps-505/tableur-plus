@@ -2,6 +2,7 @@ package com.leclaude.tableurplus.feature.papayoo
 
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performClick
@@ -78,5 +79,38 @@ class PapayooFullGameTest : FullGameTest() {
         waitFor("Partie terminée")
         waitFor("Paul a gagné")
         assertEquals(listOf("1. Paul 110", "2. Camille 420", "3. Léa 440"), ranking(players))
+    }
+
+    /** Une manche à trois avec la variante « Vengeance » : [giver] joue le Papayoo, [holder] le ramasse. */
+    private fun playRevengeRound(number: Int, points: List<Int>, giver: String, holder: String) {
+        scrollAndTap("Lancer la manche $number")
+        scrollAndTap("Manche jouée : saisir les points")
+        waitFor("Fin de manche $number")
+        players.zip(points).forEach { (name, value) -> type(name, value) }
+        listOf("Joué par : $giver", "Ramassé par : $holder").forEach {
+            scrollTo(hasContentDescription(it))
+            composeRule.onNode(hasContentDescription(it)).performScrollTo().performClick()
+        }
+    }
+
+    @Test
+    fun aPapayooIsAvengedInALaterRound() {
+        startNewGame("Papayoo", players)
+        tapDescribed("Premier donneur : Paul")
+        tapDescribed("Modifier les variantes")
+        tap("Désactivées : règles de base uniquement")
+        composeRule.onNode(hasText("Vengeance")).performScrollTo().performClick()
+        tap("Terminé")
+        tap("Commencer la partie")
+
+        playRevengeRound(1, listOf(100, 90, 60), giver = "Camille", holder = "Paul")
+        scrollAndTap("Valider la manche")
+        waitFor("Vengeances possibles")
+
+        playRevengeRound(2, listOf(50, 100, 100), giver = "Paul", holder = "Camille")
+        waitFor("Paul se venge : Camille prend +20")
+        scrollAndTap("Valider la manche")
+        scrollTo(hasText("Paul se venge de Camille : +20"))
+        assertEquals(listOf("1. Léa 160", "2. Camille 170", "3. Paul 190"), ranking(players))
     }
 }

@@ -15,9 +15,23 @@ data class PapayooVariants(
     val passRotation: PapayooPassRotation? = null,
     /** Tomber pile sur la cible divise le score par deux (arrondi inférieur). */
     val exactScore: Boolean = false,
+    /** Rendre le Papayoo à qui l'a donné lui coûte des points de plus ; null si la variante est désactivée. */
+    val revenge: PapayooRevengeVariant? = null,
 ) {
     companion object {
         val NONE = PapayooVariants()
+    }
+}
+
+/** Réglage de la variante Vengeance : [points] de plus par Papayoo rendu. */
+data class PapayooRevengeVariant(val points: Int = DEFAULT_POINTS) {
+    init {
+        require(points in POINTS) { "Points de vengeance impossibles : $points" }
+    }
+
+    companion object {
+        const val DEFAULT_POINTS = 20
+        val POINTS = 1..250
     }
 }
 

@@ -13,6 +13,7 @@ import com.leclaude.tableurplus.domain.model.PlayerId
  * @property payoos Payoos cochés par joueur (saisie détaillée).
  * @property detailPapayooHolder joueur qui a le Papayoo en saisie détaillée.
  * @property detailPlayer joueur affiché en saisie détaillée.
+ * @property papayooGiver joueur qui a joué le Papayoo (variante « Vengeance »), dans les deux modes de saisie.
  */
 data class PapayooEntryDraft(
     val detailed: Boolean = false,
@@ -22,16 +23,17 @@ data class PapayooEntryDraft(
     val payoos: Map<PlayerId, Set<Int>> = emptyMap(),
     val detailPapayooHolder: PlayerId? = null,
     val detailPlayer: PlayerId? = null,
+    val papayooGiver: PlayerId? = null,
 ) {
     /** Joueurs cités dans la saisie. */
     val players: Set<PlayerId>
         get() = trickPoints.keys + payoos.keys +
-            listOfNotNull(papayooHolder, payooOneHolder, detailPapayooHolder, detailPlayer)
+            listOfNotNull(papayooHolder, payooOneHolder, detailPapayooHolder, detailPlayer, papayooGiver)
 
     /** Vrai si aucun point ni aucune carte n'est saisi (le mode et le joueur affiché ne comptent pas). */
     val isEmpty: Boolean
         get() = trickPoints.isEmpty() && payoos.values.all { it.isEmpty() } &&
-            papayooHolder == null && payooOneHolder == null && detailPapayooHolder == null
+            listOfNotNull(papayooHolder, payooOneHolder, detailPapayooHolder, papayooGiver).isEmpty()
 
     companion object {
         val EMPTY = PapayooEntryDraft()

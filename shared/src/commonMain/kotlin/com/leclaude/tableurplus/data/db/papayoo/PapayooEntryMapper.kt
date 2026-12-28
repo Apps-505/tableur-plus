@@ -18,6 +18,7 @@ object PapayooEntryMapper {
             payoos = scores.filter { it.payoos != 0 }.associate { PlayerId(it.playerId) to toPayoos(it.payoos) },
             detailPapayooHolder = holder { it.hasDetailPapayoo },
             detailPlayer = holder { it.isDetailPlayer },
+            papayooGiver = holder { it.hasPlayedPapayoo },
         )
     }
 
@@ -35,6 +36,7 @@ object PapayooEntryMapper {
                 payoos = entry.payoos[player].orEmpty().fold(0) { bits, payoo -> bits or (1 shl payoo) },
                 hasDetailPapayoo = player == entry.detailPapayooHolder,
                 isDetailPlayer = player == entry.detailPlayer,
+                hasPlayedPapayoo = player == entry.papayooGiver,
             )
         }
 }

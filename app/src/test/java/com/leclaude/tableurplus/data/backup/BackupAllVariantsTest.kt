@@ -10,6 +10,7 @@ import com.leclaude.tableurplus.domain.papayoo.model.PapayooBetPenalty
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooBetVariant
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooDealerRotation
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooPassRotation
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooRevengeVariant
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameEdit
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameSetup
@@ -58,6 +59,7 @@ class BackupAllVariantsTest {
                 PapayooPassRotation.LeftRight(withNoPassRound = true),
                 PapayooPassRotation.Progressive,
             ),
+            "revenge" to listOf(PapayooRevengeVariant(), PapayooRevengeVariant(points = 35)),
         ),
     )
 

@@ -12,6 +12,7 @@ import com.leclaude.tableurplus.domain.papayoo.model.PapayooBetPenalty
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooBetVariant
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooDealerRotation
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooPassRotation
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooRevengeVariant
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariantChoice
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
 import com.leclaude.tableurplus.feature.newgame.SettingsSource
@@ -104,6 +105,15 @@ class NewGameScreenshotTest : ScreenshotTest() {
 
     @Test
     fun variants() = capture("new_game_panel_variants") { Panel(state(5), PapayooNewGamePanel.VARIANTS) }
+
+    /** Écran assez haut pour montrer toutes les variantes, sur un petit téléphone. */
+    @Test
+    @Config(sdk = [35], qualifiers = "fr-w360dp-h1100dp-xhdpi")
+    fun revengeVariant() = capture("new_game_panel_variants_revenge") {
+        val base = state(4)
+        val variants = PapayooVariantChoice(enabled = true, PapayooVariants(revenge = PapayooRevengeVariant()))
+        Panel(base.copy(form = base.form.copy(variants = variants)), PapayooNewGamePanel.VARIANTS)
+    }
 
     @Test
     fun otherVariantsDark() = capture("new_game_panel_variants_dark", darkTheme = true) {

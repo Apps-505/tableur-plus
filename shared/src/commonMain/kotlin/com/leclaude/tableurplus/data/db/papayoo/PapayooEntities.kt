@@ -22,6 +22,8 @@ data class PapayooVariantsColumns(
     @ColumnInfo(name = "pass_rotation") val passRotation: String?,
     @ColumnInfo(name = "pass_no_pass_round") val passNoPassRound: Boolean,
     @ColumnInfo(name = "exact_score") val exactScore: Boolean,
+    /** Points de la variante « Vengeance » ; null si elle est désactivée. */
+    @ColumnInfo(name = "revenge_points") val revengePoints: Int?,
 )
 
 /** Réglages d'une partie de Papayoo et saisie de sa manche en cours. */
@@ -78,8 +80,14 @@ data class PapayooGameEntity(
             childColumns = ["payoo_one_holder_id"],
             onDelete = ForeignKey.RESTRICT,
         ),
+        ForeignKey(
+            entity = PlayerEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["papayoo_giver_id"],
+            onDelete = ForeignKey.RESTRICT,
+        ),
     ],
-    indices = [Index("papayoo_holder_id"), Index("payoo_one_holder_id")],
+    indices = [Index("papayoo_holder_id"), Index("payoo_one_holder_id"), Index("papayoo_giver_id")],
 )
 data class PapayooRoundEntity(
     @PrimaryKey @ColumnInfo(name = "round_id") val roundId: Long,
@@ -88,6 +96,8 @@ data class PapayooRoundEntity(
     @ColumnInfo(name = "papayoo_suit") val papayooSuit: String?,
     @ColumnInfo(name = "papayoo_holder_id") val papayooHolderId: Long?,
     @ColumnInfo(name = "payoo_one_holder_id") val payooOneHolderId: Long?,
+    /** Joueur qui a joué le Papayoo ; null dans une manche jouée sans la variante « Vengeance ». */
+    @ColumnInfo(name = "papayoo_giver_id") val papayooGiverId: Long?,
 )
 
 /** Points des plis d'un joueur pour une manche, et son annonce s'il a parié. */
@@ -205,4 +215,6 @@ data class PapayooDraftScoreEntity(
     @ColumnInfo(name = "has_detail_papayoo") val hasDetailPapayoo: Boolean,
     /** Joueur affiché en saisie détaillée. */
     @ColumnInfo(name = "is_detail_player") val isDetailPlayer: Boolean,
+    /** Joueur qui a joué le Papayoo, dans les deux modes de saisie. */
+    @ColumnInfo(name = "has_played_papayoo", defaultValue = "0") val hasPlayedPapayoo: Boolean,
 )

@@ -38,6 +38,7 @@ import kotlin.collections.List
  * Tableau des manches, une colonne par joueur ; seule la dernière manche se touche, pour la corriger.
  *
  * @param before contenu placé avant une manche (changement de paramètres).
+ * @param after contenu placé sous une manche (explication d'un score).
  * @param footer contenu placé après la dernière manche.
  * @param cell résultat d'une manche (numéro) pour un joueur (index).
  */
@@ -47,6 +48,7 @@ internal fun RoundsTable(
     rounds: Int,
     onCorrect: () -> Unit,
     before: @Composable (round: Int) -> Unit = {},
+    after: @Composable (round: Int) -> Unit = {},
     footer: @Composable () -> Unit = {},
     cell: @Composable (round: Int, player: Int) -> Unit,
 ) {
@@ -72,6 +74,7 @@ internal fun RoundsTable(
                         Modifier.heightIn(min = 44.dp)
                     },
                 ) { index -> cell(round, index) }
+                after(round)
             }
             footer()
         }

@@ -77,6 +77,9 @@ class BackupMapperTest {
         ),
     )
 
+    /** Partie avec vengeances : Camille a donné le Papayoo à Sam, qui le lui rend. */
+    private val revengeGame = SampleGames.revengeGame(0 to 3, 3 to 0).copy(id = 5)
+
     private val series = listOf(
         Series(7, GameType.PAPAYOO, "Réveillon", setOf(papayoo.id)),
         Series(8, GameType.SKYJO, "Réveillon", setOf(2, 3)),
@@ -199,5 +202,22 @@ class BackupMapperTest {
         val file = BackupMapper.decode(text).papayoo.single()
         val absent = file.copy(draft = PapayooBackupDraft(bets = listOf(PapayooBackupBet(ids[0].value, 30))))
         assertEquals(PapayooRoundDraft.EMPTY, PapayooBackupMapper.toDomain(absent, ::PlayerId).draft)
+    }
+
+    @Test
+    fun `a game with revenges keeps who played the Papayoo`() {
+        val saved = BackupMapper.encode(SampleGames.players, savedGames(listOf(revengeGame)), exportedAt = 3)
+        val file = BackupMapper.decode(saved)
+        assertEquals(revengeGame, PapayooBackupMapper.toDomain(file.papayoo.single(), ::PlayerId))
+        listOf(
+            // Joueur inconnu, joueur manquant, points impossibles.
+            saved.replaceFirst(Regex("\"papayooGiver\": \\d+"), "\"papayooGiver\": 77"),
+            saved.replaceFirst(Regex("\"papayooGiver\": \\d+"), "\"papayooGiver\": null"),
+            saved.replaceFirst(Regex("\"papayooHolder\": \\d+"), "\"papayooHolder\": null"),
+            saved.replaceFirst("\"revengePoints\": 20", "\"revengePoints\": 0"),
+        ).forEachIndexed { index, damaged ->
+            assertTrue(damaged != saved, "Le fichier d'essai $index n'a pas été abîmé")
+            assertEquals(BackupError.INVALID_CONTENT, refusal(damaged), "Fichier d'essai $index")
+        }
     }
 }

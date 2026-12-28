@@ -8,6 +8,7 @@ data class PapayooRoundEntryActions(
     val onMode: (PapayooEntryMode) -> Unit = {},
     val onTotal: (PlayerId, String) -> Unit = { _, _ -> },
     val onPapayooHolder: (PlayerId) -> Unit = {},
+    val onPapayooGiver: (PlayerId) -> Unit = {},
     val onPayooOneHolder: (PlayerId) -> Unit = {},
     val onBet: (PlayerId, String) -> Unit = { _, _ -> },
     val onDetailPlayer: (PlayerId) -> Unit = {},

@@ -3,10 +3,13 @@ package com.leclaude.tableurplus.domain.papayoo.stats
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.papayoo.fixtures.CAMILLE
 import com.leclaude.tableurplus.domain.papayoo.fixtures.FIVE_PLAYERS
+import com.leclaude.tableurplus.domain.papayoo.fixtures.PAUL
 import com.leclaude.tableurplus.domain.papayoo.fixtures.SAM
 import com.leclaude.tableurplus.domain.papayoo.fixtures.round5
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooBetPenalty
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooBetVariant
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooRevengeVariant
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooRoundInput
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooFinishState
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameSetup
@@ -99,5 +102,55 @@ class PapayooPlayerStatsTest {
         assertNull(stats.bestRound)
         assertNull(stats.averagePlace)
         assertNull(stats.averageFinalScore)
+    }
+
+    private fun given(giver: PlayerId, holder: PlayerId) =
+        round5(50, 50, 50, 50, 50, papayooHolder = holder).copy(papayooGiver = giver)
+
+    private fun revengeGame(at: Long, inherited: Int, vararg rounds: PapayooRoundInput) = PapayooSavedGame(
+        id = at,
+        createdAt = at,
+        setup = PapayooGameSetup(FIVE_PLAYERS, PapayooVariants(revenge = PapayooRevengeVariant())),
+        records = rounds.mapIndexed { index, input -> PapayooRoundRecord(input, 900, inherited = index < inherited) },
+        target = 900,
+        finish = null,
+    )
+
+    @Test
+    fun givenPapayoosAndRevengesCountOnlyRoundsPlayedWithTheVariant() {
+        val revenges = revengeGame(
+            at = 300,
+            inherited = 0,
+            given(CAMILLE, SAM),
+            given(CAMILLE, SAM),
+            given(PAUL, SAM),
+            given(SAM, CAMILLE),
+            given(CAMILLE, CAMILLE),
+        )
+        val games = listOf(finished, copy, revenges)
+        val camille = PapayooPlayerStats.of(CAMILLE, games)
+        assertEquals(2 to 5, camille.papayooGiven to camille.papayooGiverKnownRounds)
+        assertEquals(0 to 0, camille.revengesTaken to camille.revengesOpened)
+        // Sam a reçu trois Papayoos et en a rendu deux d'un coup.
+        val sam = PapayooPlayerStats.of(SAM, games)
+        assertEquals(1 to 5, sam.papayooGiven to sam.papayooGiverKnownRounds)
+        assertEquals(2 to 3, sam.revengesTaken to sam.revengesOpened)
+        // Points de vengeance compris dans le score de la manche : 50 + 40.
+        assertEquals(DatedScore(90, 300), PapayooPlayerStats.of(CAMILLE, listOf(revenges)).common.worstRound)
+        val without = PapayooPlayerStats.of(CAMILLE, listOf(finished))
+        assertEquals(
+            listOf(0, 0, 0, 0),
+            without.run {
+                listOf(papayooGiven, papayooGiverKnownRounds, revengesTaken, revengesOpened)
+            },
+        )
+    }
+
+    @Test
+    fun aPapayooGivenBackInAGameAndInItsCopyNeverExceedsTheReceivedOnes() {
+        val source = revengeGame(at = 300, inherited = 0, given(CAMILLE, SAM), given(SAM, CAMILLE))
+        val copied = revengeGame(at = 400, inherited = 1, given(CAMILLE, SAM), given(SAM, CAMILLE))
+        val sam = PapayooPlayerStats.of(SAM, listOf(source, copied))
+        assertEquals(2 to 2, sam.revengesTaken to sam.revengesOpened)
     }
 }

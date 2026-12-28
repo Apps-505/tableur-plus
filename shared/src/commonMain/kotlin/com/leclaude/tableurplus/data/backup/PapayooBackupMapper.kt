@@ -48,6 +48,7 @@ object PapayooBackupMapper {
         papayooSuit = record.input.papayooSuit?.name,
         papayooHolder = record.input.papayooHolder?.value,
         payooOneHolder = record.input.payooOneHolder?.value,
+        papayooGiver = record.input.papayooGiver?.value,
         scores = record.input.trickPoints.map { (player, points) ->
             PapayooBackupScore(player.value, points, record.input.bets[player])
         },
@@ -73,6 +74,7 @@ object PapayooBackupMapper {
             passRotation = passRotation,
             passNoPassRound = passNoPassRound,
             exactScore = exactScore,
+            revengePoints = revengePoints,
         )
     }
 
@@ -117,6 +119,7 @@ object PapayooBackupMapper {
                 papayooHolder = round.papayooHolder?.let(player),
                 payooOneHolder = round.payooOneHolder?.let(player),
                 bets = round.scores.mapNotNull { score -> score.bet?.let { player(score.player) to it } }.toMap(),
+                papayooGiver = round.papayooGiver?.let(player),
             ),
             target = round.target,
             inherited = round.inherited,
@@ -150,6 +153,7 @@ object PapayooBackupMapper {
             passRotation = variants.passRotation,
             passNoPassRound = variants.passNoPassRound,
             exactScore = variants.exactScore,
+            revengePoints = variants.revengePoints,
         ),
     )
 }

@@ -30,6 +30,7 @@ import com.leclaude.tableurplus.resources.rules_pass_right
 import com.leclaude.tableurplus.resources.rules_pass_round
 import com.leclaude.tableurplus.resources.rules_removed_cards
 import com.leclaude.tableurplus.resources.rules_removed_cards_desc
+import com.leclaude.tableurplus.resources.rules_revenge
 import com.leclaude.tableurplus.resources.rules_rotation_left_right
 import com.leclaude.tableurplus.resources.rules_rotation_left_right_none
 import com.leclaude.tableurplus.resources.rules_rotation_progressive
@@ -110,6 +111,10 @@ private fun variantDescription(tag: PapayooVariantTag, variants: PapayooVariants
     ).joinToString(" ")
 
     PapayooVariantTag.EXACT_SCORE -> stringResource(Res.string.variant_exact_score_desc)
+
+    PapayooVariantTag.REVENGE -> variants.revenge?.let {
+        pluralStringResource(Res.plurals.rules_revenge, it.points, it.points)
+    }.orEmpty()
 }
 
 @Composable

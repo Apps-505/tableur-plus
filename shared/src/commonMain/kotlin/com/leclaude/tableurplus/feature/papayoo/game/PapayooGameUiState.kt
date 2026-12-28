@@ -5,6 +5,8 @@ import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooDealerRotation
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameEngine
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameLifecycle
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooRevenge
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooRoundRules
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSavedGame
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSetupChange
 import com.leclaude.tableurplus.feature.game.DepartedRow
@@ -37,6 +39,7 @@ data class PapayooGameUiState(
  * @property rounds résultats de chaque manche (dans l'ordre de [players]).
  * @property changes changements de paramètres, affichés dans le tableau avant leur manche.
  * @property departed joueurs partis en cours de partie, hors classement.
+ * @property revenges vengeances en attente (variante « Vengeance ») ; vide si la partie est terminée.
  * @property rules règles à rappeler avec le « ? ».
  */
 data class PapayooGameUi(
@@ -56,6 +59,7 @@ data class PapayooGameUi(
     val rules: PapayooRulesUi,
     val changes: List<PapayooChangeRow> = emptyList(),
     val departed: List<DepartedRow> = emptyList(),
+    val revenges: List<PapayooRevengeRow> = emptyList(),
 )
 
 data class PapayooGameRankingRow(
@@ -68,8 +72,16 @@ data class PapayooGameRankingRow(
     val remaining: Int,
 )
 
-/** [results] : résultat de chaque joueur, null s'il n'a pas joué cette manche. */
-data class PapayooRoundRow(val number: Int, val results: List<Int?>, val inherited: Boolean)
+/** [results] : résultat de chaque joueur, null s'il n'a pas joué cette manche ; [revenge] : vengeance prise. */
+data class PapayooRoundRow(
+    val number: Int,
+    val results: List<Int?>,
+    val inherited: Boolean,
+    val revenge: PapayooRevengeRow? = null,
+)
+
+/** Vengeance possible ou prise ; [avenger] et [culprit] : index dans les joueurs de la partie. */
+data class PapayooRevengeRow(val avenger: Int, val culprit: Int, val points: Int)
 
 /** Changement de paramètres décidé avant la manche [beforeRound]. */
 data class PapayooChangeRow(val beforeRound: Int, val items: List<PapayooChangeItem>)
@@ -126,6 +138,7 @@ object PapayooGameUiMapper {
                     number = round.number,
                     results = everyone.map { round.score.players[it]?.total },
                     inherited = round.record.inherited,
+                    revenge = round.score.revenge?.let { revengeRow(it.revenge, it.points, everyone) },
                 )
             },
             winners = if (game.isFinished) {
@@ -140,7 +153,16 @@ object PapayooGameUiMapper {
             departed = progress.departed.map { (player, total) ->
                 DepartedRow(player, names[player].orEmpty(), everyone.indexOf(player), total)
             },
+            revenges = if (game.isFinished) emptyList() else pendingRevenges(progress.nextRound, everyone),
         )
+    }
+
+    private fun revengeRow(revenge: PapayooRevenge, points: Int, everyone: List<PlayerId>) =
+        PapayooRevengeRow(everyone.indexOf(revenge.avenger), everyone.indexOf(revenge.culprit), points)
+
+    private fun pendingRevenges(next: PapayooRoundRules, everyone: List<PlayerId>): List<PapayooRevengeRow> {
+        val variant = next.variants.revenge ?: return emptyList()
+        return next.revenges.map { revengeRow(it, it.papayoos * variant.points, everyone) }
     }
 
     private fun series(

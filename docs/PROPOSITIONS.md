@@ -10,7 +10,6 @@ La complexité est relative. Les points encore ouverts sont à trancher avec le 
 
 | Étape | Fonctionnalité | Complexité |
 |---|---|---|
-| 4 | Papayoo : variante « Vengeance » | Moyenne |
 | 5 | Succès à déverrouiller | Moyenne |
 | 6 | Homogénéité des pages | Moyenne |
 | 7 | Code des variantes | Moyenne à grande |
@@ -27,15 +26,6 @@ Avant la première étape. Chacun dans sa PR, sans changement visible.
 | B. Lecture commune des parties | Un seul endroit réunit les jeux ; un jeu oublié ne compile pas. Les moteurs de calcul restent séparés | Fait |
 | C. Cadre écrit | [Listes à suivre](AJOUTER.md) pour ajouter un jeu, une variante ou une donnée. Réorganisation et nouveauté jamais dans la même PR | Fait |
 | D. Outils de compilation | Environnement « tableur-plus » des sessions cloud | Fait |
-
-### 4. Papayoo : variante « Vengeance »
-
-- **Donner** : jouer le Papayoo (la carte à 40 points) dans un pli ramassé par un autre.
-- La victime se venge en donnant à son tour le Papayoo à ce joueur, à une manche suivante : il prend alors 20 points de plus.
-- Possible jusqu'à la fin de la partie, une seule fois par Papayoo reçu. Une vengeance ne peut pas être vengée.
-- Les plis font toujours 250 : les 20 points s'ajoutent après.
-- **Demande** : saisir qui a donné le Papayoo, ce qui n'est pas enregistré aujourd'hui (base et sauvegarde), et un calcul de manche qui connaît les manches d'avant.
-- **À décider** : effet sur les paris et le Grand Chelem, départ d'un joueur, Papayoo gardé par celui qui le joue.
 
 ### 5. Succès à déverrouiller
 

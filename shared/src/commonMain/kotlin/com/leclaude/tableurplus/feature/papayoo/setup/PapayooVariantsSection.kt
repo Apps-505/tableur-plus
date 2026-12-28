@@ -6,21 +6,15 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
@@ -62,8 +56,6 @@ import com.leclaude.tableurplus.resources.variant_rotation_no_pass
 import com.leclaude.tableurplus.resources.variant_rotation_progressive
 import com.leclaude.tableurplus.ui.components.ChoiceRow
 import com.leclaude.tableurplus.ui.components.SectionTitle
-import com.leclaude.tableurplus.ui.components.digitsOnly
-import com.leclaude.tableurplus.ui.components.numberKeyboard
 import kotlinx.coroutines.flow.map
 import org.jetbrains.compose.resources.stringResource
 import kotlin.Boolean
@@ -133,6 +125,8 @@ private fun VariantsCard(variants: PapayooVariants, playerCount: Int, onVariants
                 checked = variants.exactScore,
                 onChecked = { onVariants(variants.copy(exactScore = it)) },
             )
+            HorizontalDivider()
+            PapayooRevengeVariantRow(variants, onVariants)
         }
     }
 }
@@ -168,28 +162,15 @@ private fun BetVariantRow(variants: PapayooVariants, onVariants: (PapayooVariant
                 },
             )
             if (penalty is PapayooBetPenalty.Fixed) {
-                PenaltyPointsField(points = penalty.points) { points ->
-                    onVariants(variants.copy(bet = PapayooBetVariant(PapayooBetPenalty.Fixed(points))))
-                }
+                PapayooVariantPointsField(
+                    label = stringResource(Res.string.variant_bet_penalty_points),
+                    points = penalty.points,
+                    range = 0..PapayooDeck.ROUND_TOTAL,
+                    onPoints = { onVariants(variants.copy(bet = PapayooBetVariant(PapayooBetPenalty.Fixed(it)))) },
+                )
             }
         }
     }
-}
-
-@Composable
-private fun PenaltyPointsField(points: Int, onPoints: (Int) -> Unit) {
-    var text by rememberSaveable(points) { mutableStateOf(points.toString()) }
-    OutlinedTextField(
-        value = text,
-        onValueChange = { value ->
-            text = digitsOnly(value, MAX_PENALTY_DIGITS)
-            text.toIntOrNull()?.takeIf { it in 0..PapayooDeck.ROUND_TOTAL }?.let(onPoints)
-        },
-        label = { Text(stringResource(Res.string.variant_bet_penalty_points)) },
-        singleLine = true,
-        keyboardOptions = numberKeyboard,
-        modifier = Modifier.width(PENALTY_FIELD_WIDTH.dp),
-    )
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -276,6 +257,3 @@ private fun cycleLabels(rotation: PapayooPassRotation, playerCount: Int): List<S
 
 private const val LEFT_RIGHT = 2
 private const val LEFT_RIGHT_WITH_NO_PASS = 3
-private const val PENALTY_FIELD_WIDTH = 180
-
-private const val MAX_PENALTY_DIGITS = 3

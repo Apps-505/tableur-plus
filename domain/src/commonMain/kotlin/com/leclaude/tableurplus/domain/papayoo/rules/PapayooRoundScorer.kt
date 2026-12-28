@@ -21,6 +21,7 @@ object PapayooRoundScorer {
             val total = input.trickPoints.values.sum()
             if (total != PapayooDeck.ROUND_TOTAL) add(PapayooRoundError.WrongTotal(total))
             addAll(holderErrors(input, variants))
+            addAll(revengeErrors(input, players, variants))
             addAll(betErrors(input, players, variants))
         }
     }
@@ -34,14 +35,26 @@ object PapayooRoundScorer {
      * Paris : un pari est réussi si les points des plis égalent l'annonce ; il rapporte alors l'annonce en négatif.
      * Pendant un Grand Chelem, les paris sont jugés sur les points des plis réellement ramassés
      * (voir docs/REGLES.md).
+     *
+     * Vengeance : [revenges], vengeances en attente avant la manche. Ses points s'ajoutent en dernier, même à l'auteur
+     * d'un Grand Chelem.
      */
-    fun score(input: PapayooRoundInput, players: List<PlayerId>, variants: PapayooVariants): PapayooRoundScore {
+    fun score(
+        input: PapayooRoundInput,
+        players: List<PlayerId>,
+        variants: PapayooVariants,
+        revenges: List<PapayooRevenge> = emptyList(),
+    ): PapayooRoundScore {
         val errors = validate(input, players, variants)
         require(errors.isEmpty()) { "Saisie de manche invalide : $errors" }
         val grandSlam = if (variants.grandSlam) {
             players.firstOrNull { input.trickPoints.getValue(it) == PapayooDeck.ROUND_TOTAL }
         } else {
             null
+        }
+        val revenge = variants.revenge?.let { variant ->
+            PapayooRevengeRules.taken(revenges, giver = input.papayooGiver, holder = input.papayooHolder)
+                ?.let { PapayooRevengeTaken(it, points = it.papayoos * variant.points) }
         }
         val scores = players.associateWith { player ->
             val trickPoints = input.trickPoints.getValue(player)
@@ -50,9 +63,10 @@ object PapayooRoundScorer {
                 basePoints = basePoints(player, trickPoints, grandSlam),
                 payooOneBonus = if (variants.payooOneBonus && input.payooOneHolder == player) PAYOO_ONE_BONUS else 0,
                 bet = betOutcome(input.bets[player], trickPoints, variants),
+                revengePoints = revenge?.takeIf { it.revenge.culprit == player }?.points ?: 0,
             )
         }
-        return PapayooRoundScore(players = scores, grandSlam = grandSlam)
+        return PapayooRoundScore(players = scores, grandSlam = grandSlam, revenge = revenge)
     }
 
     private fun basePoints(player: PlayerId, trickPoints: Int, grandSlam: PlayerId?): Int = when (grandSlam) {
@@ -80,6 +94,18 @@ object PapayooRoundScorer {
         if (papayooHolder != null && input.pointsOf(papayooHolder) < PapayooDeck.PAPAYOO_VALUE) {
             add(PapayooRoundError.HolderWithoutPoints(papayooHolder))
         }
+    }
+
+    private fun revengeErrors(
+        input: PapayooRoundInput,
+        players: List<PlayerId>,
+        variants: PapayooVariants,
+    ): List<PapayooRoundError> = buildList {
+        val giver = input.papayooGiver
+        if (giver != null && giver !in players) add(PapayooRoundError.PlayersMismatch)
+        if (variants.revenge == null) return@buildList
+        if (giver == null) add(PapayooRoundError.PapayooGiverMissing)
+        if (input.papayooHolder == null) add(PapayooRoundError.PapayooHolderMissing)
     }
 
     private fun betErrors(

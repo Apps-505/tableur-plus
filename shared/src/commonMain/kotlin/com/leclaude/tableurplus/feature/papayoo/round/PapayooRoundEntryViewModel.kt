@@ -101,6 +101,7 @@ class PapayooRoundEntryViewModel(
                         rules.variants,
                         suit,
                         bets,
+                        rules.revenges,
                     ),
                     saving = save.saving,
                     saved = save.saved,
@@ -151,6 +152,10 @@ class PapayooRoundEntryViewModel(
     /** Désigne qui a ramassé le Papayoo (saisie rapide) ; toucher de nouveau le même joueur l'efface. */
     fun setPapayooHolder(player: PlayerId) =
         updateForm { it.copy(papayooHolder = player.takeUnless { p -> p == it.papayooHolder }) }
+
+    /** Désigne qui a joué le Papayoo, dans les deux modes ; toucher de nouveau le même joueur l'efface. */
+    fun setPapayooGiver(player: PlayerId) =
+        updateForm { it.copy(papayooGiver = player.takeUnless { p -> p == it.papayooGiver }) }
 
     fun setPayooOneHolder(player: PlayerId) =
         updateForm { it.copy(payooOneHolder = player.takeUnless { p -> p == it.payooOneHolder }) }

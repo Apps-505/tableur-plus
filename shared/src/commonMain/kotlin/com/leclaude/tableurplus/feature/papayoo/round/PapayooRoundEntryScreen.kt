@@ -49,6 +49,7 @@ fun PapayooRoundEntryRoute(
             onMode = viewModel::setMode,
             onTotal = viewModel::setTotal,
             onPapayooHolder = viewModel::setPapayooHolder,
+            onPapayooGiver = viewModel::setPapayooGiver,
             onPayooOneHolder = viewModel::setPayooOneHolder,
             onBet = viewModel::setBet,
             onDetailPlayer = viewModel::selectDetailPlayer,
@@ -89,7 +90,12 @@ fun PapayooRoundEntryScreen(
             when (entry.form.mode) {
                 PapayooEntryMode.TOTAL -> {
                     item(key = "totals") { PapayooTotalsCard(entry, actions.onTotal) }
-                    item(key = "holders") { PapayooHoldersCard(entry, actions) }
+                    if (entry.variants.revenge != null) {
+                        item(key = "papayoo") { PapayooGiftCard(entry, actions) }
+                    }
+                    if (entry.variants.revenge == null || entry.variants.payooOneBonus) {
+                        item(key = "holders") { PapayooHoldersCard(entry, actions) }
+                    }
                 }
 
                 PapayooEntryMode.DETAIL -> {

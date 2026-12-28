@@ -65,6 +65,7 @@ class PapayooRepositoryEditTest : PapayooRepositoryTestBase() {
             payoos = mapOf(seating[1] to setOf(1, 7, 20), seating[2] to setOf(2)),
             detailPapayooHolder = seating[2],
             detailPlayer = seating[1],
+            papayooGiver = seating[2],
         )
         games.saveEntry(id, entry)
         assertEquals(entry, game(id).entry)

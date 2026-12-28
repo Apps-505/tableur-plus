@@ -2,6 +2,7 @@ package com.leclaude.tableurplus.domain.papayoo.stats
 
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooBetOutcome
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooRevengeRules
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSavedGame
 import com.leclaude.tableurplus.domain.stats.DatedScore
 import com.leclaude.tableurplus.domain.stats.GameResult
@@ -18,6 +19,10 @@ import com.leclaude.tableurplus.domain.stats.RoundBins
  * @property roundsWithoutPoints manches où il n'a ramassé aucun point dans ses plis.
  * @property papayooTaken manches où il a ramassé le Papayoo, parmi [papayooKnownRounds],
  *   manches où le détenteur du Papayoo a été saisi.
+ * @property papayooGiven manches où un autre a ramassé le Papayoo qu'il a joué, parmi [papayooGiverKnownRounds],
+ *   manches jouées avec la variante « Vengeance ».
+ * @property revengesTaken Papayoos rendus à qui les lui avait donnés, parmi [revengesOpened], Papayoos reçus qu'il
+ *   pouvait rendre.
  */
 data class PapayooPlayerStats(
     val common: GameStats,
@@ -27,6 +32,10 @@ data class PapayooPlayerStats(
     val betsPlaced: Int,
     val betsWon: Int,
     val grandSlams: Int,
+    val papayooGiven: Int,
+    val papayooGiverKnownRounds: Int,
+    val revengesTaken: Int,
+    val revengesOpened: Int,
 ) {
     companion object {
         /** Tranches : ≤ 0, 1–20, 21–40, 41–60, 61–80, 81–120, 121 et plus. */
@@ -41,6 +50,10 @@ data class PapayooPlayerStats(
             }
             val scores = rounds.map { (_, round) -> round.score.players.getValue(player) }
             val papayooHolders = rounds.mapNotNull { (_, round) -> round.record.input.papayooHolder }
+            val withRevenge = rounds.map { (_, round) -> round }.filter { it.rules.variants.revenge != null }
+            val revengesTaken = withRevenge.mapNotNull { it.score.revenge?.revenge }
+                .filter { it.avenger == player }.sumOf { it.papayoos }
+            val opened = withRevenge.mapNotNull { PapayooRevengeRules.opened(it.rules.revenges, it.record.input) }
             return PapayooPlayerStats(
                 common = GameStats.of(
                     gamesPlayed = mine.size,
@@ -54,6 +67,13 @@ data class PapayooPlayerStats(
                 betsPlaced = scores.count { it.bet != null },
                 betsWon = scores.count { it.bet is PapayooBetOutcome.Won },
                 grandSlams = rounds.count { (_, round) -> round.score.grandSlam == player },
+                papayooGiven = withRevenge.count {
+                    it.record.input.papayooGiver == player && it.record.input.papayooHolder != player
+                },
+                papayooGiverKnownRounds = withRevenge.size,
+                revengesTaken = revengesTaken,
+                // Un même Papayoo peut être rendu dans une partie et dans sa copie.
+                revengesOpened = maxOf(opened.count { it.avenger == player }, revengesTaken),
             )
         }
 

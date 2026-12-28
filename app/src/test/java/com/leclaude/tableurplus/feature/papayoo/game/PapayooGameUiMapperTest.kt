@@ -84,4 +84,17 @@ class PapayooGameUiMapperTest {
         assertEquals(listOf(50, 50, 50, 100, null), ui.rounds[2].results)
         assertEquals(null, ui.series[4].rounds[2])
     }
+
+    @Test
+    fun `possible revenges show until the game ends, and the ones taken under their round`() {
+        val game = SampleGames.revengeGame(0 to 3, 3 to 0, 1 to 2, 1 to 2, points = 30)
+        val ui = PapayooGameUiMapper.map(game, SampleGames.players)
+        assertEquals(listOf(PapayooRevengeRow(avenger = 2, culprit = 1, points = 60)), ui.revenges)
+        assertEquals(
+            listOf(null, PapayooRevengeRow(avenger = 3, culprit = 0, points = 30), null, null),
+            ui.rounds.map { it.revenge },
+        )
+        val finished = game.copy(finish = PapayooFinishState(at = 1, manual = true))
+        assertEquals(emptyList(), PapayooGameUiMapper.map(finished, SampleGames.players).revenges)
+    }
 }

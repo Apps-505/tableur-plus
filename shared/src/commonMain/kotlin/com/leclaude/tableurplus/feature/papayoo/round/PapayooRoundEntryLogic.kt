@@ -8,6 +8,9 @@ import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooCardTally
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooDeck
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooMissingPoints
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooRevenge
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooRevengeRules
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooRevengeTaken
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooRoundError
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooRoundRecord
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooRoundScore
@@ -23,6 +26,7 @@ enum class PapayooEntryMode { TOTAL, DETAIL }
  *
  * Saisie rapide : [totals] (texte tapé), [papayooHolder] (facultatif) et [payooOneHolder].
  * Saisie détaillée : [payoos] cochés par joueur, [detailPapayooHolder], joueur affiché [detailPlayer].
+ * Dans les deux modes : [papayooGiver], qui a joué le Papayoo (variante « Vengeance »).
  * Correction : [bets] (texte tapé, vide = pas de pari) remplace les paris du début de manche ; null hors correction.
  */
 data class PapayooRoundEntryForm(
@@ -34,7 +38,12 @@ data class PapayooRoundEntryForm(
     val detailPapayooHolder: PlayerId? = null,
     val detailPlayer: PlayerId? = null,
     val bets: Map<PlayerId, String>? = null,
+    val papayooGiver: PlayerId? = null,
 ) {
+    /** Joueur qui a ramassé le Papayoo, selon le mode de saisie. */
+    val currentPapayooHolder: PlayerId?
+        get() = if (mode == PapayooEntryMode.TOTAL) papayooHolder else detailPapayooHolder
+
     val tally: PapayooCardTally get() = PapayooCardTally(payoos, detailPapayooHolder)
 
     /** Saisie à enregistrer tant que la manche n'est pas validée. */
@@ -46,6 +55,7 @@ data class PapayooRoundEntryForm(
         payoos = payoos.filterValues { it.isNotEmpty() },
         detailPapayooHolder = detailPapayooHolder,
         detailPlayer = detailPlayer,
+        papayooGiver = papayooGiver,
     )
 
     companion object {
@@ -58,6 +68,7 @@ data class PapayooRoundEntryForm(
             payoos = draft.payoos,
             detailPapayooHolder = draft.detailPapayooHolder,
             detailPlayer = draft.detailPlayer,
+            papayooGiver = draft.papayooGiver,
         )
 
         /** Formulaire pré-rempli pour corriger une manche enregistrée (saisie rapide). */
@@ -66,6 +77,7 @@ data class PapayooRoundEntryForm(
             papayooHolder = record.input.papayooHolder,
             payooOneHolder = record.input.payooOneHolder,
             bets = record.input.bets.mapValues { it.value.toString() },
+            papayooGiver = record.input.papayooGiver,
         )
     }
 }
@@ -81,6 +93,7 @@ private fun parseNumbers(texts: Map<PlayerId, String>): Map<PlayerId, Int> =
  *   ou qu'une carte n'est pas attribuée (saisie détaillée).
  * @property remaining points des plis restant à attribuer sur 250 ; négatif si la saisie dépasse.
  * @property suggestions points proposés aux joueurs sans total (saisie rapide).
+ * @property revenge vengeance prise, dès que le joueur du Papayoo et celui qui l'a ramassé sont désignés.
  * @property score résultat de la manche, si la saisie est complète et valide.
  */
 data class PapayooRoundEntryEvaluation(
@@ -89,17 +102,20 @@ data class PapayooRoundEntryEvaluation(
     val suggestions: Map<PlayerId, Int>,
     val errors: List<PapayooRoundError>,
     val score: PapayooRoundScore?,
+    val revenge: PapayooRevengeTaken? = null,
 )
 
 /** Construit la saisie du domaine à partir du formulaire, et la vérifie. */
 object PapayooRoundEntryLogic {
 
+    /** [revenges] : vengeances en attente avant la manche saisie ou corrigée. */
     fun evaluate(
         form: PapayooRoundEntryForm,
         players: List<PlayerId>,
         variants: PapayooVariants,
         papayooSuit: PapayooSuit?,
         bets: Map<PlayerId, Int>,
+        revenges: List<PapayooRevenge> = emptyList(),
     ): PapayooRoundEntryEvaluation {
         val points = trickPoints(form, players)
         val complete = points.size == players.size &&
@@ -108,15 +124,10 @@ object PapayooRoundEntryLogic {
             PapayooRoundInput(
                 trickPoints = points,
                 papayooSuit = papayooSuit,
-                papayooHolder = if (form.mode ==
-                    PapayooEntryMode.TOTAL
-                ) {
-                    form.papayooHolder
-                } else {
-                    form.detailPapayooHolder
-                },
+                papayooHolder = form.currentPapayooHolder,
                 payooOneHolder = payooOneHolder(form, variants),
                 bets = form.bets?.let(::parseNumbers) ?: bets,
+                papayooGiver = form.papayooGiver.takeIf { variants.revenge != null },
             )
         } else {
             null
@@ -133,9 +144,20 @@ object PapayooRoundEntryLogic {
                 emptyMap()
             },
             errors = errors,
-            score = if (input != null && errors.isEmpty()) PapayooRoundScorer.score(input, players, variants) else null,
+            score = if (input != null && errors.isEmpty()) {
+                PapayooRoundScorer.score(input, players, variants, revenges)
+            } else {
+                null
+            },
+            revenge = revenge(form, variants, revenges),
         )
     }
+
+    private fun revenge(form: PapayooRoundEntryForm, variants: PapayooVariants, revenges: List<PapayooRevenge>) =
+        variants.revenge?.let { variant ->
+            PapayooRevengeRules.taken(revenges, giver = form.papayooGiver, holder = form.currentPapayooHolder)
+                ?.let { PapayooRevengeTaken(it, it.papayoos * variant.points) }
+        }
 
     private fun trickPoints(form: PapayooRoundEntryForm, players: List<PlayerId>): Map<PlayerId, Int> =
         when (form.mode) {

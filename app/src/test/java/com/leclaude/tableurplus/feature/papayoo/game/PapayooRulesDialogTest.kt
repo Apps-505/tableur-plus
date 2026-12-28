@@ -10,6 +10,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooBetPenalty
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooBetVariant
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooPassRotation
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooRevengeVariant
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
 import com.leclaude.tableurplus.feature.papayoo.round.PapayooPassDirection
 import com.leclaude.tableurplus.testing.SampleGames
@@ -38,7 +39,7 @@ class PapayooRulesDialogTest {
     private fun assertShown(vararg texts: String) = texts.forEach { assertEquals(1, count(it), it) }
 
     /** Titres affichés parmi ceux des variantes, et leur repère. */
-    private fun shownVariants() = listOf(VARIANTS, GRAND_SLAM, PAYOO_ONE, BET, ROTATION, EXACT_SCORE)
+    private fun shownVariants() = listOf(VARIANTS, GRAND_SLAM, PAYOO_ONE, BET, ROTATION, EXACT_SCORE, REVENGE)
         .filter { composeRule.onAllNodes(hasText(it)).fetchSemanticsNodes().isNotEmpty() }
 
     @Test
@@ -74,6 +75,13 @@ class PapayooRulesDialogTest {
     fun `exact score only`() {
         show(base.copy(variants = PapayooVariants(exactScore = true)))
         assertEquals(listOf(VARIANTS, EXACT_SCORE), shownVariants())
+    }
+
+    @Test
+    fun `revenge only, with its points`() {
+        show(base.copy(variants = PapayooVariants(revenge = PapayooRevengeVariant(35))))
+        assertEquals(listOf(VARIANTS, REVENGE), shownVariants())
+        assertShown("l’autre prend 35 points de plus par Papayoo à venger")
     }
 
     private fun showBet(penalty: PapayooBetPenalty) {
@@ -157,5 +165,6 @@ class PapayooRulesDialogTest {
         const val BET = "Pari"
         const val ROTATION = "Écart tournant"
         const val EXACT_SCORE = "Score exact"
+        const val REVENGE = "Vengeance"
     }
 }
