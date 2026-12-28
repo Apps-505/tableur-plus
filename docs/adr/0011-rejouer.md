@@ -19,6 +19,7 @@ Cette fiche complète l'[ADR 0003](0003-boutons-communs.md) et y remplace la lig
 | Accueil, dernière partie terminée | Dans la carte, « Rejouer » (bleu canard) puis « Détails » (contour). « Nouvelle partie » reste l'action principale, en orange |
 | Historique, partie terminée | « Rejouer » (bleu canard) et « Détails », puis « Dupliquer » et ses séries |
 | Historique, partie en cours | « Ouvrir » (bleu canard) et « Dupliquer », puis ses séries |
+| Série, partie dépliée | « Détails » si elle est terminée, sinon « Ouvrir » (bleu canard), puis « Retirer » |
 
 - **`MainSideButton`** : nouveau bouton, seulement à gauche d'un `MainButton` et sur la même ligne. Contour, texte sans icône, 56 dp de haut au moins, arrondi 16 dp.
 - **Icônes facultatives** dans `ActionButton` et `SecondaryButton` : 20 dp, marges réduites pour que deux boutons tiennent côte à côte à 360 dp. Une action garde la même icône partout.

@@ -32,9 +32,11 @@ import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.action_cancel
 import com.leclaude.tableurplus.resources.action_delete
 import com.leclaude.tableurplus.resources.action_save
+import com.leclaude.tableurplus.resources.game_details
 import com.leclaude.tableurplus.resources.games_count
 import com.leclaude.tableurplus.resources.history_open
 import com.leclaude.tableurplus.resources.ic_add
+import com.leclaude.tableurplus.resources.ic_details
 import com.leclaude.tableurplus.resources.series_add_count
 import com.leclaude.tableurplus.resources.series_add_games
 import com.leclaude.tableurplus.resources.series_delete
@@ -132,7 +134,7 @@ fun SeriesScreen(
                         open = open == id,
                         onToggle = { open = id.takeIf { open != id } },
                         prefix = stringResource(Res.string.series_game_short, game.number),
-                    ) { GameButtons(series, id, actions) }
+                    ) { GameButtons(series, game.row.item, actions) }
                 }
             }
         }
@@ -166,19 +168,23 @@ private fun Header(series: SeriesUi, actions: SeriesActions) {
     )
 }
 
-/** « Ouvrir » et « Retirer » ; retirer la seule partie supprimerait la série : confirmation. */
+/**
+ * « Ouvrir », ou « Détails » d'une partie terminée, et « Retirer ». Retirer la seule partie supprimerait la
+ * série : confirmation.
+ */
 @Composable
-private fun GameButtons(series: SeriesUi, gameId: Long, actions: SeriesActions) {
+private fun GameButtons(series: SeriesUi, item: GameListItem, actions: SeriesActions) {
     var confirm by rememberSaveable { mutableStateOf(false) }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         ActionButton(
-            label = stringResource(Res.string.history_open),
-            onClick = { actions.onOpenGame(series.game, gameId) },
+            label = stringResource(if (item.finished) Res.string.game_details else Res.string.history_open),
+            onClick = { actions.onOpenGame(series.game, item.gameId) },
             modifier = Modifier.weight(1f),
+            icon = Res.drawable.ic_details.takeIf { item.finished },
         )
         SecondaryButton(
             label = stringResource(Res.string.series_remove_game),
-            onClick = { if (series.games.size == 1) confirm = true else actions.onRemoveGame(gameId) },
+            onClick = { if (series.games.size == 1) confirm = true else actions.onRemoveGame(item.gameId) },
             modifier = Modifier.weight(1f),
         )
     }

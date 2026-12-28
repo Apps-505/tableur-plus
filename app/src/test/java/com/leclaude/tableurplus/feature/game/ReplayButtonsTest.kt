@@ -17,6 +17,12 @@ import com.leclaude.tableurplus.feature.home.FinishedGameUi
 import com.leclaude.tableurplus.feature.home.HomeActions
 import com.leclaude.tableurplus.feature.home.HomeScreen
 import com.leclaude.tableurplus.feature.home.HomeUiState
+import com.leclaude.tableurplus.feature.series.SeriesActions
+import com.leclaude.tableurplus.feature.series.SeriesGameUi
+import com.leclaude.tableurplus.feature.series.SeriesScreen
+import com.leclaude.tableurplus.feature.series.SeriesTableUi
+import com.leclaude.tableurplus.feature.series.SeriesUi
+import com.leclaude.tableurplus.feature.series.SeriesUiState
 import com.leclaude.tableurplus.ui.games.PlayableGame
 import com.leclaude.tableurplus.ui.theme.TableurPlusTheme
 import org.junit.Rule
@@ -25,7 +31,7 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import kotlin.test.assertEquals
 
-/** Boutons d'une partie terminée, sur les trois écrans qui proposent « Rejouer ». */
+/** Boutons d'une partie terminée ou en cours, sur tous les écrans qui les proposent. */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [35], qualifiers = "fr-w360dp-h800dp-xhdpi")
 class ReplayButtonsTest {
@@ -54,6 +60,14 @@ class ReplayButtonsTest {
             onEditSeries = log("series"),
         )
         HistoryCard(GameRowUi(game(finished), emptyList(), settings), now = 1, open = true, onToggle = {}, actions)
+    }
+
+    private fun showSeries(finished: Boolean) = show {
+        val table = SeriesTableUi(emptyList(), emptyList(), emptyList(), running = !finished)
+        val games = listOf(SeriesGameUi(1, GameRowUi(game(finished), emptyList(), settings)))
+        val series = SeriesUi(1, "Réveillon", PlayableGame.SKYJO, table, games, others = emptyList())
+        val state = SeriesUiState(loading = false, now = 1, series = series)
+        SeriesScreen(state, SeriesActions(onOpenGame = log("open")), initiallyOpen = 7)
     }
 
     @Test
@@ -87,5 +101,21 @@ class ReplayButtonsTest {
         tap("Ouvrir", "Dupliquer", "Ajouter à une série")
         assertEquals(listOf("open SKYJO 7", "duplicate SKYJO 7", "series SKYJO 7"), done)
         composeRule.onAllNodesWithText("Rejouer").assertCountEquals(0)
+    }
+
+    @Test
+    fun `a series shows a finished game`() {
+        showSeries(finished = true)
+        tap("Détails")
+        assertEquals(listOf("open SKYJO 7"), done)
+        composeRule.onAllNodesWithText("Ouvrir").assertCountEquals(0)
+    }
+
+    @Test
+    fun `a series opens a game in progress`() {
+        showSeries(finished = false)
+        tap("Ouvrir")
+        assertEquals(listOf("open SKYJO 7"), done)
+        composeRule.onAllNodesWithText("Détails").assertCountEquals(0)
     }
 }
