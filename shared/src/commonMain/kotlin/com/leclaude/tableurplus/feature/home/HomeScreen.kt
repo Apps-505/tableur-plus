@@ -113,7 +113,11 @@ private fun MainPart(
         } else {
             current?.let { CurrentGameCard(it, state.now, onOpen = { actions.onOpenGame(it.game, it.gameId) }) }
             above?.invoke()
-            NewGameButton(actions.onNewGame)
+            if (current?.winners.orEmpty().isNotEmpty() && Proto.home == "C") {
+                com.leclaude.tableurplus.ui.components.SecondaryButton(stringResource(Res.string.home_new_game), actions.onNewGame, Modifier.fillMaxWidth())
+            } else {
+                NewGameButton(actions.onNewGame)
+            }
             if (above == null) below()
         }
     }

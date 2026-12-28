@@ -36,6 +36,7 @@
     <!-- Accueil, nouvelle partie, dates -->
     <string name="home_new_game">Nouvelle partie</string>
     <string name="home_recent_games">Dernières parties</string>
+    <string name="game_replay">Rejouer</string>
     <string name="home_resume">Reprendre</string>
     <string name="home_first_title">Prêts à jouer ?</string>
     <string name="home_first_text">Les scores de chaque manche sont comptés ici, et les parties gardées.</string>

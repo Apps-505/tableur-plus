@@ -176,7 +176,8 @@ private fun NavGraphBuilder.papayooScreens(navController: NavHostController) {
                     popUpTo(PapayooGameDestination(gameId)) { inclusive = true }
                 }
             },
-            onNewGame = { navController.navigate(newGameFrom(PlayableGame.PAPAYOO, gameId)) },
+            onHome = { navController.popBackStack(HomeDestination, inclusive = false) },
+            onReplay = { navController.navigate(newGameFrom(PlayableGame.PAPAYOO, gameId)) },
             onOpenStats = { navController.navigate(CompareStatsDestination(PlayableGame.PAPAYOO.name, gameId)) },
             onOpenSeries = navController::openSeries,
         )
@@ -212,7 +213,8 @@ private fun NavGraphBuilder.skyjoScreens(navController: NavHostController) {
                     popUpTo(SkyjoGameDestination(gameId)) { inclusive = true }
                 }
             },
-            onNewGame = { navController.navigate(newGameFrom(PlayableGame.SKYJO, gameId)) },
+            onHome = { navController.popBackStack(HomeDestination, inclusive = false) },
+            onReplay = { navController.navigate(newGameFrom(PlayableGame.SKYJO, gameId)) },
             onOpenStats = { navController.navigate(CompareStatsDestination(PlayableGame.SKYJO.name, gameId)) },
             onOpenSeries = navController::openSeries,
         )

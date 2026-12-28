@@ -71,7 +71,8 @@ fun PapayooGameRoute(
     onEditGame: () -> Unit = {},
     onOpenCopy: (Long) -> Unit = {},
     onOpenSeries: (Long) -> Unit = {},
-    onNewGame: () -> Unit = {},
+    onHome: () -> Unit = {},
+    onReplay: () -> Unit = {},
     onOpenStats: () -> Unit = {},
     viewModel: PapayooGameViewModel = koinViewModel(),
 ) {
@@ -95,7 +96,7 @@ fun PapayooGameRoute(
             onFinish = viewModel::finishGame,
             onDelete = viewModel::deleteGame,
             onDeleteLastRound = viewModel::deleteLastRound,
-            finished = FinishedGameActions(onNewGame, onOpenStats, viewModel::resume, viewModel::duplicate),
+            finished = FinishedGameActions(onHome, onReplay, onOpenStats, viewModel::resume, viewModel::duplicate),
             onDuplicate = viewModel::duplicate,
             onConfirmTarget = viewModel::confirmTarget,
             onDismissTarget = viewModel::dismissTarget,

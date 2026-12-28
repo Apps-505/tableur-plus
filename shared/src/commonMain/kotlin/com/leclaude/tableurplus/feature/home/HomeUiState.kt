@@ -36,6 +36,7 @@ data class CurrentGameUi(
     val savedAt: Long,
     val settings: GameSettingsUi,
     val series: List<SeriesPlaceUi> = emptyList(),
+    val winners: List<String> = emptyList(),
 )
 
 /**

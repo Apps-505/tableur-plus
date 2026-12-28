@@ -25,6 +25,8 @@ import com.leclaude.tableurplus.feature.gamelist.GameListItem
 import com.leclaude.tableurplus.feature.gamelist.GameRow
 import com.leclaude.tableurplus.feature.gamelist.GameRowUi
 import com.leclaude.tableurplus.resources.Res
+import com.leclaude.tableurplus.resources.game_replay
+import com.leclaude.tableurplus.resources.ic_replay
 import com.leclaude.tableurplus.resources.games_count
 import com.leclaude.tableurplus.resources.history_duplicate
 import com.leclaude.tableurplus.resources.history_open
@@ -106,24 +108,35 @@ private fun SeriesTitle(series: HistoryEntryUi.OfSeries, onOpen: () -> Unit) {
 
 @Composable
 private fun GameButtons(item: GameListItem, seriesLabel: StringResource, actions: HistoryActions) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ActionButton(
-                label = stringResource(Res.string.history_open),
-                onClick = { actions.onOpen(item.game, item.gameId) },
-                modifier = Modifier.weight(1f),
-            )
-            SecondaryButton(
-                label = stringResource(Res.string.history_duplicate),
-                onClick = { actions.onDuplicate(item.game, item.gameId) },
-                modifier = Modifier.weight(1f),
-            )
+    val mode = com.leclaude.tableurplus.feature.home.Proto.history
+    val replay = stringResource(Res.string.game_replay)
+    val icon = Res.drawable.ic_replay
+    val gap = Arrangement.spacedBy(8.dp)
+    val open = { actions.onOpen(item.game, item.gameId) }
+    val duplicate = { actions.onDuplicate(item.game, item.gameId) }
+    val series = { actions.onEditSeries(item.game, item.gameId) }
+    val w = Modifier.fillMaxWidth()
+    Column(verticalArrangement = gap) {
+        Row(horizontalArrangement = gap) {
+            val half = Modifier.weight(1f)
+            if (mode == "B") {
+                ActionButton(replay, {}, half, icon)
+                SecondaryButton(stringResource(Res.string.history_open), open, half)
+            } else {
+                ActionButton(stringResource(Res.string.history_open), open, half)
+                SecondaryButton(replay, {}, half)
+            }
         }
-        SecondaryButton(
-            label = stringResource(seriesLabel),
-            onClick = { actions.onEditSeries(item.game, item.gameId) },
-            modifier = Modifier.fillMaxWidth(),
-        )
+        if (mode == "C") {
+            SecondaryButton(stringResource(Res.string.history_duplicate), duplicate, w)
+            SecondaryButton(stringResource(seriesLabel), series, w)
+        } else {
+            Row(horizontalArrangement = gap) {
+                val half = Modifier.weight(1f)
+                SecondaryButton(stringResource(Res.string.history_duplicate), duplicate, half)
+                SecondaryButton(stringResource(seriesLabel), series, half)
+            }
+        }
     }
 }
 

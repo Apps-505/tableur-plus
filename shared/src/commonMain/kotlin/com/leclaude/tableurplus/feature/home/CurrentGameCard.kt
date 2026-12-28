@@ -37,6 +37,9 @@ import com.leclaude.tableurplus.feature.gamelist.endText
 import com.leclaude.tableurplus.feature.series.SeriesPlaceUi
 import com.leclaude.tableurplus.feature.series.seriesPlaceText
 import com.leclaude.tableurplus.resources.Res
+import com.leclaude.tableurplus.resources.game_replay
+import com.leclaude.tableurplus.resources.history_open
+import com.leclaude.tableurplus.resources.ic_replay
 import com.leclaude.tableurplus.resources.home_rank
 import com.leclaude.tableurplus.resources.home_resume
 import com.leclaude.tableurplus.ui.components.ActionButton
@@ -72,16 +75,39 @@ internal fun CurrentGameCard(game: CurrentGameUi, now: Long, onOpen: () -> Unit)
                         color = colors.primary,
                         modifier = Modifier.semantics { heading() },
                     )
+                    if (game.winners.isNotEmpty() && Proto.home == "A") {
+                        Text(com.leclaude.tableurplus.ui.format.winnersText(game.winners), style = MaterialTheme.typography.titleMedium)
+                    }
                     if (game.series.isNotEmpty()) SeriesLine(game.series)
                 }
             }
             HorizontalDivider(color = colors.onPrimaryContainer.copy(alpha = 0.25f))
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { game.players.forEach { PlayerLine(it) } }
+            if (game.winners.isEmpty() || Proto.home == "A") {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { game.players.forEach { PlayerLine(it, it.name in game.winners) } }
+            } else {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    game.players.filter { it.name in game.winners }.forEach { PlayerAvatar(it.name, it.colorIndex, size = 52.dp, winner = true) }
+                    Text(com.leclaude.tableurplus.ui.format.winnersText(game.winners), style = MaterialTheme.typography.headlineSmall)
+                }
+            }
             Text(
                 text = relativeDate(game.savedAt, now) + " · " + endText(game.settings),
                 style = MaterialTheme.typography.bodyMedium,
             )
-            ActionButton(stringResource(Res.string.home_resume), onOpen, Modifier.fillMaxWidth())
+            if (game.winners.isEmpty()) {
+                ActionButton(stringResource(Res.string.home_resume), onOpen, Modifier.fillMaxWidth())
+            } else {
+                val icon = Res.drawable.ic_replay
+                val replay = stringResource(Res.string.game_replay)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (Proto.home == "C") {
+                        com.leclaude.tableurplus.ui.components.MainButton(replay, {}, icon = icon)
+                    } else {
+                        ActionButton(replay, {}, Modifier.weight(1f), icon = icon)
+                        com.leclaude.tableurplus.ui.components.SecondaryButton(stringResource(Res.string.history_open), onOpen, Modifier.weight(1f))
+                    }
+                }
+            }
         }
     }
 }
@@ -99,7 +125,7 @@ private fun SeriesLine(series: List<SeriesPlaceUi>) {
 
 /** Joueur de la partie en cours : icône et rang, nom, barre vers la cible ou la limite, score. */
 @Composable
-private fun PlayerLine(player: HomePlayerUi) {
+private fun PlayerLine(player: HomePlayerUi, winner: Boolean) {
     val rank = player.badge?.let { ", " + stringResource(Res.string.home_rank, it) }.orEmpty()
     Row(
         modifier = Modifier.clearAndSetSemantics {
@@ -109,7 +135,7 @@ private fun PlayerLine(player: HomePlayerUi) {
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Box {
-            PlayerAvatar(player.name, player.colorIndex, size = 44.dp)
+            PlayerAvatar(player.name, player.colorIndex, size = 44.dp, winner = winner)
             player.badge?.let { RankBadge(it, Modifier.align(Alignment.BottomEnd)) }
         }
         BasicText(

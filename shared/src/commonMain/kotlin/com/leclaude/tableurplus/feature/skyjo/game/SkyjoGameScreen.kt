@@ -61,7 +61,8 @@ fun SkyjoGameRoute(
     onOpenCopy: (Long) -> Unit,
     onOpenSeries: (Long) -> Unit,
     modifier: Modifier = Modifier,
-    onNewGame: () -> Unit = {},
+    onHome: () -> Unit = {},
+    onReplay: () -> Unit = {},
     onOpenStats: () -> Unit = {},
     viewModel: SkyjoGameViewModel = koinViewModel(),
 ) {
@@ -86,7 +87,7 @@ fun SkyjoGameRoute(
             onFinish = viewModel::finishGame,
             onDelete = viewModel::deleteGame,
             onDeleteLastRound = viewModel::deleteLastRound,
-            finished = FinishedGameActions(onNewGame, onOpenStats, viewModel::resume, viewModel::duplicate),
+            finished = FinishedGameActions(onHome, onReplay, onOpenStats, viewModel::resume, viewModel::duplicate),
             onConfirmEnd = viewModel::confirmEnd,
             onDismissEnd = viewModel::dismissEnd,
         ),

@@ -1,5 +1,6 @@
 package com.leclaude.tableurplus.ui.components
 
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -54,14 +55,36 @@ fun MainButton(
     }
 }
 
+/** À côté de [MainButton], sur la même ligne et de même hauteur : contour seul, texte seul. */
+@Composable
+fun MainSideButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = modifier.heightIn(min = MainHeight),
+        shape = MainShape,
+        contentPadding = PaddingValues(horizontal = 8.dp),
+    ) { Text(label, style = MaterialTheme.typography.labelLarge) }
+}
+
 /** Action la plus utile d'une carte, d'un volet ou d'un message : bleu canard. */
 @Composable
-fun ActionButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun ActionButton(
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    icon: DrawableResource? = null,
+) {
     Button(
         onClick = onClick,
         modifier = modifier.heightIn(min = StandardHeight),
         shape = StandardShape,
-    ) { Text(label, style = MaterialTheme.typography.labelLarge) }
+    ) {
+        icon?.let {
+            Icon(painterResource(it), contentDescription = null)
+            Spacer(Modifier.width(8.dp))
+        }
+        Text(label, style = MaterialTheme.typography.labelLarge)
+    }
 }
 
 /** Autre action possible : contour seul. */
