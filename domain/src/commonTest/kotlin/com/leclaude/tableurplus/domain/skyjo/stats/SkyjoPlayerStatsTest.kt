@@ -96,6 +96,16 @@ class SkyjoPlayerStatsTest {
     }
 
     @Test
+    fun aPlaceIsDatedFromTheEndOfTheGameNotFromALaterCorrection() {
+        val corrected = game(house, round(A to 1, B to 20, C to 30), at = 1).copy(lastActivityAt = 9)
+        val next = game(house, round(A to 20, B to 10, C to 12), at = 2)
+        val stats = SkyjoPlayerStats.of(A, listOf(corrected, next)).common
+        assertEquals(listOf(1L to 1, 2L to 3), stats.results.map { it.finishedAt to it.place })
+        // Une manche garde la date de la dernière utilisation de sa partie.
+        assertEquals(DatedScore(-4, 9), stats.bestRound)
+    }
+
+    @Test
     fun roundsCopiedIntoADuplicatedGameCountOnce() {
         val copy = game(house, *played.map { it.copy(inherited = true) }.toTypedArray(), finished = false)
         assertEquals(3, SkyjoPlayerStats.of(A, listOf(game(house, *played), copy)).common.roundsPlayed)

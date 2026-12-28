@@ -460,6 +460,16 @@
     <string name="stats_column_wins">Vict.</string>
     <string name="stats_column_share">%</string>
     <string name="stats_column_place">Place</string>
+    <string name="ranking_title">Classement</string>
+    <string name="ranking_nobody">Personne n’est encore classé</string>
+    <string name="ranking_nobody_text">Il faut %1$d parties terminées.</string>
+    <string name="ranking_nobody_text_year">Il faut %1$d parties terminées cette année.</string>
+    <string name="ranking_always">Toujours</string>
+    <string name="ranking_year">Année</string>
+    <string name="ranking_wins">Victoires</string>
+    <string name="ranking_column_share">% (victoires)</string>
+    <string name="ranking_column_wins">Victoires (%)</string>
+    <string name="ranking_unranked">Moins de %1$d parties terminées</string>
     <string name="stats_all_games">Tous</string>
     <string name="stats_empty">Aucune partie jouée.</string>
     <string name="stats_no_finished_game">Pas encore de partie terminée.</string>

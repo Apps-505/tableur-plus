@@ -130,6 +130,27 @@ class AppFlowTest {
         waitFor("Nouvelle partie")
     }
 
+    /** Des parties terminées, mais moins de cinq : la page s'ouvre sans rang, et Retour revient aux joueurs. */
+    private fun openTheRanking() {
+        tap("Joueurs")
+        waitFor("Classement")
+        tap("Personne n’est encore classé")
+        waitFor("Moins de 5 parties terminées")
+        tap("Papayoo")
+        composeRule.waitUntil(TIMEOUT_MS) { composeRule.onAllNodesWithText("Camille").fetchSemanticsNodes().isEmpty() }
+        tap("Skyjo")
+        waitFor("Camille")
+        // Les statistiques s'ouvrent sur le même jeu.
+        tap("Camille")
+        waitFor("Moyenne par manche")
+        back()
+        waitFor("Moins de 5 parties terminées")
+        back()
+        waitFor("Ajouter un joueur")
+        tap("Accueil")
+        waitFor("Dernières parties")
+    }
+
     /** « Rejouer » reprend le jeu et les réglages de la partie ; Retour revient à l'écran d'avant. */
     private fun replay() {
         tap("Rejouer")
@@ -205,6 +226,7 @@ class AppFlowTest {
         playTheNextGameOfTheSeries()
         openThePlayerStats()
         replayAFinishedGame(koin.get())
+        openTheRanking()
     }
 
     private companion object {

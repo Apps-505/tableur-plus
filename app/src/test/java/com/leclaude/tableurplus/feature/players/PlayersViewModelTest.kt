@@ -56,6 +56,26 @@ class PlayersViewModelTest {
     }
 
     @Test
+    fun `the ranking is hidden without any finished game, and has no leader below five`() = test {
+        assertEquals(emptyList(), state.rankingLeaders)
+        papayoo.games.value = papayoo.games.value.filterNot { it.isFinished }
+        assertNull(state.rankingLeaders)
+    }
+
+    @Test
+    fun `the leader is the first of the ranking by share of wins`() = test {
+        val lost = SampleGames.game(listOf(SampleGames.round(100, 0, 50, 50, 50)))
+            .copy(finish = PapayooFinishState(1, manual = true))
+        papayoo.games.value = List(5) { lost }
+        assertEquals(listOf("Paul"), state.rankingLeaders)
+        // Ex æquo : par ordre alphabétique.
+        val round = SampleGames.round(0, 0, 100, 75, 75, payooOne = 2)
+        val tied = lost.copy(records = SampleGames.game(listOf(round)).records)
+        papayoo.games.value = List(5) { tied }
+        assertEquals(listOf("Camille", "Paul"), state.rankingLeaders)
+    }
+
+    @Test
     fun `a failed save keeps the window open with a message`() = test {
         viewModel.openEditor(PlayerEditor.New)
         repository.failing = true

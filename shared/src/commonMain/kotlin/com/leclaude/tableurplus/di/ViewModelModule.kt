@@ -14,6 +14,7 @@ import com.leclaude.tableurplus.feature.papayoo.round.PapayooRoundEntryViewModel
 import com.leclaude.tableurplus.feature.papayoo.round.PapayooRoundStartViewModel
 import com.leclaude.tableurplus.feature.platform.PlatformViewModel
 import com.leclaude.tableurplus.feature.players.PlayersViewModel
+import com.leclaude.tableurplus.feature.ranking.RankingViewModel
 import com.leclaude.tableurplus.feature.series.GameSeriesViewModel
 import com.leclaude.tableurplus.feature.series.SeriesViewModel
 import com.leclaude.tableurplus.feature.settings.SettingsViewModel
@@ -41,6 +42,7 @@ val viewModelModule = module {
     viewModelOf(::PlayersViewModel)
     viewModelOf(::PlayerStatsViewModel)
     viewModelOf(::CompareStatsViewModel)
+    viewModelOf(::RankingViewModel)
     viewModelOf(::GameChoiceViewModel)
     viewModelOf(::PapayooNewGameViewModel)
     viewModelOf(::PapayooGameViewModel)

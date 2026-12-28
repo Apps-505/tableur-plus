@@ -2,8 +2,10 @@ package com.leclaude.tableurplus.ui.format
 
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import org.junit.Test
 import kotlin.test.assertEquals
+import kotlin.time.Instant
 
 class DatesTest {
 
@@ -31,6 +33,16 @@ class DatesTest {
     @Test
     fun `a date in the future is given in full`() {
         assertEquals(DateStyle.DAY, style("2026-12-28T12:00", "2026-12-26T08:00"))
+    }
+
+    @Test
+    fun `the year starts at midnight on the phone's clock`() {
+        val paris = TimeZoneContext.System.get("Europe/Paris")
+        // 31 décembre 2025 à 23 h 30 UTC : déjà 2026 à Paris.
+        val newYear = Instant.parse("2025-12-31T23:30:00Z").toEpochMilliseconds()
+        assertEquals("2026-01-01T00:00", Dates.local(Dates.startOfYear(newYear, paris), paris).toString())
+        assertEquals("2025-01-01T00:00", Dates.local(Dates.startOfYear(newYear, TimeZone.UTC), TimeZone.UTC).toString())
+        assertEquals(Instant.parse("2025-12-31T23:00:00Z").toEpochMilliseconds(), Dates.startOfYear(newYear, paris))
     }
 
     @Test

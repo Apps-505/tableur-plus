@@ -20,6 +20,7 @@ Référence vivante des règles appliquées par l'application ; ce fichier fait 
 - **Ordre** : alphabétique, sans tenir compte des majuscules ni des accents.
 - **Supprimer** : possible seulement pour un joueur qui n'a aucune partie, par exemple après une erreur d'ajout. Une partie rejointe en cours de route compte. La suppression se fait dans la modification du joueur et demande une confirmation.
 - **Liste des joueurs** : icône, nom, nombre de parties et de victoires, tous jeux confondus. Toucher un joueur ouvre ses statistiques ; le crayon ouvre la modification du nom et de l'icône.
+- **Classement** : une carte au-dessus de la liste l'ouvre (§ 7). Elle nomme le joueur en tête, ou les ex æquo, du classement tel qu'il s'ouvre ; si personne n'est classé, elle le dit. Elle n'apparaît que si une partie est terminée.
 
 ### Icônes
 
@@ -423,9 +424,27 @@ Toucher un joueur dans la liste ouvre ses statistiques. Le stylo modifie son nom
 - **Moyenne par manche** : une carte par jeu, la plus basse d'abord.
 - Toucher un joueur ouvre ses statistiques, sur le même choix de jeu.
 
+### Classement des joueurs
+
+Ouvert par la carte « Classement » de l'onglet Joueurs. Il porte sur tous les joueurs et sur les parties **terminées**.
+
+- **Choix**, qui s'ajoutent : jeu (Tous, Papayoo, Skyjo), période (« Toujours » ou « Année ») et tri (« % » ou « Victoires »). Il s'ouvre toujours sur Tous, Toujours et « % ».
+- **Année** : les parties finies depuis le 1er janvier à 0 h, à l'heure du téléphone.
+- **Être classé** : au moins 5 parties terminées, pour le jeu et la période affichés. En dessous, le joueur est à part, sans rang : « 3 parties sur 5 ». Sans aucune partie terminée dans ce choix, il n'est pas affiché.
+- **Ordre** :
+  - « % » : part de victoires, puis place moyenne ;
+  - « Victoires » : nombre de victoires, puis part de victoires, puis place moyenne ;
+  - encore à égalité : même rang, par ordre alphabétique, et le rang suivant est sauté (5, 5, 7). Les valeurs exactes comptent, pas les valeurs arrondies à l'écran.
+- **Podium** : les trois premiers rangs. Des ex æquo partagent une marche, et celle qui est sautée reste vide. Pas plus de marches que de joueurs classés.
+- **Tableau** : rang, icône, nom, « 38 % (9) » ou « 9 (38 %) » selon le tri, et nombre de parties. Glisser le tableau vers la gauche, ou toucher le titre de la dernière colonne, remplace le nombre de parties par la place moyenne.
+- **Personne de classé** : un message le dit à la place du podium et du tableau, avec le minimum à atteindre ; les joueurs sans rang restent dessous.
+- Toucher un joueur ouvre ses statistiques, sur le même choix de jeu mais toujours sur toutes les années.
+
 ### Ce qui compte
 
 - Toutes les parties du joueur, en cours comprises, pour les manches ; seulement les parties **terminées** où il est encore présent pour les victoires, les places et le score final moyen. Une première place ex æquo est une victoire.
+- Une victoire ou une place est datée de la **fin de la partie**. Une correction ultérieure ne la déplace pas ; une partie remise en cours puis terminée de nouveau prend la date de sa nouvelle fin.
+- Une partie dupliquée puis terminée compte comme les autres pour les victoires et les places.
 - Seules les manches qu'il a jouées comptent. Un score d'arrivée n'est pas une manche.
 - Une manche reprise dans une partie dupliquée ne compte qu'une fois.
 - La date d'une manche est celle de la dernière utilisation de sa partie.

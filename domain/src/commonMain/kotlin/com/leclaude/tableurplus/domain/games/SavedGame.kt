@@ -24,6 +24,9 @@ sealed interface SavedGame {
     /** Tous les joueurs ayant pris part à la partie, même partis en cours. */
     val allPlayers: List<PlayerId>
 
+    /** Place de chaque joueur encore présent, ex æquo compris ; provisoire si la partie est en cours. */
+    val places: Map<PlayerId, Int>
+
     /** Dernier changement, fin comprise. */
     val changedAt: Long get() = maxOf(lastActivityAt, finishedAt ?: 0)
 
@@ -35,6 +38,7 @@ sealed interface SavedGame {
         override val finishedAt get() = game.finish?.at
         override val firstSeats get() = game.setup.players
         override val allPlayers get() = game.progress.allPlayers
+        override val places get() = game.progress.ranking.associate { it.player to it.place }
     }
 
     data class Skyjo(val game: SkyjoSavedGame) : SavedGame {
@@ -45,5 +49,6 @@ sealed interface SavedGame {
         override val finishedAt get() = game.finish?.at
         override val firstSeats get() = game.setup.players
         override val allPlayers get() = game.progress.allPlayers
+        override val places get() = game.progress.ranking.associate { it.player to it.place }
     }
 }

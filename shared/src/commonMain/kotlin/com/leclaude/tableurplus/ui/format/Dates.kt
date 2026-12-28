@@ -12,9 +12,11 @@ import com.leclaude.tableurplus.resources.date_yesterday
 import com.leclaude.tableurplus.resources.months
 import com.leclaude.tableurplus.resources.months_short
 import com.leclaude.tableurplus.resources.weekdays
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.TimeZoneContext
+import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.StringArrayResource
@@ -37,6 +39,11 @@ object Dates {
         in 2 until WEEK -> DateStyle.WEEKDAY
         else -> if (date.year == now.year) DateStyle.DAY else DateStyle.DAY_AND_YEAR
     }
+
+    /** Le 1er janvier à 0 h de l'année de [now], à l'heure du téléphone. */
+    @OptIn(ExperimentalTime::class)
+    fun startOfYear(now: Long, zone: TimeZone = TimeZoneContext.System.currentTimeZone()): Long =
+        LocalDate(local(now, zone).year, 1, 1).atStartOfDayIn(zone).toEpochMilliseconds()
 
     private const val WEEK = 7
 }

@@ -2,10 +2,13 @@ package com.leclaude.tableurplus.feature.players
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.leclaude.tableurplus.domain.games.SavedGame
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.repository.AllGamesRepository
 import com.leclaude.tableurplus.domain.repository.PlayerRepository
+import com.leclaude.tableurplus.domain.stats.PlayerRanking
 import com.leclaude.tableurplus.feature.gamelist.GameSummaries
+import com.leclaude.tableurplus.feature.ranking.RankingChoice
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -22,17 +25,27 @@ class PlayersViewModel(private val playerRepository: PlayerRepository, allGamesR
 
     private data class EditorState(val editor: PlayerEditor? = null, val nameError: NameError? = null)
 
+    /** [leaders] : premiers du classement tel qu'il s'ouvre ; null sans aucune partie terminée. */
+    private data class Results(val wins: Map<PlayerId, Int>, val leaders: Set<PlayerId>?)
+
     private val editorState = MutableStateFlow(EditorState())
     private var saving: Job? = null
 
     val uiState: StateFlow<PlayersUiState> = combine(
         playerRepository.observePlayers(),
         playerRepository.observeGameCounts(),
-        allGamesRepository.observeGames().map(GameSummaries::of),
+        allGamesRepository.observeGames().map(::results),
         editorState,
-    ) { players, counts, games, editor ->
-        val wins = games.filter { it.finished }.flatMap { it.winners }.groupingBy { it }.eachCount()
-        PlayersUiState(loading = false, playerRows(players, counts, wins), editor.editor, editor.nameError)
+    ) { players, counts, results, editor ->
+        PlayersUiState(
+            loading = false,
+            players = playerRows(players, counts, results.wins),
+            editor = editor.editor,
+            nameError = editor.nameError,
+            rankingLeaders = results.leaders?.let { leaders ->
+                players.filter { it.id in leaders }.map { it.name }
+            },
+        )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), PlayersUiState())
 
     fun openEditor(editor: PlayerEditor) {
@@ -57,6 +70,14 @@ class PlayersViewModel(private val playerRepository: PlayerRepository, allGamesR
             val error = saveName(action)
             if (error == null) closeEditor() else editorState.value = editorState.value.copy(nameError = error)
         }
+    }
+
+    private fun results(games: List<SavedGame>): Results {
+        val finished = GameSummaries.of(games).filter { it.finished }
+        return Results(
+            wins = finished.flatMap { it.winners }.groupingBy { it }.eachCount(),
+            leaders = PlayerRanking.of(games, RankingChoice().sort).leaders.takeIf { finished.isNotEmpty() },
+        )
     }
 
     private companion object {

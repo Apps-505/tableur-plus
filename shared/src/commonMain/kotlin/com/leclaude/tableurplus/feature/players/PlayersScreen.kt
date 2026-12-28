@@ -27,6 +27,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.leclaude.tableurplus.domain.model.PlayerId
+import com.leclaude.tableurplus.feature.ranking.RankingCard
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.games_count
 import com.leclaude.tableurplus.resources.ic_add
@@ -51,11 +52,18 @@ import kotlin.Unit
 @Composable
 fun PlayersRoute(
     onOpenStats: (PlayerId) -> Unit,
+    onOpenRanking: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PlayersViewModel = koinViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    PlayersScreen(state, onOpenEditor = viewModel::openEditor, onOpenStats = onOpenStats, modifier = modifier)
+    PlayersScreen(
+        state = state,
+        onOpenEditor = viewModel::openEditor,
+        onOpenStats = onOpenStats,
+        onOpenRanking = onOpenRanking,
+        modifier = modifier,
+    )
     PlayerEditorWindow(state, viewModel)
 }
 
@@ -81,12 +89,16 @@ internal fun PlayerEditorWindow(state: PlayersUiState, viewModel: PlayersViewMod
     }
 }
 
-/** Joueurs connus, par ordre alphabétique. Toucher un joueur ouvre ses statistiques ; son stylo, sa modification. */
+/**
+ * Classement, puis joueurs connus, par ordre alphabétique.
+ * Toucher un joueur ouvre ses statistiques ; son stylo, sa modification.
+ */
 @Composable
 fun PlayersScreen(
     state: PlayersUiState,
     onOpenEditor: (PlayerEditor) -> Unit,
     onOpenStats: (PlayerId) -> Unit,
+    onOpenRanking: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -100,6 +112,7 @@ fun PlayersScreen(
             style = MaterialTheme.typography.headlineLarge,
             modifier = Modifier.semantics { heading() },
         )
+        state.rankingLeaders?.let { RankingCard(it, onOpen = onOpenRanking) }
         if (state.players.isEmpty() && !state.loading) {
             NoPlayers(Modifier.weight(1f))
         } else {

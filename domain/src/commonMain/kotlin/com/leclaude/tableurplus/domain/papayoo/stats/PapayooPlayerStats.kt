@@ -46,7 +46,7 @@ data class PapayooPlayerStats(
                     gamesPlayed = mine.size,
                     rounds = rounds.map { (date, round) -> DatedScore(round.score.totalOf(player), date) },
                     bins = BINS,
-                    results = mine.filter { it.isFinished }.mapNotNull { result(player, it) },
+                    results = mine.mapNotNull { result(player, it) },
                 ),
                 roundsWithoutPoints = scores.count { it.trickPoints == 0 },
                 papayooTaken = papayooHolders.count { it == player },
@@ -57,10 +57,12 @@ data class PapayooPlayerStats(
             )
         }
 
-        /** Null pour un joueur parti avant la fin : il est hors classement. */
-        private fun result(player: PlayerId, game: PapayooSavedGame): GameResult? =
-            game.progress.ranking.firstOrNull { it.player == player }?.let {
-                GameResult(it.place, it.total, game.lastActivityAt)
+        /** Null si la partie est en cours, ou pour un joueur parti avant la fin : il est hors classement. */
+        private fun result(player: PlayerId, game: PapayooSavedGame): GameResult? {
+            val finish = game.finish ?: return null
+            return game.progress.ranking.firstOrNull { it.player == player }?.let {
+                GameResult(it.place, it.total, finish.at)
             }
+        }
     }
 }
