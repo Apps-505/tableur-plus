@@ -4,10 +4,12 @@ import androidx.compose.runtime.Composable
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
 import com.leclaude.tableurplus.feature.game.RuleItem
 import com.leclaude.tableurplus.feature.game.RulesDialog
+import com.leclaude.tableurplus.feature.game.RulesSectionTitle
 import com.leclaude.tableurplus.feature.skyjo.setup.SkyjoVariantInfo
 import com.leclaude.tableurplus.feature.skyjo.setup.skyjoEndLabel
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.new_game_end
+import com.leclaude.tableurplus.resources.new_game_variants
 import com.leclaude.tableurplus.resources.rules_bonus
 import com.leclaude.tableurplus.resources.rules_closing
 import com.leclaude.tableurplus.resources.rules_closing_desc
@@ -28,7 +30,9 @@ fun SkyjoRulesDialog(settings: SkyjoGameSettings, onDismiss: () -> Unit) {
         RuleItem(stringResource(Res.string.rules_start), stringResource(Res.string.rules_start_desc))
         RuleItem(stringResource(Res.string.rules_closing), stringResource(Res.string.rules_closing_desc))
         RuleItem(stringResource(Res.string.new_game_end), endDescription(settings))
-        SkyjoVariantInfo.active(settings).forEach { info ->
+        val variants = SkyjoVariantInfo.active(settings)
+        if (variants.isNotEmpty()) RulesSectionTitle(stringResource(Res.string.new_game_variants))
+        variants.forEach { info ->
             RuleItem(stringResource(info.title), description(info, settings))
         }
     }

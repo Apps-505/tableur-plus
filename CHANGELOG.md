@@ -15,6 +15,7 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 
 ### Modifié
 
+- Skyjo, rappel des règles : un trait et le titre « Variantes » séparent les règles de base des variantes, comme au Papayoo.
 - Partie en cours : « Lancer la manche » (Papayoo) et « Saisir la manche » (Skyjo) sont en haut, sous le titre.
 - Graphe de progression : toute la largeur de la carte, et un tiers plus haut.
 - Version web : nouvelle adresse, `sans-rancune.pages.dev`. Les parties restent à l'ancienne adresse : y exporter une sauvegarde, puis l'importer.
