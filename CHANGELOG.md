@@ -6,6 +6,7 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 
 ### Ajouté
 
+- Classement des joueurs, depuis l'onglet Joueurs : podium et tableau, par jeu, sur toutes les années ou la seule année en cours, au pourcentage ou au nombre de victoires.
 - « Rejouer » : nouvelle partie avec les joueurs, les réglages et les séries d'une partie terminée, depuis la partie, l'accueil ou l'historique.
 - Partie terminée : « Accueil » y revient directement.
 - Skyjo : « Dupliquer » en bas d'une partie en cours, comme au Papayoo.
@@ -33,6 +34,7 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 ### Corrigé
 
 - Petit téléphone : la date dans le titre d'une partie n'est plus coupée, le titre passe sur deux lignes.
+- Statistiques : corriger une partie terminée ne la déplace plus parmi les 5 dernières places. Elle y reste à la date de sa fin.
 - Papayoo : supprimer la dernière manche annule aussi la cible modifiée après elle. Avant, la nouvelle cible restait, sans trace dans le tableau.
 - Valider une manche ou modifier une partie : si l'enregistrement échoue, un message le dit et la saisie reste à l'écran. Avant, rien ne se passait.
 - Version web, Safari : « Nouvelle version disponible » ne s'affiche plus à tort à la première visite.

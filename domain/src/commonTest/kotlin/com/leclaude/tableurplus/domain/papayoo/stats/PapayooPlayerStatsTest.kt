@@ -82,6 +82,15 @@ class PapayooPlayerStatsTest {
     }
 
     @Test
+    fun aPlaceIsDatedFromTheEndOfTheGameNotFromALaterCorrection() {
+        val lost = game(listOf(PapayooRoundRecord(round5(100, 50, 50, 50, 0), target = 100)), at = 150, target = 100)
+        val stats = PapayooPlayerStats.of(CAMILLE, listOf(finished.copy(lastActivityAt = 900), lost)).common
+        assertEquals(listOf(100L to 1, 150L to 5), stats.results.map { it.finishedAt to it.place })
+        // Une manche garde la date de la dernière utilisation de sa partie.
+        assertEquals(DatedScore(0, 900), stats.bestRound)
+    }
+
+    @Test
     fun aPlayerOutsideEveryGameHasEmptyStatistics() {
         val stats = PapayooPlayerStats.of(PlayerId(9), listOf(finished)).common
         assertEquals(0, stats.gamesPlayed)

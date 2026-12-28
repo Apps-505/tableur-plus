@@ -47,7 +47,7 @@ data class SkyjoPlayerStats(
                     gamesPlayed = mine.size,
                     rounds = rounds.map { DatedScore(it.result.score, it.playedAt) },
                     bins = BINS,
-                    results = mine.filter { it.isFinished }.mapNotNull { result(player, it) },
+                    results = mine.mapNotNull { result(player, it) },
                 ),
                 closings = rounds.count { it.result.closing != SkyjoClosing.NONE },
                 successfulClosings = rounds.count { it.result.closing == SkyjoClosing.SUCCESS },
@@ -71,10 +71,12 @@ data class SkyjoPlayerStats(
                 player in SkyjoRoundScorer(round.rules.settings).kitHolders(round.results)
         }
 
-        /** Null pour un joueur parti avant la fin : il est hors classement. */
-        private fun result(player: PlayerId, game: SkyjoSavedGame): GameResult? =
-            game.progress.ranking.firstOrNull { it.player == player }?.let {
-                GameResult(it.place, it.total, game.lastActivityAt)
+        /** Null si la partie est en cours, ou pour un joueur parti avant la fin : il est hors classement. */
+        private fun result(player: PlayerId, game: SkyjoSavedGame): GameResult? {
+            val finish = game.finish ?: return null
+            return game.progress.ranking.firstOrNull { it.player == player }?.let {
+                GameResult(it.place, it.total, finish.at)
             }
+        }
     }
 }

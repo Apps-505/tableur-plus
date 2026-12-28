@@ -48,6 +48,7 @@ class SavedGameTest {
             assertEquals(listOf(7L, 10L, 20L), listOf(it.id, it.createdAt, it.lastActivityAt))
             assertEquals(seats, it.firstSeats)
             assertEquals(seats, it.allPlayers)
+            assertEquals(seats.associateWith { 1 }, it.places)
             assertNull(it.finishedAt)
             assertEquals(20, it.changedAt)
         }

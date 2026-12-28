@@ -36,7 +36,7 @@ class PlayersScreenshotTest : ScreenshotTest() {
 
     @Composable
     private fun Players(state: PlayersUiState) = Column {
-        Box(Modifier.weight(1f)) { PlayersScreen(state, onOpenEditor = {}, onOpenStats = {}) }
+        Box(Modifier.weight(1f)) { PlayersScreen(state, {}, onOpenStats = {}, onOpenRanking = {}) }
         BottomBar(TopLevel.PLAYERS, onSelect = {})
     }
 
@@ -61,10 +61,21 @@ class PlayersScreenshotTest : ScreenshotTest() {
     }
 
     @Test
-    fun players() = capture("players") { Players(PlayersUiState(loading = false, players)) }
+    fun players() = capture("players") {
+        Players(PlayersUiState(loading = false, players, rankingLeaders = listOf("Camille")))
+    }
 
     @Test
-    fun playersDark() = capture("players_dark", darkTheme = true) { Players(PlayersUiState(loading = false, players)) }
+    fun playersDark() = capture("players_dark", darkTheme = true) {
+        Players(PlayersUiState(loading = false, players, rankingLeaders = listOf("Camille", "Inès")))
+    }
+
+    /** Des parties terminées, mais personne n'en a encore cinq. */
+    @Test
+    @Config(sdk = [35], qualifiers = SMALL_PHONE)
+    fun playersNobodyRankedSmallPhone() = capture("players_nobody_ranked") {
+        Players(PlayersUiState(loading = false, players, rankingLeaders = emptyList()))
+    }
 
     @Test
     fun playersEmpty() = capture("players_empty") { Players(PlayersUiState(loading = false)) }

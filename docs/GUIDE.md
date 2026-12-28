@@ -69,6 +69,7 @@ La touche Entrée du clavier passe à la case du joueur suivant ; sur la derniè
 Onglet **Joueurs**. Les joueurs sont communs à tous les jeux.
 
 - **Statistiques** : toucher un joueur. Victoires, places aux dernières parties, puis une carte par jeu à déplier. « Papayoo » ou « Skyjo », en haut, n'en montre qu'un.
+- **Classement** : la carte couronnée, en haut. Podium et tableau des joueurs ayant au moins 5 parties terminées, par jeu, sur toutes les années ou depuis le 1er janvier, au pourcentage ou au nombre de victoires. Glisser le tableau vers la gauche montre la place moyenne.
 - **Ajouter** : « Ajouter un joueur », saisir le nom, puis « Ajouter ». Une icône est proposée au hasard ; la toucher pour en choisir une autre.
 - **Modifier** : toucher son stylo, changer le nom ou l'icône, puis « Enregistrer ». Toucher la grande pastille ouvre toutes les icônes et la recherche.
 - **Supprimer** : ouvrir la modification, puis « Supprimer ce joueur ». Le bouton n'apparaît que si le joueur n'a aucune partie.

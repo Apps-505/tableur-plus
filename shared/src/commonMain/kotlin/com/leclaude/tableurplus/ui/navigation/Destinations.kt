@@ -22,6 +22,10 @@ data object HistoryDestination
 @SerialName("joueurs")
 data object PlayersDestination
 
+@Serializable
+@SerialName("classement")
+data object RankingDestination
+
 /** [selectedGame] : jeu affiché à l'ouverture, tous par défaut. */
 @Serializable
 @SerialName("joueur")

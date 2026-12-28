@@ -23,6 +23,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.feature.history.HistoryRoute
 import com.leclaude.tableurplus.feature.home.HomeRoute
 import com.leclaude.tableurplus.feature.newgame.NewGameRoute
@@ -32,6 +33,7 @@ import com.leclaude.tableurplus.feature.papayoo.round.PapayooRoundEntryRoute
 import com.leclaude.tableurplus.feature.papayoo.round.PapayooRoundStartRoute
 import com.leclaude.tableurplus.feature.platform.UpdateBannerHost
 import com.leclaude.tableurplus.feature.players.PlayersRoute
+import com.leclaude.tableurplus.feature.ranking.RankingRoute
 import com.leclaude.tableurplus.feature.series.SeriesRoute
 import com.leclaude.tableurplus.feature.skyjo.editgame.SkyjoEditGameRoute
 import com.leclaude.tableurplus.feature.skyjo.game.SkyjoGameRoute
@@ -117,6 +119,10 @@ fun TableurPlusNavHost(modifier: Modifier = Modifier, onNavHostReady: suspend (N
 }
 
 private fun NavGraphBuilder.topLevelScreens(navController: NavHostController) {
+    // Statistiques d'un joueur, ouvertes sur un jeu ; null : tous les jeux.
+    val openPlayer = { player: PlayerId, game: PlayableGame? ->
+        navController.navigate(PlayerStatsDestination(player.value, StatsArguments.of(game)))
+    }
     composable<HomeDestination> {
         HomeRoute(
             onNewGame = { navController.navigate(NewGameDestination()) },
@@ -140,16 +146,17 @@ private fun NavGraphBuilder.topLevelScreens(navController: NavHostController) {
         )
     }
     composable<PlayersDestination> {
-        PlayersRoute(onOpenStats = { navController.navigate(PlayerStatsDestination(it.value)) })
+        PlayersRoute(
+            onOpenStats = { navController.navigate(PlayerStatsDestination(it.value)) },
+            onOpenRanking = { navController.navigate(RankingDestination) },
+        )
+    }
+    composable<RankingDestination> {
+        RankingRoute(onBack = { navController.popBackStack() }, onOpenPlayer = openPlayer)
     }
     composable<PlayerStatsDestination> { PlayerStatsRoute(onBack = { navController.popBackStack() }) }
     composable<CompareStatsDestination> {
-        CompareStatsRoute(
-            onBack = { navController.popBackStack() },
-            onOpenPlayer = { player, game ->
-                navController.navigate(PlayerStatsDestination(player.value, StatsArguments.of(game)))
-            },
-        )
+        CompareStatsRoute(onBack = { navController.popBackStack() }, onOpenPlayer = openPlayer)
     }
     composable<NewGameDestination> {
         NewGameRoute(

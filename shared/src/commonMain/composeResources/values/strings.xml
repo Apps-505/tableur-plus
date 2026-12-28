@@ -440,6 +440,16 @@
     <string name="stats_column_wins">Wins</string>
     <string name="stats_column_share">%</string>
     <string name="stats_column_place">Place</string>
+    <string name="ranking_title">Ranking</string>
+    <string name="ranking_nobody">Nobody is ranked yet</string>
+    <string name="ranking_nobody_text">%1$d finished games are needed.</string>
+    <string name="ranking_nobody_text_year">%1$d finished games are needed this year.</string>
+    <string name="ranking_always">All time</string>
+    <string name="ranking_year">Year</string>
+    <string name="ranking_wins">Wins</string>
+    <string name="ranking_column_share">% (wins)</string>
+    <string name="ranking_column_wins">Wins (%)</string>
+    <string name="ranking_unranked">Fewer than %1$d finished games</string>
     <string name="stats_all_games">All</string>
     <string name="stats_empty">No game played.</string>
     <string name="stats_no_finished_game">No finished game yet.</string>

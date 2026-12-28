@@ -50,7 +50,7 @@ data class PlacesUi(val places: List<PlaceUi> = emptyList()) {
         fun of(stats: List<GameStatsUi>) = PlacesUi(
             stats
                 .flatMap { game -> game.common.results.map { game.game to it } }
-                .sortedBy { (_, result) -> result.playedAt }
+                .sortedBy { (_, result) -> result.finishedAt }
                 .map { (game, result) -> PlaceUi(result.place, game) },
         )
     }

@@ -51,14 +51,18 @@ class PlayerStatsScreenshotTest : ScreenshotTest() {
     private val skyjo = listOf(
         SkyjoGames.skyjobar().copy(
             lastActivityAt = at("2026-11-28T22:00"),
-            finish = SkyjoFinishState(1, manual = true),
+            finish = SkyjoFinishState(at("2026-11-28T22:00"), manual = true),
         ),
         SkyjoGames.game(
             SkyjoGameMode.CLASSIC.settings,
             SkyjoGames.round(-3, 12, 15, 9),
             SkyjoGames.round(44, 12, 8, 21),
         )
-            .copy(id = 2, lastActivityAt = at("2026-12-25T22:40"), finish = SkyjoFinishState(1, manual = true)),
+            .copy(
+                id = 2,
+                lastActivityAt = at("2026-12-25T22:40"),
+                finish = SkyjoFinishState(at("2026-12-25T22:40"), manual = true),
+            ),
         SkyjoGames.survival().copy(id = 3, lastActivityAt = now),
     )
 

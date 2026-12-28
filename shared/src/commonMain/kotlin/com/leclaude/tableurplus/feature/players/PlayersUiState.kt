@@ -57,11 +57,13 @@ internal suspend fun saveName(save: suspend () -> Result<*>): NameError? {
     return if (done) refused else NameError.NotSaved
 }
 
+/** [rankingLeaders] : premiers du classement, vide si personne n'est classé ; null sans aucune partie terminée. */
 data class PlayersUiState(
     val loading: Boolean = true,
     val players: List<PlayerRowUi> = emptyList(),
     val editor: PlayerEditor? = null,
     val nameError: NameError? = null,
+    val rankingLeaders: List<String>? = null,
 )
 
 /** Lignes de la liste, dans l'ordre alphabétique donné par le dépôt. */

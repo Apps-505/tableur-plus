@@ -3,8 +3,8 @@ package com.leclaude.tableurplus.domain.stats
 /** Score d'une manche et date de sa partie. */
 data class DatedScore(val score: Int, val playedAt: Long)
 
-/** Place d'un joueur et score final dans une partie terminée. */
-data class GameResult(val place: Int, val finalScore: Int, val playedAt: Long)
+/** Place d'un joueur et score final dans une partie terminée, à la date de sa fin. */
+data class GameResult(val place: Int, val finalScore: Int, val finishedAt: Long)
 
 /**
  * Statistiques d'un joueur communes à tous les jeux, pour un ensemble de parties d'un même jeu (docs/REGLES.md, § 7).
@@ -42,7 +42,7 @@ data class GameStats(
                 bestRound = scores.minByOrNull { it.score },
                 worstRound = scores.maxByOrNull { it.score },
                 distribution = bins.count(scores.map { it.score }),
-                results = results.sortedBy { it.playedAt },
+                results = results.sortedBy { it.finishedAt },
             )
         }
     }

@@ -10,7 +10,6 @@ La complexité est relative. Les points encore ouverts sont à trancher avec le 
 
 | Étape | Fonctionnalité | Complexité |
 |---|---|---|
-| 3 | Classement des joueurs | Petite à moyenne |
 | 4 | Papayoo : variante « Vengeance » | Moyenne |
 | 5 | Succès à déverrouiller | Moyenne |
 | 6 | Skull King | Grande |
@@ -27,14 +26,6 @@ Avant la première étape. Chacun dans sa PR, sans changement visible.
 | C. Cadre écrit | [Listes à suivre](AJOUTER.md) pour ajouter un jeu, une variante ou une donnée. Réorganisation et nouveauté jamais dans la même PR | Fait |
 | D. Outils de compilation | Environnement « tableur-plus » des sessions cloud | Fait |
 
-### 3. Classement des joueurs
-
-- Troisième vue des mêmes statistiques, après celles d'un joueur et celles des joueurs d'une partie : bouton en haut de l'onglet Joueurs, tableau de la comparaison étendu à tous les joueurs.
-- Minimum de 5 parties terminées ; en dessous, un joueur est affiché à part, sans rang.
-- Périodes « Toujours » et « Cette année ».
-- Une victoire est datée de la fin de la partie ; une correction ultérieure ne la déplace plus. Vaut aussi pour les succès et les places aux 5 dernières parties.
-- Une partie dupliquée puis terminée compte comme victoire, dans les statistiques et le classement.
-
 ### 4. Papayoo : variante « Vengeance »
 
 - **Donner** : jouer le Papayoo (la carte à 40 points) dans un pli ramassé par un autre.
@@ -47,6 +38,7 @@ Avant la première étape. Chacun dans sa PR, sans changement visible.
 ### 5. Succès à déverrouiller
 
 - Communs à tous les jeux, et propres à chaque jeu. Un succès est acquis à un joueur, sur toutes ses parties.
+- Comme une victoire (REGLES.md, § 7), un succès est daté de la fin de la partie ; une correction ultérieure ne le déplace pas.
 - Le récapitulatif d'une partie terminée affiche les succès qu'elle a fait obtenir.
 - Calculés à partir de l'historique, jamais enregistrés : les parties déjà jouées comptent, et supprimer une partie peut en retirer un.
 - Une partie dupliquée puis terminée ne donne pas de succès.

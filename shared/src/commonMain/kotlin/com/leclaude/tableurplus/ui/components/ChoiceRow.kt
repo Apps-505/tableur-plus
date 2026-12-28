@@ -24,7 +24,7 @@ import kotlin.collections.List
 
 /**
  * Choix exclusif entre quelques options, présenté comme un groupe de boutons radio. [selected] null : aucune ne l'est.
- * [isEnabled] grise une option.
+ * [isEnabled] grise une option. [compact] : plus bas, pour deux sélecteurs sur la même ligne.
  */
 @Composable
 fun <T> ChoiceRow(
@@ -33,6 +33,7 @@ fun <T> ChoiceRow(
     onSelect: (T) -> Unit,
     modifier: Modifier = Modifier,
     isEnabled: (T) -> Boolean = { true },
+    compact: Boolean = false,
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -58,7 +59,7 @@ fun <T> ChoiceRow(
                 Surface(
                     modifier = Modifier
                         .weight(1f)
-                        .heightIn(min = 44.dp)
+                        .heightIn(min = if (compact) 32.dp else 44.dp)
                         .selectable(
                             selected = isSelected,
                             enabled = enabled,
@@ -70,7 +71,10 @@ fun <T> ChoiceRow(
                 ) {
                     Box(
                         contentAlignment = Alignment.Center,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp),
+                        modifier = Modifier.padding(
+                            horizontal = if (compact) 4.dp else 8.dp,
+                            vertical = if (compact) 6.dp else 10.dp,
+                        ),
                     ) {
                         Text(
                             text = label,
