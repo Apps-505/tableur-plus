@@ -151,6 +151,9 @@ export async function play(phone, server) {
         await tap('Rejouer', { role: 'button' })
         await see('Mêmes réglages')
         await tap('Retour', { role: 'button' })
+        await see('Rejouer', { role: 'button' })
+        // Page rechargée sur la partie : « Accueil » doit y ramener quand même.
+        if (phone.evaluate) await reload()
         await tap('Accueil', { role: 'button' })
         await see('Nouvelle partie', { role: 'button' })
         await phone.screenshot('5-accueil-partie-terminee')

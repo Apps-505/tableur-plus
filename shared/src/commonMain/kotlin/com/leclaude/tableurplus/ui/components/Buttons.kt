@@ -56,7 +56,7 @@ fun MainButton(
     }
 }
 
-/** À gauche de [MainButton], sur la même ligne et de même hauteur : contour et texte seuls (docs/adr/0011-rejouer.md). */
+/** À gauche de [MainButton], sur la même ligne : contour et texte seuls (docs/adr/0011-rejouer.md). */
 @Composable
 fun MainSideButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     OutlinedButton(
