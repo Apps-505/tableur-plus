@@ -52,11 +52,12 @@ class ProtoScreenshotTest : ScreenshotTest() {
     @Test fun gDark() = capture(out + "game_dark", darkTheme = true) { Game() }
     @Test @Config(sdk = [35], qualifiers = "en-w360dp-h800dp-xhdpi") fun gEn() = capture(out + "game_en") { Game() }
 
-    @Composable private fun Hist(v: String) { Proto.history = v
+    @Composable private fun Hist(v: String, open: Long = 1) { Proto.history = v
         val games = GameSummaries.of(savedGames(papayoo = listOf(done, SampleGames.game(rounds.take(1), id = 3).copy(lastActivityAt = at("2026-12-12T21:15")))))
         val f = HistoryFilter()
-        HistoryScreen(HistoryUiState(loading = false, now = now, filter = f, hasGames = true, months = HistoryUiMapper.map(games, SampleGames.players, f, now, emptyList())), HistoryActions(), initiallyOpen = historyKey(1)) }
-    @Test fun h1() = capture(out + "hist2_A1") { Hist("A1") }
-    @Test fun h2() = capture(out + "hist2_B2") { Hist("B2") }
-    @Test fun h3() = capture(out + "hist2_B3") { Hist("B3") }
+        HistoryScreen(HistoryUiState(loading = false, now = now, filter = f, hasGames = true, months = HistoryUiMapper.map(games, SampleGames.players, f, now, emptyList())), HistoryActions(), initiallyOpen = historyKey(open)) }
+    @Test fun h1() = capture(out + "hist3_1") { Hist("1") }
+    @Test fun h2() = capture(out + "hist3_2") { Hist("2") }
+    @Test fun h3() = capture(out + "hist3_3") { Hist("3") }
+    @Test fun h4() = capture(out + "hist3_open") { Hist("1", 3) }
 }

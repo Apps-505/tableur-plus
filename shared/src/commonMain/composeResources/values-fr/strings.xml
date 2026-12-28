@@ -443,6 +443,7 @@
     <string name="history_search">Joueur ou série</string>
     <string name="history_status_all">Toutes</string>
     <string name="history_status_finished">Terminées</string>
+    <string name="game_details">Détails</string>
     <string name="history_open">Ouvrir</string>
     <string name="history_expanded">Détail affiché</string>
     <string name="history_collapsed">Détail masqué</string>

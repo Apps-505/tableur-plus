@@ -38,7 +38,7 @@ import com.leclaude.tableurplus.feature.series.SeriesPlaceUi
 import com.leclaude.tableurplus.feature.series.seriesPlaceText
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.game_replay
-import com.leclaude.tableurplus.resources.history_open
+import com.leclaude.tableurplus.resources.game_details
 import com.leclaude.tableurplus.resources.ic_replay
 import com.leclaude.tableurplus.resources.home_rank
 import com.leclaude.tableurplus.resources.home_resume
@@ -104,7 +104,7 @@ internal fun CurrentGameCard(game: CurrentGameUi, now: Long, onOpen: () -> Unit)
                         com.leclaude.tableurplus.ui.components.MainButton(replay, {}, icon = icon)
                     } else {
                         ActionButton(replay, {}, Modifier.weight(1f), icon = icon)
-                        com.leclaude.tableurplus.ui.components.SecondaryButton(stringResource(Res.string.history_open), onOpen, Modifier.weight(1f))
+                        com.leclaude.tableurplus.ui.components.SecondaryButton(stringResource(Res.string.game_details), onOpen, Modifier.weight(1f))
                     }
                 }
             }
