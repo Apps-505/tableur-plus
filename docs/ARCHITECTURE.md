@@ -139,5 +139,6 @@ Module `web`, repris de skyjobar et de papayo-reloaded : [ADR 0006](adr/0006-ver
 - Une partie entière par jeu, jouée à l'écran dans la vraie application sous Robolectric (`PapayooFullGameTest`, `SkyjoFullGameTest`, gestes communs dans `testing/FullGameTest`). Les joueurs y sont ajoutés sans la fenêtre de saisie, qui bloque Robolectric.
 - Écrans : captures Roborazzi comparées à `app/src/test/snapshots`.
 - Base : tests sur émulateur (`app/src/androidTest`).
+- Enregistrements interrompus (`*InterruptedWriteTest`, vraie base sous Robolectric) : chaque action qui écrit plusieurs lignes échoue à la première, puis à la deuxième, jusqu'à la dernière (`testing/WriteFailures`). Après chaque panne, la base doit être celle d'avant. Une nouvelle action de ce genre s'ajoute au test de son jeu.
 - Version web : `web/smoke/smoke.mjs` dans Chrome, à chaque passage de `web.yml` (démarrage, base gardée, hors ligne, réseau lent, base refusée, affichage coupé, import et téléchargement d'une sauvegarde, nouvelle version, page demandée pendant l'installation).
 - Téléphones simulés : `web/smoke/phones`, lancé à la demande par `phones.yml`. Une partie de chaque jeu dans Chrome et dans l'appli sur Android ; avant une publication, essai court de Safari sur iPhone et sur Mac ([ADR 0007](adr/0007-telephones-simules.md)).
