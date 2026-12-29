@@ -23,6 +23,7 @@ import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.entry_bets_hint
 import com.leclaude.tableurplus.resources.entry_bets_title
 import com.leclaude.tableurplus.resources.entry_error_bet
+import com.leclaude.tableurplus.resources.entry_error_both_cards
 import com.leclaude.tableurplus.resources.entry_error_holder
 import com.leclaude.tableurplus.resources.entry_error_negative
 import com.leclaude.tableurplus.resources.entry_error_papayoo_giver
@@ -49,6 +50,11 @@ internal fun papayooErrorMessage(error: PapayooRoundError, names: Map<PlayerId, 
 
     is PapayooRoundError.HolderWithoutPoints -> stringResource(
         Res.string.entry_error_holder,
+        names[error.player].orEmpty(),
+    )
+
+    is PapayooRoundError.BothCardsWithoutPoints -> stringResource(
+        Res.string.entry_error_both_cards,
         names[error.player].orEmpty(),
     )
 

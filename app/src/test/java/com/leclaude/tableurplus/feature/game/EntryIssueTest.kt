@@ -44,6 +44,7 @@ class EntryIssueTest {
     private val ids = players.map { it.id }
     private var scores by mutableStateOf(emptyList<String>())
     private var chosen by mutableStateOf(false)
+    private var bothCards by mutableStateOf(false)
 
     private fun shown(text: String) {
         composeRule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Valider la manche"))
@@ -90,6 +91,7 @@ class EntryIssueTest {
         composeRule.setContent {
             val form = PapayooRoundEntryForm(
                 totals = ids.zip(scores).toMap(),
+                papayooHolder = ids[0].takeIf { bothCards },
                 payooOneHolder = ids[0].takeIf { chosen },
             )
             PapayooRoundEntryScreen(
@@ -117,5 +119,8 @@ class EntryIssueTest {
         chosen = true
         composeRule.waitForIdle()
         hidden("Il manque")
+        bothCards = true
+        scores = listOf("40", "100", "110")
+        shown("${players[0].name} doit avoir au moins 41 points pour ces deux cartes.")
     }
 }

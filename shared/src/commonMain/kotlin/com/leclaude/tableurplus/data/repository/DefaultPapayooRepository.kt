@@ -158,7 +158,7 @@ class DefaultPapayooRepository(private val database: TableurPlusDatabase, privat
     }
 
     private fun requireValid(input: PapayooRoundInput, rules: PapayooRoundRules) {
-        val errors = PapayooRoundScorer.validate(input, rules.players, rules.variants)
+        val errors = PapayooRoundScorer.validateEntry(input, rules.players, rules.variants)
         require(errors.isEmpty()) { "Saisie de manche invalide : $errors" }
     }
 }

@@ -46,6 +46,15 @@ class PapayooRoundEntryLogicTest {
     }
 
     @Test
+    fun `both cards for a player with 40 points are reported`() {
+        val form =
+            PapayooRoundEntryForm(totals = totals(40, 50, 50, 50, 60), payooOneHolder = ids[0], papayooHolder = ids[0])
+        val evaluation = PapayooRoundEntryLogic.evaluate(form, ids, variants, null, emptyMap())
+        assertEquals(listOf<PapayooRoundError>(PapayooRoundError.BothCardsWithoutPoints(ids[0])), evaluation.errors)
+        assertNull(evaluation.score)
+    }
+
+    @Test
     fun `detail mode counts ticked payoos and the papayoo`() {
         var form = PapayooRoundEntryForm(mode = PapayooEntryMode.DETAIL)
         val owners = mapOf(

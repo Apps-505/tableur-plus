@@ -226,6 +226,7 @@
     <string name="entry_error_payoo_one">Il manque le joueur qui a ramassé le Payoo 1.</string>
     <string name="entry_error_papayoo_giver">Il manque le joueur qui a joué le Papayoo.</string>
     <string name="entry_error_papayoo_holder">Il manque le joueur qui a ramassé le Papayoo.</string>
+    <string name="entry_error_both_cards">%1$s doit avoir au moins 41 points pour ces deux cartes.</string>
     <string name="entry_error_holder">%1$s n’a pas assez de points pour cette carte.</string>
     <string name="entry_error_negative">Les points ne peuvent pas être négatifs.</string>
     <string name="entry_bet_won">Pari %1$d réussi</string>

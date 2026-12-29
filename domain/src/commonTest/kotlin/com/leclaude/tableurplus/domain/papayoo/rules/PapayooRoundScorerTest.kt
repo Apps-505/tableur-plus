@@ -157,6 +157,31 @@ class PapayooRoundScorerTest {
     }
 
     @Test
+    fun an_entry_with_both_cards_for_one_player_needs_41_points() {
+        val variants = PapayooVariants(payooOneBonus = true)
+
+        fun errors(points: Int, payooOneHolder: PlayerId = CAMILLE) = PapayooRoundScorer.validateEntry(
+            round5(points, 50, 50, 50, 100 - points, papayooHolder = CAMILLE, payooOneHolder = payooOneHolder),
+            FIVE_PLAYERS,
+            variants,
+        )
+        assertEquals(listOf<PapayooRoundError>(PapayooRoundError.BothCardsWithoutPoints(CAMILLE)), errors(40))
+        assertEquals(emptyList(), errors(41))
+        assertEquals(emptyList(), errors(40, payooOneHolder = PAUL))
+        // En dessous de 40, l'erreur de chaque carte suffit.
+        assertEquals(listOf<PapayooRoundError>(PapayooRoundError.HolderWithoutPoints(CAMILLE)), errors(39))
+    }
+
+    /** Une partie ou une sauvegarde d'avant ce contrôle garde son score. */
+    @Test
+    fun a_round_already_saved_with_both_cards_and_40_points_keeps_its_score() {
+        val input = round5(40, 50, 50, 50, 60, papayooHolder = CAMILLE, payooOneHolder = CAMILLE)
+        val variants = PapayooVariants(payooOneBonus = true)
+        assertEquals(emptyList(), PapayooRoundScorer.validate(input, FIVE_PLAYERS, variants))
+        assertEquals(listOf(30, 50, 50, 50, 60), totals(PapayooRoundScorer.score(input, FIVE_PLAYERS, variants)))
+    }
+
+    @Test
     fun a_holder_may_have_taken_nothing_but_the_card() {
         // Le Papayoo seul fait 40 points, le Payoo 1 seul en fait 1.
         val input = round5(40, 1, 59, 50, 100, papayooHolder = CAMILLE, payooOneHolder = PAUL)

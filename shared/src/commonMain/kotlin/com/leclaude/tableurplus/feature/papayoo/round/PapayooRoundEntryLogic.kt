@@ -134,7 +134,7 @@ object PapayooRoundEntryLogic {
         } else {
             null
         }
-        val errors = input?.let { PapayooRoundScorer.validate(it, players, variants) }.orEmpty()
+        val errors = input?.let { PapayooRoundScorer.validateEntry(it, players, variants) }.orEmpty()
         return PapayooRoundEntryEvaluation(
             input = input,
             remaining = PapayooMissingPoints.remaining(points),

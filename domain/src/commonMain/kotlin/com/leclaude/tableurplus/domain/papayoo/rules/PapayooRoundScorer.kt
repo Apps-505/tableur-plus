@@ -27,6 +27,23 @@ object PapayooRoundScorer {
     }
 
     /**
+     * Erreurs d'une manche saisie ou corrigée : celles de [validate], et un contrôle ajouté depuis. Une manche déjà
+     * enregistrée ou importée ne le passe pas : elle reste lisible, avec le même score.
+     */
+    fun validateEntry(
+        input: PapayooRoundInput,
+        players: List<PlayerId>,
+        variants: PapayooVariants,
+    ): List<PapayooRoundError> {
+        val holder = input.papayooHolder?.takeIf { it == input.payooOneHolder }
+        val bothCards = PapayooDeck.PAPAYOO_VALUE + PapayooDeck.PAYOO_ONE
+        // En dessous de 40 points, [validate] refuse déjà le Papayoo.
+        val tooFew = holder != null && input.pointsOf(holder) in PapayooDeck.PAPAYOO_VALUE..<bothCards
+        return validate(input, players, variants) +
+            if (tooFew) listOf(PapayooRoundError.BothCardsWithoutPoints(checkNotNull(holder))) else emptyList()
+    }
+
+    /**
      * Score de la manche. La saisie doit être valide (voir [validate]).
      *
      * Grand Chelem : le joueur qui a ramassé les 250 points marque 0 et chacun des autres 250.
