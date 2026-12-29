@@ -677,7 +677,7 @@
     <string name="achievements_count">%1$d sur %2$d</string>
     <string name="achievements_header">Succès : %1$d sur %2$d</string>
     <string name="achievements_none">Aucun succès pour l’instant</string>
-    <string name="achievements_none_text">Ils s’obtiennent en terminant des parties. Toucher un succès dit comment.</string>
+    <string name="achievements_none_text">Ils s’obtiennent en terminant des parties. Toucher un succès pour savoir comment.</string>
     <string name="achievements_locked">Pas encore obtenu</string>
     <string name="achievements_earned">Obtenu</string>
     <string name="achievements_earned_on">Obtenu : %1$s</string>
