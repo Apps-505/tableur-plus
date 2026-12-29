@@ -70,6 +70,8 @@ Le compilateur donne une partie de la liste ([ADR 0009](adr/0009-lecture-commune
 
 ## Une variante
 
+**D'abord** : règles communes, [§ 13](https://github.com/Apps-505/standards/blob/main/regles/variantes.md). Avant de coder : doublons, effets avec chaque autre variante, ordre de comptage, vie d'une partie, puis tests vus en échec. La liste ci-dessous dit où intervenir dans l'appli.
+
 **Piège** : une variante ajoutée avec une valeur par défaut compile partout, même si elle n'est ni enregistrée ni affichée. Premier essai du 2026-12-27 sur `PapayooVariants` : les tests des règles, de la base et de la sauvegarde passaient tous. Depuis, `BackupAllVariantsTest` signale une variante absente de la base ou de la sauvegarde ; un libellé, un calcul ou un rappel oublié peut toujours passer inaperçu. Chercher donc tous les endroits d'une variante existante, et traiter chacun :
 
 ```bash
@@ -85,7 +87,7 @@ git grep -lE "meFirst|ME_FIRST|me_first"                   # Skyjo, simple rappe
   - un joueur qui part, arrive ou revient ;
   - une partie dupliquée puis continuée ;
   - des manches d'avant sans l'information nécessaire.
-- [ ] **Ordre des règles** : avant ou après chaque variante existante qui touche au score (au Papayoo : Grand Chelem, Pari, Score exact), écrit dans `REGLES.md` avec un exemple chiffré.
+- [ ] **Ordre des règles** : place de la variante et exemples chiffrés dans `REGLES.md` (§ 13, étapes 3 et 4).
 - [ ] **Aperçu de la saisie** : `<Jeu>RoundEntryLogic` appelle directement `<Jeu>RoundScorer`, sans passer par le moteur. Celui du Papayoo ne connaît rien des manches d'avant : l'aperçu et le score enregistré peuvent donc différer. Un test vérifie qu'ils sont égaux, en saisie **et** en correction de la dernière manche.
 - [ ] **Autres appels à `validate`** : dépôt (`Default<Jeu>Repository`) et import (`<Jeu>BackupMapper`). Contrôle qui a besoin des manches d'avant : l'ajouter aux trois.
 - [ ] **Saisie** : écrans `<jeu>/round` ; au Papayoo, saisie rapide **et** détaillée. Information demandée en plus : « Une donnée enregistrée ». Information aujourd'hui facultative dont la variante a besoin (qui a ramassé le Papayoo) : obligatoire seulement quand la variante est active, comme le Payoo 1.
@@ -95,7 +97,7 @@ git grep -lE "meFirst|ME_FIRST|me_first"                   # Skyjo, simple rappe
 - [ ] **Rappel des règles** du jeu : `PapayooRulesDialog` ou `SkyjoRulesDialog`, avec un test qui la montre active et absente si elle ne l'est pas.
 - [ ] **Statistiques** : décider si la variante compte dans le score d'une manche (`REGLES.md`, § 7), puis `<Jeu>PlayerStats`.
 - [ ] **Succès** : décider si la variante en donne un, ou change la condition d'un autre (`REGLES.md`, § 7), puis `<Jeu>Achievements`.
-- [ ] **Tests** : variante seule, avec chacune des autres qui touchent au score, et désactivée ; `PapayooVariantsMapperTest` ou `SkyjoSettingsMapperTest` ; réglage autre que oui ou non : ses valeurs à essayer dans `BackupAllVariantsTest` ; capture du choix.
+- [ ] **Tests** : ceux du § 13, étape 6, écrits avant le code ; `PapayooVariantsMapperTest` ou `SkyjoSettingsMapperTest` ; réglage autre que oui ou non : ses valeurs à essayer dans `BackupAllVariantsTest` ; capture du choix.
 
 ## Une donnée enregistrée
 
