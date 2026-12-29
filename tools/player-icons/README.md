@@ -20,7 +20,8 @@ cd tools/player-icons && npm ci && node generate.mjs /tmp/fluentui-emoji
 ## Icônes des succès
 
 `achievements/*.svg` contient les icônes des succès absentes du catalogue : dessinées pour l'application dans le style de
-Fluent Emoji, sauf la poire et les médailles, qui en viennent (médailles sans leur chiffre). `achievements.mjs` en fait
+Fluent Emoji, sauf la poire et les médailles, qui en viennent (médailles sans leur chiffre). `buzzer.svg` simplifie une
+image fournie par le propriétaire. `achievements.mjs` en fait
 `shared/src/commonMain/composeResources/drawable/achievement_*.xml` :
 
 ```bash
