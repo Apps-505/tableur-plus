@@ -1,6 +1,8 @@
 package com.leclaude.tableurplus.di
 
 import com.leclaude.tableurplus.MainViewModel
+import com.leclaude.tableurplus.feature.achievements.AchievementsViewModel
+import com.leclaude.tableurplus.feature.achievements.GameAchievementsViewModel
 import com.leclaude.tableurplus.feature.backup.BackupViewModel
 import com.leclaude.tableurplus.feature.backup.EndOfGameBackupViewModel
 import com.leclaude.tableurplus.feature.backup.GameBackupViewModel
@@ -42,6 +44,8 @@ val viewModelModule = module {
     viewModelOf(::PlayersViewModel)
     viewModelOf(::PlayerStatsViewModel)
     viewModelOf(::CompareStatsViewModel)
+    viewModelOf(::AchievementsViewModel)
+    viewModelOf(::GameAchievementsViewModel)
     viewModelOf(::RankingViewModel)
     viewModelOf(::GameChoiceViewModel)
     viewModelOf(::PapayooNewGameViewModel)

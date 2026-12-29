@@ -670,4 +670,61 @@
     <string name="update_title">Nouvelle version disponible</string>
     <string name="update_reload">Recharger</string>
     <string name="update_close">Fermer</string>
+
+    <!-- Succès -->
+    <string name="achievements_title">Succès</string>
+    <string name="achievements_all_games">Tous les jeux</string>
+    <string name="achievements_count">%1$d sur %2$d</string>
+    <string name="achievements_header">Succès : %1$d sur %2$d</string>
+    <string name="achievements_none">Aucun succès pour l’instant</string>
+    <string name="achievements_none_text">Ils s’obtiennent en terminant des parties. Toucher un succès pour savoir comment.</string>
+    <string name="achievements_locked">Pas encore obtenu</string>
+    <string name="achievements_earned">Obtenu</string>
+    <string name="achievements_earned_on">Obtenu : %1$s</string>
+    <string name="achievements_progress">%1$d / %2$d</string>
+    <string name="achievements_more">+%1$d</string>
+    <plurals name="achievements_of_game">
+        <item quantity="one">%1$d succès obtenu</item>
+        <item quantity="other">%1$d succès obtenus</item>
+    </plurals>
+    <string name="achievement_crowns">Couronnes</string>
+    <plurals name="achievement_crowns_rule">
+        <item quantity="one">Gagner %1$d partie</item>
+        <item quantity="other">Gagner %1$d parties</item>
+    </plurals>
+    <string name="achievement_regular">Pilier de table</string>
+    <plurals name="achievement_regular_rule">
+        <item quantity="one">Terminer %1$d partie</item>
+        <item quantity="other">Terminer %1$d parties</item>
+    </plurals>
+    <string name="achievement_hat_trick">Passe de trois</string>
+    <string name="achievement_hat_trick_rule">Gagner 3 parties de suite</string>
+    <string name="achievement_versatile">Touche-à-tout</string>
+    <string name="achievement_versatile_rule">Gagner à 2 jeux différents</string>
+    <string name="achievement_comeback">I didn’t hear no bell</string>
+    <string name="achievement_comeback_rule">Gagner après avoir été dernier à la moitié de la partie, en 4 manches ou plus</string>
+    <string name="achievement_buzzer_beater">Au buzzer</string>
+    <string name="achievement_buzzer_beater_rule">Gagner avec un seul point d’avance</string>
+    <string name="achievement_guess_who">Guess who’s back</string>
+    <string name="achievement_guess_who_rule">Gagner juste après une dernière place</string>
+    <string name="achievement_free_fall">Je crois que je vole</string>
+    <string name="achievement_free_fall_rule">Perdre plus de 3 places en une manche</string>
+    <string name="achievement_sweep">Razzia</string>
+    <string name="achievement_sweep_rule">Ramasser les 250 points d’une manche</string>
+    <string name="achievement_clean_hands">Mains propres</string>
+    <string name="achievement_clean_hands_rule">Ne ramasser aucun point à 3 manches d’une partie</string>
+    <string name="achievement_soft_touch">Bonne poire</string>
+    <string name="achievement_soft_touch_rule">Ramasser 3 fois le Papayoo dans une partie</string>
+    <string name="achievement_visionary">Visionnaire</string>
+    <string name="achievement_visionary_rule">Réussir un pari d’au moins 20 points (variante Pari)</string>
+    <string name="achievement_tit_for_tat">Œil pour œil</string>
+    <string name="achievement_tit_for_tat_rule">Rendre 2 Papayoos dans une partie (variante Vengeance)</string>
+    <string name="achievement_cold_blood">Sang-froid</string>
+    <string name="achievement_cold_blood_rule">Finir une manche avec des cartes sous 0</string>
+    <string name="achievement_double_lock">Double tour</string>
+    <string name="achievement_double_lock_rule">Réussir 2 fermetures dans une partie</string>
+    <string name="achievement_analyst">Analyste</string>
+    <string name="achievement_analyst_rule">Rater une fermeture et marquer 40 points ou plus</string>
+    <string name="achievement_sniper">Sniper</string>
+    <string name="achievement_sniper_rule">Tomber pile sur la limite (variante Sauvetage)</string>
 </resources>

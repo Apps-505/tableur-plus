@@ -24,12 +24,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.leclaude.tableurplus.feature.achievements.AchievementBadges
+import com.leclaude.tableurplus.feature.achievements.EarnedAchievementUi
+import com.leclaude.tableurplus.feature.achievements.GameAchievementsCard
+import com.leclaude.tableurplus.feature.achievements.GameAchievementsViewModel
 import com.leclaude.tableurplus.feature.backup.GameBackup
 import com.leclaude.tableurplus.feature.game.ChangeLine
 import com.leclaude.tableurplus.feature.game.CloseWhenDeleted
 import com.leclaude.tableurplus.feature.game.DeleteGameButton
 import com.leclaude.tableurplus.feature.game.DepartedCard
-import com.leclaude.tableurplus.feature.game.DepartedRow
 import com.leclaude.tableurplus.feature.game.FinishDialog
 import com.leclaude.tableurplus.feature.game.FinishedBanner
 import com.leclaude.tableurplus.feature.game.FinishedGameActions
@@ -75,8 +78,10 @@ fun PapayooGameRoute(
     onReplay: () -> Unit = {},
     onOpenStats: () -> Unit = {},
     viewModel: PapayooGameViewModel = koinViewModel(),
+    achievementsViewModel: GameAchievementsViewModel = koinViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val earned by achievementsViewModel.earned.collectAsStateWithLifecycle()
     val openCopy by viewModel.openCopy.collectAsStateWithLifecycle()
     val deleted by viewModel.deleted.collectAsStateWithLifecycle()
     CloseWhenDeleted(deleted, onBack)
@@ -108,13 +113,14 @@ fun PapayooGameRoute(
             onDismissTarget = viewModel::dismissTarget,
         ),
         modifier = modifier,
+        earned = earned,
         series = { GameSeriesLinks(onOpenSeries) },
         backup = { GameBackup() },
     )
 }
 
 /**
- * Partie : [series] sous le titre, [backup] sous le gagnant,
+ * Partie : [series] sous le titre, [backup] sous le gagnant, succès [earned] dans le classement et sous les boutons,
  * manche suivante, vengeances possibles, classement, progression, manches et autres actions.
  */
 @Composable
@@ -122,6 +128,7 @@ fun PapayooGameScreen(
     state: PapayooGameUiState,
     actions: PapayooGameActions,
     modifier: Modifier = Modifier,
+    earned: List<EarnedAchievementUi> = emptyList(),
     backup: @Composable () -> Unit = {},
     series: @Composable () -> Unit = {},
 ) {
@@ -171,12 +178,13 @@ fun PapayooGameScreen(
             if (game.revenges.isNotEmpty()) {
                 item(key = "revenges") { PapayooRevengesCard(game.revenges, game.players) }
             }
-            item(key = "ranking") { RankingCard(game.ranking, game.departed, game.finished) }
+            item(key = "ranking") { RankingCard(game, earned) }
             if (game.finished) {
                 item(key = "replay") {
                     FinishedGameButtons(actions.finished)
                 }
             }
+            if (earned.isNotEmpty()) item(key = "achievements") { GameAchievementsCard(earned) }
             if (game.rounds.isNotEmpty()) {
                 item(key = "chart") {
                     PapayooProgressCard(game, selected = selected, onSelect = { selected = it })
@@ -200,11 +208,11 @@ fun PapayooGameScreen(
 }
 
 @Composable
-private fun RankingCard(ranking: List<PapayooGameRankingRow>, departed: List<DepartedRow>, finished: Boolean) {
+private fun RankingCard(game: PapayooGameUi, earned: List<EarnedAchievementUi>) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Card(shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)) {
-                ranking.forEachIndexed { index, row ->
+                game.ranking.forEachIndexed { index, row ->
                     if (index > 0) HorizontalDivider()
                     RankingLine(
                         place = row.place,
@@ -212,7 +220,8 @@ private fun RankingCard(ranking: List<PapayooGameRankingRow>, departed: List<Dep
                         colorIndex = row.colorIndex,
                         lastRound = row.lastRound,
                         total = row.total,
-                        winner = finished && row.place == 1,
+                        winner = game.finished && row.place == 1,
+                        badges = { AchievementBadges(earned, row.playerId) },
                     ) {
                         if (row.remaining > 0) {
                             Text(
@@ -230,7 +239,7 @@ private fun RankingCard(ranking: List<PapayooGameRankingRow>, departed: List<Dep
             }
         }
         // Joueurs partis en cours de partie : hors classement.
-        if (departed.isNotEmpty()) DepartedCard(departed)
+        if (game.departed.isNotEmpty()) DepartedCard(game.departed)
     }
 }
 

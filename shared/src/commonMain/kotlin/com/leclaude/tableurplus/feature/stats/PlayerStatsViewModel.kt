@@ -5,9 +5,11 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.leclaude.tableurplus.core.TimeSource
+import com.leclaude.tableurplus.domain.achievements.PlayerAchievements
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.repository.AllGamesRepository
 import com.leclaude.tableurplus.domain.repository.PlayerRepository
+import com.leclaude.tableurplus.feature.achievements.AchievementsUi
 import com.leclaude.tableurplus.feature.players.playerRows
 import com.leclaude.tableurplus.ui.games.PlayableGame
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,7 +31,9 @@ class PlayerStatsViewModel(
 
     private val selected = MutableStateFlow(StatsArguments.selected(savedStateHandle))
 
-    private val stats = allGamesRepository.observeGames().map { GameStatsUi.ofAll(playerId, it) }
+    private val stats = allGamesRepository.observeGames().map { games ->
+        GameStatsUi.ofAll(playerId, games) to AchievementsUi.of(PlayerAchievements.of(playerId, games))
+    }
 
     val uiState: StateFlow<PlayerStatsUiState> =
         combine(
@@ -37,9 +41,11 @@ class PlayerStatsViewModel(
             playerRepository.observeGameCounts(),
             stats,
             selected,
-        ) { players, counts, stats, selected ->
+        ) { players, counts, (stats, achievements), selected ->
             playerRows(players.filter { it.id == playerId }, counts).firstOrNull()
-                ?.let { PlayerStatsUiMapper.map(it, stats, selected, timeSource.now()) }
+                ?.let {
+                    PlayerStatsUiMapper.map(it, stats, selected, timeSource.now()).copy(achievements = achievements)
+                }
                 ?: PlayerStatsUiState(loading = false)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), PlayerStatsUiState())
 

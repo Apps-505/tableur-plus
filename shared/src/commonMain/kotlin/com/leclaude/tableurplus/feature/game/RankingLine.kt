@@ -23,7 +23,7 @@ import kotlin.Int
 import kotlin.String
 import kotlin.Unit
 
-/** Ligne du classement : rang, pastille, nom avec [details] dessous, dernière manche et total. */
+/** Ligne du classement : rang, pastille, nom avec [details] puis [badges] dessous, dernière manche et total. */
 @Composable
 internal fun RankingLine(
     place: Int,
@@ -32,6 +32,7 @@ internal fun RankingLine(
     lastRound: Int?,
     total: Int,
     winner: Boolean,
+    badges: @Composable () -> Unit = {},
     details: @Composable ColumnScope.() -> Unit,
 ) {
     Row(
@@ -44,6 +45,7 @@ internal fun RankingLine(
         Column(modifier = Modifier.weight(1f)) {
             Text(name, style = MaterialTheme.typography.titleSmall)
             details()
+            badges()
         }
         lastRound?.let {
             Text(

@@ -10,7 +10,6 @@ La complexité est relative. Les points encore ouverts sont à trancher avec le 
 
 | Étape | Fonctionnalité | Complexité |
 |---|---|---|
-| 5 | Succès à déverrouiller | Moyenne |
 | 6 | Homogénéité des pages | Moyenne |
 | 7 | Code des variantes | Moyenne à grande |
 | 8 | Ajout de jeux, de variantes et de succès | Petite à moyenne |
@@ -27,15 +26,6 @@ Avant la première étape. Chacun dans sa PR, sans changement visible.
 | B. Lecture commune des parties | Un seul endroit réunit les jeux ; un jeu oublié ne compile pas. Les moteurs de calcul restent séparés | Fait |
 | C. Cadre écrit | [Listes à suivre](AJOUTER.md) pour ajouter un jeu, une variante ou une donnée. Réorganisation et nouveauté jamais dans la même PR | Fait |
 | D. Outils de compilation | Environnement « tableur-plus » des sessions cloud | Fait |
-
-### 5. Succès à déverrouiller
-
-- Communs à tous les jeux, et propres à chaque jeu. Un succès est acquis à un joueur, sur toutes ses parties.
-- Comme une victoire (REGLES.md, § 7), un succès est daté de la fin de la partie ; une correction ultérieure ne le déplace pas.
-- Le récapitulatif d'une partie terminée affiche les succès qu'elle a fait obtenir.
-- Calculés à partir de l'historique, jamais enregistrés : les parties déjà jouées comptent, et supprimer une partie peut en retirer un.
-- Une partie dupliquée puis terminée ne donne pas de succès.
-- **À décider** : la liste, les noms et les seuils.
 
 ### 6. Homogénéité des pages
 

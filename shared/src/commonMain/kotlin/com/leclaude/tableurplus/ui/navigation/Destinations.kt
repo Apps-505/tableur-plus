@@ -31,6 +31,11 @@ data object RankingDestination
 @SerialName("joueur")
 data class PlayerStatsDestination(val playerId: Long, val selectedGame: String = StatsArguments.ALL_GAMES)
 
+/** Succès d'un joueur. */
+@Serializable
+@SerialName("succes")
+data class AchievementsDestination(val playerId: Long)
+
 /** Statistiques comparées des joueurs d'une partie de [game]. */
 @Serializable
 @SerialName("statistiques")

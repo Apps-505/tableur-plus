@@ -143,12 +143,25 @@ class AppFlowTest {
         // Les statistiques s'ouvrent sur le même jeu.
         tap("Camille")
         waitFor("Moyenne par manche")
+        openTheAchievements()
         back()
         waitFor("Moins de 5 parties terminées")
         back()
         waitFor("Ajouter un joueur")
         tap("Accueil")
         waitFor("Dernières parties")
+    }
+
+    /** Aucune manche jouée : la page explique comment obtenir un succès, et mène à une nouvelle partie. */
+    private fun openTheAchievements() {
+        tap("Succès")
+        waitFor("Succès : 0 sur 17")
+        tap("Nouvelle partie")
+        waitFor("Dernière partie")
+        back()
+        waitFor("Succès : 0 sur 17")
+        back()
+        waitFor("Moyenne par manche")
     }
 
     /** « Rejouer » reprend le jeu et les réglages de la partie ; Retour revient à l'écran d'avant. */

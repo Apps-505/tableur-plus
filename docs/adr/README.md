@@ -15,3 +15,4 @@ Chaque décision structurante est notée dans un fichier numéroté. Une décisi
 | [0009](0009-lecture-commune.md) | Lecture commune des parties | Acceptée |
 | [0010](0010-version-sauvegarde.md) | Version de la sauvegarde quand une donnée change un score | Acceptée |
 | [0011](0011-rejouer.md) | « Rejouer » et boutons d'une partie terminée | Acceptée |
+| [0012](0012-succes.md) | Succès calculés, jamais enregistrés | Acceptée |

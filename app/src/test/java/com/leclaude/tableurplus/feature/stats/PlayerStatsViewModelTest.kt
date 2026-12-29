@@ -71,6 +71,7 @@ class PlayerStatsViewModelTest {
         assertEquals(1, state.summary.wins)
         assertEquals(1.5, state.summary.average)
         assertEquals(PlayableGame.entries, state.games.map { it.game })
+        assertEquals(1, state.achievements.earned)
     }
 
     @Test
@@ -81,6 +82,8 @@ class PlayerStatsViewModelTest {
         assertEquals(listOf(2), state.summary.places.map { it.place })
         assertEquals(listOf(PlayableGame.SKYJO), state.games.map { it.game })
         assertEquals(3, state.roundsPlayed)
+        // Les succès sont ceux de tous les jeux, quel que soit le choix : ici Couronnes, au Papayoo.
+        assertEquals(1, state.achievements.earned)
         viewModel.select(null)
         assertEquals(2, viewModel.uiState.value.games.size)
     }

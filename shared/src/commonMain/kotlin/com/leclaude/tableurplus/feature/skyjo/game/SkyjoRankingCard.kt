@@ -25,6 +25,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.leclaude.tableurplus.domain.model.PlayerId
+import com.leclaude.tableurplus.feature.achievements.AchievementBadges
+import com.leclaude.tableurplus.feature.achievements.EarnedAchievementUi
 import com.leclaude.tableurplus.feature.game.RankingLine
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.game_eliminated
@@ -40,9 +42,13 @@ import kotlin.Boolean
 import kotlin.String
 import kotlin.Unit
 
-/** Classement ; le détenteur d'un kit de secours y note qu'il l'a utilisé. */
+/** Classement, avec les succès [earned] ; le détenteur d'un kit de secours y note qu'il l'a utilisé. */
 @Composable
-internal fun SkyjoRankingCard(game: SkyjoGameUi, onKitUsed: (PlayerId, Boolean) -> Unit) {
+internal fun SkyjoRankingCard(
+    game: SkyjoGameUi,
+    onKitUsed: (PlayerId, Boolean) -> Unit,
+    earned: List<EarnedAchievementUi>,
+) {
     Card(shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)) {
             game.ranking.forEachIndexed { index, row ->
@@ -54,6 +60,7 @@ internal fun SkyjoRankingCard(game: SkyjoGameUi, onKitUsed: (PlayerId, Boolean) 
                     lastRound = row.lastRound,
                     total = row.total,
                     winner = game.finished && row.place == 1,
+                    badges = { AchievementBadges(earned, row.playerId) },
                 ) { Status(row) }
                 row.kitUsed?.let { used -> KitChip(row.name, used, onUsed = { onKitUsed(row.playerId, it) }) }
             }

@@ -641,4 +641,61 @@
     <string name="update_title">New version available</string>
     <string name="update_reload">Reload</string>
     <string name="update_close">Close</string>
+
+    <!-- Succès -->
+    <string name="achievements_title">Achievements</string>
+    <string name="achievements_all_games">All games</string>
+    <string name="achievements_count">%1$d of %2$d</string>
+    <string name="achievements_header">Achievements: %1$d of %2$d</string>
+    <string name="achievements_none">No achievements yet</string>
+    <string name="achievements_none_text">They are earned by finishing games. Tap one to see how.</string>
+    <string name="achievements_locked">Not earned yet</string>
+    <string name="achievements_earned">Earned</string>
+    <string name="achievements_earned_on">Earned: %1$s</string>
+    <string name="achievements_progress">%1$d / %2$d</string>
+    <string name="achievements_more">+%1$d</string>
+    <plurals name="achievements_of_game">
+        <item quantity="one">%1$d achievement earned</item>
+        <item quantity="other">%1$d achievements earned</item>
+    </plurals>
+    <string name="achievement_crowns">Crowns</string>
+    <plurals name="achievement_crowns_rule">
+        <item quantity="one">Win %1$d game</item>
+        <item quantity="other">Win %1$d games</item>
+    </plurals>
+    <string name="achievement_regular">Regular</string>
+    <plurals name="achievement_regular_rule">
+        <item quantity="one">Finish %1$d game</item>
+        <item quantity="other">Finish %1$d games</item>
+    </plurals>
+    <string name="achievement_hat_trick">Hat-trick</string>
+    <string name="achievement_hat_trick_rule">Win 3 games in a row</string>
+    <string name="achievement_versatile">All-rounder</string>
+    <string name="achievement_versatile_rule">Win at 2 different games</string>
+    <string name="achievement_comeback">I didn’t hear no bell</string>
+    <string name="achievement_comeback_rule">Win after being last halfway through the game, in 4 rounds or more</string>
+    <string name="achievement_buzzer_beater">Buzzer beater</string>
+    <string name="achievement_buzzer_beater_rule">Win by a single point</string>
+    <string name="achievement_guess_who">Guess who’s back</string>
+    <string name="achievement_guess_who_rule">Win right after finishing last</string>
+    <string name="achievement_free_fall">I think I’m flying</string>
+    <string name="achievement_free_fall_rule">Drop more than 3 places in one round</string>
+    <string name="achievement_sweep">Clean sweep</string>
+    <string name="achievement_sweep_rule">Take all 250 points of a round</string>
+    <string name="achievement_clean_hands">Clean hands</string>
+    <string name="achievement_clean_hands_rule">Take no points in 3 rounds of a game</string>
+    <string name="achievement_soft_touch">Soft touch</string>
+    <string name="achievement_soft_touch_rule">Take the Papayoo 3 times in a game</string>
+    <string name="achievement_visionary">Visionary</string>
+    <string name="achievement_visionary_rule">Win a bet of 20 points or more (Bet variant)</string>
+    <string name="achievement_tit_for_tat">Tit for tat</string>
+    <string name="achievement_tit_for_tat_rule">Give back 2 Papayoos in a game (Revenge variant)</string>
+    <string name="achievement_cold_blood">Cold blood</string>
+    <string name="achievement_cold_blood_rule">End a round with cards below 0</string>
+    <string name="achievement_double_lock">Double lock</string>
+    <string name="achievement_double_lock_rule">Close successfully twice in a game</string>
+    <string name="achievement_analyst">Analyst</string>
+    <string name="achievement_analyst_rule">Miss a closing and score 40 points or more</string>
+    <string name="achievement_sniper">Sniper</string>
+    <string name="achievement_sniper_rule">Land exactly on the limit (Rescue variant)</string>
 </resources>
