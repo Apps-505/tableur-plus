@@ -40,19 +40,23 @@ import com.leclaude.tableurplus.resources.entry_edit_title
 import com.leclaude.tableurplus.resources.entry_eliminated
 import com.leclaude.tableurplus.resources.entry_gets_kit
 import com.leclaude.tableurplus.resources.entry_impossible
-import com.leclaude.tableurplus.resources.entry_incomplete
+import com.leclaude.tableurplus.resources.entry_impossible_score
 import com.leclaude.tableurplus.resources.entry_milestone
+import com.leclaude.tableurplus.resources.entry_missing_closer
+import com.leclaude.tableurplus.resources.entry_missing_score
 import com.leclaude.tableurplus.resources.entry_rescued
 import com.leclaude.tableurplus.resources.entry_scores
 import com.leclaude.tableurplus.resources.entry_scores_hint
 import com.leclaude.tableurplus.resources.entry_title
 import com.leclaude.tableurplus.resources.entry_validate
+import com.leclaude.tableurplus.ui.components.EntryIssue
 import com.leclaude.tableurplus.ui.components.NumberFieldChain
 import com.leclaude.tableurplus.ui.components.PlayerAvatar
 import com.leclaude.tableurplus.ui.components.PlayerName
 import com.leclaude.tableurplus.ui.components.SaveButton
 import com.leclaude.tableurplus.ui.components.ScreenHeader
 import com.leclaude.tableurplus.ui.components.rememberNumberFieldChain
+import com.leclaude.tableurplus.ui.format.enumeration
 import com.leclaude.tableurplus.ui.format.score
 import com.leclaude.tableurplus.ui.format.signed
 import com.leclaude.tableurplus.ui.theme.ScoreTextStyle
@@ -111,13 +115,7 @@ fun SkyjoRoundEntryScreen(
             item(key = "scores") { ScoresCard(entry, actions) }
             item(key = "save") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (entry.evaluation.input == null) {
-                        Text(
-                            text = stringResource(Res.string.entry_incomplete),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
+                    Issues(entry)
                     SaveButton(
                         label = stringResource(Res.string.entry_validate),
                         onClick = actions.onSave,
@@ -127,6 +125,27 @@ fun SkyjoRoundEntryScreen(
                 }
             }
         }
+    }
+}
+
+/** Ce qui empêche de valider la manche, dans l'ordre de l'écran ; rien si la saisie est valable. */
+@Composable
+private fun Issues(entry: SkyjoRoundEntryUi) {
+    val evaluation = entry.evaluation
+
+    fun names(players: Collection<PlayerId>) = entry.seats.filter { it.id in players }.map { it.name }
+    if (evaluation.closerMissing) EntryIssue(stringResource(Res.string.entry_missing_closer), wrong = false)
+    if (evaluation.missing.isNotEmpty()) {
+        EntryIssue(
+            text = stringResource(Res.string.entry_missing_score, enumeration(names(evaluation.missing))),
+            wrong = false,
+        )
+    }
+    if (evaluation.impossible.isNotEmpty()) {
+        EntryIssue(
+            text = stringResource(Res.string.entry_impossible_score, enumeration(names(evaluation.impossible))),
+            wrong = true,
+        )
     }
 }
 

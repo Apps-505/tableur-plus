@@ -92,6 +92,7 @@ private fun parseNumbers(texts: Map<PlayerId, String>): Map<PlayerId, Int> =
  * @property input saisie complète, ou null tant qu'un total manque (saisie rapide)
  *   ou qu'une carte n'est pas attribuée (saisie détaillée).
  * @property remaining points des plis restant à attribuer sur 250 ; négatif si la saisie dépasse.
+ * @property missing joueurs sans total, dans l'ordre de l'écran (saisie rapide).
  * @property suggestions points proposés aux joueurs sans total (saisie rapide).
  * @property revenge vengeance prise, dès que le joueur du Papayoo et celui qui l'a ramassé sont désignés.
  * @property score résultat de la manche, si la saisie est complète et valide.
@@ -103,6 +104,7 @@ data class PapayooRoundEntryEvaluation(
     val errors: List<PapayooRoundError>,
     val score: PapayooRoundScore?,
     val revenge: PapayooRevengeTaken? = null,
+    val missing: List<PlayerId> = emptyList(),
 )
 
 /** Construit la saisie du domaine à partir du formulaire, et la vérifie. */
@@ -150,6 +152,7 @@ object PapayooRoundEntryLogic {
                 null
             },
             revenge = revenge(form, variants, revenges),
+            missing = players - points.keys,
         )
     }
 
