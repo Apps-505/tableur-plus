@@ -68,6 +68,7 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 - Modèle de PR : un bug corrigé vient avec un test qui échouait avant la correction (fichier commun).
 - Fonctionnalités retenues, dans l'ordre, et idées gardées : `docs/PROPOSITIONS.md`.
 - CI : construction et test du site dans un job à part de sa mise en ligne, pour pouvoir l'exiger avant une fusion sans dépendre de Cloudflare.
+- Agents : le hook de rappel leur donne aussi la stratégie de test commune (`regles/tests.md`) ; `docs/AJOUTER.md` y renvoie au lieu de la répéter.
 
 ## [0.5.0] - 2026-12-27
 
