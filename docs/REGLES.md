@@ -100,7 +100,7 @@ Manche impossible à valider : le bouton est grisé et un message dit pourquoi j
 
 - Ce qui manque, en gris, avec le nom des joueurs : « Il manque le score de Sam et Léa. », « Il manque qui a fermé. » (Skyjo), « Il manque les points de Léa. » (Papayoo, mode « Total »).
 - Ce qui est faux, en rouge : « Le score de Paul doit être entre −17 et 142. »
-- Au Papayoo, les points restant à attribuer sont en haut de l'écran, et les cartes non attribuées dans la carte du mode « Détail ».
+- Au Papayoo, les points restant à attribuer sont en haut de l'écran (« Reste : 58 », ou en rouge « 12 points de trop »), et les cartes non attribuées dans la carte du mode « Détail ».
 
 ### Enregistrement impossible
 
