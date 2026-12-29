@@ -27,7 +27,7 @@ Onglet **Historique** : toutes les parties, mois par mois.
 4. Pour changer les joueurs ou un réglage, toucher le stylo de la ligne.
 5. « Commencer la partie ».
 
-Les joueurs se placent dans l'ordre autour de la table. Au Papayoo, dans le sens des aiguilles d'une montre : l'application en déduit à qui chacun donne ses cartes.
+Les joueurs se placent dans l'ordre autour de la table. Au Papayoo, dans le sens des aiguilles d'une montre : l'app en déduit à qui chacun donne ses cartes.
 
 ## Séries
 
@@ -84,9 +84,9 @@ Menu ⋮ de l'accueil.
 - **Thème** : comme le téléphone, clair ou sombre.
 - **Sauvegarde automatique** : « Choisir un fichier », puis un dossier (par exemple dans Drive). Ce fichier est mis à jour à chaque fin de partie. Le stylo en choisit un autre.
 - **Exporter** enregistre une copie dans un dossier, **Partager** l'envoie par mail, Drive, etc.
-- **Importer** : choisir un fichier de sauvegarde. « Fusionner » ajoute les parties absentes, « Remplacer » efface d'abord tout ce qui est dans l'application.
+- **Importer** : choisir un fichier de sauvegarde. « Fusionner » ajoute les parties absentes, « Remplacer » efface d'abord tout ce qui est dans l'app.
 - **Changer de téléphone** : exporter ou partager depuis l'ancien ; sur le nouveau, « Restaurer » au premier lancement.
-- **Venir de « Tableur Plus »** (ancien nom, sur Android) : « Sans rancune » s'installe à côté, sans les parties. Exporter depuis l'ancienne application, « Restaurer » au premier lancement de la nouvelle, vérifier l'historique, puis désinstaller l'ancienne. Choisir à nouveau le fichier de la sauvegarde automatique.
+- **Venir de « Tableur Plus »** (ancien nom, sur Android) : « Sans rancune » s'installe à côté, sans les parties. Exporter depuis l'ancienne app, « Restaurer » au premier lancement de la nouvelle, vérifier l'historique, puis désinstaller l'ancienne. Choisir à nouveau le fichier de la sauvegarde automatique.
 - **Signaler un problème** : par e-mail, ou sur GitHub avec un compte. Décrire ce qui se passe, relire, puis envoyer.
 - **À propos** : version, licences et politique de confidentialité.
 
@@ -94,7 +94,7 @@ Menu ⋮ de l'accueil.
 
 La version web a les mêmes écrans et fonctionne sans réseau après la première ouverture. Les parties restent dans le navigateur utilisé.
 
-- **Installer** : « Installer », sur l'accueil ou dans les réglages. Sur iPhone et iPad, dans Safari : bouton Partager, puis « Sur l'écran d'accueil ». L'application installée s'y ouvre sans les parties de Safari : exporter une sauvegarde avant, puis l'importer.
-- **Venir de l'ancienne adresse** (`main.tableur-plus.pages.dev`) : y exporter une sauvegarde, puis la restaurer à la nouvelle adresse et y réinstaller l'application.
+- **Installer** : « Installer », sur l'accueil ou dans les réglages. Sur iPhone et iPad, dans Safari : bouton Partager, puis « Sur l'écran d'accueil ». L'app installée s'y ouvre sans les parties de Safari : exporter une sauvegarde avant, puis l'importer.
+- **Venir de l'ancienne adresse** (`main.tableur-plus.pages.dev`) : y exporter une sauvegarde, puis la restaurer à la nouvelle adresse et y réinstaller l'app.
 - **Sauvegarder** : comme sur Android dans Chrome et Edge. Dans Safari et Firefox, « Enregistrer » sous le gagnant d'une partie terminée, ou dans les réglages : un fichier est téléchargé.
 - **Nouvelle version disponible** : « Recharger » l'ouvre tout de suite, les parties sont gardées.

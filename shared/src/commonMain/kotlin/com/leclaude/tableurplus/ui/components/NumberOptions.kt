@@ -10,7 +10,6 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -107,18 +106,14 @@ private fun NumberDialog(
         onDismissRequest = onDismiss,
         title = { Text(texts.title) },
         text = {
-            OutlinedTextField(
+            SoleNumberField(
                 value = text,
-                onValueChange = { text = digitsOnly(it, maxDigits) },
-                label = { Text(texts.label) },
-                isError = parsed == null,
-                supportingText = if (parsed == null) {
-                    { Text(texts.error) }
-                } else {
-                    null
-                },
-                singleLine = true,
-                keyboardOptions = numberKeyboard,
+                onValue = { text = it },
+                label = texts.label,
+                onDone = { parsed?.let(onConfirm) },
+                maxDigits = maxDigits,
+                error = parsed == null,
+                errorText = texts.error,
             )
         },
         confirmButton = {

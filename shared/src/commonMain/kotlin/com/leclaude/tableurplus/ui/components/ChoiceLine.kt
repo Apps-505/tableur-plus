@@ -25,7 +25,7 @@ fun ChoiceLine(label: String, selected: Boolean, enabled: Boolean, onSelect: () 
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 44.dp)
+            .heightIn(min = 48.dp)
             .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onSelect),
     ) {
         RadioButton(selected = selected, onClick = null, enabled = enabled)

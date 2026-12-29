@@ -2,13 +2,11 @@ package com.leclaude.tableurplus.feature.skyjo.game
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -36,8 +34,7 @@ import com.leclaude.tableurplus.resources.new_game_limit_points
 import com.leclaude.tableurplus.resources.option_other
 import com.leclaude.tableurplus.resources.target_step
 import com.leclaude.tableurplus.ui.components.ChoiceLine
-import com.leclaude.tableurplus.ui.components.digitsOnly
-import com.leclaude.tableurplus.ui.components.numberKeyboard
+import com.leclaude.tableurplus.ui.components.SoleNumberField
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.Int
@@ -50,6 +47,7 @@ fun SkyjoEndDialog(request: SkyjoEndRequest, onConfirm: (SkyjoGameEnd) -> Unit, 
     val limit = rememberStepState(request, request.limits, SkyjoEndChoices::parseLimit)
     val rounds = rememberStepState(request, request.rounds, SkyjoEndChoices::parseRounds)
     val end = request.newEnd(limit?.value, rounds?.value)
+    val confirm = { end?.let(onConfirm) ?: Unit }
     val resume = request.action == SkyjoEndAction.RESUME
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -61,21 +59,21 @@ fun SkyjoEndDialog(request: SkyjoEndRequest, onConfirm: (SkyjoGameEnd) -> Unit, 
             ) {
                 limit?.let {
                     val hint = stringResource(Res.string.end_limit_minimum, it.choices.minimum)
-                    StepSection(it, hint, label = stringResource(Res.string.new_game_limit_points)) { choice ->
+                    StepSection(it, hint, stringResource(Res.string.new_game_limit_points), confirm) { choice ->
                         stringResource(Res.string.target_step, choice.value, choice.step)
                     }
                 }
                 rounds?.let {
                     val played = it.choices.current
                     val hint = pluralStringResource(Res.plurals.end_rounds_played, played, played)
-                    StepSection(it, hint, label = stringResource(Res.string.end_rounds_total)) { choice ->
+                    StepSection(it, hint, stringResource(Res.string.end_rounds_total), confirm) { choice ->
                         pluralStringResource(Res.plurals.end_more_rounds, choice.step, choice.step, choice.value)
                     }
                 }
             }
         },
         confirmButton = {
-            TextButton(onClick = { end?.let(onConfirm) }, enabled = end != null) {
+            TextButton(onClick = confirm, enabled = end != null) {
                 Text(stringResource(if (resume) Res.string.history_resume else Res.string.history_duplicate))
             }
         },
@@ -113,6 +111,7 @@ private fun StepSection(
     state: StepState,
     hint: String,
     label: String,
+    onDone: () -> Unit,
     choiceLabel: @Composable (SkyjoStepChoices.Choice) -> String,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.selectableGroup()) {
@@ -126,17 +125,13 @@ private fun StepSection(
             state.selected = null
         }
         if (state.selected == null) {
-            OutlinedTextField(
+            SoleNumberField(
                 value = state.typed,
-                onValueChange = { state.typed = digitsOnly(it, MAX_DIGITS) },
-                label = { Text(label) },
-                isError = state.typed.isNotEmpty() && state.value == null,
-                singleLine = true,
-                keyboardOptions = numberKeyboard,
-                modifier = Modifier.fillMaxWidth(),
+                onValue = { state.typed = it },
+                label = label,
+                onDone = onDone,
+                error = state.typed.isNotEmpty() && state.value == null,
             )
         }
     }
 }
-
-private const val MAX_DIGITS = 4

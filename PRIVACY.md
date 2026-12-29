@@ -2,7 +2,7 @@
 
 *[English version below](#privacy-policy-for-sans-rancune)*
 
-En vigueur depuis le 27 décembre 2026. Application éditée par Apps-505.
+En vigueur depuis le 27 décembre 2026. App éditée par Apps-505.
 
 **Sans rancune ne collecte aucune donnée pour son éditeur et ne lui en transmet aucune automatiquement.** Pas de compte, pas de publicité, pas de mesure d'audience.
 
@@ -13,15 +13,15 @@ En vigueur depuis le 27 décembre 2026. Application éditée par Apps-505.
 - **Réglages** : thème, sauvegarde automatique et messages déjà vus.
 - **Sauvegarde d'Android** : si elle est activée sur votre téléphone, Android peut copier ces données dans votre compte Google, ou vers votre nouveau téléphone. Elle est gérée par Google selon ses propres règles et se désactive dans les réglages du téléphone. L'éditeur n'y a pas accès.
 
-L'application Android n'a pas accès à Internet et ne demande aucune autorisation : ni micro, ni position, ni contacts.
+L'app Android n'a pas accès à Internet et ne demande aucune autorisation : ni micro, ni position, ni contacts.
 
 ## Fichiers de sauvegarde
 
-Une sauvegarde contient les joueurs, les parties et les séries. Elle n'est écrite que dans le fichier que vous choisissez, téléchargée par votre navigateur, ou envoyée à l'application avec laquelle vous la partagez. Avec la sauvegarde automatique, le fichier choisi est mis à jour à chaque fin de partie. Si vous utilisez un service comme Drive ou une messagerie, il applique ses propres règles.
+Une sauvegarde contient les joueurs, les parties et les séries. Elle n'est écrite que dans le fichier que vous choisissez, téléchargée par votre navigateur, ou envoyée à l'app avec laquelle vous la partagez. Avec la sauvegarde automatique, le fichier choisi est mis à jour à chaque fin de partie. Si vous utilisez un service comme Drive ou une messagerie, il applique ses propres règles.
 
 ## Signaler un problème
 
-« Signaler un problème » ouvre votre application d'e-mail ou GitHub, avec un message qui contient la version de l'application et votre appareil : modèle du téléphone et version d'Android, ou description technique du navigateur. Vous le relisez, le modifiez et l'envoyez vous-même.
+« Signaler un problème » ouvre votre app d'e-mail ou GitHub, avec un message qui contient la version de l'app et votre appareil : modèle du téléphone et version d'Android, ou description technique du navigateur. Vous le relisez, le modifiez et l'envoyez vous-même.
 
 - **E-mail** : l'éditeur reçoit votre adresse et votre message, qui ne servent qu'à traiter votre demande.
 - **GitHub** : la page s'ouvre avec ces informations dans son adresse, que GitHub reçoit donc dès l'ouverture. Un message publié est public et suit les règles de GitHub.
@@ -32,7 +32,7 @@ Vos parties restent dans votre navigateur. Le site est hébergé par Cloudflare,
 
 ## Conservation et suppression
 
-Les données restent sur l'appareil jusqu'à ce que vous les supprimiez : une partie, ou un joueur sans partie, dans l'application ; le tout en désinstallant l'application Android ou en effaçant les données du site dans le navigateur. Les fichiers de sauvegarde sont à supprimer là où vous les avez enregistrés. Une copie faite par la sauvegarde d'Android se supprime dans votre compte Google. Pour faire supprimer un e-mail envoyé à l'éditeur, écrivez à l'adresse ci-dessous.
+Les données restent sur l'appareil jusqu'à ce que vous les supprimiez : une partie, ou un joueur sans partie, dans l'app ; le tout en désinstallant l'app Android ou en effaçant les données du site dans le navigateur. Les fichiers de sauvegarde sont à supprimer là où vous les avez enregistrés. Une copie faite par la sauvegarde d'Android se supprime dans votre compte Google. Pour faire supprimer un e-mail envoyé à l'éditeur, écrivez à l'adresse ci-dessous.
 
 ## Contact
 

@@ -59,7 +59,7 @@ fun <T> ChoiceRow(
                 Surface(
                     modifier = Modifier
                         .weight(1f)
-                        .heightIn(min = if (compact) 32.dp else 44.dp)
+                        .heightIn(min = if (compact) 40.dp else 48.dp)
                         .selectable(
                             selected = isSelected,
                             enabled = enabled,

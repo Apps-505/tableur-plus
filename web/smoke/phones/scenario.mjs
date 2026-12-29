@@ -79,8 +79,8 @@ export async function play(phone, server) {
 
     await step('Messages du premier lancement', async () => {
         // Un seul message à la fois : l'installation, si le navigateur la permet, puis la restauration.
-        const first = await see(/^(Installer l’application|Restaurer une sauvegarde \?)$/)
-        if (first.text === 'Installer l’application') await tap('Plus tard', { role: 'button' })
+        const first = await see(/^(Installer l’app|Restaurer une sauvegarde \?)$/)
+        if (first.text === 'Installer l’app') await tap('Plus tard', { role: 'button' })
         await tap('Commencer sans', { role: 'button' })
         await gone('Restaurer une sauvegarde ?')
     })
@@ -90,7 +90,9 @@ export async function play(phone, server) {
         await tap('Choisir les joueurs', { role: 'button' })
         for (const name of ['Alice', 'Bruno', 'Clara']) {
             await tap('Nouveau joueur', { role: 'button' })
-            await tap('Nom', { role: 'textbox' })
+            // Le clavier s'ouvre avec la fenêtre et la fait remonter : un appui trop tôt tomberait à côté et la fermerait.
+            if (phone.keyboardOpened) await phone.keyboardOpened()
+            else await tap('Nom', { role: 'textbox' })
             await phone.type(name)
             await tap('Ajouter', { role: 'button' })
             await gone('Ajouter')
@@ -136,7 +138,7 @@ export async function play(phone, server) {
     }
 
     await step('Papayoo : fin de partie et sauvegarde proposée', async () => {
-        await finishGame('Terminer la partie maintenant', /^Clara a gagné/)
+        await finishGame('Terminer la partie', /^Clara a gagné/)
         await phone.screenshot('4-papayoo-fin')
     })
     await step('Statistiques des joueurs de la partie', async () => {

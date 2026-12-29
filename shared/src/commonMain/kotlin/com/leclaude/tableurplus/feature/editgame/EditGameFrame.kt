@@ -26,9 +26,11 @@ import com.leclaude.tableurplus.feature.setup.rememberSeatReorderState
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.action_cancel
 import com.leclaude.tableurplus.resources.edit_game
+import com.leclaude.tableurplus.resources.edit_game_erase_confirm
 import com.leclaude.tableurplus.resources.edit_game_erase_title
 import com.leclaude.tableurplus.resources.edit_game_from_round
 import com.leclaude.tableurplus.resources.edit_game_save
+import com.leclaude.tableurplus.ui.components.DestructiveTextButton
 import com.leclaude.tableurplus.ui.components.HeaderInfo
 import com.leclaude.tableurplus.ui.components.SaveButton
 import com.leclaude.tableurplus.ui.components.ScreenHeader
@@ -124,7 +126,9 @@ private fun EraseDialog(text: String, onConfirm: () -> Unit, onDismiss: () -> Un
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.edit_game_erase_title)) },
         text = { Text(text) },
-        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(Res.string.edit_game_save)) } },
+        confirmButton = {
+            DestructiveTextButton(stringResource(Res.string.edit_game_erase_confirm), onClick = onConfirm)
+        },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) } },
     )
 }

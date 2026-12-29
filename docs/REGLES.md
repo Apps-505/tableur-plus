@@ -111,6 +111,16 @@ Manche impossible à valider : le bouton est grisé et un message dit pourquoi j
 - Ce qui est faux, en rouge : « Le score de Paul doit être entre −17 et 142. »
 - Au Papayoo, les points restant à attribuer sont en haut de l'écran (« Reste : 58 », ou en rouge « 12 points de trop »), et les cartes non attribuées dans la carte du mode « Détail ».
 
+### Fenêtre à une seule case
+
+Cible ou limite libre, nom d'un nouveau joueur ou d'une série : le clavier s'ouvre avec la fenêtre, un nombre déjà rempli est sélectionné (taper le remplace), et Entrée fait comme le bouton. Un nombre refusé garde la fenêtre ouverte. Dans certains navigateurs de téléphone, il faut toucher la case pour ouvrir le clavier.
+
+### Zones d'appui, cartes et textes
+
+- Tout ce qui se touche fait au moins 48 dp de haut.
+- Cartes : mêmes arrondis, marges et titres, pour les nouvelles pages et celles que l'on modifie (ADR [0013](adr/0013-pages-homogenes.md)).
+- Dans les textes français de l'app et du guide : « app », jamais « appli » ni « application ».
+
 ### Enregistrement impossible
 
 Valider ou corriger une manche, modifier une partie : si l'enregistrement échoue, l'écran reste ouvert avec toute la saisie et affiche « Enregistrement impossible. Réessayer. » au-dessus du bouton, qui permet un nouvel essai.
@@ -352,7 +362,7 @@ Le plus petit total gagne. Les ex æquo partagent leur place et la suivante est 
 
 Pour chaque manche, on saisit le score de chaque joueur en jeu (un total, sans le détail des cartes) et le joueur qui a fermé. Les étapes s'appliquent dans cet ordre :
 
-1. **Fermeture** : voir « Variantes calculées par l'application ».
+1. **Fermeture** : voir « Variantes calculées par l'app ».
 2. **Kit de secours** : attribué d'après les scores obtenus à l'étape 1.
 3. **Cumul** : le score de l'étape 1 est ajouté au total.
 4. **Correction du total** : Sauvetage ou Palier, une seule correction, sans enchaînement.
@@ -361,7 +371,7 @@ Pour chaque manche, on saisit le score de chaque joueur en jeu (un total, sans l
 
 Un score saisi hors de l'intervalle −17 à 142 est impossible avec 12 cartes : l'application refuse la manche. Le contrôle porte sur le score avant bonus ou doublement.
 
-### Variantes calculées par l'application
+### Variantes calculées par l'app
 
 Chaque variante s'active séparément.
 
@@ -575,7 +585,7 @@ Le menu ⋮ de l'accueil ouvre le volet « Réglages » : thème, sauvegarde, «
 
 Une fonction qui change les données utilisées, les autorisations ou l'accès à Internet met à jour `PRIVACY.md`, en français et en anglais, avec sa date.
 
-« Signaler un problème » : par e-mail à l'éditeur, ou sur GitHub (compte nécessaire, message public). La version de l'application et l'appareil (modèle et version d'Android, ou navigateur) sont déjà remplis ; l'utilisateur relit et envoie lui-même. Sans application pour ouvrir le lien, l'adresse e-mail s'affiche.
+« Signaler un problème » : par e-mail à l'éditeur, ou sur GitHub (compte nécessaire, message public). La version de l'app et l'appareil (modèle et version d'Android, ou navigateur) sont déjà remplis ; l'utilisateur relit et envoie lui-même. Sans app pour ouvrir le lien, l'adresse e-mail s'affiche.
 
 ### Thème
 

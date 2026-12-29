@@ -54,6 +54,7 @@ Le compilateur donne une partie de la liste ([ADR 0009](adr/0009-lecture-commune
 - [ ] Koin : DAO et dépôt dans `RepositoryModule`, ViewModels dans `ViewModelModule`. `KoinModulesTest` ne voit pas un ViewModel oublié ; la partie entière, si.
 - [ ] Sauvegarde : liste du jeu dans `BackupFile`, `<Jeu>BackupMapper`, et **`CURRENT_VERSION` incrémentée** ([ADR 0004](adr/0004-sauvegarde-json.md)). Voir « Une donnée enregistrée ».
 - [ ] Navigation : destinations dans `Destinations`, avec un `@SerialName` propre au jeu (adresse sur le web), et écrans dans `TableurPlusNavHost`.
+- [ ] Écrans : composants communs de l'[ADR 0013](adr/0013-pages-homogenes.md) (en-tête, choix, cases de joueurs, messages, fenêtres à une seule case), puis les questions de « Relire un écran » ([`pages.md`](https://github.com/Apps-505/standards/blob/main/regles/pages.md)).
 - [ ] Choix du jeu sur un téléphone étroit (`SMALL_PHONE`) : `NewGameFrame`, `HistoryFilters` et `StatsGameChoice` affichent un bouton par jeu ; capture de chacun.
 - [ ] Scores négatifs ou plus longs que ceux des autres jeux : clavier de saisie, classement, tableau des manches et graphe.
 - [ ] « Nouvelle partie » : ligne « Série » (`SeriesPanel`), et réglages repris de la dernière partie (`<Jeu>NewGameSettings`).

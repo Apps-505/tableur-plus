@@ -46,6 +46,7 @@ import com.leclaude.tableurplus.resources.game_finish
 import com.leclaude.tableurplus.resources.game_who_is_second
 import com.leclaude.tableurplus.resources.game_who_starts
 import com.leclaude.tableurplus.resources.history_duplicate
+import com.leclaude.tableurplus.resources.ic_duplicate
 import com.leclaude.tableurplus.ui.components.SecondaryButton
 import com.leclaude.tableurplus.ui.games.PlayableGame
 import org.jetbrains.compose.resources.stringResource
@@ -219,7 +220,12 @@ private fun NextRound(game: SkyjoGameUi, actions: SkyjoGameActions) {
 private fun OtherActions(onFinish: () -> Unit, onDuplicate: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         SecondaryButton(stringResource(Res.string.game_finish), onFinish, Modifier.fillMaxWidth())
-        SecondaryButton(stringResource(Res.string.history_duplicate), onDuplicate, Modifier.fillMaxWidth())
+        SecondaryButton(
+            label = stringResource(Res.string.history_duplicate),
+            onClick = onDuplicate,
+            modifier = Modifier.fillMaxWidth(),
+            icon = Res.drawable.ic_duplicate,
+        )
     }
 }
 

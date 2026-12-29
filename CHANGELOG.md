@@ -21,6 +21,9 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 
 ### Modifié
 
+- Fenêtres à une seule case (cible libre, nouveau joueur, nouvelle série) : le clavier s'ouvre tout de suite et Entrée valide.
+- Choix côte à côte, lignes à cocher et catégories d'icônes plus faciles à toucher.
+- Textes : « app » partout ; « Terminer la partie » et « Autre… » dans tous les jeux ; bouton rouge « Effacer et enregistrer » quand une modification efface le début de la manche ; « Annuler » reste visible en ajoutant des parties à une série.
 - Historique vide : une illustration et le bouton « Nouvelle partie », comme pour les succès.
 - « Modifier la partie » (Papayoo) : la cible se choisit parmi 250, 350, 500 ou « Autre… », comme dans « Nouvelle partie ».
 - Fin de manche : le joueur se choisit partout par une case avec son icône (« Qui a fermé ? », « Qui a ramassé… », mode « Détail »). Les choix sélectionnés sont en bleu canard, dont la couleur du Papayoo ; l'orange reste à l'action principale.

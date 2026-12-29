@@ -134,7 +134,7 @@ private fun CategoryChips(selected: PlayerIconCategory, onSelect: (PlayerIconCat
             val isSelected = category == selected
             Box(
                 modifier = Modifier
-                    .heightIn(min = 40.dp)
+                    .heightIn(min = 48.dp)
                     .clip(CircleShape)
                     .background(if (isSelected) colors.primary else colors.surfaceVariant)
                     .selectable(selected = isSelected, role = Role.Tab, onClick = { onSelect(category) })
