@@ -26,7 +26,10 @@ data class PapayooGameUiState(
     val loading: Boolean = true,
     val game: PapayooGameUi? = null,
     val targetRequest: PapayooTargetRequest? = null,
-)
+) {
+    /** Partie supprimée ou introuvable : l'écran se ferme. */
+    val closed: Boolean get() = !loading && game == null
+}
 
 /**
  * Une partie affichée.

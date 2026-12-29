@@ -72,7 +72,10 @@ data class SkyjoEditGameUiState(
     val saving: Boolean = false,
     val saved: Boolean = false,
     val saveFailed: Boolean = false,
-)
+) {
+    /** Partie introuvable, ou terminée : l'écran se ferme. */
+    val closed: Boolean get() = !loading && edit == null
+}
 
 /** Passage de la saisie à la modification du domaine, et état affiché (fonctions pures, testées). */
 object SkyjoEditGameLogic {

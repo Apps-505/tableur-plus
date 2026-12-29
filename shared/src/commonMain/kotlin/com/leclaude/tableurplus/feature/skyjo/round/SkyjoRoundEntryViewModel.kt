@@ -18,7 +18,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -46,7 +45,10 @@ data class SkyjoRoundEntryUi(
     val saveFailed: Boolean = false,
 )
 
-data class SkyjoRoundEntryUiState(val loading: Boolean = true, val entry: SkyjoRoundEntryUi? = null)
+data class SkyjoRoundEntryUiState(val loading: Boolean = true, val entry: SkyjoRoundEntryUi? = null) {
+    /** Partie introuvable : l'écran se ferme. */
+    val closed: Boolean get() = !loading && entry == null
+}
 
 class SkyjoRoundEntryViewModel(
     savedStateHandle: SavedStateHandle,
@@ -66,6 +68,7 @@ class SkyjoRoundEntryViewModel(
 
     /** Lue une seule fois : la manche saisie ne change pas pendant que l'écran est ouvert. */
     private val target = MutableStateFlow<Target?>(null)
+    private val missing = MutableStateFlow(false)
     private val form = MutableStateFlow(SkyjoRoundEntryForm())
     private val saveState = MutableStateFlow(SaveState())
 
@@ -74,12 +77,14 @@ class SkyjoRoundEntryViewModel(
     private var savedDraft: SkyjoRoundDraft = SkyjoRoundDraft.EMPTY
 
     val uiState: StateFlow<SkyjoRoundEntryUiState> =
-        combine(target.filterNotNull(), playerRepository.observePlayers(), form, saveState) {
+        combine(target, missing, playerRepository.observePlayers(), form, saveState) {
                 target,
+                missing,
                 players,
                 form,
                 save,
             ->
+            if (target == null) return@combine SkyjoRoundEntryUiState(loading = !missing)
             val names = players.associate { it.id to it.name }
             SkyjoRoundEntryUiState(
                 loading = false,
@@ -100,7 +105,11 @@ class SkyjoRoundEntryViewModel(
 
     init {
         viewModelScope.launch {
-            val game = skyjoRepository.observeGame(gameId).first() ?: return@launch
+            val game = skyjoRepository.observeGame(gameId).first()
+            if (game == null) {
+                missing.value = true
+                return@launch
+            }
             val progress = game.progress
             val last = progress.rounds.lastOrNull()
             if (correcting && last != null) {

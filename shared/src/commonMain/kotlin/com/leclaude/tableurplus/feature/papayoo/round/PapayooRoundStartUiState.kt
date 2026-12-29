@@ -53,7 +53,10 @@ data class PapayooRoundStartUi(
     val bets: Map<PlayerId, Int>,
 )
 
-data class PapayooRoundStartUiState(val loading: Boolean = true, val round: PapayooRoundStartUi? = null)
+data class PapayooRoundStartUiState(val loading: Boolean = true, val round: PapayooRoundStartUi? = null) {
+    /** Partie introuvable : l'écran se ferme. */
+    val closed: Boolean get() = !loading && round == null
+}
 
 object PapayooRoundStartUiMapper {
     fun map(game: PapayooSavedGame, players: List<Player>): PapayooRoundStartUi {

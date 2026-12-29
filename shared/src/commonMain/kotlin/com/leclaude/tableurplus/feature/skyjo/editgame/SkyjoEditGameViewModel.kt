@@ -18,7 +18,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -46,21 +45,28 @@ class SkyjoEditGameViewModel(
 
     /** Lue une seule fois : la partie ne change pas pendant que l'écran est ouvert. */
     private val game = MutableStateFlow<SkyjoSavedGame?>(null)
+    private val missing = MutableStateFlow(false)
 
     val uiState: StateFlow<SkyjoEditGameUiState> =
-        combine(game.filterNotNull(), playerRepository.observePlayers(), form.filterNotNull(), screen) {
+        combine(game, missing, playerRepository.observePlayers(), form, screen) {
                 current,
+                missing,
                 known,
                 form,
                 local,
             ->
+            if (current == null || form == null) return@combine SkyjoEditGameUiState(loading = !missing)
             local.copy(edit = SkyjoEditGameLogic.map(form, current, known))
         }.stateIn(viewModelScope, SharingStarted.Eagerly, SkyjoEditGameUiState())
 
     init {
         viewModelScope.launch {
             // Partie terminée : rien à modifier (l'écran de la partie ne propose pas de l'ouvrir).
-            val current = skyjoRepository.observeGame(gameId).first()?.takeIf { !it.isFinished } ?: return@launch
+            val current = skyjoRepository.observeGame(gameId).first()?.takeIf { !it.isFinished }
+            if (current == null) {
+                missing.value = true
+                return@launch
+            }
             form.value = SkyjoEditGameLogic.initialForm(current)
             game.value = current
         }

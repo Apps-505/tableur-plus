@@ -83,8 +83,7 @@ fun PapayooGameRoute(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val earned by achievementsViewModel.earned.collectAsStateWithLifecycle()
     val openCopy by viewModel.openCopy.collectAsStateWithLifecycle()
-    val deleted by viewModel.deleted.collectAsStateWithLifecycle()
-    CloseWhenDeleted(deleted, onBack)
+    CloseWhenDeleted(state.closed, onBack)
     LaunchedEffect(openCopy) {
         openCopy?.let {
             viewModel.onNavigated()

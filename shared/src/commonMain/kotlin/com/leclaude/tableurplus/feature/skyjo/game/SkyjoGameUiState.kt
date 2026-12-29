@@ -24,7 +24,10 @@ data class SkyjoGameUiState(
     val loading: Boolean = true,
     val game: SkyjoGameUi? = null,
     val endRequest: SkyjoEndRequest? = null,
-)
+) {
+    /** Partie supprimée ou introuvable : l'écran se ferme. */
+    val closed: Boolean get() = !loading && game == null
+}
 
 /**
  * Une partie affichée.

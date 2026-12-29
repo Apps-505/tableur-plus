@@ -66,7 +66,7 @@ class PapayooGameViewModelTest {
         errors.assertReported()
         assertEquals(before, repository.games.value)
         assertNull(viewModel.openCopy.value)
-        assertEquals(false, viewModel.deleted.value)
+        assertEquals(false, viewModel.uiState.value.closed)
     }
 
     @Test
@@ -113,10 +113,12 @@ class PapayooGameViewModelTest {
 
     @Test
     fun `deleting the game closes its screen`() = runTest {
-        val viewModel = viewModel(repository(target = 350, finish = null))
-        assertFalse(viewModel.deleted.value)
+        val repository = repository(target = 350, finish = null)
+        val viewModel = viewModel(repository)
+        assertFalse(viewModel.uiState.value.closed)
         viewModel.deleteGame()
         assertEquals(listOf(1L), games.deleted)
-        assertTrue(viewModel.deleted.value)
+        repository.games.value = emptyList()
+        assertTrue(viewModel.uiState.value.closed)
     }
 }

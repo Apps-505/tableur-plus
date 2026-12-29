@@ -50,7 +50,9 @@ class PapayooEditGameViewModel(
                 local,
             ->
             game = current
-            if (current == null || currentForm == null) return@combine PapayooEditGameUiState(loading = true)
+            if (current == null || currentForm == null) {
+                return@combine PapayooEditGameUiState(loading = current != null)
+            }
             local.copy(loading = false, edit = PapayooEditGameLogic.map(currentForm, current, known))
         }.stateIn(viewModelScope, SharingStarted.Eagerly, PapayooEditGameUiState())
 

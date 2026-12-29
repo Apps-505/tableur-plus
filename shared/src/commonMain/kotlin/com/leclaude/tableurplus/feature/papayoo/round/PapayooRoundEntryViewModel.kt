@@ -48,7 +48,10 @@ data class PapayooRoundEntryUi(
     val saveFailed: Boolean = false,
 )
 
-data class PapayooRoundEntryUiState(val loading: Boolean = true, val entry: PapayooRoundEntryUi? = null)
+data class PapayooRoundEntryUiState(val loading: Boolean = true, val entry: PapayooRoundEntryUi? = null) {
+    /** Partie introuvable : l'écran se ferme. */
+    val closed: Boolean get() = !loading && entry == null
+}
 
 class PapayooRoundEntryViewModel(
     savedStateHandle: SavedStateHandle,
@@ -77,7 +80,7 @@ class PapayooRoundEntryViewModel(
                 currentForm,
                 save,
             ->
-            if (game == null || currentForm == null) return@combine PapayooRoundEntryUiState(loading = game == null)
+            if (game == null || currentForm == null) return@combine PapayooRoundEntryUiState(loading = game != null)
             val names = players.associate { it.id to it.name }
             val rules = rules(game)
             val seats = rules.players.map { id ->
