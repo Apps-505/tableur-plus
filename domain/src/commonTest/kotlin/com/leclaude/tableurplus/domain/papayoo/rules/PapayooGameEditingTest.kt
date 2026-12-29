@@ -245,6 +245,26 @@ class PapayooGameEditingTest {
     }
 
     @Test
+    fun a_draft_without_the_bet_variant_only_keeps_the_suit() {
+        val draft = PapayooRoundDraft(PapayooSuit.HEARTS, mapOf(CAMILLE to 20))
+        assertEquals(PapayooRoundDraft(PapayooSuit.HEARTS), PapayooGameEditing.playableDraft(game.copy(draft = draft)))
+        // La variante compte pour la prochaine manche, pas à la création de la partie.
+        val betsAdded = game.edited(edit(variants = bets)).copy(draft = draft)
+        assertEquals(draft, PapayooGameEditing.playableDraft(betsAdded))
+        val betsRemoved = game.copy(setup = setup.copy(variants = bets)).edited(edit()).copy(draft = draft)
+        assertEquals(PapayooRoundDraft(PapayooSuit.HEARTS), PapayooGameEditing.playableDraft(betsRemoved))
+    }
+
+    @Test
+    fun a_draft_with_the_bet_of_an_absent_player_is_erased() {
+        val four = game.edited(edit(players = FOUR_PLAYERS, variants = bets))
+        val present = PapayooRoundDraft(PapayooSuit.HEARTS, mapOf(SAM to 0))
+        assertEquals(present, PapayooGameEditing.playableDraft(four.copy(draft = present)))
+        val absent = present.copy(bets = mapOf(SAM to 0, LEA to 20))
+        assertEquals(PapayooRoundDraft.EMPTY, PapayooGameEditing.playableDraft(four.copy(draft = absent)))
+    }
+
+    @Test
     fun changes_must_follow_the_rounds() {
         val change = PapayooSetupChange(beforeRound = 5, setup = setup)
         assertRefused("après la prochaine manche") {

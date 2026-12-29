@@ -148,4 +148,20 @@ object PapayooGameEditing {
     /** Saisie de fin de manche à garder après la modification : même règle que le début de manche. */
     fun entryAfter(edit: PapayooGameEdit, game: PapayooSavedGame): PapayooEntryDraft =
         if (keepsDraft(edit, game)) game.entry else PapayooEntryDraft.EMPTY
+
+    /**
+     * Début de manche encore valable avec les règles de la prochaine manche de [game] : effacé si un joueur qui a parié
+     * n'y joue plus, et sans les paris si la variante « Pari » n'y est pas active, car elle les refuserait.
+     */
+    fun playableDraft(game: PapayooSavedGame): PapayooRoundDraft {
+        val draft = game.draft
+        // Sans pari, inutile de rejouer la partie.
+        if (draft.bets.isEmpty()) return draft
+        val next = game.progress.nextRound
+        return when {
+            !next.players.containsAll(draft.bets.keys) -> PapayooRoundDraft.EMPTY
+            next.variants.bet == null -> draft.copy(bets = emptyMap())
+            else -> draft
+        }
+    }
 }
