@@ -40,7 +40,7 @@ class PapayooEditGameViewModelTest {
 
     @Test
     fun `the target, the dealing and the variants are saved for the next round`() {
-        viewModel.setTarget("4a20")
+        viewModel.setTarget(420)
         viewModel.setDealer(ids[2])
         viewModel.setRotation(PapayooDealerRotation.COUNTERCLOCKWISE)
         viewModel.setVariantsEnabled(false)
@@ -82,12 +82,12 @@ class PapayooEditGameViewModelTest {
 
     @Test
     fun `a failed save is reported, keeps the form and can be retried`() {
-        viewModel.setTarget("420")
+        viewModel.setTarget(420)
         repository.failing = true
         viewModel.save()
         assertTrue(viewModel.uiState.value.saveFailed)
         assertFalse(viewModel.uiState.value.saved || viewModel.uiState.value.saving)
-        assertEquals("420", edit.target)
+        assertEquals(420, edit.target)
         assertTrue(saved.changes.isEmpty())
         repository.failing = false
         viewModel.save()

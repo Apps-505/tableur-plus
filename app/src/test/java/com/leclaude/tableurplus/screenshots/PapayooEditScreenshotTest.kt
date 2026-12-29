@@ -20,6 +20,7 @@ import com.leclaude.tableurplus.feature.papayoo.game.PapayooGameScreen
 import com.leclaude.tableurplus.feature.papayoo.game.PapayooGameUiMapper
 import com.leclaude.tableurplus.feature.papayoo.game.PapayooGameUiState
 import com.leclaude.tableurplus.feature.papayoo.game.PapayooProgressCard
+import com.leclaude.tableurplus.feature.papayoo.setup.PapayooTargetSection
 import com.leclaude.tableurplus.testing.SampleGames
 import com.leclaude.tableurplus.testing.SampleGames.round
 import org.junit.Test
@@ -67,6 +68,11 @@ class PapayooEditScreenshotTest : ScreenshotTest() {
             PapayooEditGameUiState(loading = false, edit = PapayooEditGameLogic.map(form, game, players)),
             PapayooEditGameActions(),
         )
+    }
+
+    @Test
+    fun targetAlreadyReached() = capture("papayoo_edit_target_reached_dark", darkTheme = true) {
+        PapayooTargetSection(target = 250, onTarget = {}, minimum = 301)
     }
 
     @Test

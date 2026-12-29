@@ -14,7 +14,7 @@ data class PapayooEditGameActions(
     val onArrival: (PlayerId, String) -> Unit = { _, _ -> },
     val onDealer: (PlayerId) -> Unit = {},
     val onRotation: (PapayooDealerRotation) -> Unit = {},
-    val onTarget: (String) -> Unit = {},
+    val onTarget: (Int) -> Unit = {},
     val onVariantsEnabled: (Boolean) -> Unit = {},
     val onVariants: (PapayooVariants) -> Unit = {},
     val onShowNewPlayerDialog: (Boolean) -> Unit = {},

@@ -10,7 +10,6 @@ import com.leclaude.tableurplus.domain.papayoo.rules.PapayooEditError
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameEdit
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameEditing
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSavedGame
-import com.leclaude.tableurplus.feature.papayoo.setup.PapayooTarget
 import com.leclaude.tableurplus.feature.players.NameError
 
 /**
@@ -25,7 +24,7 @@ data class PapayooEditGameForm(
     val arrivals: Map<PlayerId, String>,
     val dealer: PlayerId?,
     val rotation: PapayooDealerRotation,
-    val target: String,
+    val target: Int,
     val variantChoice: PapayooVariantChoice,
 )
 
@@ -53,9 +52,8 @@ data class PapayooEditGameUi(
     val available: List<Player>,
     val dealer: Player?,
     val rotation: PapayooDealerRotation,
-    val target: String,
+    val target: Int,
     val minimumTarget: Int,
-    val targetValid: Boolean,
     val variantChoice: PapayooVariantChoice,
     val defaultArrival: Int,
     val roundStarted: Boolean,
@@ -91,7 +89,7 @@ object PapayooEditGameLogic {
             arrivals = pending?.arrivals.orEmpty().mapValues { it.value.toString() },
             dealer = progress.nextRound.dealer,
             rotation = progress.setup.dealerRotation,
-            target = game.target.toString(),
+            target = game.target,
             variantChoice = PapayooVariantChoice(
                 enabled = progress.setup.variants != PapayooVariants.NONE,
                 variants = progress.setup.variants,
@@ -111,12 +109,11 @@ object PapayooEditGameLogic {
     fun arrivalText(form: PapayooEditGameForm, game: PapayooSavedGame, player: PlayerId): String = form.arrivals[player]
         ?: PapayooGameEditing.defaultArrivalScore(PapayooGameEditing.base(game).progress).toString()
 
-    /** Modification demandée, ou null tant qu'il manque le donneur, la cible ou un score d'arrivée. */
+    /** Modification demandée, ou null tant qu'il manque le donneur ou un score d'arrivée. */
     fun toEdit(form: PapayooEditGameForm, game: PapayooSavedGame): PapayooGameEdit? {
-        val target = PapayooTarget.parse(form.target)
         val arrivals = arriving(form, game).associateWith { arrivalScore(arrivalText(form, game, it)) }
         val dealer = form.dealer
-        return if (dealer == null || target == null || arrivals.values.any { it == null }) {
+        return if (dealer == null || arrivals.values.any { it == null }) {
             null
         } else {
             PapayooGameEdit(
@@ -124,7 +121,7 @@ object PapayooEditGameLogic {
                 variants = form.variantChoice.effective,
                 nextDealer = dealer,
                 dealerRotation = form.rotation,
-                target = target,
+                target = form.target,
                 arrivals = arrivals.mapValues { requireNotNull(it.value) },
             )
         }
@@ -163,7 +160,6 @@ object PapayooEditGameLogic {
             rotation = form.rotation,
             target = form.target,
             minimumTarget = minimumTarget,
-            targetValid = PapayooTarget.parse(form.target)?.let { it >= minimumTarget } == true,
             variantChoice = form.variantChoice,
             defaultArrival = defaultArrival,
             roundStarted = game.isRoundStarted,
@@ -172,7 +168,7 @@ object PapayooEditGameLogic {
         )
     }
 
-    /** Erreurs d'une saisie incomplète (donneur, cible ou score d'arrivée manquant). */
+    /** Erreurs d'une saisie incomplète (donneur ou score d'arrivée manquant). */
     private fun incomplete(
         form: PapayooEditGameForm,
         game: PapayooSavedGame,
@@ -180,7 +176,6 @@ object PapayooEditGameLogic {
     ): List<PapayooEditError> = buildList {
         if (!PapayooDealRules.isValidPlayerCount(form.seated.size)) add(PapayooEditError.PlayerCount)
         if (form.dealer == null) add(PapayooEditError.DealerAbsent)
-        if (PapayooTarget.parse(form.target) == null) add(PapayooEditError.TargetTooLow(1))
         if (arriving.any { arrivalScore(arrivalText(form, game, it)) == null }) add(PapayooEditError.Arrivals)
     }
 }

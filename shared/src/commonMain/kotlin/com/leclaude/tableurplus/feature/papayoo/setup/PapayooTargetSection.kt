@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.leclaude.tableurplus.resources.Res
+import com.leclaude.tableurplus.resources.edit_game_target_min
 import com.leclaude.tableurplus.resources.new_game_target
 import com.leclaude.tableurplus.resources.new_game_target_error
 import com.leclaude.tableurplus.resources.new_game_target_hint
@@ -19,9 +20,11 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.Int
 import kotlin.Unit
 
-/** Score cible : valeurs courantes ou valeur libre. */
+/** Score cible : valeurs courantes ou valeur libre. [minimum] : plus petite cible acceptée. */
 @Composable
-fun PapayooTargetSection(target: Int, onTarget: (Int) -> Unit, modifier: Modifier = Modifier) {
+fun PapayooTargetSection(target: Int, onTarget: (Int) -> Unit, modifier: Modifier = Modifier, minimum: Int? = null) {
+    val hint = minimum?.let { stringResource(Res.string.edit_game_target_min, it) }
+    val reached = minimum != null && target < minimum
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionTitle(stringResource(Res.string.new_game_target))
         NumberOptions(
@@ -31,15 +34,15 @@ fun PapayooTargetSection(target: Int, onTarget: (Int) -> Unit, modifier: Modifie
             texts = NumberDialogTexts(
                 title = stringResource(Res.string.new_game_target),
                 label = stringResource(Res.string.new_game_target_points),
-                error = stringResource(Res.string.new_game_target_error),
+                error = hint ?: stringResource(Res.string.new_game_target_error),
             ),
-            parse = PapayooTarget::parse,
+            parse = { PapayooTarget.parse(it, minimum ?: 1) },
             maxDigits = PapayooTarget.MAX_DIGITS,
         )
         Text(
-            text = stringResource(Res.string.new_game_target_hint),
+            text = hint ?: stringResource(Res.string.new_game_target_hint),
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = if (reached) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }

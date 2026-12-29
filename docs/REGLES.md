@@ -86,6 +86,10 @@ Les mêmes sur tous les écrans (ADR [0003](adr/0003-boutons-communs.md) et [001
 - contour : les autres actions (« Dupliquer », « Terminer la partie ») ;
 - rouge : ce qui supprime des données, toujours après confirmation.
 
+### Page vide
+
+Historique sans partie, succès d'un joueur sans succès : une illustration, un titre, une phrase et le bouton « Nouvelle partie ».
+
 ### Choix
 
 - Un choix sélectionné est en bleu canard : fond pâle et contour. Jamais en orange, réservé à l'action principale, au donneur, à « Partie terminée » et à la ligne de cible.
@@ -294,7 +298,7 @@ Icône du jeu, avec un « ? », en haut de l'écran de la partie, même terminé
 
 Bouton ✎ de l'écran de la partie (pas sur une partie terminée : elle se reprend d'abord). La modification vaut **à partir de la prochaine manche** ; une manche terminée garde toujours ses règles, y compris si on la corrige.
 
-- **Cible** : au-dessus du plus haut score des joueurs présents ensuite (scores d'arrivée compris) ; une cible déjà atteinte est refusée. Elle peut changer pendant une manche commencée sans effacer son début.
+- **Cible** : 250, 350, 500 ou « Autre… », comme dans « Nouvelle partie ». Elle est au-dessus du plus haut score des joueurs présents ensuite (scores d'arrivée compris) ; une cible déjà atteinte est refusée, et la plus petite possible s'affiche en rouge. Elle peut changer pendant une manche commencée sans effacer son début.
 - **Variantes** : peuvent changer même pendant une manche commencée (couleur du Papayoo ou paris saisis) ; elles s'appliquent alors à cette manche. Son début est gardé, sans les paris si ceux-ci sont désactivés.
 - **Joueurs** (de 3 à 8) :
   - **arrivée** : le joueur démarre avec un score d'arrivée, proposé à la moyenne des scores des joueurs présents (arrondie à l'entier le plus proche) et modifiable. Ce score n'est pas une manche : il ne compte pas dans ses statistiques ;

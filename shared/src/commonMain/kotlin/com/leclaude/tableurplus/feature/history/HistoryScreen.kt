@@ -3,6 +3,7 @@ package com.leclaude.tableurplus.feature.history
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
@@ -26,8 +27,11 @@ import com.leclaude.tableurplus.feature.series.SeriesPanelActions
 import com.leclaude.tableurplus.feature.skyjo.game.SkyjoEndDialog
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.history_empty
+import com.leclaude.tableurplus.resources.history_empty_title
 import com.leclaude.tableurplus.resources.history_no_match
+import com.leclaude.tableurplus.resources.icon_crown
 import com.leclaude.tableurplus.resources.nav_history
+import com.leclaude.tableurplus.ui.components.EmptyPage
 import com.leclaude.tableurplus.ui.components.FormSheet
 import com.leclaude.tableurplus.ui.format.monthName
 import com.leclaude.tableurplus.ui.games.PlayableGame
@@ -39,6 +43,7 @@ fun HistoryRoute(
     onOpenGame: (PlayableGame, Long) -> Unit,
     onOpenSeries: (Long) -> Unit,
     onReplay: (PlayableGame, Long) -> Unit,
+    onNewGame: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HistoryViewModel = koinViewModel(),
 ) {
@@ -58,6 +63,7 @@ fun HistoryRoute(
             onStatus = viewModel::setStatus,
             onOpen = onOpenGame,
             onReplay = onReplay,
+            onNewGame = onNewGame,
             onDuplicate = viewModel::duplicate,
             onOpenSeries = onOpenSeries,
             onEditSeries = viewModel::editSeries,
@@ -94,7 +100,15 @@ fun HistoryScreen(
         }
         if (state.loading) return@LazyColumn
         if (!state.hasGames) {
-            item(key = "empty") { Hint(stringResource(Res.string.history_empty)) }
+            item(key = "empty") {
+                EmptyPage(
+                    picture = Res.drawable.icon_crown,
+                    title = stringResource(Res.string.history_empty_title),
+                    text = stringResource(Res.string.history_empty),
+                    onNewGame = actions.onNewGame,
+                    modifier = Modifier.padding(top = 60.dp),
+                )
+            }
             return@LazyColumn
         }
         item(key = "filters") { HistoryFilters(state.filter, actions) }

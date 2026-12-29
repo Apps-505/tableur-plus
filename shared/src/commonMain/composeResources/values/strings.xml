@@ -454,6 +454,7 @@
     <string name="history_open">Open</string>
     <string name="history_expanded">Details shown</string>
     <string name="history_collapsed">Details hidden</string>
+    <string name="history_empty_title">No games yet</string>
     <string name="history_empty">Played games will be listed here.</string>
     <string name="history_no_match">No matching game.</string>
     <string name="game_delete">Delete the game</string>

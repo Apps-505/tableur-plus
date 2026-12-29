@@ -28,7 +28,7 @@ class PapayooEditGameLogicTest {
     fun `the form starts from the game as it is and saving it unchanged changes nothing`() {
         val form = PapayooEditGameLogic.initialForm(game)
         assertEquals(ids, form.seated)
-        assertEquals("350", form.target)
+        assertEquals(350, form.target)
         val ui = PapayooEditGameLogic.map(form, game, players)
         assertEquals(2, ui.nextRound)
         assertEquals(listOf(max), ui.available)
@@ -61,7 +61,7 @@ class PapayooEditGameLogicTest {
         val variants =
             form.copy(variantChoice = PapayooVariantChoice(enabled = false, variants = form.variantChoice.variants))
         assertFalse(PapayooEditGameLogic.map(variants, started, players).erasesDraft)
-        assertFalse(PapayooEditGameLogic.map(form.copy(target = "500"), started, players).erasesDraft)
+        assertFalse(PapayooEditGameLogic.map(form.copy(target = 500), started, players).erasesDraft)
         val reordered = form.copy(seated = form.seated.reversed())
         assertTrue(PapayooEditGameLogic.map(reordered, started, players).erasesDraft)
     }
