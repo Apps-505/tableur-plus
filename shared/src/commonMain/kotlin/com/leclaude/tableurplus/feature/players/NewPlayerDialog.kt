@@ -18,11 +18,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.action_add
 import com.leclaude.tableurplus.resources.players_new
+import com.leclaude.tableurplus.ui.components.rememberOpeningFocus
 import com.leclaude.tableurplus.ui.icons.LocalPlayerIcons
 import com.leclaude.tableurplus.ui.icons.PlayerIcons
 import org.jetbrains.compose.resources.stringResource
@@ -78,7 +80,15 @@ fun NewPlayerForm(
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 IconButtonWithPicker(name, colorIndex = 0, icon = icon, size = 64.dp, onIcon = onIcon)
-                NameField(name, error, onName, Modifier.weight(1f))
+                NameField(
+                    name = name,
+                    error = error,
+                    onName = onName,
+                    modifier = Modifier
+                        .weight(1f)
+                        .focusRequester(rememberOpeningFocus()),
+                    onDone = onConfirm,
+                )
             }
             FormButtons(stringResource(Res.string.action_add), onConfirm, onDismiss)
         }

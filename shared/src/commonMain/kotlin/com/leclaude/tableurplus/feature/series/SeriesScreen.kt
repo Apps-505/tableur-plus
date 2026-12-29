@@ -238,18 +238,19 @@ fun SeriesGamePicker(games: List<GameListItem>, picked: Set<Long>, now: Long, ac
                 }
             }
         }
-        if (picked.isEmpty()) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             SecondaryButton(
                 label = stringResource(Res.string.action_cancel),
                 onClick = { actions.onShowPicker(false) },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.weight(1f),
             )
-        } else {
-            ActionButton(
-                label = pluralStringResource(Res.plurals.series_add_count, picked.size, picked.size),
-                onClick = actions.onAddPicked,
-                modifier = Modifier.fillMaxWidth(),
-            )
+            if (picked.isNotEmpty()) {
+                ActionButton(
+                    label = pluralStringResource(Res.plurals.series_add_count, picked.size, picked.size),
+                    onClick = actions.onAddPicked,
+                    modifier = Modifier.weight(1f),
+                )
+            }
         }
     }
 }

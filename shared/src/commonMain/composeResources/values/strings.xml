@@ -171,7 +171,6 @@
     <string name="game_revenge_pending">%1$s can get revenge on %2$s: +%3$d</string>
     <string name="game_revenge_taken">%1$s gets revenge on %2$s: +%3$d</string>
     <string name="game_next_round">Start round %1$d</string>
-    <string name="game_finish_now">Finish the game now</string>
     <string name="game_finish_confirm_title">Finish the game?</string>
     <string name="game_finish_confirm_text">The game is closed with the current scores.</string>
     <string name="game_undo">Delete the last round</string>
@@ -263,7 +262,6 @@
     <string name="target_minimum">The target must be above every score (minimum %1$d).</string>
     <string name="target_keep">Keep %1$d</string>
     <string name="target_step">%1$d (+%2$d)</string>
-    <string name="target_other">Other</string>
     <string name="target_other_label">Target</string>
     <string name="edit_game">Edit the game</string>
     <string name="edit_game_from_round">Applies from round %1$d</string>
@@ -279,6 +277,7 @@
     <string name="edit_game_dealer_button">Next dealer: %1$s</string>
     <string name="edit_game_target_min">At least %1$d: no player may already have reached the target.</string>
     <string name="edit_game_save">Save the changes</string>
+    <string name="edit_game_erase_confirm">Erase and save</string>
     <string name="edit_game_erase_title">Erase the start of the round?</string>
     <string name="change_before_round">Before round %1$d</string>
     <string name="change_target">target %1$d → %2$d</string>
@@ -564,11 +563,11 @@
     <string name="report_problem">Report a problem</string>
     <string name="report_summary">By e-mail or on GitHub</string>
     <string name="report_text">An e-mail is only read by the publisher. On GitHub, an account is needed and the message is public.\nThe app version and your device are filled in: check them before sending.</string>
-    <string name="report_no_app">No app can open this link. You can write to %1$s.</string>
+    <string name="report_no_app">No app can open this link. Write to %1$s.</string>
     <string name="report_by_email">By e-mail</string>
     <string name="report_on_github">On GitHub</string>
     <string name="report_email_subject">Sans rancune %1$s: problem</string>
-    <string name="report_email_body">What happens, and what were you doing?\n\n\n\n---\nSans rancune %1$s\n%2$s</string>
+    <string name="report_email_body">What happens, and when?\n\n\n\n---\nSans rancune %1$s\n%2$s</string>
     <string name="about">About</string>
     <string name="about_summary">Version %1$s, licences</string>
     <string name="about_version">Version %1$s</string>

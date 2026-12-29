@@ -45,10 +45,11 @@ import com.leclaude.tableurplus.feature.game.RoundsTable
 import com.leclaude.tableurplus.feature.game.ShowWinnerOnFinish
 import com.leclaude.tableurplus.feature.series.GameSeriesLinks
 import com.leclaude.tableurplus.resources.Res
-import com.leclaude.tableurplus.resources.game_finish_now
+import com.leclaude.tableurplus.resources.game_finish
 import com.leclaude.tableurplus.resources.game_next_round
 import com.leclaude.tableurplus.resources.game_target
 import com.leclaude.tableurplus.resources.history_duplicate
+import com.leclaude.tableurplus.resources.ic_duplicate
 import com.leclaude.tableurplus.resources.points_remaining
 import com.leclaude.tableurplus.ui.components.DealerLine
 import com.leclaude.tableurplus.ui.components.SecondaryButton
@@ -265,7 +266,12 @@ private fun NextRound(game: PapayooGameUi, actions: PapayooGameActions) {
 @Composable
 private fun OtherActions(onFinish: () -> Unit, onDuplicate: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        SecondaryButton(stringResource(Res.string.game_finish_now), onFinish, Modifier.fillMaxWidth())
-        SecondaryButton(stringResource(Res.string.history_duplicate), onDuplicate, Modifier.fillMaxWidth())
+        SecondaryButton(stringResource(Res.string.game_finish), onFinish, Modifier.fillMaxWidth())
+        SecondaryButton(
+            label = stringResource(Res.string.history_duplicate),
+            onClick = onDuplicate,
+            modifier = Modifier.fillMaxWidth(),
+            icon = Res.drawable.ic_duplicate,
+        )
     }
 }

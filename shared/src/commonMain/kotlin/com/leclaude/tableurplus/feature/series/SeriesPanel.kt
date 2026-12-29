@@ -22,6 +22,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -38,6 +39,7 @@ import com.leclaude.tableurplus.resources.series_none
 import com.leclaude.tableurplus.resources.series_title
 import com.leclaude.tableurplus.ui.components.SecondaryButton
 import com.leclaude.tableurplus.ui.components.SectionTitle
+import com.leclaude.tableurplus.ui.components.rememberOpeningFocus
 import com.leclaude.tableurplus.ui.games.PlayableGame
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -154,7 +156,15 @@ fun SeriesNameForm(
     Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.background) {
         Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             FormTitle(title)
-            NameField(name, error, onName, Modifier.fillMaxWidth())
+            NameField(
+                name = name,
+                error = error,
+                onName = onName,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .focusRequester(rememberOpeningFocus()),
+                onDone = onConfirm,
+            )
             FormButtons(confirm, onConfirm, onDismiss)
         }
     }

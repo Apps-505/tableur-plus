@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -17,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -26,7 +28,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.leclaude.tableurplus.resources.Res
@@ -92,24 +97,40 @@ internal fun IconButtonWithPicker(name: String, colorIndex: Int, icon: String, s
     }
 }
 
+/** Nom à taper. [onDone] : ce que fait Entrée ; null, elle ferme le clavier. */
 @Composable
-internal fun NameField(name: String, error: NameError?, onName: (String) -> Unit, modifier: Modifier = Modifier) {
+internal fun NameField(
+    name: String,
+    error: NameError?,
+    onName: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    onDone: (() -> Unit)? = null,
+) {
     val message = when (error) {
         null -> null
         NameError.Blank -> stringResource(Res.string.players_name_blank)
         is NameError.Taken -> stringResource(Res.string.players_name_taken, error.name)
         NameError.NotSaved -> stringResource(Res.string.save_failed)
     }
+    // Curseur après le nom : une case ouverte par le code le placerait au début.
+    var field by remember { mutableStateOf(TextFieldValue(name, TextRange(name.length))) }
     OutlinedTextField(
-        value = name,
-        onValueChange = onName,
+        value = if (field.text == name) field else TextFieldValue(name, TextRange(name.length)),
+        onValueChange = {
+            field = it
+            if (it.text != name) onName(it.text)
+        },
         modifier = modifier,
         label = { Text(stringResource(Res.string.players_name)) },
         isError = message != null,
         supportingText = message?.let { { Text(it) } },
         singleLine = true,
         shape = RoundedCornerShape(14.dp),
-        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
+        keyboardOptions = KeyboardOptions(
+            capitalization = KeyboardCapitalization.Words,
+            imeAction = ImeAction.Done,
+        ),
+        keyboardActions = KeyboardActions(onDone = onDone?.let { done -> { done() } }),
     )
 }
 

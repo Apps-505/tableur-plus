@@ -136,7 +136,7 @@ export async function play(phone, server) {
     }
 
     await step('Papayoo : fin de partie et sauvegarde proposée', async () => {
-        await finishGame('Terminer la partie maintenant', /^Clara a gagné/)
+        await finishGame('Terminer la partie', /^Clara a gagné/)
         await phone.screenshot('4-papayoo-fin')
     })
     await step('Statistiques des joueurs de la partie', async () => {

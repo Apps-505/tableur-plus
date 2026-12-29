@@ -2,13 +2,11 @@ package com.leclaude.tableurplus.feature.papayoo.game
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -22,15 +20,15 @@ import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.action_cancel
 import com.leclaude.tableurplus.resources.history_duplicate
 import com.leclaude.tableurplus.resources.history_resume
+import com.leclaude.tableurplus.resources.option_other
 import com.leclaude.tableurplus.resources.target_duplicate_title
 import com.leclaude.tableurplus.resources.target_keep
 import com.leclaude.tableurplus.resources.target_minimum
-import com.leclaude.tableurplus.resources.target_other
 import com.leclaude.tableurplus.resources.target_other_label
 import com.leclaude.tableurplus.resources.target_resume_title
 import com.leclaude.tableurplus.resources.target_step
 import com.leclaude.tableurplus.ui.components.ChoiceLine
-import com.leclaude.tableurplus.ui.components.numberKeyboard
+import com.leclaude.tableurplus.ui.components.SoleNumberField
 import org.jetbrains.compose.resources.stringResource
 import kotlin.Int
 import kotlin.String
@@ -60,10 +58,16 @@ fun PapayooTargetDialog(request: PapayooTargetRequest, onConfirm: (Int) -> Unit,
             )
         },
         text = {
-            TargetChoicesContent(request, choices, selected, other, target, onSelect = { selected = it }, onOther = {
-                other =
-                    it
-            })
+            TargetChoicesContent(
+                request,
+                choices,
+                selected,
+                other,
+                target,
+                onSelect = { selected = it },
+                onOther = { other = it },
+                onDone = { target?.let(onConfirm) },
+            )
         },
         confirmButton = {
             TextButton(onClick = { target?.let(onConfirm) }, enabled = target != null) {
@@ -93,6 +97,7 @@ private fun TargetChoicesContent(
     target: Int?,
     onSelect: (Int?) -> Unit,
     onOther: (String) -> Unit,
+    onDone: () -> Unit,
 ) {
     Column(
         verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -113,21 +118,17 @@ private fun TargetChoicesContent(
             }
             ChoiceLine(label, selected = selected == choice.target, enabled = choice.valid) { onSelect(choice.target) }
         }
-        ChoiceLine(stringResource(Res.string.target_other), selected = selected == null, enabled = true) {
+        ChoiceLine(stringResource(Res.string.option_other), selected = selected == null, enabled = true) {
             onSelect(null)
         }
         if (selected == null) {
-            OutlinedTextField(
+            SoleNumberField(
                 value = other,
-                onValueChange = { onOther(it.filter(Char::isDigit).take(TARGET_DIGITS)) },
-                label = { Text(stringResource(Res.string.target_other_label)) },
-                isError = other.isNotEmpty() && target == null,
-                singleLine = true,
-                keyboardOptions = numberKeyboard,
-                modifier = Modifier.fillMaxWidth(),
+                onValue = onOther,
+                label = stringResource(Res.string.target_other_label),
+                onDone = onDone,
+                error = other.isNotEmpty() && target == null,
             )
         }
     }
 }
-
-private const val TARGET_DIGITS = 4

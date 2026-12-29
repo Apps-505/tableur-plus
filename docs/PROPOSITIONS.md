@@ -10,7 +10,6 @@ La complexité est relative. Les points encore ouverts sont à trancher avec le 
 
 | Étape | Fonctionnalité | Complexité |
 |---|---|---|
-| 6 | Homogénéité des pages | Moyenne |
 | 7 | Code des variantes | Moyenne à grande |
 | 8 | Ajout de jeux, de variantes et de succès | Petite à moyenne |
 | 9 | Skull King | Grande |
@@ -26,14 +25,6 @@ Avant la première étape. Chacun dans sa PR, sans changement visible.
 | B. Lecture commune des parties | Un seul endroit réunit les jeux ; un jeu oublié ne compile pas. Les moteurs de calcul restent séparés | Fait |
 | C. Cadre écrit | [Listes à suivre](AJOUTER.md) pour ajouter un jeu, une variante ou une donnée. Réorganisation et nouveauté jamais dans la même PR | Fait |
 | D. Outils de compilation | Environnement « tableur-plus » des sessions cloud | Fait |
-
-### 6. Homogénéité des pages
-
-Avant Skull King, pour que le prochain jeu parte d'écrans cohérents.
-
-- Vérifier toutes les pages, jeu par jeu et sur Android comme sur le web : style, emplacement des boutons, logique de saisie, textes, messages, retour.
-- Rendre un tableau des écarts, avec des images, et une correction proposée pour chacun.
-- **À décider** : les écarts à corriger. Chaque règle retenue est écrite ; les corrections suivent, par sujet.
 
 ### 7. Code des variantes
 

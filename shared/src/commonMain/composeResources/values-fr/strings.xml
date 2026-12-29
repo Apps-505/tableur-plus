@@ -61,7 +61,7 @@
     <string name="new_game_players">Joueurs</string>
     <string name="new_game_players_edit">Modifier les joueurs</string>
     <string name="new_game_players_title">Joueurs autour de la table</string>
-    <string name="new_game_players_hint">À placer dans le sens des aiguilles d’une montre : l’appli en déduit à qui chacun donne ses cartes.</string>
+    <string name="new_game_players_hint">À placer dans le sens des aiguilles d’une montre : l’app en déduit à qui chacun donne ses cartes.</string>
     <string name="new_game_players_missing">De 3 à 8 joueurs à choisir</string>
     <string name="papayoo_player_count">De 3 à 8 joueurs</string>
     <string name="new_game_dealer_title">Distribution</string>
@@ -178,7 +178,6 @@
     <string name="game_revenge_pending">%1$s peut se venger de %2$s : +%3$d</string>
     <string name="game_revenge_taken">%1$s se venge de %2$s : +%3$d</string>
     <string name="game_next_round">Lancer la manche %1$d</string>
-    <string name="game_finish_now">Terminer la partie maintenant</string>
     <string name="game_finish_confirm_title">Terminer la partie ?</string>
     <string name="game_finish_confirm_text">La partie est close avec les scores actuels.</string>
     <string name="game_undo">Supprimer la dernière manche</string>
@@ -273,7 +272,6 @@
     <string name="target_minimum">La cible doit dépasser tous les scores (minimum %1$d).</string>
     <string name="target_keep">Garder %1$d</string>
     <string name="target_step">%1$d (+%2$d)</string>
-    <string name="target_other">Autre</string>
     <string name="target_other_label">Cible</string>
     <string name="edit_game">Modifier la partie</string>
     <string name="edit_game_from_round">S’applique à partir de la manche %1$d</string>
@@ -289,6 +287,7 @@
     <string name="edit_game_dealer_button">Prochain donneur : %1$s</string>
     <string name="edit_game_target_min">Au moins %1$d : aucun joueur ne doit avoir déjà atteint la cible.</string>
     <string name="edit_game_save">Enregistrer les changements</string>
+    <string name="edit_game_erase_confirm">Effacer et enregistrer</string>
     <string name="edit_game_erase_title">Effacer le début de manche ?</string>
     <string name="change_before_round">Avant la manche %1$d</string>
     <string name="change_target">cible %1$d → %2$d</string>
@@ -322,7 +321,7 @@
     <string name="new_game_limit_error">Un multiple de 10, de 10 à 9990</string>
     <string name="new_game_rounds_error">Un nombre de 1 à 99</string>
     <string name="new_game_max_rounds">Nombre maximum de manches</string>
-    <string name="new_game_variants_counted">Comptées par l’appli</string>
+    <string name="new_game_variants_counted">Comptées par l’app</string>
     <string name="new_game_variants_reminded">À appliquer à la table</string>
     <string name="variant_needs_limit">Demande une limite de points.</string>
     <string name="variant_closing_bonus">Coup double</string>
@@ -568,14 +567,14 @@
     <string name="backup_later">Plus tard</string>
     <string name="backup_reminder_never">Aucune sauvegarde des parties</string>
     <string name="backup_reminder_text">Un fichier de sauvegarde permet de garder les parties en cas de perte ou de changement de téléphone.</string>
-    <string name="backup_import_choice">Fusionner ajoute les parties absentes de l’appli et garde les autres. Remplacer efface tous les joueurs et toutes les parties de l’appli, puis importe ce fichier.</string>
+    <string name="backup_import_choice">Fusionner ajoute les parties absentes de l’app et garde les autres. Remplacer efface tous les joueurs et toutes les parties de l’app, puis importe ce fichier.</string>
     <string name="backup_merge">Fusionner</string>
     <string name="backup_replace">Remplacer</string>
     <string name="backup_saved">Sauvegarde enregistrée</string>
     <string name="backup_save_failed">Sauvegarde impossible</string>
     <string name="backup_import_unreadable">Fichier illisible</string>
-    <string name="backup_import_not_backup">Ce fichier n’est pas une sauvegarde de l’appli</string>
-    <string name="backup_import_newer">Sauvegarde d’une version plus récente : mettre d’abord l’appli à jour</string>
+    <string name="backup_import_not_backup">Ce fichier n’est pas une sauvegarde de l’app</string>
+    <string name="backup_import_newer">Sauvegarde d’une version plus récente : mettre d’abord l’app à jour</string>
     <string name="backup_import_invalid">Sauvegarde abîmée : rien n’a été importé</string>
     <string name="backup_auto_title">Sauvegarde automatique</string>
     <string name="backup_auto_text">À chaque fin de partie, tous les joueurs et toutes les parties sont enregistrés dans un même fichier. Il reste à choisir ce fichier.</string>
@@ -587,12 +586,12 @@
     <string name="restore_skip">Commencer sans</string>
     <string name="report_problem">Signaler un problème</string>
     <string name="report_summary">Par e-mail ou sur GitHub</string>
-    <string name="report_text">Un e-mail n’est lu que par l’éditeur. Sur GitHub, il faut un compte et le message est public.\nLa version de l’application et l’appareil sont déjà remplis : à vérifier avant l’envoi.</string>
-    <string name="report_no_app">Aucune application ne peut ouvrir ce lien. Vous pouvez écrire à %1$s.</string>
+    <string name="report_text">Un e-mail n’est lu que par l’éditeur. Sur GitHub, il faut un compte et le message est public.\nLa version de l’app et l’appareil sont déjà remplis : à vérifier avant l’envoi.</string>
+    <string name="report_no_app">Aucune app ne peut ouvrir ce lien. Écrire à %1$s.</string>
     <string name="report_by_email">Par e-mail</string>
     <string name="report_on_github">Sur GitHub</string>
     <string name="report_email_subject">Sans rancune %1$s : problème</string>
-    <string name="report_email_body">Que se passe-t-il, et que faisiez-vous ?\n\n\n\n---\nSans rancune %1$s\n%2$s</string>
+    <string name="report_email_body">Que se passe-t-il, et à quel moment ?\n\n\n\n---\nSans rancune %1$s\n%2$s</string>
     <string name="about">À propos</string>
     <string name="about_summary">Version %1$s, licences</string>
     <string name="about_version">Version %1$s</string>
@@ -655,8 +654,8 @@
 
     <!-- Version web : base impossible à ouvrir -->
     <string name="database_error_title">Parties inaccessibles</string>
-    <string name="database_error_text">Les données enregistrées dans ce navigateur ne s’ouvrent pas. L’application reste fermée, car aucune saisie ne serait enregistrée.</string>
-    <string name="database_error_help">Vérifier la connexion, fermer les autres onglets de l’application, puis réessayer. Si le problème persiste, quitter la navigation privée ou mettre à jour le navigateur.</string>
+    <string name="database_error_text">Les données enregistrées dans ce navigateur ne s’ouvrent pas. L’app reste fermée, car aucune saisie ne serait enregistrée.</string>
+    <string name="database_error_help">Vérifier la connexion, fermer les autres onglets de l’app, puis réessayer. Si le problème persiste, quitter la navigation privée ou mettre à jour le navigateur.</string>
     <string name="database_error_retry">Réessayer</string>
 
     <!-- Version web : installation, protection des données, mise à jour, sauvegarde à la demande -->
@@ -667,14 +666,14 @@
     <string name="backup_download_detail">Télécharger</string>
     <string name="backup_permission_text">Le navigateur demande de nouveau l’autorisation d’écrire dans le fichier de sauvegarde.</string>
     <string name="backup_permission">Autoriser</string>
-    <string name="install_title">Installer l’application</string>
+    <string name="install_title">Installer l’app</string>
     <string name="install_text">Icône sur l’écran d’accueil, plein écran, sans réseau.</string>
     <string name="install_action">Installer</string>
     <string name="install_ios_title">Installer sur l’iPhone ou l’iPad</string>
     <string name="install_ios_text">Dans Safari, toucher le bouton Partager, puis « Sur l’écran d’accueil ».</string>
-    <string name="install_ios_data">L’application installée s’ouvre sans les parties de Safari. Pour les retrouver : exporter une sauvegarde avant, puis l’importer dans l’application installée.</string>
+    <string name="install_ios_data">L’app installée s’ouvre sans les parties de Safari. Pour les retrouver : exporter une sauvegarde avant, puis l’importer dans l’app installée.</string>
     <string name="storage_title">Sauvegarde conseillée</string>
-    <string name="storage_text">Ce navigateur peut effacer les parties, par exemple s’il manque de place. Une sauvegarde régulière permet de les retrouver, et installer l’application réduit le risque.</string>
+    <string name="storage_text">Ce navigateur peut effacer les parties, par exemple s’il manque de place. Une sauvegarde régulière permet de les retrouver, et installer l’app réduit le risque.</string>
     <string name="update_title">Nouvelle version disponible</string>
     <string name="update_reload">Recharger</string>
     <string name="update_close">Fermer</string>

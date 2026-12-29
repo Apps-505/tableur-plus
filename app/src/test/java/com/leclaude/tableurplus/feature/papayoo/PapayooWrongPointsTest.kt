@@ -161,6 +161,6 @@ class PapayooWrongPointsTest {
                 onDismiss = {},
             )
         }
-        composeRule.onNodeWithText("Autre").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Autre…").performScrollTo().assertIsDisplayed()
     }
 }
