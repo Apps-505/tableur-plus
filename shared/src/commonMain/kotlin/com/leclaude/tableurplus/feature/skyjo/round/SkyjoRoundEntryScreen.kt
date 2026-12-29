@@ -29,6 +29,7 @@ import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoAdjustment
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoClosing
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoPlayerRound
+import com.leclaude.tableurplus.feature.game.CloseWhenDeleted
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.entry_close_failed
 import com.leclaude.tableurplus.resources.entry_closed
@@ -66,6 +67,7 @@ fun SkyjoRoundEntryRoute(
     viewModel: SkyjoRoundEntryViewModel = koinViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    CloseWhenDeleted(state.closed, onBack)
     LaunchedEffect(state.entry?.saved) {
         if (state.entry?.saved == true) onSaved()
     }

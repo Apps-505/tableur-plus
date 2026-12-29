@@ -18,6 +18,7 @@ import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoEditError
 import com.leclaude.tableurplus.feature.editgame.EditGameFrame
 import com.leclaude.tableurplus.feature.editgame.StartedRound
+import com.leclaude.tableurplus.feature.game.CloseWhenDeleted
 import com.leclaude.tableurplus.feature.players.NewPlayerDialog
 import com.leclaude.tableurplus.feature.setup.ArrivalField
 import com.leclaude.tableurplus.feature.setup.AvailablePlayers
@@ -51,6 +52,7 @@ fun SkyjoEditGameRoute(
     viewModel: SkyjoEditGameViewModel = koinViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    CloseWhenDeleted(state.closed, onBack)
     LaunchedEffect(state.saved) {
         if (state.saved) onBack()
     }

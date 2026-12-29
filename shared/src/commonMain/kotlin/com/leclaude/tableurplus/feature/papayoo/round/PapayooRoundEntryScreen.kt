@@ -16,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.leclaude.tableurplus.feature.game.CloseWhenDeleted
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.entry_edit_title
 import com.leclaude.tableurplus.resources.entry_excess
@@ -39,6 +40,7 @@ fun PapayooRoundEntryRoute(
     viewModel: PapayooRoundEntryViewModel = koinViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    CloseWhenDeleted(state.closed, onBack)
     LaunchedEffect(state.entry?.saved) {
         if (state.entry?.saved == true) onSaved()
     }

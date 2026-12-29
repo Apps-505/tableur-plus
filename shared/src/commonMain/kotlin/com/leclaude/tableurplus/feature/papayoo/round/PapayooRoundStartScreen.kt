@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooSuit
+import com.leclaude.tableurplus.feature.game.CloseWhenDeleted
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.pass_cards
 import com.leclaude.tableurplus.resources.start_continue
@@ -59,6 +60,7 @@ fun PapayooRoundStartRoute(
     viewModel: PapayooRoundStartViewModel = koinViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    CloseWhenDeleted(state.closed, onBack)
     PapayooRoundStartScreen(
         state = state,
         actions = PapayooRoundStartActions(

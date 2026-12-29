@@ -6,6 +6,7 @@
 //   arrive lentement (visite à part, réseau lent simulé), et survit au rechargement ;
 // - si la base ne s'ouvre pas (visite à part), un message le dit, et « Réessayer » relance l'appli ;
 // - si le navigateur coupe l'affichage graphique (visite à part), la page se recharge et rouvre le même écran ;
+// - l'adresse d'une partie ou d'une série introuvable ramène à l'accueil (visites à part) ;
 // - une sauvegarde s'importe, puis s'enregistre en téléchargement si le navigateur n'a pas de fenêtre d'enregistrement,
 //   comme Safari et Firefox (visite à part) ;
 // - une nouvelle version du site est annoncée, et « Recharger » l'ouvre, même si une requête sans réponse retient
@@ -186,6 +187,17 @@ async function checkDisplayLost() {
     await lostContext.close()
 }
 
+// Partie ou série supprimée, ouverte par son adresse : retour à l'accueil, au lieu d'une page vide.
+async function checkMissing(address) {
+    const missingContext = await browser.newContext({ serviceWorkers: 'block', locale: 'en-US' })
+    const missingPage = await missingContext.newPage()
+    await missingPage.goto(`http://localhost:${port}/#${address}`)
+    const home = missingPage.getByRole('tab', { name: 'Home', selected: true })
+    const shown = await home.waitFor({ state: 'attached', timeout: 30000 }).then(() => true, () => false)
+    if (!shown) problems.push(`Adresse #${address}, introuvable : accueil absent`)
+    await missingContext.close()
+}
+
 /** Touche un élément de Compose, trouvé dans son arbre d'accessibilité. */
 async function tap(target, button) {
     await button.waitFor({ state: 'attached', timeout: 30000 })
@@ -336,6 +348,8 @@ try {
     await checkSlowNetwork()
     await checkDatabaseError()
     await checkDisplayLost()
+    await Promise.all(['papayoo/999', 'papayoo-manche/999', 'papayoo-saisie/999', 'papayoo-modifier/999'].map(checkMissing))
+    await Promise.all(['skyjo/999', 'skyjo-saisie/999', 'skyjo-modifier/999', 'serie/999'].map(checkMissing))
     await Promise.all([checkBackup(), checkFirstVisit(), checkUpdate(false)])
     await checkUpdate(true)
     await checkPageDuringInstall()

@@ -71,7 +71,7 @@ class SkyjoGameViewModelTest {
         }
         assertEquals(running, repository.games.value.single())
         assertNull(viewModel.openCopy.value)
-        assertFalse(viewModel.deleted.value)
+        assertFalse(viewModel.uiState.value.closed)
     }
 
     @Test
@@ -123,10 +123,12 @@ class SkyjoGameViewModelTest {
 
     @Test
     fun `deleting the game closes its screen`() = runTest {
-        val viewModel = viewModel(repository(running))
-        assertFalse(viewModel.deleted.value)
+        val repository = repository(running)
+        val viewModel = viewModel(repository)
+        assertFalse(viewModel.uiState.value.closed)
         viewModel.deleteGame()
         assertEquals(listOf(1L), games.deleted)
-        assertTrue(viewModel.deleted.value)
+        repository.games.value = emptyList()
+        assertTrue(viewModel.uiState.value.closed)
     }
 }

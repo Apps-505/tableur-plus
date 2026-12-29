@@ -51,15 +51,9 @@ class SkyjoGameViewModel(
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), SkyjoGameUiState())
 
-    /** Partie supprimée : l'écran se ferme. */
-    private val _deleted = MutableStateFlow(false)
-    val deleted: StateFlow<Boolean> = _deleted.asStateFlow()
-
+    /** Supprime la partie ; sa disparition ferme l'écran. */
     fun deleteGame() {
-        launchAction(errors) {
-            gameRepository.deleteGame(gameId)
-            _deleted.value = true
-        }
+        launchAction(errors) { gameRepository.deleteGame(gameId) }
     }
 
     fun finishGame() {

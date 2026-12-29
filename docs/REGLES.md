@@ -621,6 +621,7 @@ L'application s'ouvre aussi dans un navigateur, avec les mêmes écrans, et fonc
 
 - **Installation** : proposée une fois sur l'accueil, au-dessus de « Nouvelle partie ». Ensuite, une ligne reste dans les réglages tant que l'application n'est pas installée. Rien si le navigateur ne le permet pas.
 - **iPhone et iPad** : une fenêtre donne le geste à faire dans Safari. L'application installée a ses propres données : elle s'ouvre sans les parties de Safari, à reprendre par une sauvegarde.
+- **Adresse d'une partie, d'une série ou d'un joueur qui n'existe pas** (supprimé, ou d'un autre navigateur) : retour à l'accueil.
 - **Protection des données** : l'application demande au navigateur de ne pas les effacer. S'il refuse, un message sur l'accueil le dit une fois, dès qu'il y a une partie.
 - **Nouvelle version** : bandeau en haut de l'écran, avec « Recharger ». La croix le ferme jusqu'à la prochaine ouverture. Il ne s'affiche pas sur les écrans de saisie (nouvelle partie, manche, modification), car recharger effacerait la saisie.
 - L'accueil montre un seul message à la fois : l'installation, puis la protection des données, puis le rappel de sauvegarde.

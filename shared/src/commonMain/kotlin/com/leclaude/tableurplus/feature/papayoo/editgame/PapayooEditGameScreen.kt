@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.leclaude.tableurplus.feature.editgame.EditGameFrame
 import com.leclaude.tableurplus.feature.editgame.StartedRound
+import com.leclaude.tableurplus.feature.game.CloseWhenDeleted
 import com.leclaude.tableurplus.feature.papayoo.setup.PapayooVariantsSection
 import com.leclaude.tableurplus.feature.players.NewPlayerDialog
 import com.leclaude.tableurplus.feature.setup.PlayersIntro
@@ -30,6 +31,7 @@ fun PapayooEditGameRoute(
     viewModel: PapayooEditGameViewModel = koinViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    CloseWhenDeleted(state.closed, onBack)
     LaunchedEffect(state.saved) {
         if (state.saved) onBack()
     }

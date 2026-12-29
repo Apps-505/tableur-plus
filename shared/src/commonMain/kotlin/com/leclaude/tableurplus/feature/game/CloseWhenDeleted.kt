@@ -5,7 +5,7 @@ import androidx.compose.runtime.LaunchedEffect
 import kotlin.Boolean
 import kotlin.Unit
 
-/** Quitte l'écran d'une partie qui vient d'être supprimée. */
+/** Quitte l'écran d'une partie ou d'une série supprimée, ou introuvable (adresse ouverte dans un navigateur). */
 @Composable
 internal fun CloseWhenDeleted(deleted: Boolean, onBack: () -> Unit) {
     LaunchedEffect(deleted) { if (deleted) onBack() }
