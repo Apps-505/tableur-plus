@@ -113,6 +113,22 @@ class SkyjoGameEditingTest {
     }
 
     @Test
+    fun anEliminatedPlayerExactlyAtTheNewLimitComesBack() {
+        val finished = game(SURVIVAL_ONLY, round(A to 10, B to 110, C to 125))
+        val resumed = finished.edited(SkyjoGameEditing.withEnd(finished, SkyjoGameEnd.PointLimit(110))).progress
+        assertEquals(listOf(A, B), resumed.nextRound.players)
+        assertEquals(mapOf(C to 1), resumed.eliminations)
+    }
+
+    @Test
+    fun twoToEightPlayersCanGoOn() {
+        assertEquals(emptyList(), SkyjoGameEditing.validate(SkyjoGameEdit(listOf(A, B), CLASSIC), started))
+        val five = (11L..15L).map(::PlayerId)
+        val eight = SkyjoGameEdit(players + five, CLASSIC, five.associateWith { 30 })
+        assertEquals(eight.players, started.edited(eight).progress.nextRound.players)
+    }
+
+    @Test
     fun disablingSurvivalBringsEveryoneBack() {
         val survival = game(SURVIVAL_ONLY, round(A to 10, B to 20, C to 105))
         val edit = SkyjoGameEdit(players, SkyjoGameSettings(SkyjoGameEnd.RoundCount(5)))

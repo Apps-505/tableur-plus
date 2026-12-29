@@ -52,6 +52,7 @@ class PapayooGameLifecycleTest {
     fun resuming_needs_a_target_above_every_score() {
         assertEquals(151, PapayooGameLifecycle.minimumTarget(reached))
         assertEquals(200, PapayooGameLifecycle.targetForResume(reached, requested = 200))
+        assertEquals(151, PapayooGameLifecycle.targetForResume(reached, requested = 151))
         assertFailsWith<IllegalArgumentException> { PapayooGameLifecycle.targetForResume(reached, requested = null) }
         assertFailsWith<IllegalArgumentException> { PapayooGameLifecycle.targetForResume(reached, requested = 150) }
         assertEquals(300, PapayooGameLifecycle.targetForResume(running, requested = null))
