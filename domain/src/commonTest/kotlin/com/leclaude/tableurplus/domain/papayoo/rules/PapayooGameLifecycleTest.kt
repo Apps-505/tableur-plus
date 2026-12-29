@@ -1,7 +1,11 @@
 package com.leclaude.tableurplus.domain.papayoo.rules
 
+import com.leclaude.tableurplus.domain.papayoo.fixtures.CAMILLE
 import com.leclaude.tableurplus.domain.papayoo.fixtures.FIVE_PLAYERS
 import com.leclaude.tableurplus.domain.papayoo.fixtures.round5
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooEntryDraft
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooRoundDraft
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooSuit
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -84,5 +88,13 @@ class PapayooGameLifecycleTest {
         val finished = game(3, createdAt = 30, lastActivityAt = 900, finished = true)
         assertEquals(1L, PapayooGameLifecycle.current(listOf(finished, newer, older))?.id)
         assertNull(PapayooGameLifecycle.current(listOf(finished)))
+    }
+
+    @Test
+    fun a_round_is_started_as_soon_as_its_beginning_or_its_end_is_entered() {
+        val game = PapayooSavedGame(1, createdAt = 0, setup, records, target = 300, finish = null)
+        assertFalse(game.isRoundStarted)
+        assertTrue(game.copy(draft = PapayooRoundDraft(papayooSuit = PapayooSuit.CLUBS)).isRoundStarted)
+        assertTrue(game.copy(entry = PapayooEntryDraft(papayooHolder = CAMILLE)).isRoundStarted)
     }
 }

@@ -59,4 +59,25 @@ class PapayooCardTallyTest {
             PapayooCardTally(payoos = mapOf(CAMILLE to setOf(21)), papayooHolder = null)
         }
     }
+
+    @Test
+    fun payoos_go_from_1_to_20() {
+        assertFailsWith<IllegalArgumentException> {
+            PapayooCardTally(payoos = mapOf(CAMILLE to setOf(0)), papayooHolder = null)
+        }
+        assertEquals(21, PapayooCardTally(mapOf(CAMILLE to setOf(1, 20)), null).trickPoints(FIVE_PLAYERS)[CAMILLE])
+    }
+
+    @Test
+    fun a_tally_with_a_missing_payoo_is_incomplete() {
+        val missing = complete.copy(payoos = complete.payoos + (LEA to setOf(1)))
+        assertEquals(setOf(7), missing.unassignedPayoos)
+        assertFalse(missing.isComplete)
+    }
+
+    @Test
+    fun a_player_without_any_checked_payoo_has_no_points_or_the_papayoo_alone() {
+        val tally = PapayooCardTally(payoos = mapOf(CAMILLE to setOf(5)), papayooHolder = PAUL)
+        assertEquals(mapOf(CAMILLE to 5, PAUL to 40, JULIE to 0), tally.trickPoints(listOf(CAMILLE, PAUL, JULIE)))
+    }
 }

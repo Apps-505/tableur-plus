@@ -252,4 +252,20 @@ class PapayooGameEditingTest {
         }
         assertFailsWith<IllegalArgumentException> { PapayooSetupChange(beforeRound = 0, setup = setup) }
     }
+
+    @Test
+    fun a_second_edit_starts_again_from_the_target_before_the_first_one() {
+        val first = game.edited(edit(target = 500))
+        assertEquals(350, PapayooGameEditing.base(first).target)
+        val change = first.edited(edit(target = 400)).changes.single()
+        assertEquals(350 to 400, change.previousTarget to change.target)
+        // Revenir à la cible d'origine supprime le changement.
+        assertNull(PapayooGameEditing.change(edit(target = 350), first))
+    }
+
+    @Test
+    fun a_table_left_empty_is_refused_without_failing() {
+        val errors = PapayooGameEditing.validate(edit(players = emptyList()), game)
+        assertEquals(listOf(PapayooEditError.PlayerCount, PapayooEditError.DealerAbsent), errors)
+    }
 }

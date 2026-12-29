@@ -15,6 +15,7 @@ import com.leclaude.tableurplus.domain.papayoo.rules.PapayooFinishState
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameSetup
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooRoundRecord
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSavedGame
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSetupChange
 import com.leclaude.tableurplus.domain.stats.DatedScore
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -152,5 +153,17 @@ class PapayooPlayerStatsTest {
         val copied = revengeGame(at = 400, inherited = 1, given(CAMILLE, SAM), given(SAM, CAMILLE))
         val sam = PapayooPlayerStats.of(SAM, listOf(source, copied))
         assertEquals(2 to 2, sam.revengesTaken to sam.revengesOpened)
+    }
+
+    @Test
+    fun aPlayerWhoLeftKeepsTheirRoundsButHasNoPlace() {
+        val four = FIVE_PLAYERS - CAMILLE
+        val left = PapayooSetupChange(beforeRound = 3, PapayooGameSetup(four, PapayooVariants.NONE))
+        val last = PapayooRoundInput(four.zip(listOf(250, 0, 0, 0)).toMap())
+        val game = finished.copy(records = original + PapayooRoundRecord(last, target = 300), changes = listOf(left))
+        val camille = PapayooPlayerStats.of(CAMILLE, listOf(game)).common
+        assertEquals(1 to 2, camille.gamesPlayed to camille.roundsPlayed)
+        assertEquals(emptyList(), camille.results)
+        assertEquals(listOf(4), PapayooPlayerStats.of(PAUL, listOf(game)).common.results.map { it.place })
     }
 }

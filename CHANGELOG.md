@@ -46,6 +46,7 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 
 ### Projet
 
+- Tests des règles : chaque côté d'une condition compte dans la couverture minimale (90 % des branches, en plus des lignes). Cas ajoutés : changements déjà joués, joueurs partis, cible modifiée deux fois, saisies incomplètes.
 - Test de chaque variante dans la base et la sauvegarde : une variante ajoutée puis oubliée le fait échouer.
 - Sauvegarde : une donnée nouvelle dont un score dépend augmentera la version du fichier ([ADR 0010](docs/adr/0010-version-sauvegarde.md)). Le format actuel ne change pas.
 - Fenêtre du rappel des règles et bouton « ? » du Skyjo mis en commun, pour servir à d'autres jeux. Aucun changement visible.
