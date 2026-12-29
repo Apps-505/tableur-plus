@@ -4,9 +4,9 @@ import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameEnd
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoVariants
+import com.leclaude.tableurplus.domain.testing.assertRefused
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -79,7 +79,7 @@ class SkyjoGameEditingTest {
             listOf<SkyjoEditError>(SkyjoEditError.Arrivals),
             errors(SkyjoGameEdit(players, CLASSIC, mapOf(A to 3))),
         )
-        assertFailsWith<IllegalArgumentException> {
+        assertRefused("PlayerCount") {
             SkyjoGameEditing.change(SkyjoGameEdit(listOf(A), CLASSIC), started)
         }
     }
@@ -156,14 +156,14 @@ class SkyjoGameEditingTest {
     @Test
     fun changesAreCheckedByTheEngine() {
         val setup = SkyjoGameSetup(players, CLASSIC)
-        assertFailsWith<IllegalArgumentException> { SkyjoSetupChange(0, setup) }
-        assertFailsWith<IllegalArgumentException> {
+        assertRefused("numérotées à partir de 1") { SkyjoSetupChange(0, setup) }
+        assertRefused("après la prochaine manche") {
             SkyjoGameEngine.progress(setup, emptyList(), listOf(SkyjoSetupChange(2, setup)))
         }
         val twice = listOf(SkyjoSetupChange(1, setup), SkyjoSetupChange(1, setup))
-        assertFailsWith<IllegalArgumentException> { SkyjoGameEngine.progress(setup, emptyList(), twice) }
+        assertRefused("avant la même manche") { SkyjoGameEngine.progress(setup, emptyList(), twice) }
         val noScore = listOf(SkyjoSetupChange(1, SkyjoGameSetup(players + D, CLASSIC)))
-        assertFailsWith<IllegalArgumentException> { SkyjoGameEngine.progress(setup, emptyList(), noScore) }
+        assertRefused("Score d'arrivée") { SkyjoGameEngine.progress(setup, emptyList(), noScore) }
     }
 
     @Test

@@ -12,6 +12,7 @@ import com.leclaude.tableurplus.domain.papayoo.model.PapayooBetPenalty
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooBetVariant
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooRoundInput
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
+import com.leclaude.tableurplus.domain.testing.assertRefused
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -196,7 +197,7 @@ class PapayooRoundScorerTest {
 
     @Test
     fun scoring_an_invalid_round_fails() {
-        assertFailsWith<IllegalArgumentException> {
+        assertRefused("WrongTotal") {
             PapayooRoundScorer.score(round5(10, 10, 10, 10, 10), FIVE_PLAYERS, PapayooVariants.NONE)
         }
     }

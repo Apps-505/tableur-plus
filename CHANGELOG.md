@@ -63,6 +63,7 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 - Un test pour chaque ViewModel, échec de l'enregistrement compris.
 - Tests : valeurs limites ajoutées, dont un éliminé pile sur la nouvelle limite au Skyjo et une partie reprise à la plus petite cible possible au Papayoo.
 - Interfaces des dépôts dans le module `domain` : un écran n'utilise plus la couche `data`, sans changement de comportement. Contrôlé par la CI (`verifier-robustesse`).
+- Tests : un refus attendu l'est pour la bonne raison, là où plusieurs vérifications peuvent refuser.
 - Modèle de PR : un bug corrigé vient avec un test qui échouait avant la correction (fichier commun).
 - Fonctionnalités retenues, dans l'ordre, et idées gardées : `docs/PROPOSITIONS.md`.
 - CI : construction et test du site dans un job à part de sa mise en ligne, pour pouvoir l'exiger avant une fusion sans dépendre de Cloudflare.

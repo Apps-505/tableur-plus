@@ -11,9 +11,9 @@ import com.leclaude.tableurplus.domain.papayoo.model.PapayooDealerRotation
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooRoundDraft
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooSuit
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
+import com.leclaude.tableurplus.domain.testing.assertRefused
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -39,10 +39,10 @@ class PapayooDealerTest {
 
     @Test
     fun the_first_dealer_must_play_and_rounds_start_at_1() {
-        assertFailsWith<IllegalArgumentException> {
+        assertRefused("premier donneur") {
             PapayooGameSetup(FIVE_PLAYERS, PapayooVariants.NONE, firstDealer = PlayerId(99))
         }
-        assertFailsWith<IllegalArgumentException> { PapayooGameSetup(FIVE_PLAYERS, PapayooVariants.NONE).dealer(0) }
+        assertRefused("numérotées à partir de 1") { PapayooGameSetup(FIVE_PLAYERS, PapayooVariants.NONE).dealer(0) }
     }
 
     @Test

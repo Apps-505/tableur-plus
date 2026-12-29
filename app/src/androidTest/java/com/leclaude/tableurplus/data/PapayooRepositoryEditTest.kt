@@ -9,11 +9,11 @@ import com.leclaude.tableurplus.domain.papayoo.model.PapayooSuit
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameEdit
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameSetup
+import com.leclaude.tableurplus.testing.assertRefused
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import org.junit.runner.RunWith
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 
 /** Saisie en cours, correction et modification d'une partie de Papayoo, dans la vraie base. */
 @RunWith(AndroidJUnit4::class)
@@ -186,7 +186,7 @@ class PapayooRepositoryEditTest : PapayooRepositoryTestBase() {
         )
         assertEquals(83 + 100, game(id).progress.totals.getValue(sam))
         // Sam joue désormais : une manche à trois joueurs est refusée.
-        assertFailsWith<IllegalArgumentException> {
+        assertRefused("PlayersMismatch") {
             games.addRound(id, round(100, 50, 100))
         }
     }
