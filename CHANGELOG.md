@@ -61,9 +61,10 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 - Essais sur téléphones simulés : un appui sur un volet attend la fin de son ouverture, et chaque joueur ajouté est vérifié. Avant, un téléphone simulé lent perdait parfois un appui.
 - Un test pour chaque ViewModel, échec de l'enregistrement compris.
 - Interfaces des dépôts dans le module `domain` : un écran n'utilise plus la couche `data`, sans changement de comportement. Contrôlé par la CI (`verifier-robustesse`).
+- Tests : un refus attendu l'est pour la bonne raison, là où plusieurs vérifications peuvent refuser.
 - Modèle de PR : un bug corrigé vient avec un test qui échouait avant la correction (fichier commun).
 - Fonctionnalités retenues, dans l'ordre, et idées gardées : `docs/PROPOSITIONS.md`.
-- Tests : un refus attendu l'est pour la bonne raison, là où plusieurs vérifications peuvent refuser.
+- CI : construction et test du site dans un job à part de sa mise en ligne, pour pouvoir l'exiger avant une fusion sans dépendre de Cloudflare.
 
 ## [0.5.0] - 2026-12-27
 
