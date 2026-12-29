@@ -99,8 +99,7 @@ object SkyjoGameEditing {
         val limit = checkNotNull(edit.settings.pointLimit)
         val unlimited = edit.copy(settings = edit.settings.copy(end = SkyjoGameEnd.PointLimit(limit)))
         val after = SkyjoGameEngine.progress(base.setup, base.records, base.changes + toChange(unlimited, base))
-        // Avec Survie, un joueur en jeu peut être à la limite exacte, jamais au-delà.
-        return !after.isOver && after.nextRound.players.all { after.totals.getValue(it) <= limit }
+        return !after.isOver
     }
 
     private fun toChange(edit: SkyjoGameEdit, game: SkyjoSavedGame) =

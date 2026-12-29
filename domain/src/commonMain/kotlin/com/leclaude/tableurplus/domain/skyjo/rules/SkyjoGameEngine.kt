@@ -88,11 +88,18 @@ data class SkyjoGameProgress(
             val limit = setup.settings.pointLimit
             return when {
                 maxRounds != null && rounds.size >= maxRounds -> true
-                setup.settings.survivalActive -> nextRound.players.size <= 1
+                setup.settings.survivalActive -> nextRound.players.size <= 1 || nextRound.players.any(::isBeyondLimit)
                 limit != null -> totals.values.any { it >= limit }
                 else -> false
             }
         }
+
+    /**
+     * Joueur encore en jeu au-delà de la limite : la dernière manche s'est jouée sans Survie ou avec une limite plus
+     * haute, puis a été corrigée. Survie n'élimine qu'à partir de sa première manche.
+     */
+    private fun isBeyondLimit(player: PlayerId): Boolean =
+        setup.settings.pointLimit?.let { totals.getValue(player) > it } ?: false
 
     val ranking: List<SkyjoRankedPlayer> get() = SkyjoRanking.of(totals, eliminations)
 
