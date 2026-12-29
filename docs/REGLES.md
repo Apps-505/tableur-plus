@@ -478,6 +478,7 @@ Toucher un joueur dans la liste ouvre ses statistiques. Le stylo modifie son nom
 - **Places aux 5 dernières parties** terminées, de la plus ancienne à la plus récente, avec l'icône du jeu quand tous les jeux sont affichés.
 - **Une carte par jeu joué**, à déplier : victoires, place moyenne et moyenne par manche, puis le détail et la répartition des scores.
 - **Un seul jeu** : sa carte ne répète ni les victoires ni la place moyenne, et son détail est toujours affiché.
+- **Aucune partie** dans ce choix : la [page vide](#page-vide), puis la carte « Succès ».
 
 ### Joueurs d'une partie comparés
 
