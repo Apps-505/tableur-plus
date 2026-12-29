@@ -4,6 +4,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameEnd
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoVariant
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoVariants
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoFinishState
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoSavedGame
@@ -91,8 +92,10 @@ class SkyjoGameScreenshotTest : ScreenshotTest() {
     }
 
     @Test
-    fun rules() =
-        capture("skyjo_game_rules", screen = true) { SkyjoRulesDialog(SkyjoGameMode.SURVIVAL.settings, onDismiss = {}) }
+    fun rules() = capture("skyjo_game_rules", screen = true) {
+        val settings = SkyjoGameMode.SURVIVAL.settings
+        SkyjoRulesDialog(settings, SkyjoVariant.active(settings), onDismiss = {})
+    }
 
     @Test
     fun extend() = capture("skyjo_game_extend", screen = true) {

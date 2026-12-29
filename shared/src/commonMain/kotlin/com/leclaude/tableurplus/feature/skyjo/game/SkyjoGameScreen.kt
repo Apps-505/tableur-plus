@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoVariant
 import com.leclaude.tableurplus.feature.achievements.EarnedAchievementUi
 import com.leclaude.tableurplus.feature.achievements.GameAchievementsCard
 import com.leclaude.tableurplus.feature.achievements.GameAchievementsViewModel
@@ -172,7 +173,7 @@ fun SkyjoGameScreen(
     if (game != null) {
         val close = { dialog = null }
         when (dialog) {
-            OpenDialog.RULES -> SkyjoRulesDialog(game.settings, onDismiss = close)
+            OpenDialog.RULES -> SkyjoRulesDialog(game.settings, game.variants, onDismiss = close)
             OpenDialog.FINISH -> FinishDialog(actions.onFinish, onDismiss = close)
             null -> Unit
         }
@@ -206,7 +207,7 @@ private fun NextRound(game: SkyjoGameUi, actions: SkyjoGameActions) {
         Text(
             text = listOfNotNull(
                 stringResource(Res.string.game_who_starts),
-                stringResource(Res.string.game_who_is_second).takeIf { game.settings.variants.meFirst },
+                stringResource(Res.string.game_who_is_second).takeIf { SkyjoVariant.ME_FIRST in game.variants },
             ).joinToString(" "),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

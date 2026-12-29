@@ -35,5 +35,9 @@ enum class SkyjoVariant {
     companion object {
         /** Variantes qui ont un effet dans une partie jouée avec [settings]. */
         fun active(settings: SkyjoGameSettings): List<SkyjoVariant> = entries.filter { it.isActive(settings) }
+
+        /** Celles qui ont un effet dans une manche à [playerCount] joueurs : « Moi d'abord » n'en a pas à deux. */
+        fun inRound(settings: SkyjoGameSettings, playerCount: Int): List<SkyjoVariant> =
+            active(settings).filter { it != ME_FIRST || playerCount > 2 }
     }
 }

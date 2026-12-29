@@ -5,6 +5,7 @@ import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoAdjustment
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoClosing
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoVariant
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoProgressRound
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoRankedPlayer
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoSavedGame
@@ -33,6 +34,7 @@ data class SkyjoGameUiState(
  * Une partie affichée.
  *
  * @property settings réglages en vigueur pour la prochaine manche.
+ * @property variants variantes qui ont un effet dans la prochaine manche.
  * @property players noms de tous les joueurs ayant pris part à la partie, dans l'ordre de leur arrivée ;
  *   l'index sert de couleur et d'ordre des colonnes.
  * @property series totaux de chaque joueur, dans l'ordre de [players].
@@ -43,6 +45,7 @@ data class SkyjoGameUi(
     val gameId: Long,
     val createdAt: Long,
     val settings: SkyjoGameSettings,
+    val variants: List<SkyjoVariant>,
     val finished: Boolean,
     val players: List<String>,
     val ranking: List<SkyjoGameRankingRow>,
@@ -97,6 +100,7 @@ object SkyjoGameUiMapper {
             gameId = game.id,
             createdAt = game.createdAt,
             settings = progress.setup.settings,
+            variants = SkyjoVariant.inRound(progress.setup.settings, progress.nextRound.players.size),
             finished = game.isFinished,
             players = everyone.map { names[it].orEmpty() },
             ranking = progress.ranking.map { rankingRow(game, it, names) },
