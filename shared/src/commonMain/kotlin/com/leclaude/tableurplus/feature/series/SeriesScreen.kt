@@ -51,8 +51,8 @@ import com.leclaude.tableurplus.ui.components.ActionButton
 import com.leclaude.tableurplus.ui.components.DestructiveTextButton
 import com.leclaude.tableurplus.ui.components.FormSheet
 import com.leclaude.tableurplus.ui.components.HeaderInfo
+import com.leclaude.tableurplus.ui.components.HeaderPenButton
 import com.leclaude.tableurplus.ui.components.MainButton
-import com.leclaude.tableurplus.ui.components.PenButton
 import com.leclaude.tableurplus.ui.components.ScreenHeader
 import com.leclaude.tableurplus.ui.components.SecondaryButton
 import com.leclaude.tableurplus.ui.components.SectionTitle
@@ -157,7 +157,9 @@ private fun Header(series: SeriesUi, actions: SeriesActions) {
         title = series.name,
         onBack = actions.onBack,
         icon = { GameIcon(series.game, modifier = Modifier.padding(end = 10.dp), size = 40.dp, described = false) },
-        actions = { PenButton(stringResource(Res.string.series_rename), onClick = { actions.onShowRename(true) }) },
+        actions = {
+            HeaderPenButton(stringResource(Res.string.series_rename), onClick = { actions.onShowRename(true) })
+        },
         subtitle = {
             val count = series.games.size
             HeaderInfo(

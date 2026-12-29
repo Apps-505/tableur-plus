@@ -94,6 +94,32 @@ class PapayooRoundViewModelsTest {
     }
 
     @Test
+    fun `deleting the corrected round closes the screen`() = runTest {
+        val correction = handle(PapayooRoundEntryViewModel.CORRECTION to true)
+        val viewModel = PapayooRoundEntryViewModel(correction, players, games, errors)
+        games.failing = true
+        viewModel.deleteRound()
+        errors.assertReported()
+        assertFalse(assertNotNull(viewModel.uiState.value.entry).saved)
+        assertEquals(1, games.games.value.single().records.size)
+        games.failing = false
+        viewModel.deleteRound()
+        // La manche supprimée reste affichée jusqu'à la fermeture, même si c'était la seule.
+        val entry = assertNotNull(viewModel.uiState.value.entry)
+        assertTrue(entry.saved)
+        assertEquals(1, entry.roundNumber)
+        assertTrue(games.games.value.single().records.isEmpty())
+        // Plus rien à corriger : une adresse gardée par le navigateur ramène à la partie.
+        assertTrue(PapayooRoundEntryViewModel(correction, players, games, errors).uiState.value.closed)
+    }
+
+    @Test
+    fun `a new round cannot delete the last one`() {
+        PapayooRoundEntryViewModel(handle(), players, games, errors).deleteRound()
+        assertEquals(1, games.games.value.single().records.size)
+    }
+
+    @Test
     fun `an entry that cannot be kept is reported`() = runTest {
         games.failing = true
         PapayooRoundStartViewModel(handle(), players, games, errors).setBet(ids[0], 15)

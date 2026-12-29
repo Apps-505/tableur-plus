@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooRoundError
 import com.leclaude.tableurplus.feature.game.CloseWhenDeleted
+import com.leclaude.tableurplus.feature.game.DeleteRoundButton
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.entry_edit_title
 import com.leclaude.tableurplus.resources.entry_excess
@@ -63,6 +64,7 @@ fun PapayooRoundEntryRoute(
             onTogglePayoo = viewModel::togglePayoo,
             onToggleDetailPapayoo = viewModel::toggleDetailPapayoo,
             onSave = viewModel::save,
+            onDeleteRound = viewModel::deleteRound,
         ),
         modifier = modifier,
     )
@@ -119,6 +121,7 @@ fun PapayooRoundEntryScreen(
                         enabled = entry.evaluation.score != null && !entry.saving,
                         failed = entry.saveFailed,
                     )
+                    if (entry.editing) DeleteRoundButton(entry.roundNumber, actions.onDeleteRound)
                 }
             }
         }

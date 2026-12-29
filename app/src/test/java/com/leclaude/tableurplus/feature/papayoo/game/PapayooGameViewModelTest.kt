@@ -57,7 +57,7 @@ class PapayooGameViewModelTest {
         val viewModel = viewModel(repository)
         repository.failing = true
         games.failing = true
-        listOf(viewModel::resume, viewModel::finishGame, viewModel::deleteLastRound, viewModel::deleteGame).forEach {
+        listOf(viewModel::resume, viewModel::finishGame, viewModel::deleteGame).forEach {
             it()
             errors.assertReported()
         }

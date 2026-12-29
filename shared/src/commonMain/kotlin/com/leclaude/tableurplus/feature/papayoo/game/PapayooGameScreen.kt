@@ -40,10 +40,9 @@ import com.leclaude.tableurplus.feature.game.FinishedGameButtons
 import com.leclaude.tableurplus.feature.game.GameHeader
 import com.leclaude.tableurplus.feature.game.RankingLine
 import com.leclaude.tableurplus.feature.game.ResultCell
+import com.leclaude.tableurplus.feature.game.RoundButtons
 import com.leclaude.tableurplus.feature.game.RoundsTable
-import com.leclaude.tableurplus.feature.game.RulesButton
 import com.leclaude.tableurplus.feature.game.ShowWinnerOnFinish
-import com.leclaude.tableurplus.feature.game.UndoDialog
 import com.leclaude.tableurplus.feature.series.GameSeriesLinks
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.game_finish_now
@@ -52,14 +51,12 @@ import com.leclaude.tableurplus.resources.game_target
 import com.leclaude.tableurplus.resources.history_duplicate
 import com.leclaude.tableurplus.resources.points_remaining
 import com.leclaude.tableurplus.ui.components.DealerLine
-import com.leclaude.tableurplus.ui.components.MainButton
 import com.leclaude.tableurplus.ui.components.SecondaryButton
 import com.leclaude.tableurplus.ui.games.PlayableGame
 import kotlinx.coroutines.flow.map
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
-import kotlin.Boolean
 import kotlin.Int
 import kotlin.Long
 import kotlin.Unit
@@ -99,7 +96,6 @@ fun PapayooGameRoute(
             onEditGame = onEditGame,
             onFinish = viewModel::finishGame,
             onDelete = viewModel::deleteGame,
-            onDeleteLastRound = viewModel::deleteLastRound,
             finished = FinishedGameActions(
                 onHome = onHome,
                 onReplay = onReplay,
@@ -132,7 +128,6 @@ fun PapayooGameScreen(
     series: @Composable () -> Unit = {},
 ) {
     var confirmFinish by rememberSaveable { mutableStateOf(false) }
-    var confirmUndo by rememberSaveable { mutableStateOf(false) }
     var showRules by rememberSaveable { mutableStateOf(false) }
     var selected by rememberSaveable { mutableStateOf<Int?>(null) }
     val game = state.game
@@ -158,9 +153,8 @@ fun PapayooGameScreen(
                     end = stringResource(Res.string.game_target, game.target),
                     finished = game.finished,
                     onBack = actions.onBack,
-                    onUndo = { confirmUndo = true },
+                    onRules = { showRules = true },
                     onEdit = actions.onEditGame,
-                    extraAction = { RulesButton(onClick = { showRules = true }) },
                 )
                 series()
             }
@@ -172,7 +166,7 @@ fun PapayooGameScreen(
                     }
                 }
             } else {
-                item(key = "next") { NextRound(game, actions.onNextRound) }
+                item(key = "next") { NextRound(game, actions) }
             }
             if (game.revenges.isNotEmpty()) {
                 item(key = "revenges") { PapayooRevengesCard(game.revenges, game.players) }
@@ -201,9 +195,6 @@ fun PapayooGameScreen(
     }
     if (showRules && game != null) PapayooRulesDialog(game.rules, onDismiss = { showRules = false })
     if (confirmFinish) FinishDialog(actions.onFinish, onDismiss = { confirmFinish = false })
-    if (confirmUndo && game != null) {
-        UndoDialog(game.rounds.size, actions.onDeleteLastRound, onDismiss = { confirmUndo = false })
-    }
 }
 
 @Composable
@@ -259,9 +250,14 @@ private fun RoundsCard(game: PapayooGameUi, onEditLastRound: () -> Unit) {
 
 /** Action principale, en haut : visible dès l'ouverture de la partie. */
 @Composable
-private fun NextRound(game: PapayooGameUi, onNextRound: () -> Unit) {
+private fun NextRound(game: PapayooGameUi, actions: PapayooGameActions) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        MainButton(stringResource(Res.string.game_next_round, game.nextRound), onClick = onNextRound)
+        RoundButtons(
+            label = stringResource(Res.string.game_next_round, game.nextRound),
+            onNext = actions.onNextRound,
+            played = game.rounds.size,
+            onCorrect = actions.onEditLastRound,
+        )
         DealerLine(game.nextDealer, modifier = Modifier.align(Alignment.CenterHorizontally))
     }
 }

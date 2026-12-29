@@ -28,7 +28,7 @@ import com.leclaude.tableurplus.resources.players_edit
 import com.leclaude.tableurplus.resources.rounds_count
 import com.leclaude.tableurplus.resources.stats_empty
 import com.leclaude.tableurplus.ui.components.HeaderInfo
-import com.leclaude.tableurplus.ui.components.PenButton
+import com.leclaude.tableurplus.ui.components.HeaderPenButton
 import com.leclaude.tableurplus.ui.components.PlayerAvatar
 import com.leclaude.tableurplus.ui.components.ScreenHeader
 import com.leclaude.tableurplus.ui.games.PlayableGame
@@ -124,7 +124,7 @@ private fun Header(player: PlayerRowUi, rounds: Int, onBack: () -> Unit, onEdit:
                 icon = player.icon,
             )
         },
-        actions = { PenButton(stringResource(Res.string.players_edit, player.name), onClick = onEdit) },
+        actions = { HeaderPenButton(stringResource(Res.string.players_edit, player.name), onClick = onEdit) },
         subtitle = {
             HeaderInfo(
                 pluralStringResource(Res.plurals.games_count, player.gamesPlayed, player.gamesPlayed) +

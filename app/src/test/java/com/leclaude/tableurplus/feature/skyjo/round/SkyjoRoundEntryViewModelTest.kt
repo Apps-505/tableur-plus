@@ -124,6 +124,28 @@ class SkyjoRoundEntryViewModelTest {
     }
 
     @Test
+    fun `deleting the corrected round closes the screen`() = runTest {
+        val viewModel = viewModel(correction = true)
+        games.failing = true
+        viewModel.deleteRound()
+        errors.assertReported()
+        assertFalse(viewModel.entry.saved || viewModel.entry.saving)
+        assertEquals(1, games.games.value.single().records.size)
+        games.failing = false
+        viewModel.deleteRound()
+        assertTrue(viewModel.entry.saved)
+        assertTrue(games.games.value.single().records.isEmpty())
+        // Plus rien à corriger : une adresse gardée par le navigateur ramène à la partie.
+        assertTrue(viewModel(correction = true).uiState.value.closed)
+    }
+
+    @Test
+    fun `a new round cannot delete the last one`() {
+        viewModel(correction = false).deleteRound()
+        assertEquals(1, games.games.value.single().records.size)
+    }
+
+    @Test
     fun `a correction in progress is not kept`() {
         viewModel(correction = true).setScore(ids[0], "99")
         assertEquals(SkyjoRoundDraft.EMPTY, games.games.value.single().draft)

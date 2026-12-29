@@ -33,10 +33,9 @@ import com.leclaude.tableurplus.feature.game.FinishedBanner
 import com.leclaude.tableurplus.feature.game.FinishedGameActions
 import com.leclaude.tableurplus.feature.game.FinishedGameButtons
 import com.leclaude.tableurplus.feature.game.GameHeader
-import com.leclaude.tableurplus.feature.game.RulesButton
+import com.leclaude.tableurplus.feature.game.RoundButtons
 import com.leclaude.tableurplus.feature.game.ScoreProgressCard
 import com.leclaude.tableurplus.feature.game.ShowWinnerOnFinish
-import com.leclaude.tableurplus.feature.game.UndoDialog
 import com.leclaude.tableurplus.feature.series.GameSeriesLinks
 import com.leclaude.tableurplus.feature.skyjo.setup.skyjoEndLabel
 import com.leclaude.tableurplus.resources.Res
@@ -47,7 +46,6 @@ import com.leclaude.tableurplus.resources.game_finish
 import com.leclaude.tableurplus.resources.game_who_is_second
 import com.leclaude.tableurplus.resources.game_who_starts
 import com.leclaude.tableurplus.resources.history_duplicate
-import com.leclaude.tableurplus.ui.components.MainButton
 import com.leclaude.tableurplus.ui.components.SecondaryButton
 import com.leclaude.tableurplus.ui.games.PlayableGame
 import org.jetbrains.compose.resources.stringResource
@@ -92,7 +90,6 @@ fun SkyjoGameRoute(
             onFinish = viewModel::finishGame,
             onDuplicate = viewModel::duplicate,
             onDelete = viewModel::deleteGame,
-            onDeleteLastRound = viewModel::deleteLastRound,
             finished = FinishedGameActions(
                 onHome = onHome,
                 onReplay = onReplay,
@@ -110,7 +107,7 @@ fun SkyjoGameRoute(
     )
 }
 
-private enum class OpenDialog { RULES, FINISH, UNDO }
+private enum class OpenDialog { RULES, FINISH }
 
 /**
  * Partie : [series] sous le titre, [backup] sous le gagnant, succès [earned] dans le classement et sous les boutons,
@@ -154,7 +151,7 @@ fun SkyjoGameScreen(
                     }
                 }
             } else {
-                item(key = "next") { NextRound(game, actions.onEnterRound) }
+                item(key = "next") { NextRound(game, actions) }
             }
             item(key = "ranking") { SkyjoRankingCard(game, actions.onKitUsed, earned) }
             if (game.departed.isNotEmpty()) item(key = "departed") { DepartedCard(game.departed) }
@@ -176,7 +173,6 @@ fun SkyjoGameScreen(
         when (dialog) {
             OpenDialog.RULES -> SkyjoRulesDialog(game.settings, onDismiss = close)
             OpenDialog.FINISH -> FinishDialog(actions.onFinish, onDismiss = close)
-            OpenDialog.UNDO -> UndoDialog(game.rounds.size, actions.onDeleteLastRound, onDismiss = close)
             null -> Unit
         }
     }
@@ -191,17 +187,21 @@ private fun Header(game: SkyjoGameUi, actions: SkyjoGameActions, onDialog: (Open
         end = skyjoEndLabel(game.settings.end),
         finished = game.finished,
         onBack = actions.onBack,
-        onUndo = { onDialog(OpenDialog.UNDO) },
+        onRules = { onDialog(OpenDialog.RULES) },
         onEdit = actions.onEditGame,
-        extraAction = { RulesButton(onClick = { onDialog(OpenDialog.RULES) }) },
     )
 }
 
 /** Action principale, en haut : visible dès l'ouverture de la partie. */
 @Composable
-private fun NextRound(game: SkyjoGameUi, onEnterRound: () -> Unit) {
+private fun NextRound(game: SkyjoGameUi, actions: SkyjoGameActions) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        MainButton(stringResource(Res.string.game_enter_round, game.nextRound), onClick = onEnterRound)
+        RoundButtons(
+            label = stringResource(Res.string.game_enter_round, game.nextRound),
+            onNext = actions.onEnterRound,
+            played = game.rounds.size,
+            onCorrect = actions.onCorrectLastRound,
+        )
         Text(
             text = listOfNotNull(
                 stringResource(Res.string.game_who_starts),

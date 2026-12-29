@@ -15,4 +15,5 @@ data class PapayooRoundEntryActions(
     val onTogglePayoo: (Int) -> Unit = {},
     val onToggleDetailPapayoo: () -> Unit = {},
     val onSave: () -> Unit = {},
+    val onDeleteRound: () -> Unit = {},
 )

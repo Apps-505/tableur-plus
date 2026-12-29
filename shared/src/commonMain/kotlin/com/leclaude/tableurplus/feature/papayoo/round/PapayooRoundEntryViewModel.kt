@@ -18,13 +18,16 @@ import com.leclaude.tableurplus.ui.components.digitsOnly
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -66,6 +69,14 @@ class PapayooRoundEntryViewModel(
     /** Vrai pour corriger la dernière manche ; sinon, nouvelle manche. */
     private val correction: Boolean = savedStateHandle.get<Boolean>(CORRECTION) ?: false
 
+    /**
+     * Partie saisie, null si elle n'existe pas ou n'a aucune manche à corriger. Lue une seule fois en correction :
+     * supprimer la manche ne doit pas afficher la précédente avant que l'écran se ferme.
+     */
+    private val game: Flow<PapayooSavedGame?> = papayooRepository.observeGame(gameId)
+        .map { game -> game?.takeIf { !correction || it.records.isNotEmpty() } }
+        .let { if (correction) it.take(1) else it }
+
     private val form = MutableStateFlow<PapayooRoundEntryForm?>(null)
     private val saveState = MutableStateFlow(SaveState())
 
@@ -74,7 +85,7 @@ class PapayooRoundEntryViewModel(
     private var savedDraft: PapayooEntryDraft? = null
 
     val uiState: StateFlow<PapayooRoundEntryUiState> =
-        combine(papayooRepository.observeGame(gameId), playerRepository.observePlayers(), form, saveState) {
+        combine(game, playerRepository.observePlayers(), form, saveState) {
                 game,
                 players,
                 currentForm,
@@ -82,11 +93,11 @@ class PapayooRoundEntryViewModel(
             ->
             if (game == null || currentForm == null) return@combine PapayooRoundEntryUiState(loading = game != null)
             val names = players.associate { it.id to it.name }
-            val rules = rules(game)
+            val rules = game.rules(correction)
             val seats = rules.players.map { id ->
                 PapayooSeatUi(id, names[id].orEmpty(), game.progress.allPlayers.indexOf(id))
             }
-            val source = sourceRecord(game)
+            val source = game.source(correction)
             val suit = source?.input?.papayooSuit ?: game.draft.papayooSuit
             val bets = source?.input?.bets ?: game.draft.bets
             PapayooRoundEntryUiState(
@@ -115,10 +126,10 @@ class PapayooRoundEntryViewModel(
 
     init {
         viewModelScope.launch {
-            val game = papayooRepository.observeGame(gameId).first() ?: return@launch
-            val initial =
-                sourceRecord(game)?.let { PapayooRoundEntryForm.from(it) } ?: PapayooRoundEntryForm.from(game.entry)
-            val ready = initial.copy(detailPlayer = initial.detailPlayer ?: rules(game).players.first())
+            val game = game.first() ?: return@launch
+            val initial = game.source(correction)?.let { PapayooRoundEntryForm.from(it) }
+                ?: PapayooRoundEntryForm.from(game.entry)
+            val ready = initial.copy(detailPlayer = initial.detailPlayer ?: game.rules(correction).players.first())
             savedDraft = ready.toDraft()
             form.value = ready
             startAutoSave()
@@ -141,10 +152,6 @@ class PapayooRoundEntryViewModel(
             }
         }
     }
-
-    /** Règles de la manche saisie : celles de la manche corrigée, ou celles de la prochaine manche. */
-    private fun rules(game: PapayooSavedGame): PapayooRoundRules =
-        if (correction) game.progress.rounds.last().rules else game.progress.nextRound
 
     fun setMode(mode: PapayooEntryMode) = updateForm { it.copy(mode = mode) }
 
@@ -202,10 +209,17 @@ class PapayooRoundEntryViewModel(
         }
     }
 
+    /** Supprime la manche en cours de correction, puis ferme l'écran comme après un enregistrement. */
+    fun deleteRound() {
+        if (!correction || saveState.value.saving || saveState.value.saved) return
+        saveState.value = SaveState(saving = true)
+        viewModelScope.launch {
+            saveState.value = SaveState(saved = errors.guard { papayooRepository.deleteLastRound(gameId) })
+        }
+    }
+
     private fun updateForm(change: (PapayooRoundEntryForm) -> PapayooRoundEntryForm) =
         form.update { current -> current?.let(change) }
-
-    private fun sourceRecord(game: PapayooSavedGame) = if (correction) game.records.lastOrNull() else null
 
     private data class SaveState(val saving: Boolean = false, val saved: Boolean = false, val failed: Boolean = false)
 
@@ -214,3 +228,10 @@ class PapayooRoundEntryViewModel(
         const val CORRECTION = "correction"
     }
 }
+
+/** Règles de la manche corrigée, sinon de la manche suivante. */
+private fun PapayooSavedGame.rules(correction: Boolean): PapayooRoundRules =
+    if (correction) progress.rounds.last().rules else progress.nextRound
+
+/** Manche corrigée ; null pour une nouvelle manche. */
+private fun PapayooSavedGame.source(correction: Boolean) = if (correction) records.lastOrNull() else null
