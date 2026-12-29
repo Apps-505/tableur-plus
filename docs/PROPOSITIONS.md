@@ -13,8 +13,9 @@ La complexité est relative. Les points encore ouverts sont à trancher avec le 
 | 5 | Succès à déverrouiller | Moyenne |
 | 6 | Homogénéité des pages | Moyenne |
 | 7 | Code des variantes | Moyenne à grande |
-| 8 | Skull King | Grande |
-| 9 | Compteur libre paramétrable | Grande |
+| 8 | Ajout de jeux, de variantes et de succès | Petite à moyenne |
+| 9 | Skull King | Grande |
+| 10 | Compteur libre paramétrable | Grande |
 
 ### Travaux préalables
 
@@ -53,13 +54,22 @@ Avant Skull King, pour ajouter une variante sans risque pour les autres.
 - Sans changement visible ni score modifié. Les jeux gardent des moteurs de calcul séparés.
 - **À décider** : l'organisation retenue, et les combinaisons de variantes dont la règle n'est pas claire.
 
-### 8. Skull King
+### 8. Ajout de jeux, de variantes et de succès
+
+Avant Skull King, premier jeu ajouté depuis la mise en commun du code.
+
+- Vérifier comment chaque ajout est prévu : endroits à modifier, oublis que la compilation ou les tests détectent, oublis que rien ne détecte.
+- Essayer pour de bon, sans rien envoyer : ajouter un jeu, une variante et un succès fictifs en suivant [AJOUTER.md](AJOUTER.md) à la lettre, et noter ce qui manque.
+- Compléter AJOUTER.md, avec une liste « un succès », et proposer les contrôles ou simplifications utiles.
+- **À décider** : les contrôles et simplifications retenus.
+
+### 9. Skull King
 
 - Règles de base, avec un seul total de bonus par joueur et par manche. Extensions plus tard.
 - Premier jeu où le plus grand score gagne : séries, meilleure manche, moyennes et graphe supposent aujourd'hui l'inverse.
 - **À décider** : règles à vérifier dans le livret du propriétaire.
 
-### 9. Compteur libre paramétrable
+### 10. Compteur libre paramétrable
 
 - Pour tout jeu sans écrans à lui : nom, sens du score, fin de partie (score, nombre de manches ou à la main), scores négatifs.
 - **À décider** : réglages exacts, compteurs gardés et proposés de nouveau, statistiques et séries propres à chaque compteur.
