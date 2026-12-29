@@ -85,10 +85,10 @@ class DefaultPapayooRepository(private val database: TableurPlusDatabase, privat
         val base = PapayooGameEditing.base(game)
         papayooDao.setTarget(gameId, base.target)
         val updated = base.copy(records = base.records.dropLast(1))
-        // Les joueurs ont pu changer avec le changement supprimé : la saisie en cours ne vaut plus.
+        // Joueurs et variantes ont pu changer avec le changement supprimé : la saisie en cours peut ne plus valoir.
         val players = updated.progress.nextRound.players
         if (!players.containsAll(game.entry.players)) replaceEntry(gameId, PapayooEntryDraft.EMPTY)
-        if (!players.containsAll(game.draft.bets.keys)) writer.replaceDraft(gameId, PapayooRoundDraft.EMPTY)
+        writer.replaceDraft(gameId, PapayooGameEditing.playableDraft(updated))
         saveChanged(updated)
     }
 

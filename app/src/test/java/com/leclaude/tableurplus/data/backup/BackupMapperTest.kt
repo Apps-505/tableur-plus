@@ -204,6 +204,17 @@ class BackupMapperTest {
         assertEquals(PapayooRoundDraft.EMPTY, PapayooBackupMapper.toDomain(absent, ::PlayerId).draft)
     }
 
+    /** Sauvegarde d'une version qui gardait les paris après la suppression d'une manche. */
+    @Test
+    fun `bets without the bet variant are not restored`() {
+        val file = BackupMapper.decode(text).papayoo.single()
+        val withoutBets = file.changes.single().let { it.copy(variants = it.variants.copy(betPenalty = null)) }
+        assertEquals(
+            PapayooRoundDraft(papayoo.draft.papayooSuit),
+            PapayooBackupMapper.toDomain(file.copy(changes = listOf(withoutBets)), ::PlayerId).draft,
+        )
+    }
+
     @Test
     fun `a game with revenges keeps who played the Papayoo`() {
         val saved = BackupMapper.encode(SampleGames.players, savedGames(listOf(revengeGame)), exportedAt = 3)

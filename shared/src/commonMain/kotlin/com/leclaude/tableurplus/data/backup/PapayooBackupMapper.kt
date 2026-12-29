@@ -9,6 +9,7 @@ import com.leclaude.tableurplus.domain.papayoo.model.PapayooRoundInput
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooSuit
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooFinishState
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameEditing
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameSetup
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooRoundRecord
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooRoundScorer
@@ -99,15 +100,14 @@ object PapayooBackupMapper {
             sourceGameId = game.sourceGameId,
             lastActivityAt = maxOf(game.lastActivityAt, game.createdAt),
             changes = game.changes.map { toDomain(it, player) },
+            draft = game.draft?.let { toDomain(it, player) } ?: PapayooRoundDraft.EMPTY,
         )
         saved.progress.rounds.forEach { round ->
             val errors = PapayooRoundScorer.validate(round.record.input, round.rules.players, round.rules.variants)
             require(errors.isEmpty()) { "Manche ${round.rules.number} : $errors" }
         }
-        // Début de manche d'un joueur qui n'est plus à la table : il ne vaut plus, la partie si.
-        val draft = game.draft?.let { toDomain(it, player) }
-            ?.takeIf { saved.progress.nextRound.players.containsAll(it.bets.keys) }
-        return saved.copy(draft = draft ?: PapayooRoundDraft.EMPTY)
+        // Début de manche refusé par les règles de la manche (joueur absent, pas de pari) : la partie reste valable.
+        return saved.copy(draft = PapayooGameEditing.playableDraft(saved))
     }
 
     private fun toDomain(round: PapayooBackupRound, player: (Long) -> PlayerId): PapayooRoundRecord {

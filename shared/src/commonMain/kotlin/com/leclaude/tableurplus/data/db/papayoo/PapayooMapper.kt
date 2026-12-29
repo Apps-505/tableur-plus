@@ -7,6 +7,7 @@ import com.leclaude.tableurplus.domain.papayoo.model.PapayooRoundDraft
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooRoundInput
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooSuit
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooFinishState
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameEditing
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameSetup
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooRoundRecord
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSavedGame
@@ -18,7 +19,7 @@ object PapayooMapper {
     fun toDomain(details: PapayooGameWithDetails): PapayooSavedGame {
         val game = details.game
         val settings = details.settings
-        return PapayooSavedGame(
+        val saved = PapayooSavedGame(
             id = game.id,
             createdAt = game.createdAt,
             setup = PapayooGameSetup(
@@ -39,6 +40,8 @@ object PapayooMapper {
             changes = details.changes.map(::toChange).sortedBy { it.beforeRound },
             entry = PapayooEntryMapper.toDomain(settings.draftDetailed, details.draftScores),
         )
+        // Une version précédente gardait des paris que la manche refuse.
+        return saved.copy(draft = PapayooGameEditing.playableDraft(saved))
     }
 
     fun toSettingsEntity(gameId: Long, setup: PapayooGameSetup, target: Int): PapayooGameEntity = PapayooGameEntity(

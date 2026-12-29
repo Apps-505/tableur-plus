@@ -4,7 +4,10 @@ import com.leclaude.tableurplus.data.db.GameEntity
 import com.leclaude.tableurplus.data.db.GamePlayerEntity
 import com.leclaude.tableurplus.data.db.RoundEntity
 import com.leclaude.tableurplus.domain.model.PlayerId
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooBetPenalty
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooBetVariant
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooEntryDraft
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooRoundDraft
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooSuit
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooFinishState
@@ -117,5 +120,21 @@ class PapayooMapperTest {
         assertFalse(entry.isEmpty)
         val rows = PapayooEntryMapper.toEntities(gameId = 9, entry = entry)
         assertEquals(entry, PapayooEntryMapper.toDomain(detailed = false, scores = rows))
+    }
+
+    /** Partie enregistrée par une version qui gardait les paris après la suppression d'une manche. */
+    @Test
+    fun `bets kept without the bet variant are ignored`() {
+        val details = PapayooGameWithDetails(
+            game = game,
+            settings = settings.copy(draftPapayooSuit = "HEARTS"),
+            players = List(3) { GamePlayerEntity(9, it, 10L + it) },
+            rounds = emptyList(),
+            draftBets = listOf(PapayooDraftBetEntity(gameId = 9, playerId = 10, bet = 60)),
+        )
+        assertEquals(PapayooRoundDraft(PapayooSuit.HEARTS), PapayooMapper.toDomain(details).draft)
+        val bets = PapayooVariants(bet = PapayooBetVariant(PapayooBetPenalty.EqualToBet))
+        val allowed = details.copy(settings = details.settings.copy(variants = PapayooVariantsMapper.toColumns(bets)))
+        assertEquals(mapOf(PlayerId(10) to 60), PapayooMapper.toDomain(allowed).draft.bets)
     }
 }

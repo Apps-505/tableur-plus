@@ -41,6 +41,7 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 - Skyjo : un score impossible, comme 150, est signalé comme tel. Avant, le message disait qu'il manquait un score.
 - Android : une sauvegarde coupée au milieu (application arrêtée, stockage plein) ne fait plus perdre la sauvegarde précédente.
 - Version web : l'adresse d'une partie supprimée ou inconnue ramène à l'accueil. Avant, la page restait vide, sans retour.
+- Papayoo : supprimer la dernière manche annule la variante Pari ajoutée après elle, et efface maintenant les paris déjà saisis. Avant, ils restaient sans être affichés et la manche ne pouvait plus être validée. Les parties et les sauvegardes déjà bloquées ainsi se débloquent seules.
 - Skyjo : Survie activée pour la suite, puis dernière manche corrigée avec un total au-delà de la limite : la partie s'arrête, et peut être reprise avec une limite plus haute. Avant, le joueur continuait au-delà de la limite.
 - Papayoo : un pari ou les points d'une variante hors limites, ou vides, sont signalés et bloquent le bouton. Avant, l'ancien nombre était gardé sans le dire.
 - Papayoo, téléphone couché : dans la fenêtre du choix de la cible, « Autre » est de nouveau accessible.
