@@ -504,7 +504,7 @@ Un succès est acquis à un joueur, sur toutes ses parties. Seules les parties *
 Affichage :
 
 - **Statistiques d'un joueur** : la carte « Succès » donne leur nombre (« 9 sur 17 ») et les 5 derniers obtenus, à tous les jeux quel que soit le choix. Elle ouvre la page des succès.
-- **Page des succès** : ceux de tous les jeux, puis de chaque jeu. Un succès pas encore obtenu est en gris.
+- **Page des succès** : ceux de tous les jeux, puis de chaque jeu. Un succès pas encore obtenu est en gris. Aucun succès : un message dit comment en obtenir, avec « Nouvelle partie », au-dessus de la liste.
 - **Toucher un succès** montre sa condition et sa date, ou « Pas encore obtenu ». Avec des paliers : une ligne par palier, avec sa date ou l'avancement (« 5 / 10 »).
 - **Partie terminée** : les succès qu'elle a fait obtenir sont sous le nom du joueur dans le classement (deux icônes, puis « +1 »), et dans une carte sous les boutons, avec leur condition. Si une partie fait passer deux paliers du même succès, seul le plus haut est montré.
 
