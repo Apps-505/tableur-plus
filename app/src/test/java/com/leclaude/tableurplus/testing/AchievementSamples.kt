@@ -19,7 +19,7 @@ object AchievementSamples {
     /** Camille finit dernière, avec une fermeture ratée à 50 points (Analyste). */
     val lost: SkyjoSavedGame = skyjo(1, SkyjoGames.round(25, 5, 9, 12))
 
-    /** Camille gagne d'un point, avec des cartes sous zéro : Couronnes, Sur le fil, Guess who's back et Sang-froid. */
+    /** Camille gagne d'un point, avec des cartes sous zéro : Couronnes, Au buzzer, Guess who's back et Sang-froid. */
     val won: SkyjoSavedGame = skyjo(2, SkyjoGames.round(-3, 12, -2, 9))
 
     /** Camille gagne avec un Grand Chelem : Razzia et Touche-à-tout. */

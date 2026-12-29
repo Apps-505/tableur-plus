@@ -472,7 +472,7 @@ Un succès est acquis à un joueur, sur toutes ses parties. Seules les parties *
 | Passe de trois | Gagner 3 parties de suite | Tous |
 | Touche-à-tout | Gagner à 2 jeux différents | Tous |
 | I didn't hear no bell | Gagner après avoir été dernier à la moitié de la partie, en 4 manches ou plus | Tous |
-| Sur le fil | Gagner avec un seul point d'avance | Tous |
+| Au buzzer | Gagner avec un seul point d'avance | Tous |
 | Guess who's back | Gagner juste après une dernière place | Tous |
 | Je crois que je vole | Perdre plus de 3 places en une manche | Tous |
 | Razzia | Ramasser les 250 points d'une manche | Papayoo |
@@ -488,7 +488,7 @@ Un succès est acquis à un joueur, sur toutes ses parties. Seules les parties *
 - **Paliers** : Couronnes et Pilier de table en ont trois, bronze, argent et or, montrés par une médaille en bas à droite de l'icône.
 - **Date** : celle de la fin de la partie. Une correction ultérieure ne la déplace pas.
 - **Jamais enregistrés** : calculés à partir de l'historique. Les parties déjà jouées comptent ; en supprimer, en corriger ou en reprendre une peut retirer un succès, sans message.
-- **Ex æquo** : une première place partagée est une victoire, sauf pour « Sur le fil ». Une dernière place partagée est une dernière place, sauf si tous sont à égalité.
+- **Ex æquo** : une première place partagée est une victoire, sauf pour « Au buzzer ». Une dernière place partagée est une dernière place, sauf si tous sont à égalité.
 - **Moitié de la partie** : après 2 manches sur 4 ou 5, 3 sur 6 ou 7.
 - **Places perdues** : entre les joueurs présents avant et après la manche. Une arrivée ou un départ n'en fait pas perdre.
 - **Deux sortes de succès** :
@@ -498,7 +498,7 @@ Un succès est acquis à un joueur, sur toutes ses parties. Seules les parties *
 - **Partie dupliquée** :
   - seules les manches jouées dans la copie donnent des succès de manche ;
   - elle compte dans les victoires, les parties terminées et les séries, mais un palier ainsi atteint n'arrive qu'à la partie suivante qui n'est pas une copie, même perdue ;
-  - elle ne donne ni « Sur le fil », ni « I didn't hear no bell », ni « Guess who's back » ;
+  - elle ne donne ni « Au buzzer », ni « I didn't hear no bell », ni « Guess who's back » ;
   - si l'originale est supprimée, sa plus ancienne copie prend sa place et compte comme elle.
 
 Affichage :

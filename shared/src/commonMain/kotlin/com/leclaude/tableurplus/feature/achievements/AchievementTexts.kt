@@ -6,8 +6,9 @@ import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.achievement_analyst
 import com.leclaude.tableurplus.resources.achievement_analyst_rule
 import com.leclaude.tableurplus.resources.achievement_boxing_glove
-import com.leclaude.tableurplus.resources.achievement_by_a_hair
-import com.leclaude.tableurplus.resources.achievement_by_a_hair_rule
+import com.leclaude.tableurplus.resources.achievement_buzzer
+import com.leclaude.tableurplus.resources.achievement_buzzer_beater
+import com.leclaude.tableurplus.resources.achievement_buzzer_beater_rule
 import com.leclaude.tableurplus.resources.achievement_cart
 import com.leclaude.tableurplus.resources.achievement_clean_hands
 import com.leclaude.tableurplus.resources.achievement_clean_hands_rule
@@ -20,7 +21,6 @@ import com.leclaude.tableurplus.resources.achievement_crowns_rule
 import com.leclaude.tableurplus.resources.achievement_double_lock
 import com.leclaude.tableurplus.resources.achievement_double_lock_rule
 import com.leclaude.tableurplus.resources.achievement_fall
-import com.leclaude.tableurplus.resources.achievement_finish
 import com.leclaude.tableurplus.resources.achievement_free_fall
 import com.leclaude.tableurplus.resources.achievement_free_fall_rule
 import com.leclaude.tableurplus.resources.achievement_guess_who
@@ -68,7 +68,7 @@ val Achievement.label: StringResource
         Achievement.HAT_TRICK -> Res.string.achievement_hat_trick
         Achievement.VERSATILE -> Res.string.achievement_versatile
         Achievement.COMEBACK -> Res.string.achievement_comeback
-        Achievement.BY_A_HAIR -> Res.string.achievement_by_a_hair
+        Achievement.BUZZER_BEATER -> Res.string.achievement_buzzer_beater
         Achievement.GUESS_WHO -> Res.string.achievement_guess_who
         Achievement.FREE_FALL -> Res.string.achievement_free_fall
         Achievement.SWEEP -> Res.string.achievement_sweep
@@ -89,7 +89,7 @@ val Achievement.icon: DrawableResource
         Achievement.HAT_TRICK -> Res.drawable.icon_four_leaf_clover
         Achievement.VERSATILE -> Res.drawable.achievement_knife
         Achievement.COMEBACK -> Res.drawable.achievement_boxing_glove
-        Achievement.BY_A_HAIR -> Res.drawable.achievement_finish
+        Achievement.BUZZER_BEATER -> Res.drawable.achievement_buzzer
         Achievement.GUESS_WHO -> Res.drawable.icon_boomerang
         Achievement.FREE_FALL -> Res.drawable.achievement_fall
         Achievement.SWEEP -> Res.drawable.achievement_cart
@@ -113,7 +113,7 @@ internal fun Achievement.rule(step: Int): String {
         Achievement.HAT_TRICK -> stringResource(Res.string.achievement_hat_trick_rule)
         Achievement.VERSATILE -> stringResource(Res.string.achievement_versatile_rule)
         Achievement.COMEBACK -> stringResource(Res.string.achievement_comeback_rule)
-        Achievement.BY_A_HAIR -> stringResource(Res.string.achievement_by_a_hair_rule)
+        Achievement.BUZZER_BEATER -> stringResource(Res.string.achievement_buzzer_beater_rule)
         Achievement.GUESS_WHO -> stringResource(Res.string.achievement_guess_who_rule)
         Achievement.FREE_FALL -> stringResource(Res.string.achievement_free_fall_rule)
         Achievement.SWEEP -> stringResource(Res.string.achievement_sweep_rule)

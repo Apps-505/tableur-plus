@@ -26,7 +26,7 @@ enum class Achievement(val game: GameType?, val steps: List<Int> = listOf(1)) {
     COMEBACK(null),
 
     /** Gagner seul, avec un seul point d'avance. */
-    BY_A_HAIR(null),
+    BUZZER_BEATER(null),
 
     /** Gagner juste après une partie finie à la dernière place. */
     GUESS_WHO(null),

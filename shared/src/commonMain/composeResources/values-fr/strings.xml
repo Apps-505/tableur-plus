@@ -703,8 +703,8 @@
     <string name="achievement_versatile_rule">Gagner à 2 jeux différents</string>
     <string name="achievement_comeback">I didn’t hear no bell</string>
     <string name="achievement_comeback_rule">Gagner après avoir été dernier à la moitié de la partie, en 4 manches ou plus</string>
-    <string name="achievement_by_a_hair">Sur le fil</string>
-    <string name="achievement_by_a_hair_rule">Gagner avec un seul point d’avance</string>
+    <string name="achievement_buzzer_beater">Au buzzer</string>
+    <string name="achievement_buzzer_beater_rule">Gagner avec un seul point d’avance</string>
     <string name="achievement_guess_who">Guess who’s back</string>
     <string name="achievement_guess_who_rule">Gagner juste après une dernière place</string>
     <string name="achievement_free_fall">Je crois que je vole</string>

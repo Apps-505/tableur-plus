@@ -60,7 +60,7 @@ private class Career(private val player: PlayerId) {
         if (game.places.getValue(player) != 1) return emptyList()
         return listOfNotNull(
             Achievement.COMEBACK.takeIf { course.wasLastHalfway(player) },
-            Achievement.BY_A_HAIR.takeIf { isAheadByOne(course.totals) },
+            Achievement.BUZZER_BEATER.takeIf { isAheadByOne(course.totals) },
             Achievement.GUESS_WHO.takeIf { wasLast },
         )
     }

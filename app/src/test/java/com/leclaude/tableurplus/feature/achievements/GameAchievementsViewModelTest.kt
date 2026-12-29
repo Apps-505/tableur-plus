@@ -49,7 +49,7 @@ class GameAchievementsViewModelTest {
     @Test
     fun `a finished game lists what it unlocked, the winner first`() = runTest {
         assertEquals(
-            listOf("Camille CROWNS 1", "Camille BY_A_HAIR 1", "Camille GUESS_WHO 1", "Camille COLD_BLOOD 1") +
+            listOf("Camille CROWNS 1", "Camille BUZZER_BEATER 1", "Camille GUESS_WHO 1", "Camille COLD_BLOOD 1") +
                 "Julie COLD_BLOOD 1",
             earned(gameId = 2).lines(),
         )

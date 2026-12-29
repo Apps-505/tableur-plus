@@ -674,8 +674,8 @@
     <string name="achievement_versatile_rule">Win at 2 different games</string>
     <string name="achievement_comeback">I didn’t hear no bell</string>
     <string name="achievement_comeback_rule">Win after being last halfway through the game, in 4 rounds or more</string>
-    <string name="achievement_by_a_hair">By a hair</string>
-    <string name="achievement_by_a_hair_rule">Win by a single point</string>
+    <string name="achievement_buzzer_beater">Buzzer beater</string>
+    <string name="achievement_buzzer_beater_rule">Win by a single point</string>
     <string name="achievement_guess_who">Guess who’s back</string>
     <string name="achievement_guess_who_rule">Win right after finishing last</string>
     <string name="achievement_free_fall">I think I’m flying</string>

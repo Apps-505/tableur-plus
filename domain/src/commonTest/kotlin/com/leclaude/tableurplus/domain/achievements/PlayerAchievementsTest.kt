@@ -120,14 +120,14 @@ class PlayerAchievementsTest {
     fun aSharedFirstPlaceIsAWinButNotByAHair() {
         val shared = round(C to 2, B to 1, A to 1)
         assertEquals(listOf(1L), games(Achievement.CROWNS, game(1, shared)))
-        assertEquals(emptyList(), games(Achievement.BY_A_HAIR, game(1, shared)))
+        assertEquals(emptyList(), games(Achievement.BUZZER_BEATER, game(1, shared)))
     }
 
     @Test
-    fun byAHairIsExactlyOnePointAhead() {
-        assertEquals(listOf(1L), games(Achievement.BY_A_HAIR, game(1, round(A to 1, B to 2, C to 30))))
-        assertEquals(emptyList(), games(Achievement.BY_A_HAIR, game(1, round(A to 1, B to 3, C to 30))))
-        assertEquals(emptyList(), games(Achievement.BY_A_HAIR, game(1, round(B to 1, A to 2, C to 30))))
+    fun buzzerBeaterIsExactlyOnePointAhead() {
+        assertEquals(listOf(1L), games(Achievement.BUZZER_BEATER, game(1, round(A to 1, B to 2, C to 30))))
+        assertEquals(emptyList(), games(Achievement.BUZZER_BEATER, game(1, round(A to 1, B to 3, C to 30))))
+        assertEquals(emptyList(), games(Achievement.BUZZER_BEATER, game(1, round(B to 1, A to 2, C to 30))))
     }
 
     @Test
@@ -173,7 +173,7 @@ class PlayerAchievementsTest {
     @Test
     fun theResultOfACopyGivesNothingLater() {
         val hair = round(A to 1, B to 2, C to 30)
-        assertEquals(emptyList(), games(Achievement.BY_A_HAIR, game(1, hair, copyOf = 9), game(2, won)))
+        assertEquals(emptyList(), games(Achievement.BUZZER_BEATER, game(1, hair, copyOf = 9), game(2, won)))
         assertEquals(emptyList(), games(Achievement.GUESS_WHO, game(1, last), game(2, won, copyOf = 1), game(3, won)))
     }
 
