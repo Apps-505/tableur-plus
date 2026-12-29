@@ -68,6 +68,7 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 - Interfaces des dépôts dans le module `domain` : un écran n'utilise plus la couche `data`, sans changement de comportement. Contrôlé par la CI (`verifier-robustesse`).
 - Tests : un refus attendu l'est pour la bonne raison, là où plusieurs vérifications peuvent refuser.
 - Modèle de PR : un bug corrigé vient avec un test qui échouait avant la correction (fichier commun).
+- Tests : scores de dix combinaisons de variantes, calculés à la main (Score exact avec Pari, Coup double avec Survie…).
 - Fonctionnalités retenues, dans l'ordre, et idées gardées : `docs/PROPOSITIONS.md`.
 - CI : construction et test du site dans un job à part de sa mise en ligne, pour pouvoir l'exiger avant une fusion sans dépendre de Cloudflare.
 - Agents : le hook de rappel leur donne aussi la stratégie de test commune (`regles/tests.md`) ; `docs/AJOUTER.md` y renvoie au lieu de la répéter.
