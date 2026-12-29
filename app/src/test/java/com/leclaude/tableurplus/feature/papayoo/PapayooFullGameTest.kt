@@ -1,9 +1,5 @@
 package com.leclaude.tableurplus.feature.papayoo
 
-import androidx.compose.ui.test.assertCountEquals
-import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.hasContentDescription
-import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -30,15 +26,8 @@ class PapayooFullGameTest : FullGameTest() {
         waitFor("Fin de manche $number")
         typed.forEach { (name, points) -> type(name, points) }
         suggested.forEach { (name, points) -> tapDescribed("$name : mettre $points") }
-        choosePayooOneHolder(payooOne)
+        scrollAndTapDescribed("le Payoo 1 (bonus −10) : $payooOne")
         scrollAndTap("Valider la manche")
-    }
-
-    /** Le nom de chaque joueur est proposé deux fois : pour le Papayoo, puis pour le Payoo 1. */
-    private fun choosePayooOneHolder(name: String) {
-        scrollTo(hasText("le Payoo 1 (bonus −10)"))
-        val choices = composeRule.onAllNodes(hasText(name) and hasClickAction() and hasSetTextAction().not())
-        choices.assertCountEquals(2)[1].performScrollTo().performClick()
     }
 
     /** Cible 250, Grand Chelem et Payoo 1 bonus. */
@@ -87,10 +76,7 @@ class PapayooFullGameTest : FullGameTest() {
         scrollAndTap("Manche jouée : saisir les points")
         waitFor("Fin de manche $number")
         players.zip(points).forEach { (name, value) -> type(name, value) }
-        listOf("Joué par : $giver", "Ramassé par : $holder").forEach {
-            scrollTo(hasContentDescription(it))
-            composeRule.onNode(hasContentDescription(it)).performScrollTo().performClick()
-        }
+        listOf("Joué par : $giver", "Ramassé par : $holder").forEach { scrollAndTapDescribed(it) }
     }
 
     @Test

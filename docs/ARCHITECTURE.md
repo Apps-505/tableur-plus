@@ -37,6 +37,7 @@ Un `when` sur `GameType`, `PlayableGame`, `SavedGame` ou un type par jeu (`GameS
 - Code propre à un jeu, dans tous les modules : il porte le nom du jeu (`PapayooGameScreen`, `skyjoChangeText`), selon la règle commune « Découpage et noms » (`regles/code.md`, § 4), contrôlée par la CI.
 - Le contenu de chaque volet est séparé de sa fenêtre, pour être capturé par les tests d'écran.
 - Boutons : toujours ceux de `ui/components/Buttons.kt` (ADR [0003](adr/0003-boutons-communs.md) et [0011](adr/0011-rejouer.md)).
+- Choix : couleurs de `ui/components/ChoiceColors.kt` ; un joueur se désigne avec `ui/components/PlayerTile.kt` ([REGLES.md](REGLES.md), « Choix »).
 
 ## Sauvegarde
 

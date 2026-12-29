@@ -400,6 +400,7 @@
     <string name="legend_milestone">%1$s palier</string>
     <string name="legend_out">%1$s éliminé</string>
     <string name="entry_closer">Qui a fermé ?</string>
+    <string name="entry_closed_by">Fermé par</string>
     <string name="entry_scores">Score des cartes</string>
     <string name="entry_scores_hint">Sans bonus ni doublement : calculés ensuite.</string>
     <string name="entry_missing_closer">Il manque qui a fermé.</string>

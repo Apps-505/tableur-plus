@@ -40,6 +40,13 @@ abstract class FullGameTest {
         tap(text)
     }
 
+    /** Fait défiler la page jusqu'à l'élément décrit par [description], puis le touche. */
+    protected fun scrollAndTapDescribed(description: String) {
+        val node = hasContentDescription(description)
+        scrollTo(node)
+        composeRule.onNode(node).performScrollTo().performClick()
+    }
+
     /** Tape [points] dans la case du joueur [name]. */
     protected fun type(name: String, points: Int) {
         val field = hasSetTextAction() and hasContentDescription(name)

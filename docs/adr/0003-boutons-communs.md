@@ -33,4 +33,4 @@ Une action qui efface des données demande une confirmation.
 
 - L'apparence d'un type de bouton se change à un seul endroit, pour Android et le web, et pour tous les jeux.
 - Un nouvel écran choisit un bouton dans le tableau ; un besoin non couvert complète cette fiche.
-- Les choix ressemblant à des boutons (cible, couleur du Papayoo, Payoos, stylo) ne sont pas concernés.
+- Les choix ressemblant à des boutons (cible, couleur du Papayoo, Payoos) ne sont pas concernés : leurs couleurs viennent de `ChoiceColors`, et un joueur se choisit avec `PlayerTiles`. Le stylo a son composant, `PenButton`.

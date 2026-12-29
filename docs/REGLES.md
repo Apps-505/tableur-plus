@@ -86,6 +86,11 @@ Les mêmes sur tous les écrans (ADR [0003](adr/0003-boutons-communs.md) et [001
 - contour : les autres actions (« Dupliquer », « Terminer la partie ») ;
 - rouge : ce qui supprime des données, toujours après confirmation.
 
+### Choix
+
+- Un choix sélectionné est en bleu canard : fond pâle et contour. Jamais en orange, réservé à l'action principale, au donneur, à « Partie terminée » et à la ligne de cible.
+- **Désigner un joueur** (qui a fermé, qui a ramassé ou joué une carte, mode « Détail ») : une case par joueur, avec son icône et son nom, coupé s'il est trop long. En mode « Détail », ses points sont sous son nom.
+
 ### Saisie des nombres
 
 Points de fin de manche (Papayoo, mode « Total », et Skyjo) et paris du Papayoo (début de manche et correction) :
