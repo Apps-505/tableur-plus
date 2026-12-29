@@ -79,8 +79,15 @@ class PlayerStatsScreenshotTest : ScreenshotTest() {
     )
 
     @Composable
-    private fun Stats(state: PlayerStatsUiState, open: PlayableGame? = null) =
-        PlayerStatsScreen(state, onBack = {}, onEdit = {}, onSelect = {}, onOpenAchievements = {}, initiallyOpen = open)
+    private fun Stats(state: PlayerStatsUiState, open: PlayableGame? = null) = PlayerStatsScreen(
+        state = state,
+        onBack = {},
+        onEdit = {},
+        onSelect = {},
+        onOpenAchievements = {},
+        onNewGame = {},
+        initiallyOpen = open,
+    )
 
     @Test
     fun allGames() = capture("stats_all") { Stats(state()) }

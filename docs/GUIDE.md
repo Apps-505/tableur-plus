@@ -70,7 +70,7 @@ La touche Entrée du clavier passe à la case du joueur suivant ; sur la derniè
 
 Onglet **Joueurs**. Les joueurs sont communs à tous les jeux.
 
-- **Statistiques** : toucher un joueur. Victoires, places aux dernières parties, puis une carte par jeu à déplier. « Papayoo » ou « Skyjo », en haut, n'en montre qu'un.
+- **Statistiques** : toucher un joueur. Victoires, places aux dernières parties, puis une carte par jeu à déplier. « Papayoo » ou « Skyjo », en haut, n'en montre qu'un. Sans partie jouée, « Nouvelle partie » en commence une.
 - **Succès** : dans les statistiques d'un joueur, la carte « Succès » ouvre tous les siens. Les gris restent à obtenir ; en toucher un donne sa condition et sa date. Ils sont calculés à partir des parties terminées, y compris les anciennes.
 - **Classement** : la carte couronnée, en haut. Podium et tableau des joueurs ayant au moins 5 parties terminées, par jeu, sur toutes les années ou depuis le 1er janvier, au pourcentage ou au nombre de victoires. Glisser le tableau vers la gauche montre la place moyenne.
 - **Ajouter** : « Ajouter un joueur », saisir le nom, puis « Ajouter ». Une icône est proposée au hasard ; la toucher pour en choisir une autre.

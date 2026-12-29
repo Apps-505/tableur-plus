@@ -499,7 +499,8 @@
     <string name="ranking_column_wins">Victoires (%)</string>
     <string name="ranking_unranked">Moins de %1$d parties terminées</string>
     <string name="stats_all_games">Tous</string>
-    <string name="stats_empty">Aucune partie jouée.</string>
+    <string name="stats_empty_title">Aucune partie jouée</string>
+    <string name="stats_empty">Les victoires et les places seront affichées ici.</string>
     <string name="stats_no_finished_game">Pas encore de partie terminée.</string>
     <string name="stats_average_place_is">Place moyenne : %1$s</string>
     <string name="stats_percent">%1$d %</string>

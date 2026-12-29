@@ -88,7 +88,7 @@ Les mêmes sur tous les écrans (ADR [0003](adr/0003-boutons-communs.md) et [001
 
 ### Page vide
 
-Historique sans partie, succès d'un joueur sans succès : une illustration, un titre, une phrase et le bouton « Nouvelle partie ».
+Historique sans partie, statistiques d'un joueur sans partie (tous jeux ou jeu choisi), succès d'un joueur sans succès : une illustration, un titre, une phrase et le bouton « Nouvelle partie ».
 
 ### Choix
 

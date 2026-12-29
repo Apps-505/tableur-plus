@@ -33,6 +33,7 @@ internal fun NavGraphBuilder.playerScreens(navController: NavHostController) {
         PlayerStatsRoute(
             onBack = { navController.popBackStack() },
             onOpenAchievements = { navController.navigate(AchievementsDestination(playerId)) },
+            onNewGame = { navController.navigate(NewGameDestination()) },
         )
     }
     composable<AchievementsDestination> {
