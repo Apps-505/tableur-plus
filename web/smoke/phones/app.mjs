@@ -5,6 +5,7 @@ import { writeFileSync } from 'node:fs'
 const APP = 'com.apps505.sansrancune'
 const adb = (...args) => execFileSync('adb', args, { encoding: 'utf8', maxBuffer: 1 << 26, timeout: 60000 })
 const shell = (command) => adb('shell', command)
+const keyboardShown = () => /mInputShown=true/.test(shell('dumpsys input_method'))
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 const decode = (t) => t.replace(/&quot;/g, '"').replace(/&apos;/g, '\'').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
     .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(n)).replace(/&amp;/g, '&')
@@ -59,8 +60,16 @@ export async function openApp() {
         // « input text » ne connaît que l'ASCII : pas d'accent dans les textes saisis par le scénario.
         type: async (text) => shell(`input text '${text}'`),
         scroll: async (dy) => shell(`input swipe ${width / 2} ${height / 2} ${width / 2} ${height / 2 - Math.sign(dy) * height / 4} 300`),
+        // Case où l'appli ouvre elle-même le clavier : échec s'il ne s'ouvre pas.
+        async keyboardOpened() {
+            for (let i = 0; i < 40; i++) {
+                if (keyboardShown()) return sleep(1000)
+                await sleep(500)
+            }
+            throw new Error('le clavier ne s\'ouvre pas avec la fenêtre')
+        },
         async hideKeyboard() {
-            if (/mInputShown=true/.test(shell('dumpsys input_method'))) shell('input keyevent KEYCODE_BACK')
+            if (keyboardShown()) shell('input keyevent KEYCODE_BACK')
             await sleep(500)
         },
         // Le vrai sélecteur de fichiers d'Android, puis le fichier réellement écrit.
