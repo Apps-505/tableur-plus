@@ -89,11 +89,12 @@ git grep -lE "meFirst|ME_FIRST|me_first"                   # Skyjo, simple rappe
   - une partie dupliquée puis continuée ;
   - des manches d'avant sans l'information nécessaire.
 - [ ] **Ordre des règles** : place de la variante et exemples chiffrés dans `REGLES.md` (§ 13, étapes 3 et 4).
-- [ ] **Aperçu de la saisie** : `<Jeu>RoundEntryLogic` appelle directement `<Jeu>RoundScorer`, sans passer par le moteur. Celui du Papayoo ne connaît rien des manches d'avant : l'aperçu et le score enregistré peuvent donc différer. `<Jeu>PreviewAllVariantsTest` vérifie qu'ils sont égaux, en saisie **et** en correction de la dernière manche : y ajouter la variante.
+- [ ] **Aperçu de la saisie** : `<Jeu>RoundEntryLogic` appelle directement `<Jeu>RoundScorer`, sans passer par le moteur. Il ne connaît des manches d'avant que ce que le ViewModel lui donne (totaux, vengeances en attente) : l'aperçu et le score enregistré peuvent donc différer. `<Jeu>PreviewAllVariantsTest` vérifie qu'ils sont égaux, en saisie **et** en correction de la dernière manche : y ajouter la variante.
 - [ ] **Autres appels à `validate`** : dépôt (`Default<Jeu>Repository`) et import (`<Jeu>BackupMapper`). Contrôle qui a besoin des manches d'avant : l'ajouter aux trois.
 - [ ] **Saisie** : écrans `<jeu>/round` ; au Papayoo, saisie rapide **et** détaillée. Information demandée en plus : « Une donnée enregistrée ». Information aujourd'hui facultative dont la variante a besoin (qui a ramassé le Papayoo) : obligatoire seulement quand la variante est active, comme le Payoo 1.
 - [ ] **Enregistrement du réglage** : colonne dans les réglages de départ **et** dans ceux des changements en cours de partie, `PapayooVariantsMapper` ou `SkyjoSettingsMapper`, sauvegarde.
-- [ ] **Choix et libellés** : `<Jeu>VariantsSection`, `PapayooVariantTag` ou `SkyjoVariantInfo`, en français et en anglais. `PapayooVariantTag.of` est une suite de `if` : un oubli compile.
+- [ ] **Catalogue** : une entrée dans `PapayooVariant` (`domain`, [ADR 0014](adr/0014-catalogue-des-variantes.md)). La compilation montre alors où ajouter son nom et sa description ; jamais de `else` dans un `when` sur le catalogue. Réglage sans entrée : `<Jeu>VariantCatalogTest` échoue. Au Skyjo, le catalogue est encore `SkyjoVariantInfo`, dans `shared`.
+- [ ] **Choix et libellés** : `<Jeu>VariantsSection`, en français et en anglais. Un interrupteur oublié compile.
 - [ ] **Affichage du résultat** : ce qui explique le score dans la saisie, le tableau des manches et le détail d'une manche.
 - [ ] **Rappel des règles** du jeu : `PapayooRulesDialog` ou `SkyjoRulesDialog`, avec un test qui la montre active et absente si elle ne l'est pas.
 - [ ] **Statistiques** : décider si la variante compte dans le score d'une manche (`REGLES.md`, § 7), puis `<Jeu>PlayerStats`.

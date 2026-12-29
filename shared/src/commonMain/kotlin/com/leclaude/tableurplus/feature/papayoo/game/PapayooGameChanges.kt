@@ -29,10 +29,10 @@ internal fun papayooChangeText(item: PapayooChangeItem): String = when (item) {
 
     PapayooChangeItem.Seating -> stringResource(Res.string.change_seating)
 
-    is PapayooChangeItem.Variants -> if (item.tags.isEmpty()) {
+    is PapayooChangeItem.Variants -> if (item.variants.isEmpty()) {
         stringResource(Res.string.change_variants_none)
     } else {
-        stringResource(Res.string.change_variants, item.tags.map { papayooVariantLabel(it) }.joinToString(", "))
+        stringResource(Res.string.change_variants, item.variants.map { papayooVariantLabel(it) }.joinToString(", "))
     }
 
     is PapayooChangeItem.Dealer -> stringResource(Res.string.change_dealer, item.name)
