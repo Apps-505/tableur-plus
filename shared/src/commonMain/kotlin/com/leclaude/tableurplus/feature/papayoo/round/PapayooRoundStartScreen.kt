@@ -1,6 +1,5 @@
 package com.leclaude.tableurplus.feature.papayoo.round
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -40,6 +39,7 @@ import com.leclaude.tableurplus.resources.start_papayoo_value
 import com.leclaude.tableurplus.resources.start_pass
 import com.leclaude.tableurplus.resources.start_roll
 import com.leclaude.tableurplus.resources.start_title
+import com.leclaude.tableurplus.ui.components.ChoiceColors
 import com.leclaude.tableurplus.ui.components.DealerLine
 import com.leclaude.tableurplus.ui.components.MainButton
 import com.leclaude.tableurplus.ui.components.PlayerAvatar
@@ -178,12 +178,10 @@ private fun PapayooCard(suit: PapayooSuit?, onSuit: (PapayooSuit) -> Unit, onRol
                 text = suit?.let { stringResource(Res.string.start_papayoo_value, papayooSuitName(it)) }
                     ?: stringResource(Res.string.start_papayoo_optional),
                 style = MaterialTheme.typography.bodySmall,
-                color = if (suit ==
-                    null
-                ) {
+                color = if (suit == null) {
                     MaterialTheme.colorScheme.onSurfaceVariant
                 } else {
-                    MaterialTheme.colorScheme.secondary
+                    MaterialTheme.colorScheme.primary
                 },
             )
         }
@@ -198,8 +196,8 @@ private fun SuitButton(suit: PapayooSuit, selected: Boolean, onClick: () -> Unit
             .height(SUIT_BUTTON_HEIGHT.dp)
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
         shape = RoundedCornerShape(14.dp),
-        color = if (selected) colors.secondaryContainer else colors.surface,
-        border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) colors.secondary else colors.outlineVariant),
+        color = ChoiceColors.container(selected),
+        border = ChoiceColors.border(selected),
     ) {
         Box(contentAlignment = Alignment.Center) {
             Text(text = papayooSuitSymbol(suit), fontSize = SUIT_SYMBOL_SIZE.sp, color = colors.onSurface)

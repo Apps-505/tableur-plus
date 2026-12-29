@@ -1,9 +1,5 @@
 package com.leclaude.tableurplus.feature.skyjo
 
-import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.hasSetTextAction
-import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.leclaude.tableurplus.testing.FullGameTest
 import org.junit.Test
@@ -30,7 +26,7 @@ class SkyjoFullGameTest : FullGameTest() {
     }
 
     private fun chooseCloser(name: String) {
-        composeRule.onNode(hasText(name) and hasClickAction() and hasSetTextAction().not()).performClick()
+        tapDescribed("Fermé par : $name")
     }
 
     @Test

@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -31,11 +30,15 @@ import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.entry_all_assigned
 import com.leclaude.tableurplus.resources.entry_detail_hint
 import com.leclaude.tableurplus.resources.entry_detail_title
+import com.leclaude.tableurplus.resources.entry_mode_detail
 import com.leclaude.tableurplus.resources.entry_papayoo_button
 import com.leclaude.tableurplus.resources.entry_papayoo_missing
 import com.leclaude.tableurplus.resources.entry_papayoo_played_by
 import com.leclaude.tableurplus.resources.entry_payoo_item
 import com.leclaude.tableurplus.resources.entry_unassigned
+import com.leclaude.tableurplus.ui.components.ChoiceColors
+import com.leclaude.tableurplus.ui.components.PlayerTile
+import com.leclaude.tableurplus.ui.components.PlayerTiles
 import com.leclaude.tableurplus.ui.theme.ScoreTextStyle
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -49,15 +52,14 @@ internal fun PapayooDetailCard(entry: PapayooRoundEntryUi, actions: PapayooRound
     val points = form.tally.trickPoints(entry.seats.map { it.id })
     Card(shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                entry.seats.forEach { seat ->
-                    FilterChip(
-                        selected = seat.id == player,
-                        onClick = { actions.onDetailPlayer(seat.id) },
-                        label = { Text("${seat.name} · ${points[seat.id] ?: 0}") },
-                    )
-                }
-            }
+            PlayerTiles(
+                question = stringResource(Res.string.entry_mode_detail),
+                players = entry.seats.map {
+                    PlayerTile(it.id, it.name, it.colorIndex, detail = (points[it.id] ?: 0).toString())
+                },
+                selected = player,
+                onSelect = actions.onDetailPlayer,
+            )
             val name = entry.seats.firstOrNull { it.id == player }?.name.orEmpty()
             Text(stringResource(Res.string.entry_detail_title, name), style = MaterialTheme.typography.titleMedium)
             Text(
@@ -147,8 +149,8 @@ private fun PapayooToggle(entry: PapayooRoundEntryUi, checked: Boolean, onToggle
             .heightIn(min = 52.dp)
             .toggleable(value = checked, role = Role.Checkbox, onValueChange = { onToggle() }),
         shape = RoundedCornerShape(12.dp),
-        color = if (checked) colors.secondaryContainer else colors.surface,
-        border = BorderStroke(if (checked) 2.dp else 1.dp, if (checked) colors.secondary else colors.outlineVariant),
+        color = ChoiceColors.container(checked),
+        border = ChoiceColors.border(checked),
     ) {
         Box(contentAlignment = Alignment.CenterStart, modifier = Modifier.padding(horizontal = 16.dp)) {
             Text(stringResource(Res.string.entry_papayoo_button) + suit, style = MaterialTheme.typography.titleSmall)

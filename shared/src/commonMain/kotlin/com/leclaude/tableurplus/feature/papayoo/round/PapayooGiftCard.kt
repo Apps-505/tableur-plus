@@ -1,15 +1,10 @@
 package com.leclaude.tableurplus.feature.papayoo.round
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
@@ -18,11 +13,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.feature.papayoo.game.PapayooRevengeIcon
@@ -30,10 +20,10 @@ import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.entry_papayoo_kept_hint
 import com.leclaude.tableurplus.resources.entry_papayoo_title
 import com.leclaude.tableurplus.resources.entry_played_by
-import com.leclaude.tableurplus.resources.entry_player_choice
 import com.leclaude.tableurplus.resources.entry_revenge
 import com.leclaude.tableurplus.resources.entry_taken_by
-import com.leclaude.tableurplus.ui.components.PlayerAvatar
+import com.leclaude.tableurplus.ui.components.PlayerTile
+import com.leclaude.tableurplus.ui.components.PlayerTiles
 import org.jetbrains.compose.resources.stringResource
 
 /** Variante « Vengeance », saisie rapide : qui a joué le Papayoo et qui l'a ramassé, tous deux obligatoires. */
@@ -68,8 +58,7 @@ internal fun PapayooGiftCard(entry: PapayooRoundEntryUi, actions: PapayooRoundEn
     }
 }
 
-/** Un joueur à désigner parmi ceux de la manche, par son icône et son nom. */
-@OptIn(ExperimentalLayoutApi::class)
+/** [label], puis un joueur à désigner parmi ceux de la manche. */
 @Composable
 internal fun PapayooPlayerTiles(
     label: String,
@@ -79,43 +68,7 @@ internal fun PapayooPlayerTiles(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            seats.forEach { seat -> PlayerTile(label, seat, seat.id == selected, onSelect = { onSelect(seat.id) }) }
-        }
-    }
-}
-
-@Composable
-private fun PlayerTile(label: String, seat: PapayooSeatUi, selected: Boolean, onSelect: () -> Unit) {
-    val colors = MaterialTheme.colorScheme
-    val description = stringResource(Res.string.entry_player_choice, label, seat.name)
-    Surface(
-        shape = RoundedCornerShape(12.dp),
-        color = if (selected) colors.secondaryContainer else colors.surface,
-        border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) colors.secondary else colors.outlineVariant),
-        modifier = Modifier
-            .width(TILE_WIDTH.dp)
-            .toggleable(value = selected, role = Role.Checkbox, onValueChange = { onSelect() })
-            .semantics { contentDescription = description },
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            // Nom déjà lu avec la question.
-            modifier = Modifier
-                .padding(horizontal = 2.dp, vertical = 6.dp)
-                .clearAndSetSemantics {},
-        ) {
-            PlayerAvatar(seat.name, seat.colorIndex, size = 28.dp)
-            Text(
-                text = seat.name,
-                style = MaterialTheme.typography.labelSmall,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
+        PlayerTiles(label, seats.map { PlayerTile(it.id, it.name, it.colorIndex) }, selected, onSelect)
     }
 }
 
@@ -143,5 +96,3 @@ internal fun PapayooRevengeNote(entry: PapayooRoundEntryUi) {
         }
     }
 }
-
-private const val TILE_WIDTH = 52

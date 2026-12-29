@@ -21,6 +21,7 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 
 ### Modifié
 
+- Fin de manche : le joueur se choisit partout par une case avec son icône (« Qui a fermé ? », « Qui a ramassé… », mode « Détail »). Les choix sélectionnés sont en bleu canard, dont la couleur du Papayoo ; l'orange reste à l'action principale.
 - En haut d'une partie, moins d'icônes : toucher l'icône du jeu, avec son « ? », ouvre les règles, et le stylo modifie la partie. La dernière manche se corrige avec « Manche … Corriger », à gauche du bouton de la manche suivante, et se supprime depuis la page de correction. La flèche d'annulation disparaît.
 - Toutes les pages : flèche de retour alignée sur le bord des cartes, et titres de même taille.
 - Fin de manche : tant que la manche ne peut pas être validée, un message nomme les joueurs sans score ou dit ce qui est à corriger, dans les deux jeux.

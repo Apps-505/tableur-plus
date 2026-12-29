@@ -176,7 +176,7 @@ export async function play(phone, server) {
         const shown = again ? (await see(new RegExp(`^(${start}|Valider la manche|${next})$`), { role: 'button' })).text : start
         if (shown === next) return // manche déjà enregistrée
         if (shown === start) await tap(start, { role: 'button' })
-        await tap('Clara', { notRole: 'textbox' }) // qui a fermé : au-dessus des scores
+        await tap('Fermé par : Clara')
         for (const [name, points] of [['Alice', '20'], ['Bruno', '12'], ['Clara', '4']]) await typePoints(name, points)
         await phone.hideKeyboard?.()
         await phone.screenshot('6-skyjo-saisie')

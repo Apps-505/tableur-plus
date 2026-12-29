@@ -2,8 +2,6 @@ package com.leclaude.tableurplus.feature.papayoo.round
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -11,7 +9,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -66,37 +63,23 @@ internal fun papayooErrorMessage(error: PapayooRoundError, names: Map<PlayerId, 
  * Qui a ramassé le Papayoo (facultatif) et le Payoo 1 (variante « Payoo 1 bonus »). Avec la variante « Vengeance »,
  * le Papayoo est demandé par [PapayooGiftCard].
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun PapayooHoldersCard(entry: PapayooRoundEntryUi, actions: PapayooRoundEntryActions) {
     Card(shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(stringResource(Res.string.entry_who_took), style = MaterialTheme.typography.titleSmall)
             if (entry.variants.revenge == null) {
                 val papayooLabel = stringResource(Res.string.entry_papayoo) +
                     (entry.papayooSuit?.let { " (7 ${papayooSuitSymbol(it)})" } ?: "")
-                HolderChoice(papayooLabel, entry.seats, entry.form.papayooHolder, actions.onPapayooHolder)
+                PapayooPlayerTiles(papayooLabel, entry.seats, entry.form.papayooHolder, actions.onPapayooHolder)
             }
             if (entry.variants.payooOneBonus) {
-                HolderChoice(
+                PapayooPlayerTiles(
                     stringResource(Res.string.entry_payoo_one),
                     entry.seats,
                     entry.form.payooOneHolder,
                     actions.onPayooOneHolder,
                 )
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun HolderChoice(label: String, seats: List<PapayooSeatUi>, selected: PlayerId?, onSelect: (PlayerId) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            seats.forEach { seat ->
-                FilterChip(selected = seat.id == selected, onClick = { onSelect(seat.id) }, label = { Text(seat.name) })
             }
         }
     }

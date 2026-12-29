@@ -32,6 +32,7 @@ import com.leclaude.tableurplus.resources.game_progression
 import com.leclaude.tableurplus.resources.game_round_short
 import com.leclaude.tableurplus.resources.game_series_detail
 import com.leclaude.tableurplus.resources.game_tap_hint
+import com.leclaude.tableurplus.ui.components.ChoiceColors
 import com.leclaude.tableurplus.ui.components.SectionTitle
 import com.leclaude.tableurplus.ui.components.playerColor
 import com.leclaude.tableurplus.ui.format.score
@@ -83,6 +84,7 @@ fun ScoreProgressCard(
                         selected = selected == index,
                         onClick = { onSelect(if (selected == index) null else index) },
                         label = { Text(series.name) },
+                        colors = ChoiceColors.chip(),
                         leadingIcon = {
                             Box(
                                 Modifier

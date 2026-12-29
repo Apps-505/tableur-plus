@@ -387,6 +387,7 @@
     <string name="legend_milestone">%1$s milestone</string>
     <string name="legend_out">%1$s out</string>
     <string name="entry_closer">Who closed?</string>
+    <string name="entry_closed_by">Closed by</string>
     <string name="entry_scores">Card scores</string>
     <string name="entry_scores_hint">Without bonus or doubling: worked out afterwards.</string>
     <string name="entry_missing_closer">Choose who closed.</string>

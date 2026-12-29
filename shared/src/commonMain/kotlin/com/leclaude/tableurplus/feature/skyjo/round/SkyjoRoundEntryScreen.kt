@@ -2,7 +2,6 @@ package com.leclaude.tableurplus.feature.skyjo.round
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -34,6 +32,7 @@ import com.leclaude.tableurplus.feature.game.DeleteRoundButton
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.entry_close_failed
 import com.leclaude.tableurplus.resources.entry_closed
+import com.leclaude.tableurplus.resources.entry_closed_by
 import com.leclaude.tableurplus.resources.entry_closer
 import com.leclaude.tableurplus.resources.entry_closing_bonus
 import com.leclaude.tableurplus.resources.entry_doubled
@@ -54,6 +53,8 @@ import com.leclaude.tableurplus.ui.components.EntryIssue
 import com.leclaude.tableurplus.ui.components.NumberFieldChain
 import com.leclaude.tableurplus.ui.components.PlayerAvatar
 import com.leclaude.tableurplus.ui.components.PlayerName
+import com.leclaude.tableurplus.ui.components.PlayerTile
+import com.leclaude.tableurplus.ui.components.PlayerTiles
 import com.leclaude.tableurplus.ui.components.SaveButton
 import com.leclaude.tableurplus.ui.components.ScreenHeader
 import com.leclaude.tableurplus.ui.components.rememberNumberFieldChain
@@ -155,17 +156,14 @@ private fun Issues(entry: SkyjoRoundEntryUi) {
 @Composable
 private fun CloserCard(entry: SkyjoRoundEntryUi, onCloser: (PlayerId) -> Unit) {
     Card(shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(stringResource(Res.string.entry_closer), style = MaterialTheme.typography.titleSmall)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                entry.seats.forEach { seat ->
-                    FilterChip(
-                        selected = seat.id == entry.form.closer,
-                        onClick = { onCloser(seat.id) },
-                        label = { Text(seat.name) },
-                    )
-                }
-            }
+            PlayerTiles(
+                question = stringResource(Res.string.entry_closed_by),
+                players = entry.seats.map { PlayerTile(it.id, it.name, it.colorIndex) },
+                selected = entry.form.closer,
+                onSelect = onCloser,
+            )
         }
     }
 }
