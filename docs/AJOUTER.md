@@ -73,7 +73,7 @@ Le compilateur donne une partie de la liste ([ADR 0009](adr/0009-lecture-commune
 
 **D'abord** : règles communes, [§ 13](https://github.com/Apps-505/standards/blob/main/regles/variantes.md). Avant de coder : doublons, effets avec chaque autre variante, ordre de comptage, vie d'une partie, puis tests vus en échec. La liste ci-dessous dit où intervenir dans l'appli.
 
-**Piège** : une variante ajoutée avec une valeur par défaut compile partout, même si elle n'est ni enregistrée ni affichée. Premier essai du 2026-12-27 sur `PapayooVariants` : les tests des règles, de la base et de la sauvegarde passaient tous. Depuis, `BackupAllVariantsTest` signale une variante absente de la base ou de la sauvegarde ; un libellé, un calcul ou un rappel oublié peut toujours passer inaperçu. Chercher donc tous les endroits d'une variante existante, et traiter chacun :
+**Piège** : une variante ajoutée avec une valeur par défaut compile partout, même si elle n'est ni enregistrée ni affichée. Premier essai du 2026-12-27 sur `PapayooVariants` : les tests des règles, de la base et de la sauvegarde passaient tous. Depuis, `BackupAllVariantsTest` signale une variante absente de la base ou de la sauvegarde, et le catalogue, un nom ou une description oubliés ; un interrupteur ou une explication du score peut toujours passer inaperçu. Chercher donc tous les endroits d'une variante existante, et traiter chacun :
 
 ```bash
 git grep -lE "payooOneBonus|PAYOO_ONE|variant_payoo_one"   # Papayoo
@@ -93,7 +93,7 @@ git grep -lE "meFirst|ME_FIRST|me_first"                   # Skyjo, simple rappe
 - [ ] **Autres appels à `validate`** : dépôt (`Default<Jeu>Repository`) et import (`<Jeu>BackupMapper`). Contrôle qui a besoin des manches d'avant : l'ajouter aux trois.
 - [ ] **Saisie** : écrans `<jeu>/round` ; au Papayoo, saisie rapide **et** détaillée. Information demandée en plus : « Une donnée enregistrée ». Information aujourd'hui facultative dont la variante a besoin (qui a ramassé le Papayoo) : obligatoire seulement quand la variante est active, comme le Payoo 1.
 - [ ] **Enregistrement du réglage** : colonne dans les réglages de départ **et** dans ceux des changements en cours de partie, `PapayooVariantsMapper` ou `SkyjoSettingsMapper`, sauvegarde.
-- [ ] **Catalogue** : une entrée dans `PapayooVariant` (`domain`, [ADR 0014](adr/0014-catalogue-des-variantes.md)). La compilation montre alors où ajouter son nom et sa description ; jamais de `else` dans un `when` sur le catalogue. Réglage sans entrée : `<Jeu>VariantCatalogTest` échoue. Au Skyjo, le catalogue est encore `SkyjoVariantInfo`, dans `shared`.
+- [ ] **Catalogue** : une entrée dans `<Jeu>Variant` (`domain`, [ADR 0014](adr/0014-catalogue-des-variantes.md)). La compilation montre alors où ajouter son nom et sa description ; jamais de `else` dans un `when` sur le catalogue. Réglage sans entrée : `<Jeu>VariantCatalogTest` échoue.
 - [ ] **Choix et libellés** : `<Jeu>VariantsSection`, en français et en anglais. Un interrupteur oublié compile.
 - [ ] **Affichage du résultat** : ce qui explique le score dans la saisie, le tableau des manches et le détail d'une manche.
 - [ ] **Rappel des règles** du jeu : `PapayooRulesDialog` ou `SkyjoRulesDialog`, avec un test qui la montre active et absente si elle ne l'est pas.

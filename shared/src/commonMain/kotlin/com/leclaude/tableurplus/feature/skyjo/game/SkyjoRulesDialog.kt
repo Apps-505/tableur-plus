@@ -2,11 +2,13 @@ package com.leclaude.tableurplus.feature.skyjo.game
 
 import androidx.compose.runtime.Composable
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoVariant
 import com.leclaude.tableurplus.feature.game.RuleItem
 import com.leclaude.tableurplus.feature.game.RulesDialog
 import com.leclaude.tableurplus.feature.game.RulesSectionTitle
-import com.leclaude.tableurplus.feature.skyjo.setup.SkyjoVariantInfo
 import com.leclaude.tableurplus.feature.skyjo.setup.skyjoEndLabel
+import com.leclaude.tableurplus.feature.skyjo.setup.skyjoVariantDescription
+import com.leclaude.tableurplus.feature.skyjo.setup.skyjoVariantTitle
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.new_game_end
 import com.leclaude.tableurplus.resources.new_game_variants
@@ -30,10 +32,10 @@ fun SkyjoRulesDialog(settings: SkyjoGameSettings, onDismiss: () -> Unit) {
         RuleItem(stringResource(Res.string.rules_start), stringResource(Res.string.rules_start_desc))
         RuleItem(stringResource(Res.string.rules_closing), stringResource(Res.string.rules_closing_desc))
         RuleItem(stringResource(Res.string.new_game_end), endDescription(settings))
-        val variants = SkyjoVariantInfo.active(settings)
+        val variants = SkyjoVariant.active(settings)
         if (variants.isNotEmpty()) RulesSectionTitle(stringResource(Res.string.new_game_variants))
-        variants.forEach { info ->
-            RuleItem(stringResource(info.title), description(info, settings))
+        variants.forEach { variant ->
+            RuleItem(stringResource(skyjoVariantTitle(variant)), description(variant, settings))
         }
     }
 }
@@ -45,18 +47,26 @@ private fun endDescription(settings: SkyjoGameSettings): String {
 }
 
 @Composable
-private fun description(info: SkyjoVariantInfo, settings: SkyjoGameSettings): String {
+private fun description(variant: SkyjoVariant, settings: SkyjoGameSettings): String {
     val variants = settings.variants
-    val details = when (info) {
-        SkyjoVariantInfo.MILESTONES -> variants.milestoneBonus?.let {
+    val details = when (variant) {
+        SkyjoVariant.MILESTONES -> variants.milestoneBonus?.let {
             stringResource(Res.string.rules_bonus, score(it))
         }
 
-        SkyjoVariantInfo.GAMBLER -> stringResource(
+        SkyjoVariant.GAMBLER -> stringResource(
             if (variants.gamblerOnLastTurn) Res.string.rules_last_turn_yes else Res.string.rules_last_turn_no,
         )
 
-        else -> null
+        SkyjoVariant.CLOSING_BONUS,
+        SkyjoVariant.RESCUE,
+        SkyjoVariant.SURVIVAL,
+        SkyjoVariant.RESCUE_KIT,
+        SkyjoVariant.IDENTICAL_ROW,
+        SkyjoVariant.STRAIGHT,
+        SkyjoVariant.DOUBLE_DISCARD,
+        SkyjoVariant.ME_FIRST,
+        -> null
     }
-    return listOfNotNull(stringResource(info.description), details).joinToString(" ")
+    return listOfNotNull(stringResource(skyjoVariantDescription(variant)), details).joinToString(" ")
 }
