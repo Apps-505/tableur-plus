@@ -3,6 +3,7 @@ package com.leclaude.tableurplus.feature.papayoo.editgame
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -18,6 +19,7 @@ import com.leclaude.tableurplus.resources.edit_game_erases_draft
 import com.leclaude.tableurplus.resources.edit_game_players_hint
 import com.leclaude.tableurplus.resources.edit_game_round_started
 import com.leclaude.tableurplus.ui.components.DealerHint
+import com.leclaude.tableurplus.ui.components.WrongFields
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.Unit
@@ -63,10 +65,11 @@ fun PapayooEditGameScreen(
     modifier: Modifier = Modifier,
 ) {
     val edit = state.edit
+    val wrongPoints = remember { WrongFields() }
     EditGameFrame(
         nextRound = edit?.nextRound,
         started = edit?.takeIf { it.roundStarted }?.let { startedRound(it) },
-        canSave = edit?.canSave == true && !state.saving,
+        canSave = edit?.canSave == true && wrongPoints.isEmpty && !state.saving,
         saveFailed = state.saveFailed,
         onBack = actions.onBack,
         onMoveSeat = actions.onMoveSeat,
@@ -85,7 +88,13 @@ fun PapayooEditGameScreen(
         item(key = "dealing") { PapayooDealingCard(edit, actions) }
         item(key = "target") { PapayooTargetCard(edit, actions.onTarget) }
         item(key = "variants") {
-            PapayooVariantsSection(edit.variantChoice, edit.seats.size, actions.onVariantsEnabled, actions.onVariants)
+            PapayooVariantsSection(
+                choice = edit.variantChoice,
+                playerCount = edit.seats.size,
+                wrongPoints = wrongPoints,
+                onEnabled = actions.onVariantsEnabled,
+                onVariants = actions.onVariants,
+            )
         }
     }
     if (state.newPlayerDialog) {

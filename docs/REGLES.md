@@ -94,6 +94,8 @@ Points de fin de manche (Papayoo, mode « Total », et Skyjo) et paris du Papayo
 - sur la dernière case, elle ferme le clavier, sans valider la manche ;
 - sur une case vide où un score est proposé (Papayoo), elle valide ce score. Arriver sur la case ne suffit pas.
 
+Nombre refusé (pari du début de manche, points d'une variante) : hors limites ou vide, la case passe en rouge et dit ce qui est attendu (« Un nombre de 0 à 250 »). Le bouton « Manche jouée : saisir les points », « Terminé » ou « Enregistrer les changements » est bloqué jusqu'à la correction ; le dernier nombre accepté est gardé.
+
 ### Enregistrement impossible
 
 Valider ou corriger une manche, modifier une partie : si l'enregistrement échoue, l'écran reste ouvert avec toute la saisie et affiche « Enregistrement impossible. Réessayer. » au-dessus du bouton, qui permet un nouvel essai.
