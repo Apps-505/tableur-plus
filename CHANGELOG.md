@@ -45,6 +45,7 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 ### Corrigé
 
 - Papayoo : un joueur à 40 points ne peut plus être désigné à la fois pour le Papayoo et le Payoo 1, qui font 41 points ensemble. Les parties et les sauvegardes d'avant ne changent pas.
+- Skyjo : « Moi d'abord », sans effet à deux joueurs, n'y est plus rappelé.
 - Skyjo : un score impossible, comme 150, est signalé comme tel. Avant, le message disait qu'il manquait un score.
 - Android : une sauvegarde coupée au milieu (application arrêtée, stockage plein) ne fait plus perdre la sauvegarde précédente.
 - Version web : l'adresse d'une partie supprimée ou inconnue ramène à l'accueil. Avant, la page restait vide, sans retour.
