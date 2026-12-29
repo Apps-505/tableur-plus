@@ -52,6 +52,7 @@ Décision et format : ADR [0004](adr/0004-sauvegarde-json.md) et [0010](adr/0010
 | `rememberBackupLaunchers` | Fenêtres de la plateforme : choix d'un fichier, partage |
 | `EndOfGameBackupHost` | Sauvegarde de fin de partie, présente sur tous les écrans |
 
+- Android vide un document avant de l'écrire. `AndroidBackupFiles` garde donc d'abord la nouvelle sauvegarde dans l'appli (`PendingBackup`) : écriture refusée, la précédente est remise ; appli arrêtée au milieu, `MainActivity` termine l'écriture au démarrage suivant. Sur le web, le navigateur ne remplace le fichier qu'une fois l'écriture finie.
 - La fin de partie est détectée en observant les parties, une fois la manche enregistrée. Un import ne la déclenche pas.
 - `PapayooGameWriter` et `SkyjoGameWriter` écrivent une partie complète ; la création, la copie et l'import passent par eux.
 - Un nouveau jeu ajoute sa liste au fichier, son convertisseur, et incrémente la version du format. La lecture de la base et du fichier, l'écriture et l'import passent par `SavedGame` : un jeu oublié ne compile pas. La version du format, elle, reste à changer à la main.

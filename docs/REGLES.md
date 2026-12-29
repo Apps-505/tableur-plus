@@ -567,7 +567,8 @@ Comme le téléphone (par défaut), clair ou sombre.
 
 - À chaque fin de partie, tous jeux confondus, le même fichier est réécrit. Une confirmation brève s'affiche.
 - Le fichier se choisit à la première fin de partie, ou dans les réglages ; une sauvegarde y est alors faite tout de suite. « Plus tard » repose la question à la fin de partie suivante.
-- Écriture impossible : proposition de choisir un autre fichier.
+- Écriture impossible : proposition de choisir un autre fichier. La sauvegarde précédente n'est pas perdue.
+- Écriture coupée par l'arrêt de l'application : terminée à la prochaine ouverture (Android).
 - Le volet indique le nom du fichier et la date de la dernière sauvegarde automatique.
 - Version web : possible dans Chrome et Edge. Après une réouverture, le navigateur peut redemander l'autorisation d'écrire dans le fichier : l'application la demande à la fin de partie.
 
