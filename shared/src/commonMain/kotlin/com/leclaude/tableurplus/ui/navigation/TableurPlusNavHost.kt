@@ -126,6 +126,7 @@ private fun NavGraphBuilder.topLevelScreens(navController: NavHostController) {
             onOpenGame = { game, gameId -> navController.navigate(gameDestination(game, gameId)) },
             onOpenSeries = navController::openSeries,
             onReplay = navController::replay,
+            onNewGame = { navController.navigate(NewGameDestination()) },
         )
     }
     composable<SeriesDestination> { entry ->

@@ -475,6 +475,7 @@
     <string name="history_open">Ouvrir</string>
     <string name="history_expanded">Détail affiché</string>
     <string name="history_collapsed">Détail masqué</string>
+    <string name="history_empty_title">Aucune partie</string>
     <string name="history_empty">Les parties jouées seront listées ici.</string>
     <string name="history_no_match">Aucune partie ne correspond.</string>
     <string name="game_delete">Supprimer la partie</string>

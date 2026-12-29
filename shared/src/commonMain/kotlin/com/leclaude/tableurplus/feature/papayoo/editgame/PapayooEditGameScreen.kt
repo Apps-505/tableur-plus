@@ -10,6 +10,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.leclaude.tableurplus.feature.editgame.EditGameFrame
 import com.leclaude.tableurplus.feature.editgame.StartedRound
 import com.leclaude.tableurplus.feature.game.CloseWhenDeleted
+import com.leclaude.tableurplus.feature.papayoo.setup.PapayooTargetSection
 import com.leclaude.tableurplus.feature.papayoo.setup.PapayooVariantsSection
 import com.leclaude.tableurplus.feature.players.NewPlayerDialog
 import com.leclaude.tableurplus.feature.setup.PlayersIntro
@@ -86,7 +87,7 @@ fun PapayooEditGameScreen(
         }
         item(key = "playersFooter") { PapayooPlayersFooter(edit, actions) }
         item(key = "dealing") { PapayooDealingCard(edit, actions) }
-        item(key = "target") { PapayooTargetCard(edit, actions.onTarget) }
+        item(key = "target") { PapayooTargetSection(edit.target, actions.onTarget, minimum = edit.minimumTarget) }
         item(key = "variants") {
             PapayooVariantsSection(
                 choice = edit.variantChoice,

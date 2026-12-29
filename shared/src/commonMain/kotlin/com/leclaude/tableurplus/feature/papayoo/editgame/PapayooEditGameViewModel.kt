@@ -85,7 +85,7 @@ class PapayooEditGameViewModel(
 
     fun setRotation(rotation: PapayooDealerRotation) = updateForm { it.copy(rotation = rotation) }
 
-    fun setTarget(text: String) = updateForm { it.copy(target = text.filter(Char::isDigit).take(MAX_SCORE_DIGITS)) }
+    fun setTarget(target: Int) = updateForm { it.copy(target = target) }
 
     fun setVariantsEnabled(enabled: Boolean) = updateForm {
         it.copy(variantChoice = it.variantChoice.copy(enabled = enabled))

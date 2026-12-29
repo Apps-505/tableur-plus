@@ -2,14 +2,11 @@ package com.leclaude.tableurplus.feature.papayoo.editgame
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.leclaude.tableurplus.feature.papayoo.setup.PapayooRotationChoice
 import com.leclaude.tableurplus.feature.papayoo.setup.PapayooSeatingInfo
@@ -23,16 +20,10 @@ import com.leclaude.tableurplus.resources.edit_game_arrival_error
 import com.leclaude.tableurplus.resources.edit_game_dealer_button
 import com.leclaude.tableurplus.resources.edit_game_dealer_missing
 import com.leclaude.tableurplus.resources.edit_game_dealer_next
-import com.leclaude.tableurplus.resources.edit_game_target_min
 import com.leclaude.tableurplus.resources.new_game_dealer_title
-import com.leclaude.tableurplus.resources.new_game_target
-import com.leclaude.tableurplus.resources.new_game_target_points
 import com.leclaude.tableurplus.ui.components.SectionTitle
-import com.leclaude.tableurplus.ui.components.numberKeyboard
 import org.jetbrains.compose.resources.stringResource
 import sh.calvin.reorderable.ReorderableLazyListState
-import kotlin.String
-import kotlin.Unit
 
 /** Joueurs présents ensuite, réordonnables par glisser-déposer. */
 internal fun LazyListScope.papayooSeatItems(
@@ -80,22 +71,5 @@ internal fun PapayooDealingCard(edit: PapayooEditGameUi, actions: PapayooEditGam
             color = if (dealer == null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
         )
         PapayooRotationChoice(edit.rotation, actions.onRotation)
-    }
-}
-
-@Composable
-internal fun PapayooTargetCard(edit: PapayooEditGameUi, onTarget: (String) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionTitle(stringResource(Res.string.new_game_target))
-        OutlinedTextField(
-            value = edit.target,
-            onValueChange = onTarget,
-            label = { Text(stringResource(Res.string.new_game_target_points)) },
-            isError = !edit.targetValid,
-            supportingText = { Text(stringResource(Res.string.edit_game_target_min, edit.minimumTarget)) },
-            singleLine = true,
-            keyboardOptions = numberKeyboard,
-            modifier = Modifier.fillMaxWidth(),
-        )
     }
 }
