@@ -416,7 +416,7 @@ Il vaut à chaque manche, même si le total n'a pas bougé : un joueur resté à
 - **Suite!** : une colonne ou une ligne de 3 ou 4 cartes qui se suivent est éliminée. Ordre strict, croissant ou décroissant. Les négatifs comptent (−1, 0, 1).
 - **Gambler** : une fois par manche, à la fin de son tour, chaque joueur peut imposer un chi-fu-mi à un autre. Le gagnant prend une carte du perdant contre la carte de son choix. Les cartes face cachée sont autorisées, pour prendre comme pour donner. Option « autorisé au dernier tour », désactivée par défaut.
 - **Double défausse** : deux piles de défausse ; on prend et on pose sur celle de son choix. Désactivée par défaut.
-- **Moi d'abord** : au début de chaque manche, les voisins de gauche et de droite de celui qui a la plus haute somme font un pierre-feuille-ciseaux. Le gagnant joue en deuxième et donne le sens de rotation. Rappelée sur l'écran de la partie avant chaque manche. Sans effet à deux joueurs. Désactivée par défaut.
+- **Moi d'abord** : au début de chaque manche, les voisins de gauche et de droite de celui qui a la plus haute somme font un pierre-feuille-ciseaux. Le gagnant joue en deuxième et donne le sens de rotation. Rappelée sur l'écran de la partie avant chaque manche. Sans effet à deux joueurs en jeu, même quand une élimination n'en laisse que deux : ni l'écran de la partie ni le rappel des règles n'en parlent alors. Désactivée par défaut.
 
 ### Saisie et correction
 

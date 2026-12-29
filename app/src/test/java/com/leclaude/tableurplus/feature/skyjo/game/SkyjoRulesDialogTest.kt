@@ -4,6 +4,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoVariant
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoVariants
 import com.leclaude.tableurplus.ui.theme.TableurPlusTheme
 import org.junit.Rule
@@ -21,7 +22,8 @@ class SkyjoRulesDialogTest {
     val composeRule = createComposeRule()
 
     private fun show(variants: SkyjoVariants) = composeRule.setContent {
-        TableurPlusTheme { SkyjoRulesDialog(SkyjoGameSettings(variants = variants), onDismiss = {}) }
+        val settings = SkyjoGameSettings(variants = variants)
+        TableurPlusTheme { SkyjoRulesDialog(settings, SkyjoVariant.active(settings), onDismiss = {}) }
     }
 
     /** Titres affichés, parmi une règle de base, le repère et deux variantes. */

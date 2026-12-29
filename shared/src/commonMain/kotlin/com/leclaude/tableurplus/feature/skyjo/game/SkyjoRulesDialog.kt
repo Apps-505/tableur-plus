@@ -25,14 +25,13 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.String
 import kotlin.Unit
 
-/** Rappel des règles d'une partie : ce qui vaut toujours, puis les variantes actives et leurs réglages. */
+/** Rappel des règles : ce qui vaut toujours, puis [variants], celles qui ont un effet, avec leurs réglages. */
 @Composable
-fun SkyjoRulesDialog(settings: SkyjoGameSettings, onDismiss: () -> Unit) {
+fun SkyjoRulesDialog(settings: SkyjoGameSettings, variants: List<SkyjoVariant>, onDismiss: () -> Unit) {
     RulesDialog(onDismiss) {
         RuleItem(stringResource(Res.string.rules_start), stringResource(Res.string.rules_start_desc))
         RuleItem(stringResource(Res.string.rules_closing), stringResource(Res.string.rules_closing_desc))
         RuleItem(stringResource(Res.string.new_game_end), endDescription(settings))
-        val variants = SkyjoVariant.active(settings)
         if (variants.isNotEmpty()) RulesSectionTitle(stringResource(Res.string.new_game_variants))
         variants.forEach { variant ->
             RuleItem(stringResource(skyjoVariantTitle(variant)), description(variant, settings))
