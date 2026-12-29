@@ -89,7 +89,7 @@ git grep -lE "meFirst|ME_FIRST|me_first"                   # Skyjo, simple rappe
   - une partie dupliquée puis continuée ;
   - des manches d'avant sans l'information nécessaire.
 - [ ] **Ordre des règles** : place de la variante et exemples chiffrés dans `REGLES.md` (§ 13, étapes 3 et 4).
-- [ ] **Aperçu de la saisie** : `<Jeu>RoundEntryLogic` appelle directement `<Jeu>RoundScorer`, sans passer par le moteur. Celui du Papayoo ne connaît rien des manches d'avant : l'aperçu et le score enregistré peuvent donc différer. Un test vérifie qu'ils sont égaux, en saisie **et** en correction de la dernière manche.
+- [ ] **Aperçu de la saisie** : `<Jeu>RoundEntryLogic` appelle directement `<Jeu>RoundScorer`, sans passer par le moteur. Celui du Papayoo ne connaît rien des manches d'avant : l'aperçu et le score enregistré peuvent donc différer. `<Jeu>PreviewAllVariantsTest` vérifie qu'ils sont égaux, en saisie **et** en correction de la dernière manche : y ajouter la variante.
 - [ ] **Autres appels à `validate`** : dépôt (`Default<Jeu>Repository`) et import (`<Jeu>BackupMapper`). Contrôle qui a besoin des manches d'avant : l'ajouter aux trois.
 - [ ] **Saisie** : écrans `<jeu>/round` ; au Papayoo, saisie rapide **et** détaillée. Information demandée en plus : « Une donnée enregistrée ». Information aujourd'hui facultative dont la variante a besoin (qui a ramassé le Papayoo) : obligatoire seulement quand la variante est active, comme le Payoo 1.
 - [ ] **Enregistrement du réglage** : colonne dans les réglages de départ **et** dans ceux des changements en cours de partie, `PapayooVariantsMapper` ou `SkyjoSettingsMapper`, sauvegarde.
@@ -98,7 +98,12 @@ git grep -lE "meFirst|ME_FIRST|me_first"                   # Skyjo, simple rappe
 - [ ] **Rappel des règles** du jeu : `PapayooRulesDialog` ou `SkyjoRulesDialog`, avec un test qui la montre active et absente si elle ne l'est pas.
 - [ ] **Statistiques** : décider si la variante compte dans le score d'une manche (`REGLES.md`, § 7), puis `<Jeu>PlayerStats`.
 - [ ] **Succès** : décider si la variante en donne un, ou change la condition d'un autre (`REGLES.md`, § 7), puis `<Jeu>Achievements`.
-- [ ] **Tests** : ceux du § 13, étape 6, écrits avant le code ; `PapayooVariantsMapperTest` ou `SkyjoSettingsMapperTest` ; réglage autre que oui ou non : ses valeurs à essayer dans `BackupAllVariantsTest` ; capture du choix.
+- [ ] **Contrôle d'impact**, avant le calcul :
+  1. écrire la règle dans `<Jeu>ReferenceScores`, d'après `REGLES.md`, sans copier ni appeler le moteur ;
+  2. ajouter la variante aux parties au hasard, `<Jeu>RandomGames`, avec des manches qui la déclenchent souvent, et vérifier leur nombre dans `<Jeu>VariantImpactTest` ;
+  3. l'ajouter dans ce test à la liste des variantes (`alone` au Papayoo ; `counted` ou `reminded` au Skyjo) ;
+  4. paire signalée par le test : effet voulu, avec sa règle dans `REGLES.md` et un exemple chiffré dans les tests, la déclarer dans `linked` ; sinon, corriger le calcul. Règle absente ou pas claire : demander au propriétaire.
+- [ ] **Tests** : ceux du § 13, étape 6, écrits avant le code ; l'interrupteur dans `<Jeu>VariantSwitchesTest` ; `PapayooVariantsMapperTest` ou `SkyjoSettingsMapperTest` ; réglage autre que oui ou non : ses valeurs à essayer dans `BackupAllVariantsTest` ; capture du choix.
 
 ## Une donnée enregistrée
 
