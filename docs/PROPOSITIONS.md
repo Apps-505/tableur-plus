@@ -10,7 +10,6 @@ La complexité est relative. Les points encore ouverts sont à trancher avec le 
 
 | Étape | Fonctionnalité | Complexité |
 |---|---|---|
-| 7 | Code des variantes | Moyenne à grande |
 | 8 | Ajout de jeux, de variantes et de succès | Petite à moyenne |
 | 9 | Skull King | Grande |
 | 10 | Compteur libre paramétrable | Grande |
@@ -25,15 +24,6 @@ Avant la première étape. Chacun dans sa PR, sans changement visible.
 | B. Lecture commune des parties | Un seul endroit réunit les jeux ; un jeu oublié ne compile pas. Les moteurs de calcul restent séparés | Fait |
 | C. Cadre écrit | [Listes à suivre](AJOUTER.md) pour ajouter un jeu, une variante ou une donnée. Réorganisation et nouveauté jamais dans la même PR | Fait |
 | D. Outils de compilation | Environnement « tableur-plus » des sessions cloud | Fait |
-
-### 7. Code des variantes
-
-Avant Skull King, pour ajouter une variante sans risque pour les autres.
-
-- Analyser le code des variantes de chaque jeu : code propre à chaque variante, façon dont le calcul la prend en compte et dans quel ordre, effets d'une variante sur une autre.
-- Proposer une organisation, et un contrôle d'impact entre variantes par les tests.
-- Sans changement visible ni score modifié. Les jeux gardent des moteurs de calcul séparés.
-- **À décider** : l'organisation retenue, et les combinaisons de variantes dont la règle n'est pas claire.
 
 ### 8. Ajout de jeux, de variantes et de succès
 

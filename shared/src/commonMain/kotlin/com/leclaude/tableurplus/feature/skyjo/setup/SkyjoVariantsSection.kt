@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoVariant
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoVariants
 import com.leclaude.tableurplus.feature.setup.VariantSwitch
 import com.leclaude.tableurplus.resources.Res
@@ -61,13 +62,13 @@ private fun CountedVariants(settings: SkyjoGameSettings, onVariants: (SkyjoVaria
     // Sauvetage et Survie dépendent de la limite de points.
     val hasLimit = settings.pointLimit != null
     Card(shape = RoundedCornerShape(16.dp)) {
-        VariantRow(SkyjoVariantInfo.CLOSING_BONUS, variants.closingBonus) {
+        VariantRow(SkyjoVariant.CLOSING_BONUS, variants.closingBonus) {
             onVariants(variants.copy(closingBonus = it))
         }
         HorizontalDivider()
-        VariantRow(SkyjoVariantInfo.RESCUE, variants.rescue, hasLimit) { onVariants(variants.copy(rescue = it)) }
+        VariantRow(SkyjoVariant.RESCUE, variants.rescue, hasLimit) { onVariants(variants.copy(rescue = it)) }
         HorizontalDivider()
-        VariantRow(SkyjoVariantInfo.MILESTONES, variants.milestoneBonus != null) { on ->
+        VariantRow(SkyjoVariant.MILESTONES, variants.milestoneBonus != null) { on ->
             onVariants(variants.copy(milestoneBonus = if (on) SkyjoVariants.DEFAULT_MILESTONE_BONUS else null))
         }
         variants.milestoneBonus?.let { bonus ->
@@ -79,22 +80,22 @@ private fun CountedVariants(settings: SkyjoGameSettings, onVariants: (SkyjoVaria
             )
         }
         HorizontalDivider()
-        VariantRow(SkyjoVariantInfo.SURVIVAL, variants.survival, hasLimit) { onVariants(variants.copy(survival = it)) }
+        VariantRow(SkyjoVariant.SURVIVAL, variants.survival, hasLimit) { onVariants(variants.copy(survival = it)) }
         HorizontalDivider()
-        VariantRow(SkyjoVariantInfo.RESCUE_KIT, variants.rescueKit) { onVariants(variants.copy(rescueKit = it)) }
+        VariantRow(SkyjoVariant.RESCUE_KIT, variants.rescueKit) { onVariants(variants.copy(rescueKit = it)) }
     }
 }
 
 @Composable
 private fun RemindedVariants(variants: SkyjoVariants, onVariants: (SkyjoVariants) -> Unit) {
     Card(shape = RoundedCornerShape(16.dp)) {
-        VariantRow(SkyjoVariantInfo.IDENTICAL_ROW, variants.identicalRow) {
+        VariantRow(SkyjoVariant.IDENTICAL_ROW, variants.identicalRow) {
             onVariants(variants.copy(identicalRow = it))
         }
         HorizontalDivider()
-        VariantRow(SkyjoVariantInfo.STRAIGHT, variants.straight) { onVariants(variants.copy(straight = it)) }
+        VariantRow(SkyjoVariant.STRAIGHT, variants.straight) { onVariants(variants.copy(straight = it)) }
         HorizontalDivider()
-        VariantRow(SkyjoVariantInfo.GAMBLER, variants.gambler) { onVariants(variants.copy(gambler = it)) }
+        VariantRow(SkyjoVariant.GAMBLER, variants.gambler) { onVariants(variants.copy(gambler = it)) }
         if (variants.gambler) {
             VariantSwitch(
                 title = stringResource(Res.string.variant_gambler_last_turn),
@@ -104,25 +105,27 @@ private fun RemindedVariants(variants: SkyjoVariants, onVariants: (SkyjoVariants
             )
         }
         HorizontalDivider()
-        VariantRow(SkyjoVariantInfo.DOUBLE_DISCARD, variants.doubleDiscard) {
+        VariantRow(SkyjoVariant.DOUBLE_DISCARD, variants.doubleDiscard) {
             onVariants(variants.copy(doubleDiscard = it))
         }
         HorizontalDivider()
-        VariantRow(SkyjoVariantInfo.ME_FIRST, variants.meFirst) { onVariants(variants.copy(meFirst = it)) }
+        VariantRow(SkyjoVariant.ME_FIRST, variants.meFirst) { onVariants(variants.copy(meFirst = it)) }
     }
 }
 
 /** Interrupteur d'une variante ; [available] faux : sans effet dans cette partie, faute de limite de points. */
 @Composable
 private fun VariantRow(
-    info: SkyjoVariantInfo,
+    variant: SkyjoVariant,
     checked: Boolean,
     available: Boolean = true,
     onChecked: (Boolean) -> Unit,
 ) {
     VariantSwitch(
-        title = stringResource(info.title),
-        description = stringResource(if (available) info.description else Res.string.variant_needs_limit),
+        title = stringResource(skyjoVariantTitle(variant)),
+        description = stringResource(
+            if (available) skyjoVariantDescription(variant) else Res.string.variant_needs_limit,
+        ),
         checked = checked && available,
         onChecked = onChecked,
         enabled = available,

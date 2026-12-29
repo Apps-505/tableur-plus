@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameEnd
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoVariant
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoVariants
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.end_limit
@@ -22,15 +23,15 @@ import kotlin.String
 
 /** Nom d'une variante, avec le bonus choisi pour les paliers : « Paliers (−10) ». */
 @Composable
-fun skyjoVariantLabel(info: SkyjoVariantInfo, variants: SkyjoVariants): String {
-    val name = stringResource(info.title)
+fun skyjoVariantLabel(variant: SkyjoVariant, variants: SkyjoVariants): String {
+    val name = stringResource(skyjoVariantTitle(variant))
     val bonus = variants.milestoneBonus
-    return if (info == SkyjoVariantInfo.MILESTONES && bonus != null) "$name (${score(bonus)})" else name
+    return if (variant == SkyjoVariant.MILESTONES && bonus != null) "$name (${score(bonus)})" else name
 }
 
 /** Variantes en vigueur, séparées par des virgules ; null s'il n'y en a pas. */
 @Composable
-fun skyjoVariantsLabel(settings: SkyjoGameSettings): String? = SkyjoVariantInfo.active(settings)
+fun skyjoVariantsLabel(settings: SkyjoGameSettings): String? = SkyjoVariant.active(settings)
     .map { skyjoVariantLabel(it, settings.variants) }
     .takeIf { it.isNotEmpty() }
     ?.joinToString(", ")

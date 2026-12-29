@@ -82,7 +82,7 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 - Modèle de PR : un bug corrigé vient avec un test qui échouait avant la correction (fichier commun).
 - Tests : scores de dix combinaisons de variantes, calculés à la main (Score exact avec Pari, Coup double avec Survie…).
 - Tests : contrôle d'impact entre variantes, sur toutes leurs combinaisons : scores égaux à un second calcul écrit d'après les règles, paires de variantes liées déclarées, aperçu de la saisie égal au score enregistré.
-- Papayoo : catalogue des variantes dans `domain` et Score exact dans son propre fichier, sans changement de comportement ([ADR 0014](docs/adr/0014-catalogue-des-variantes.md)). Une variante oubliée dans un écran ne compile plus.
+- Papayoo et Skyjo : catalogue des variantes de chaque jeu dans `domain`, et Score exact dans son propre fichier, sans changement de comportement ([ADR 0014](docs/adr/0014-catalogue-des-variantes.md)). Une variante oubliée dans un écran ne compile plus.
 - Fonctionnalités retenues, dans l'ordre, et idées gardées : `docs/PROPOSITIONS.md`.
 - CI : construction et test du site dans un job à part de sa mise en ligne, pour pouvoir l'exiger avant une fusion sans dépendre de Cloudflare.
 - Agents : le hook de rappel leur donne aussi la stratégie de test commune (`regles/tests.md`) ; `docs/AJOUTER.md` y renvoie au lieu de la répéter.
