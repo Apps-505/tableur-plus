@@ -43,7 +43,7 @@ Une série cumule les scores de plusieurs parties d'un même jeu, par exemple ce
 
 ## Saisir les points
 
-La touche Entrée du clavier passe à la case du joueur suivant ; sur la dernière, elle ferme le clavier. Il reste à toucher « Valider la manche ».
+La touche Entrée du clavier passe à la case du joueur suivant ; sur la dernière, elle ferme le clavier. Il reste à toucher « Valider la manche ». Tant que ce bouton est grisé, un message juste au-dessus dit ce qui manque ou ce qui est à corriger, et pour quel joueur.
 
 ## Papayoo
 

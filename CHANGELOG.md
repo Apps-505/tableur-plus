@@ -21,6 +21,7 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 
 ### Modifié
 
+- Fin de manche : tant que la manche ne peut pas être validée, un message nomme les joueurs sans score ou dit ce qui est à corriger, dans les deux jeux.
 - Skyjo, rappel des règles : un trait et le titre « Variantes » séparent les règles de base des variantes, comme au Papayoo.
 - Partie en cours : « Lancer la manche » (Papayoo) et « Saisir la manche » (Skyjo) sont en haut, sous le titre.
 - Graphe de progression : toute la largeur de la carte, et un tiers plus haut.
@@ -35,6 +36,7 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 
 ### Corrigé
 
+- Skyjo : un score impossible, comme 150, est signalé comme tel. Avant, le message disait qu'il manquait un score.
 - Version web : l'adresse d'une partie supprimée ou inconnue ramène à l'accueil. Avant, la page restait vide, sans retour.
 - Papayoo : un pari ou les points d'une variante hors limites, ou vides, sont signalés et bloquent le bouton. Avant, l'ancien nombre était gardé sans le dire.
 - Papayoo, téléphone couché : dans la fenêtre du choix de la cible, « Autre » est de nouveau accessible.
