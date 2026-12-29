@@ -7,6 +7,7 @@ import com.leclaude.tableurplus.domain.papayoo.fixtures.LEA
 import com.leclaude.tableurplus.domain.papayoo.fixtures.PAUL
 import com.leclaude.tableurplus.domain.papayoo.fixtures.SAM
 import com.leclaude.tableurplus.domain.papayoo.fixtures.round5
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooRoundInput
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooSuit
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
 import com.leclaude.tableurplus.domain.testing.assertRefused
@@ -53,6 +54,17 @@ class PapayooGameEngineTest {
         assertEquals(50, progress.totals.getValue(CAMILLE))
         assertEquals(setOf(CAMILLE), progress.rounds.single().halved)
         assertFalse(progress.isTargetReached)
+    }
+
+    @Test
+    fun an_exact_score_does_not_save_a_game_ended_by_another_player() {
+        val players = listOf(CAMILLE, PAUL, JULIE)
+        val rounds = listOf(listOf(125, 120, 5), listOf(125, 120, 5), listOf(100, 132, 18))
+            .map { PapayooRoundRecord(PapayooRoundInput(players.zip(it).toMap()), target = 350) }
+        val setup = PapayooGameSetup(players, PapayooVariants(exactScore = true))
+        val progress = PapayooGameEngine.progress(setup, rounds, currentTarget = 350)
+        assertEquals(mapOf(CAMILLE to 175, PAUL to 372, JULIE to 28), progress.totals)
+        assertTrue(progress.isTargetReached)
     }
 
     @Test

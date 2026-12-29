@@ -223,7 +223,7 @@ Le 1 garde sa valeur (+1) et donne en plus −10 à qui le ramasse.
 
 #### Score exact
 
-Tomber pile sur la cible divise le score par deux (arrondi inférieur) ; la partie continue.
+Tomber pile sur la cible divise le score par deux (arrondi inférieur) ; la partie continue, sauf si un autre joueur atteint ou dépasse la cible à la même manche. Cible 350 : Camille tombe à 350 et passe à 175, Paul est à 372, la partie s'arrête.
 
 #### Vengeance
 
@@ -347,6 +347,8 @@ Chaque variante s'active séparément.
 
 Un total **exactement égal à la limite** est divisé par deux (100 → 50). Il ne déclenche pas de palier.
 
+Il vaut à chaque manche, même si le total n'a pas bougé : un joueur resté à 100 grâce à Survie, Sauvetage activé ensuite, fait 0 et passe à 50.
+
 #### Paliers
 
 - Un total exactement égal à un multiple de 25, positif et inférieur à la limite, donne un bonus : 25, 50, 75 pour une limite de 100.
@@ -364,7 +366,7 @@ Un total **exactement égal à la limite** est divisé par deux (100 → 50). Il
 #### Kit de secours
 
 - Va au joueur en jeu qui a le plus haut score de la manche, après doublement. En cas d'égalité, chaque ex æquo en reçoit un.
-- Si ce joueur vient d'être éliminé, le kit va au plus haut score parmi les joueurs restants.
+- Si ce joueur vient d'être éliminé, le kit va au plus haut score parmi les joueurs restants. Il y reste si l'éliminé revient ensuite en jeu, limite relevée : Camille éliminée à 120, kit à Paul, limite portée à 150, Paul le garde.
 - Utilisable quand il le souhaite pendant la manche suivante : il prend 1 carte dans la pioche et remplace la carte de son choix, ou la refuse.
 - Non utilisé, il est perdu à la fin de cette manche.
 - L'application indique qui possède un kit et permet de le cocher une fois utilisé.

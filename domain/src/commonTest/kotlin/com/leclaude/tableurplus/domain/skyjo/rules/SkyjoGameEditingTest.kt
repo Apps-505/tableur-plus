@@ -129,6 +129,26 @@ class SkyjoGameEditingTest {
     }
 
     @Test
+    fun aRescueAddedLaterAlsoHalvesATotalThatStaysAtTheLimit() {
+        val atLimit = game(SURVIVAL_ONLY, round(B to 1, A to 100, C to 60))
+        val withRescue = SURVIVAL_ONLY.copy(variants = SURVIVAL_ONLY.variants.copy(rescue = true))
+        val edited = atLimit.edited(SkyjoGameEdit(players, withRescue))
+        assertEquals(100, edited.progress.totals[A])
+        val next = edited.copy(records = edited.records + round(B to -1, A to 0, C to 5))
+        assertEquals(50, next.progress.totals[A])
+    }
+
+    @Test
+    fun aPlayerBackInTheGameDoesNotTakeTheKitAwayFromItsHolder() {
+        val survival = game(SURVIVAL_ONLY, round(C to 1, A to 120, B to 60))
+        assertEquals(setOf(B), survival.progress.kitHolders)
+        val higher = SURVIVAL_ONLY.copy(end = SkyjoGameEnd.PointLimit(150))
+        val edited = survival.edited(SkyjoGameEdit(players, higher)).progress
+        assertEquals(players, edited.nextRound.players)
+        assertEquals(setOf(B), edited.kitHolders)
+    }
+
+    @Test
     fun disablingSurvivalBringsEveryoneBack() {
         val survival = game(SURVIVAL_ONLY, round(A to 10, B to 20, C to 105))
         val edit = SkyjoGameEdit(players, SkyjoGameSettings(SkyjoGameEnd.RoundCount(5)))
