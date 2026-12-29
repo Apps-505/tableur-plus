@@ -30,6 +30,7 @@ import com.leclaude.tableurplus.domain.skyjo.model.SkyjoAdjustment
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoClosing
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoPlayerRound
 import com.leclaude.tableurplus.feature.game.CloseWhenDeleted
+import com.leclaude.tableurplus.feature.game.DeleteRoundButton
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.entry_close_failed
 import com.leclaude.tableurplus.resources.entry_closed
@@ -83,6 +84,7 @@ fun SkyjoRoundEntryRoute(
             onScore = viewModel::setScore,
             onStep = viewModel::step,
             onSave = viewModel::save,
+            onDeleteRound = viewModel::deleteRound,
         ),
         modifier = modifier,
     )
@@ -122,6 +124,7 @@ fun SkyjoRoundEntryScreen(
                         enabled = entry.evaluation.input != null && !entry.saving,
                         failed = entry.saveFailed,
                     )
+                    if (entry.correcting) DeleteRoundButton(entry.roundNumber, actions.onDeleteRound)
                 }
             }
         }

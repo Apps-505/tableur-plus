@@ -106,7 +106,7 @@ class SkyjoRoundEntryViewModel(
     init {
         viewModelScope.launch {
             val game = skyjoRepository.observeGame(gameId).first()
-            if (game == null) {
+            if (game == null || (correcting && game.records.isEmpty())) {
                 missing.value = true
                 return@launch
             }
@@ -166,6 +166,15 @@ class SkyjoRoundEntryViewModel(
             }
             saveState.value = SaveState(saved = saved, failed = !saved)
             if (!saved && !correcting) startAutoSave()
+        }
+    }
+
+    /** Supprime la manche en cours de correction, puis ferme l'écran comme après un enregistrement. */
+    fun deleteRound() {
+        if (!correcting || saveState.value.saving || saveState.value.saved) return
+        saveState.value = SaveState(saving = true)
+        viewModelScope.launch {
+            saveState.value = SaveState(saved = errors.guard { skyjoRepository.deleteLastRound(gameId) })
         }
     }
 

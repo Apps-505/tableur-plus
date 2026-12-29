@@ -1,5 +1,6 @@
 package com.leclaude.tableurplus.ui.components
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,7 +16,9 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
@@ -56,15 +59,23 @@ fun MainButton(
     }
 }
 
-/** À gauche de [MainButton], sur la même ligne : contour et texte seuls (docs/adr/0011-rejouer.md). */
+/**
+ * À gauche de [MainButton], sur la même ligne : contour et texte seuls (docs/adr/0011-rejouer.md) ; [detail] : ligne
+ * plus petite sous [label].
+ */
 @Composable
-fun MainSideButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun MainSideButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, detail: String? = null) {
     OutlinedButton(
         onClick = onClick,
         modifier = modifier.heightIn(min = MainHeight),
         shape = MainShape,
         contentPadding = PaddingValues(horizontal = 8.dp),
-    ) { Text(label, style = MaterialTheme.typography.labelLarge) }
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(label, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
+            detail?.let { Text(it, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center) }
+        }
+    }
 }
 
 /** Action la plus utile d'une carte, d'un volet ou d'un message : bleu canard. */

@@ -12,7 +12,6 @@ data class PapayooGameActions(
     val onEditGame: () -> Unit = {},
     val onFinish: () -> Unit = {},
     val onDelete: () -> Unit = {},
-    val onDeleteLastRound: () -> Unit = {},
     val finished: FinishedGameActions = FinishedGameActions(),
     val onDuplicate: () -> Unit = {},
     val onConfirmTarget: (Int) -> Unit = {},

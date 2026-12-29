@@ -67,7 +67,7 @@ class FakePapayooRepository(initialGames: List<PapayooSavedGame> = emptyList()) 
 
     override suspend fun touchGame(gameId: Long) = unsupported()
 
-    override suspend fun deleteLastRound(gameId: Long) = unsupported()
+    override suspend fun deleteLastRound(gameId: Long) = update(gameId) { it.copy(records = it.records.dropLast(1)) }
 
     override suspend fun finishGame(gameId: Long) = unsupported()
 

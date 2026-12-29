@@ -9,4 +9,5 @@ data class SkyjoRoundEntryActions(
     val onScore: (PlayerId, String) -> Unit = { _, _ -> },
     val onStep: (PlayerId, Int) -> Unit = { _, _ -> },
     val onSave: () -> Unit = {},
+    val onDeleteRound: () -> Unit = {},
 )

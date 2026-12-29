@@ -60,7 +60,6 @@ class SkyjoGameViewModelTest {
         games.failing = true
         val actions = listOf(
             viewModel::finishGame,
-            viewModel::deleteLastRound,
             viewModel::duplicate,
             viewModel::deleteGame,
             { viewModel.setKitUsed(ids[1], true) },
@@ -85,8 +84,6 @@ class SkyjoGameViewModelTest {
         viewModel.resume()
         assertNull(viewModel.uiState.value.endRequest)
         assertFalse(repository.games.value.single().isFinished)
-        viewModel.deleteLastRound()
-        assertTrue(repository.games.value.single().records.isEmpty())
     }
 
     @Test

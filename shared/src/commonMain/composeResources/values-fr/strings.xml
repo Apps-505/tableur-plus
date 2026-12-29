@@ -85,8 +85,9 @@
     <string name="new_game_choose_dealer">Choisir qui distribue</string>
     <string name="new_game_start">Commencer la partie</string>
     <string name="action_done">Terminé</string>
-    <string name="game_last_round_hint">Toucher la dernière manche pour la corriger</string>
+    <string name="game_last_round_hint">Toucher la dernière manche pour la corriger ou la supprimer</string>
     <string name="game_correct_last_round">Corriger la dernière manche</string>
+    <string name="game_correct">Corriger</string>
     <string name="date_time">%1$d h %2$s</string>
     <string name="date_today">Aujourd’hui à %1$s</string>
     <string name="date_yesterday">Hier à %1$s</string>
@@ -182,6 +183,7 @@
     <string name="game_finish_confirm_text">La partie est close avec les scores actuels.</string>
     <string name="game_undo">Supprimer la dernière manche</string>
     <string name="game_undo_confirm_text">La manche %1$d sera supprimée.</string>
+    <string name="entry_delete_round">Supprimer la manche %1$d</string>
     <string name="game_finished">Partie terminée</string>
     <string name="dealer">Donneur</string>
     <string name="game_dealer">Donneur : %1$s</string>

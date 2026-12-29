@@ -2,6 +2,7 @@ package com.leclaude.tableurplus.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
@@ -35,3 +36,8 @@ fun PenButton(description: String, onClick: () -> Unit, modifier: Modifier = Mod
         }
     }
 }
+
+/** [PenButton] à droite d'un en-tête : le rond s'aligne sur le bord des cartes. */
+@Composable
+fun HeaderPenButton(description: String, onClick: () -> Unit) =
+    PenButton(description, onClick, Modifier.offset(x = 4.dp))

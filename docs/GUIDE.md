@@ -48,21 +48,21 @@ La touche Entrée du clavier passe à la case du joueur suivant ; sur la derniè
 ## Papayoo
 
 - **Début de manche** : « Lancer la manche », en haut de la partie, indique le donneur et à qui passer l'écart. La couleur du Papayoo et les paris se saisissent ici. Un pari va de 0 à 250 : au-delà, la case passe en rouge.
-- **Rappel des règles** : le « ? » en haut de la partie donne les points des cartes, la cible, l'écart de la prochaine manche et les variantes de la partie.
+- **Rappel des règles** : l'icône du jeu, avec un « ? », en haut de la partie, donne les points des cartes, la cible, l'écart de la prochaine manche et les variantes de la partie.
 - **Fin de manche** : saisir les points de chacun (« Total ») ou cocher les Payoos ramassés (« Détail »). Le dernier score est proposé : toucher ✓ pour l'accepter, ou appuyer sur Entrée dans sa case. Le compteur « Reste » doit arriver à 0 pour valider.
 - **Variante « Vengeance »** : à la fin de la manche, toucher l'icône de qui a joué le Papayoo et de qui l'a ramassé. « Vengeances possibles », en haut de la partie, rappelle qui peut rendre le Papayoo à qui. Le nombre de points se règle avec la variante.
-- **Corriger ou supprimer** : seule la dernière manche peut être corrigée, en la touchant dans le tableau, ou supprimée, avec la flèche en haut.
+- **Corriger ou supprimer** : seule la dernière manche peut l'être. « Manche … Corriger », en haut de la partie, ouvre sa correction ; « Supprimer la manche » est en bas de cette page. Partie terminée : toucher la dernière manche dans le tableau.
 - **Modifier la partie** : le stylo en haut change les joueurs, le donneur, la cible ou les variantes à partir de la manche suivante.
 - **Partie terminée** : « Rejouer » recommence avec les mêmes joueurs et réglages, « Accueil » revient à l'accueil, « Statistiques » compare les joueurs, « Reprendre » la continue, « Dupliquer » en crée une copie. Les succès obtenus sont sous les noms, et expliqués plus bas.
 
 ## Skyjo
 
 - **Modes** : Classique (règles de base), Skyjobar (avec les variantes de la maison), Survie (dépasser 100 points élimine). Tout réglage modifié donne un mode « Personnalisé ».
-- **Pendant la manche** : le joueur qui a le kit de secours a une case « Utilisé » sous son nom. Le « ? » en haut rappelle les règles et les variantes de la partie.
+- **Pendant la manche** : le joueur qui a le kit de secours a une case « Utilisé » sous son nom. L'icône du jeu, avec un « ? », en haut de la partie, rappelle les règles et les variantes de la partie.
 - **Fin de manche** : « Saisir la manche », en haut de la partie, toucher le joueur qui a fermé, puis saisir le score des cartes de chacun. Les boutons « − » et « + » ajustent le score de 1 ; sous 0, il devient négatif. Bonus, doublement, paliers et sauvetage sont calculés et expliqués.
 - **Copier la partie en cours** : « Dupliquer », en bas de la partie. L'originale ne change pas.
 - **Quitter en cours de saisie** : les scores déjà saisis sont retrouvés au retour.
-- **Corriger ou supprimer** : seule la dernière manche peut être corrigée, en la touchant dans le tableau, ou supprimée, avec la flèche en haut.
+- **Corriger ou supprimer** : seule la dernière manche peut l'être. « Manche … Corriger », en haut de la partie, ouvre sa correction ; « Supprimer la manche » est en bas de cette page. Partie terminée : toucher la dernière manche dans le tableau.
 - **Modifier la partie** : le stylo en haut change les joueurs, la fin de partie ou les variantes à partir de la manche suivante.
 - **Partie terminée** : « Rejouer » recommence avec les mêmes joueurs et réglages, « Accueil » revient à l'accueil, « Statistiques » compare les joueurs, « Reprendre » la continue, « Dupliquer » en crée une copie. Les succès obtenus sont sous les noms, et expliqués plus bas. Si la limite est atteinte, il faut d'abord la relever.
 

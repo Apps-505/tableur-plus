@@ -127,13 +127,26 @@ Toutes les parties, tous jeux confondus, de la dernière utilisée à la plus an
 
 Même disposition pour tous les jeux :
 
-- **Manche suivante** (« Lancer la manche », « Saisir la manche ») : en haut, sous le titre, avant le classement ; dessous, le donneur (Papayoo) ou qui commence (Skyjo). Le bouton défile avec la page.
+- **Manche suivante** (« Lancer la manche », « Saisir la manche ») : en haut, sous le titre, avant le classement. À sa gauche, dès la première manche jouée, « Manche 4 / Corriger » ouvre la correction de la dernière. Dessous, le donneur (Papayoo) ou qui commence (Skyjo). Le bouton défile avec la page.
 - Puis le classement, le graphe et le tableau des manches ; « Terminer la partie » et « Dupliquer » sont en bas, dès la première manche jouée.
 - **Graphe de progression** : il occupe toute la largeur de sa carte. Le score de la cible ou de la limite est écrit au-dessus de sa ligne. Par défaut, le haut du graphe est 10 % au-dessus du plus haut score ; « Voir la cible » ou « Voir la limite » l'étend. À partir de 80 % de la cible ou de la limite, elle est toujours visible.
 
-### Titre d'une partie
+### Corriger ou supprimer une manche
 
-« Partie du 20 déc. », sur une ligne, écrit plus petit au besoin. Sur un petit téléphone, il passe sur deux lignes plutôt que de couper la date.
+Seulement la dernière, avec les mêmes gestes pour tous les jeux :
+
+- **Corriger** : « Manche 4 / Corriger » en haut d'une partie en cours, ou un appui sur la dernière ligne du tableau des manches. Sur une partie terminée, seul le tableau le permet, et l'indique : « Toucher la dernière manche pour la corriger ou la supprimer ».
+- **Supprimer** : « Supprimer la manche 4 », en rouge sous « Valider la manche », sur la page de correction. Une confirmation est demandée, puis la partie s'affiche de nouveau.
+
+### En-tête des pages
+
+Même en-tête pour toutes les pages qui ont un retour : flèche alignée sur le bord des cartes, icône éventuelle, titre de même taille partout, ligne d'information, puis au plus un stylo dans un rond, à droite. Un titre trop long passe sur deux lignes.
+
+En haut d'une partie :
+
+- **Icône du jeu, avec un « ? »** : la toucher, n'importe où, ouvre le rappel des règles.
+- **« Partie du 20 déc. »**, sur une ligne, puis les manches jouées et la fin de partie (« 4 manches · limite 100 »).
+- **Stylo** : modifie la partie ; absent si elle est terminée.
 
 ### Partie terminée
 
@@ -263,7 +276,7 @@ Un joueur qui a reçu le Papayoo peut le rendre à celui qui le lui a donné, à
 
 ### Rappel des règles
 
-« ? » en haut de l'écran de la partie, même terminée. Il rappelle les règles de la **prochaine manche**, donc à jour si la partie a été modifiée.
+Icône du jeu, avec un « ? », en haut de l'écran de la partie, même terminée. Elle rappelle les règles de la **prochaine manche**, donc à jour si la partie a été modifiée.
 
 - **Règles de base** :
   - points des cartes et total d'une manche ;
@@ -396,9 +409,9 @@ Un total **exactement égal à la limite** est divisé par deux (100 → 50). Il
 
 - **Nouvelle partie** : le mode se choisit directement ; « Personnalisé » s'affiche, sans mode choisi, dès qu'un réglage s'en écarte. La fin de partie et les variantes se modifient dans un volet.
 - **Partie** : classement avec une barre vers la limite, à la couleur du joueur (pas de barre sans limite de points). Un éliminé affiche sa manche de sortie. Le détenteur du kit de secours a une case « Utilisé » sous son nom.
-- **Rappel des règles** : « ? » en haut de l'écran de la partie, même terminée. Il rappelle les règles de la prochaine manche : début de manche, fermeture, fin de partie, puis, après un trait et le titre « Variantes », seulement celles qui ont un effet, avec leurs réglages. Sans variante, ni trait ni titre.
+- **Rappel des règles** : icône du jeu, avec un « ? », en haut de l'écran de la partie, même terminée. Elle rappelle les règles de la prochaine manche : début de manche, fermeture, fin de partie, puis, après un trait et le titre « Variantes », seulement celles qui ont un effet, avec leurs réglages. Sans variante, ni trait ni titre.
 - **Fin de manche** : qui a fermé, puis le score des cartes de chacun, de −17 à 142. Les boutons « − » et « + » ajustent le score de 1 ; descendre sous 0 donne un score négatif. Quand tout est saisi, le résultat s'affiche avec une explication par ligne : « Fermeture ratée : 9 × 2 », « Pile 100 : Sauvetage, 100 → 50 », « Palier 50 : −10 », « Reçoit le kit de secours ».
-- **Rappel des règles** : le « ? » en haut d'une partie liste les règles et les variantes en vigueur.
+- **Rappel des règles** : l'icône du jeu, en haut d'une partie, liste les règles et les variantes en vigueur.
 
 ### Reprendre ou dupliquer
 

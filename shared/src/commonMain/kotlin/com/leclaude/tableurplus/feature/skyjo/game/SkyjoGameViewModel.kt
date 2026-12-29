@@ -60,10 +60,6 @@ class SkyjoGameViewModel(
         launchAction(errors) { skyjoRepository.finishGame(gameId) }
     }
 
-    fun deleteLastRound() {
-        launchAction(errors) { skyjoRepository.deleteLastRound(gameId) }
-    }
-
     fun setKitUsed(player: PlayerId, used: Boolean) {
         launchAction(errors) { skyjoRepository.setKitUsed(gameId, player, used) }
     }

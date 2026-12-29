@@ -2,22 +2,19 @@ package com.leclaude.tableurplus.ui.components
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.back
@@ -28,34 +25,29 @@ import org.jetbrains.compose.resources.stringResource
 /**
  * En-tête d'un écran : retour, [icon] éventuelle, titre, ligne [subtitle] éventuelle et [actions] à droite.
  *
- * Le titre rétrécit pour tenir sur une ligne à côté de l'icône et des boutons. S'il est encore trop long, il passe
- * sur [maxTitleLines] lignes avant d'être coupé.
+ * La flèche est alignée sur le bord des cartes. Le titre a la même taille sur tous les écrans ; trop long, il passe
+ * sur deux lignes avant d'être coupé.
  */
 @Composable
 fun ScreenHeader(
     title: String,
     onBack: () -> Unit,
-    maxTitleLines: Int = 1,
     icon: @Composable () -> Unit = {},
     actions: @Composable () -> Unit = {},
     subtitle: @Composable () -> Unit = {},
 ) {
-    var titleLines by remember(title) { mutableIntStateOf(1) }
-    val titleStyle = MaterialTheme.typography.headlineSmall
     Row(verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = onBack) {
+        IconButton(onClick = onBack, modifier = Modifier.pulledLeft(ICON_BUTTON_MARGIN)) {
             Icon(painterResource(Res.drawable.ic_arrow_back), contentDescription = stringResource(Res.string.back))
         }
         icon()
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
-                style = if (titleLines > 1) titleStyle.copy(lineHeight = 1.2.em) else titleStyle,
+                style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp),
                 modifier = Modifier.semantics { heading() },
-                maxLines = titleLines,
-                onTextLayout = { if (it.hasVisualOverflow) titleLines = maxTitleLines },
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
-                autoSize = TextAutoSize.StepBased(minFontSize = 14.sp, maxFontSize = 24.sp, stepSize = 0.5.sp),
             )
             subtitle()
         }
@@ -63,12 +55,22 @@ fun ScreenHeader(
     }
 }
 
+/** Déborde de [margin] à gauche sans rétrécir la zone d'appui, et rend cette place à ce qui suit. */
+private fun Modifier.pulledLeft(margin: Dp) = layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints)
+    val shift = margin.roundToPx()
+    layout(placeable.width - shift, placeable.height) { placeable.placeRelative(-shift, 0) }
+}
+
+/** Marge entre le bord d'un bouton de 48 dp et son icône de 24 dp. */
+private val ICON_BUTTON_MARGIN = 12.dp
+
 /** Ligne d'information sous le titre d'un écran. */
 @Composable
 fun HeaderInfo(text: String) {
     Text(
         text = text,
-        style = MaterialTheme.typography.bodySmall,
+        style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }

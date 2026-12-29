@@ -13,7 +13,7 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 - Partie terminée : « Accueil » y revient directement.
 - Skyjo : « Dupliquer » en bas d'une partie en cours, comme au Papayoo.
 - Saisie des points et des paris : la touche Entrée passe à la case du joueur suivant, et valide le score proposé au Papayoo. Au Skyjo, avec un vrai clavier, elle s'arrêtait sur le bouton « + ».
-- Papayoo : « ? » en haut de la partie, pour rappeler les points des cartes, la cible, l'écart de la manche et les variantes actives.
+- Papayoo : rappel des règles en haut de la partie, pour revoir les points des cartes, la cible, l'écart de la manche et les variantes actives.
 - Politique de confidentialité ([`PRIVACY.md`](PRIVACY.md)), ouverte depuis « À propos ».
 - Statistiques comparées des joueurs d'une partie : victoires, places et moyenne par manche, côte à côte.
 - Réglages : « Signaler un problème », par e-mail ou sur GitHub, avec la version et l'appareil déjà remplis.
@@ -21,6 +21,8 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 
 ### Modifié
 
+- En haut d'une partie, moins d'icônes : toucher l'icône du jeu, avec son « ? », ouvre les règles, et le stylo modifie la partie. La dernière manche se corrige avec « Manche … Corriger », à gauche du bouton de la manche suivante, et se supprime depuis la page de correction. La flèche d'annulation disparaît.
+- Toutes les pages : flèche de retour alignée sur le bord des cartes, et titres de même taille.
 - Fin de manche : tant que la manche ne peut pas être validée, un message nomme les joueurs sans score ou dit ce qui est à corriger, dans les deux jeux.
 - Skyjo, rappel des règles : un trait et le titre « Variantes » séparent les règles de base des variantes, comme au Papayoo.
 - Partie en cours : « Lancer la manche » (Papayoo) et « Saisir la manche » (Skyjo) sont en haut, sous le titre.
