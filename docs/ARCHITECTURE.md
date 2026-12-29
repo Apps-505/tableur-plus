@@ -32,7 +32,7 @@ Un `when` sur `GameType`, `PlayableGame`, `SavedGame` ou un type par jeu (`GameS
 - `feature/stats` : statistiques d'un joueur, et comparaison des joueurs d'une partie. Les calculs sont dans `domain` : `PapayooPlayerStats` et `SkyjoPlayerStats` choisissent ce qui compte dans leur jeu, `domain/stats` fait les moyennes et les décomptes communs.
 - `feature/ranking` : classement de tous les joueurs, et la carte qui l'ouvre dans l'onglet Joueurs. `PlayerRanking` (`domain/stats`) le calcule à partir de ce que `SavedGame` a de commun (fin et places) : un nouveau jeu y entre sans rien ajouter.
 - `feature/achievements` : succès d'un joueur (carte, page, volet) et succès obtenus à une partie. `domain/achievements` les calcule à partir des `SavedGame` ([ADR 0012](adr/0012-succes.md)) : `GameCourse` donne le déroulement d'une partie quel que soit le jeu, `PapayooAchievements` et `SkyjoAchievements` les succès propres à leur jeu. Un nouveau jeu y ajoute les siens, exigés par le compilateur.
-- `feature/game`, `feature/setup` et `feature/editgame` : morceaux d'écran communs, sans règle de jeu (en-tête, cadre du rappel des règles, classement, graphe, tableau des manches, joueurs à table, cadre de « Modifier la partie »).
+- `feature/game`, `feature/setup` et `feature/editgame` : morceaux d'écran communs, sans règle de jeu (en-tête, correction et suppression de la dernière manche, cadre du rappel des règles, classement, graphe, tableau des manches, joueurs à table, cadre de « Modifier la partie »).
 - `feature/papayoo` et `feature/skyjo` : un paquet par jeu, avec `newgame`, `setup` (réglages), `game`, `round` et `editgame`. Un jeu n'utilise jamais le paquet de l'autre.
 - Code propre à un jeu, dans tous les modules : il porte le nom du jeu (`PapayooGameScreen`, `skyjoChangeText`), selon la règle commune « Découpage et noms » (`regles/code.md`, § 4), contrôlée par la CI.
 - Le contenu de chaque volet est séparé de sa fenêtre, pour être capturé par les tests d'écran.
@@ -52,6 +52,7 @@ Décision et format : ADR [0004](adr/0004-sauvegarde-json.md) et [0010](adr/0010
 | `rememberBackupLaunchers` | Fenêtres de la plateforme : choix d'un fichier, partage |
 | `EndOfGameBackupHost` | Sauvegarde de fin de partie, présente sur tous les écrans |
 
+- Android vide un document avant de l'écrire. `AndroidBackupFiles` garde donc d'abord la nouvelle sauvegarde dans l'appli (`PendingBackup`) : écriture refusée, la précédente est remise ; appli arrêtée au milieu, `MainActivity` termine l'écriture au démarrage suivant. Sur le web, le navigateur ne remplace le fichier qu'une fois l'écriture finie.
 - La fin de partie est détectée en observant les parties, une fois la manche enregistrée. Un import ne la déclenche pas.
 - `PapayooGameWriter` et `SkyjoGameWriter` écrivent une partie complète ; la création, la copie et l'import passent par eux.
 - Un nouveau jeu ajoute sa liste au fichier, son convertisseur, et incrémente la version du format. La lecture de la base et du fichier, l'écriture et l'import passent par `SavedGame` : un jeu oublié ne compile pas. La version du format, elle, reste à changer à la main.
@@ -137,6 +138,7 @@ Module `web`, repris de skyjobar et de papayo-reloaded : [ADR 0006](adr/0006-ver
 - Sauvegardes d'exemple figées, une par jeu (`app/src/test/resources/backups`, `BackupSamplesTest`) : elles doivent toujours se relire à l'identique. Un fichier existant ne change jamais ; nouveau format ou nouvelle donnée : en ajouter un. Scores attendus calculés à la main d'après [REGLES.md](REGLES.md).
 - Chaque variante, activée seule dans la vraie base, au départ et en cours de partie, puis sauvegardée et importée (`BackupAllVariantsTest`). Les variantes sont lues dans leur classe : une nouvelle, oubliée dans la base ou la sauvegarde, fait échouer le test.
 - Une partie entière par jeu, jouée à l'écran dans la vraie application sous Robolectric (`PapayooFullGameTest`, `SkyjoFullGameTest`, gestes communs dans `testing/FullGameTest`). Les joueurs y sont ajoutés sans la fenêtre de saisie, qui bloque Robolectric.
+- Erreurs volontaires automatiques (`:domain:pitest`, Pitest 1.31) : à la demande, jamais en CI. L'outil introduit des centaines de petites erreurs dans les règles et liste les lignes où aucun test ne les voit ; beaucoup sont sans effet, à examiner une par une. Il ne remplace pas les erreurs volontaires choisies à la main : il ne connaît ni l'ordre des variantes ni une règle oubliée.
 - Écrans : captures Roborazzi comparées à `app/src/test/snapshots`.
 - Base : tests sur émulateur (`app/src/androidTest`).
 - Enregistrements interrompus (`*InterruptedWriteTest`, vraie base sous Robolectric) : chaque action qui écrit plusieurs lignes échoue à la première, puis à la deuxième, jusqu'à la dernière (`testing/WriteFailures`). Après chaque panne, la base doit être celle d'avant. Une nouvelle action de ce genre s'ajoute au test de son jeu.

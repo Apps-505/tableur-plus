@@ -32,11 +32,15 @@ data class SkyjoPlayerPreview(val result: SkyjoPlayerRound, val getsKit: Boolean
  * Lecture d'une saisie.
  *
  * @property impossible joueurs dont le score est impossible avec 12 cartes.
+ * @property missing joueurs sans score, dans l'ordre de l'écran.
+ * @property closerMissing vrai si le joueur qui a fermé n'est pas désigné.
  * @property input saisie valable, null tant qu'elle est incomplète ou fausse.
  * @property previews résultat de chaque joueur si la saisie est valable.
  */
 data class SkyjoRoundEvaluation(
     val impossible: Set<PlayerId> = emptySet(),
+    val missing: List<PlayerId> = emptyList(),
+    val closerMissing: Boolean = false,
     val input: SkyjoRoundInput? = null,
     val previews: Map<PlayerId, SkyjoPlayerPreview> = emptyMap(),
 )
@@ -66,7 +70,11 @@ object SkyjoRoundEntryLogic {
         val impossible = scores.filterValues { !SkyjoGameLimits.isPossibleScore(it) }.keys
         val input = form.closer?.let { SkyjoRoundInput(scores, it) }
             ?.takeIf { SkyjoRoundScorer.validate(it, rules.players).isEmpty() }
-            ?: return SkyjoRoundEvaluation(impossible)
+            ?: return SkyjoRoundEvaluation(
+                impossible = impossible,
+                missing = rules.players - scores.keys,
+                closerMissing = form.closer !in rules.players,
+            )
         val scorer = SkyjoRoundScorer(rules.settings)
         val results = scorer.score(totals, input)
         val kits = scorer.kitHolders(results)

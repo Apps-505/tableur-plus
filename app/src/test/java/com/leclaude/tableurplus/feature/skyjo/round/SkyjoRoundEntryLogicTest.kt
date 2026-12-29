@@ -11,7 +11,9 @@ import org.junit.Test
 import kotlin.Int
 import kotlin.String
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class SkyjoRoundEntryLogicTest {
 
@@ -48,6 +50,20 @@ class SkyjoRoundEntryLogicTest {
         assertNull(evaluate("5", "", "12").input)
         assertNull(evaluate("5", "-", "12").input)
         assertNull(evaluate("5", "8", "12", closer = null).input)
+    }
+
+    @Test
+    fun `an incomplete entry says what is missing`() {
+        val nothing = SkyjoRoundEntryLogic.evaluate(SkyjoRoundEntryForm(), rules, totals)
+        assertEquals(ids.take(3), nothing.missing)
+        assertTrue(nothing.closerMissing)
+        val evaluation = evaluate("5", "-", "150")
+        assertEquals(listOf(ids[1]), evaluation.missing)
+        assertEquals(setOf(ids[2]), evaluation.impossible)
+        assertFalse(evaluation.closerMissing)
+        val complete = evaluate("20", "15", "40")
+        assertEquals(emptyList(), complete.missing)
+        assertFalse(complete.closerMissing)
     }
 
     @Test

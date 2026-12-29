@@ -7,8 +7,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -17,10 +15,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.action_ok
-import com.leclaude.tableurplus.resources.ic_rules
 import com.leclaude.tableurplus.resources.rules_title
 import com.leclaude.tableurplus.ui.components.SectionTitle
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 /** Rappel des règles d'une partie, quel que soit le jeu ; [rules] : une [RuleItem] par règle. */
@@ -56,13 +52,5 @@ internal fun RulesSectionTitle(title: String) {
     Column(modifier = Modifier.padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         HorizontalDivider()
         SectionTitle(title)
-    }
-}
-
-/** « ? » de l'en-tête d'une partie : ouvre le rappel des règles. */
-@Composable
-internal fun RulesButton(onClick: () -> Unit) {
-    IconButton(onClick = onClick) {
-        Icon(painterResource(Res.drawable.ic_rules), contentDescription = stringResource(Res.string.rules_title))
     }
 }

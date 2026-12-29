@@ -82,8 +82,9 @@
     <string name="new_game_choose_dealer">Choose who deals</string>
     <string name="new_game_start">Start the game</string>
     <string name="action_done">Done</string>
-    <string name="game_last_round_hint">Tap the last round to correct it</string>
+    <string name="game_last_round_hint">Tap the last round to correct or delete it</string>
     <string name="game_correct_last_round">Correct the last round</string>
+    <string name="game_correct">Correct</string>
     <string name="date_time">%1$d:%2$s</string>
     <string name="date_today">Today at %1$s</string>
     <string name="date_yesterday">Yesterday at %1$s</string>
@@ -175,6 +176,7 @@
     <string name="game_finish_confirm_text">The game is closed with the current scores.</string>
     <string name="game_undo">Delete the last round</string>
     <string name="game_undo_confirm_text">This deletes round %1$d.</string>
+    <string name="entry_delete_round">Delete round %1$d</string>
     <string name="game_finished">Game over</string>
     <string name="dealer">Dealer</string>
     <string name="game_dealer">Dealer: %1$s</string>
@@ -214,11 +216,11 @@
     </plurals>
     <string name="entry_suggestion_to_accept">Score to confirm</string>
     <string name="entry_accept_suggestion">%1$s: enter %2$d</string>
-    <string name="entry_error_payoo_one">Choose who took the Payoo 1</string>
-    <string name="entry_error_papayoo_giver">Choose who played the Papayoo</string>
-    <string name="entry_error_papayoo_holder">Choose who took the Papayoo</string>
-    <string name="entry_error_holder">%1$s doesn’t have enough points for that card</string>
-    <string name="entry_error_negative">Points can’t be negative</string>
+    <string name="entry_error_payoo_one">Choose who took the Payoo 1.</string>
+    <string name="entry_error_papayoo_giver">Choose who played the Papayoo.</string>
+    <string name="entry_error_papayoo_holder">Choose who took the Papayoo.</string>
+    <string name="entry_error_holder">%1$s doesn’t have enough points for that card.</string>
+    <string name="entry_error_negative">Points can’t be negative.</string>
     <string name="entry_bet_won">Bet won (%1$d)</string>
     <string name="entry_bet_lost">Bet missed (%1$d): +%2$d</string>
     <string name="entry_payoo_one_bonus">Payoo 1: −10</string>
@@ -251,6 +253,7 @@
     <string name="entry_bets_title">Bets</string>
     <string name="entry_bets_hint">Leave empty if the player did not bet.</string>
     <string name="entry_error_bet">%1$s’s bet must be between 0 and 250.</string>
+    <string name="entry_missing_points">Points missing for %1$s.</string>
     <string name="game_replay">Play again</string>
     <string name="game_details">Details</string>
     <string name="history_resume">Resume</string>
@@ -386,7 +389,9 @@
     <string name="entry_closer">Who closed?</string>
     <string name="entry_scores">Card scores</string>
     <string name="entry_scores_hint">Without bonus or doubling: worked out afterwards.</string>
-    <string name="entry_incomplete">Still needed: who closed and a score for everyone.</string>
+    <string name="entry_missing_closer">Choose who closed.</string>
+    <string name="entry_missing_score">Score missing for %1$s.</string>
+    <string name="entry_impossible_score">The score of %1$s must be between −17 and 142.</string>
     <string name="entry_impossible">From −17 to 142</string>
     <string name="entry_step_down">Take 1 from the score of %1$s</string>
     <string name="entry_step_up">Add 1 to the score of %1$s</string>

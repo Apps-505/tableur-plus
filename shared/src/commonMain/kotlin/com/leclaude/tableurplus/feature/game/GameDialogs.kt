@@ -16,6 +16,7 @@ import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.action_cancel
 import com.leclaude.tableurplus.resources.action_delete
 import com.leclaude.tableurplus.resources.action_finish
+import com.leclaude.tableurplus.resources.entry_delete_round
 import com.leclaude.tableurplus.resources.game_delete
 import com.leclaude.tableurplus.resources.game_delete_confirm_text
 import com.leclaude.tableurplus.resources.game_delete_confirm_title
@@ -43,21 +44,27 @@ internal fun FinishDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
     }
 }
 
-/** Confirmation avant de supprimer la dernière manche, la manche [round]. */
+/** « Supprimer la manche [round] », sur la page qui la corrige ; [onDelete] n'est appelé qu'après confirmation. */
 @Composable
-internal fun UndoDialog(round: Int, onConfirm: () -> Unit, onDismiss: () -> Unit) {
-    ConfirmDialog(
-        title = stringResource(Res.string.game_undo),
-        text = stringResource(Res.string.game_undo_confirm_text, round),
-        onDismiss = onDismiss,
-    ) {
-        DestructiveTextButton(
-            label = stringResource(Res.string.action_delete),
-            onClick = {
-                onDismiss()
-                onConfirm()
-            },
-        )
+internal fun DeleteRoundButton(round: Int, onDelete: () -> Unit) {
+    var confirm by rememberSaveable { mutableStateOf(false) }
+    Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        DestructiveTextButton(stringResource(Res.string.entry_delete_round, round), onClick = { confirm = true })
+    }
+    if (confirm) {
+        ConfirmDialog(
+            title = stringResource(Res.string.game_undo),
+            text = stringResource(Res.string.game_undo_confirm_text, round),
+            onDismiss = { confirm = false },
+        ) {
+            DestructiveTextButton(
+                label = stringResource(Res.string.action_delete),
+                onClick = {
+                    confirm = false
+                    onDelete()
+                },
+            )
+        }
     }
 }
 

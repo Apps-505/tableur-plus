@@ -129,6 +129,26 @@ class SkyjoGameEditingTest {
     }
 
     @Test
+    fun aRescueAddedLaterAlsoHalvesATotalThatStaysAtTheLimit() {
+        val atLimit = game(SURVIVAL_ONLY, round(B to 1, A to 100, C to 60))
+        val withRescue = SURVIVAL_ONLY.copy(variants = SURVIVAL_ONLY.variants.copy(rescue = true))
+        val edited = atLimit.edited(SkyjoGameEdit(players, withRescue))
+        assertEquals(100, edited.progress.totals[A])
+        val next = edited.copy(records = edited.records + round(B to -1, A to 0, C to 5))
+        assertEquals(50, next.progress.totals[A])
+    }
+
+    @Test
+    fun aPlayerBackInTheGameDoesNotTakeTheKitAwayFromItsHolder() {
+        val survival = game(SURVIVAL_ONLY, round(C to 1, A to 120, B to 60))
+        assertEquals(setOf(B), survival.progress.kitHolders)
+        val higher = SURVIVAL_ONLY.copy(end = SkyjoGameEnd.PointLimit(150))
+        val edited = survival.edited(SkyjoGameEdit(players, higher)).progress
+        assertEquals(players, edited.nextRound.players)
+        assertEquals(setOf(B), edited.kitHolders)
+    }
+
+    @Test
     fun disablingSurvivalBringsEveryoneBack() {
         val survival = game(SURVIVAL_ONLY, round(A to 10, B to 20, C to 105))
         val edit = SkyjoGameEdit(players, SkyjoGameSettings(SkyjoGameEnd.RoundCount(5)))
@@ -193,5 +213,51 @@ class SkyjoGameEditingTest {
         assertEquals(emptyMap(), edited.eliminations)
         assertEquals(mapOf(C to 105), edited.departed)
         assertEquals(listOf(A, B), edited.nextRound.players)
+    }
+
+    /** Survie prévue pour la manche 2, puis total de C corrigé à la manche 1, jouée sans Survie. */
+    private fun survivalPlannedThenCorrected(total: Int): SkyjoSavedGame =
+        started.edited(SkyjoGameEdit(players, SURVIVAL_ONLY)).copy(records = listOf(round(A to 10, B to 5, C to total)))
+
+    @Test
+    fun aCorrectionBeyondTheLimitEndsTheGameBeforeSurvivalStarts() {
+        // À la limite exacte, C reste en jeu.
+        listOf(99, 100).forEach { assertFalse(survivalPlannedThenCorrected(it).progress.isOver, "Total $it") }
+        val over = survivalPlannedThenCorrected(101)
+        assertTrue(over.progress.isOver)
+        val finish = SkyjoGameLifecycle.finishAfterChange(over.progress, current = null, now = 7)
+        assertEquals(SkyjoFinishState(at = 7, manual = false), finish)
+        // Personne n'a été éliminé : le classement suit les totaux.
+        assertEquals(emptyMap(), over.progress.eliminations)
+        assertEquals(listOf(B, A, C), over.progress.ranking.map { it.player })
+    }
+
+    @Test
+    fun aGameEndedBeforeSurvivalResumesWithAHigherLimit() {
+        val over = survivalPlannedThenCorrected(101)
+        val end = SkyjoGameEnd.PointLimit(110)
+        assertEquals(110, SkyjoGameEditing.minimumLimit(SkyjoGameEditing.withEnd(over, end), over))
+        val resumed = over.edited(SkyjoGameEditing.withEnd(over, end)).progress
+        assertFalse(resumed.isOver)
+        assertEquals(players, resumed.nextRound.players)
+        assertTrue(resumed.setup.settings.survivalActive)
+    }
+
+    @Test
+    fun aLowerLimitPlannedWithSurvivalFollowsTheSameRule() {
+        fun corrected(total: Int): SkyjoGameProgress {
+            val lower = SURVIVAL_ONLY.copy(end = SkyjoGameEnd.PointLimit(80))
+            val planned = game(SURVIVAL_ONLY, round(A to 10, B to 21, C to 60)).edited(SkyjoGameEdit(players, lower))
+            return planned.copy(records = listOf(round(A to 10, B to 5, C to total))).progress
+        }
+        assertFalse(corrected(80).isOver)
+        assertTrue(corrected(81).isOver)
+    }
+
+    @Test
+    fun aPlayerEliminatedBySurvivalDoesNotEndTheGame() {
+        val survival = game(SURVIVAL_ONLY, round(A to 10, B to 20, C to 101))
+        assertEquals(setOf(C), survival.progress.eliminations.keys)
+        assertFalse(survival.progress.isOver)
     }
 }

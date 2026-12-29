@@ -85,8 +85,9 @@
     <string name="new_game_choose_dealer">Choisir qui distribue</string>
     <string name="new_game_start">Commencer la partie</string>
     <string name="action_done">Terminé</string>
-    <string name="game_last_round_hint">Toucher la dernière manche pour la corriger</string>
+    <string name="game_last_round_hint">Toucher la dernière manche pour la corriger ou la supprimer</string>
     <string name="game_correct_last_round">Corriger la dernière manche</string>
+    <string name="game_correct">Corriger</string>
     <string name="date_time">%1$d h %2$s</string>
     <string name="date_today">Aujourd’hui à %1$s</string>
     <string name="date_yesterday">Hier à %1$s</string>
@@ -182,6 +183,7 @@
     <string name="game_finish_confirm_text">La partie est close avec les scores actuels.</string>
     <string name="game_undo">Supprimer la dernière manche</string>
     <string name="game_undo_confirm_text">La manche %1$d sera supprimée.</string>
+    <string name="entry_delete_round">Supprimer la manche %1$d</string>
     <string name="game_finished">Partie terminée</string>
     <string name="dealer">Donneur</string>
     <string name="game_dealer">Donneur : %1$s</string>
@@ -222,11 +224,11 @@
     </plurals>
     <string name="entry_suggestion_to_accept">Score à valider</string>
     <string name="entry_accept_suggestion">%1$s : mettre %2$d</string>
-    <string name="entry_error_payoo_one">Il manque le joueur qui a ramassé le Payoo 1</string>
-    <string name="entry_error_papayoo_giver">Il manque le joueur qui a joué le Papayoo</string>
-    <string name="entry_error_papayoo_holder">Il manque le joueur qui a ramassé le Papayoo</string>
-    <string name="entry_error_holder">%1$s n’a pas assez de points pour cette carte</string>
-    <string name="entry_error_negative">Les points ne peuvent pas être négatifs</string>
+    <string name="entry_error_payoo_one">Il manque le joueur qui a ramassé le Payoo 1.</string>
+    <string name="entry_error_papayoo_giver">Il manque le joueur qui a joué le Papayoo.</string>
+    <string name="entry_error_papayoo_holder">Il manque le joueur qui a ramassé le Papayoo.</string>
+    <string name="entry_error_holder">%1$s n’a pas assez de points pour cette carte.</string>
+    <string name="entry_error_negative">Les points ne peuvent pas être négatifs.</string>
     <string name="entry_bet_won">Pari %1$d réussi</string>
     <string name="entry_bet_lost">Pari %1$d raté : +%2$d</string>
     <string name="entry_payoo_one_bonus">Payoo 1 : −10</string>
@@ -261,6 +263,7 @@
     <string name="entry_bets_title">Paris</string>
     <string name="entry_bets_hint">Laisser vide si le joueur n’a pas parié.</string>
     <string name="entry_error_bet">Le pari de %1$s doit être entre 0 et 250.</string>
+    <string name="entry_missing_points">Il manque les points de %1$s.</string>
     <string name="game_replay">Rejouer</string>
     <string name="game_details">Détails</string>
     <string name="history_resume">Reprendre</string>
@@ -399,7 +402,9 @@
     <string name="entry_closer">Qui a fermé ?</string>
     <string name="entry_scores">Score des cartes</string>
     <string name="entry_scores_hint">Sans bonus ni doublement : calculés ensuite.</string>
-    <string name="entry_incomplete">Il manque qui a fermé ou le score d’un joueur.</string>
+    <string name="entry_missing_closer">Il manque qui a fermé.</string>
+    <string name="entry_missing_score">Il manque le score de %1$s.</string>
+    <string name="entry_impossible_score">Le score de %1$s doit être entre −17 et 142.</string>
     <string name="entry_impossible">De −17 à 142</string>
     <string name="entry_step_down">Retirer 1 au score de %1$s</string>
     <string name="entry_step_up">Ajouter 1 au score de %1$s</string>

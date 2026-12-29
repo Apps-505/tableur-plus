@@ -51,6 +51,13 @@ class SkyjoRoundEntryScreenshotTest : ScreenshotTest() {
         SkyjoRoundEntryScreen(state("20", "12", "19", "-3", closer = 0), SkyjoRoundEntryActions())
     }
 
+    /** Correction : « Supprimer la manche » en rouge, sous « Valider la manche ». */
+    @Test
+    @Config(sdk = [35], qualifiers = SMALL_PHONE)
+    fun correction() = capture("skyjo_round_entry_correction_small") {
+        SkyjoRoundEntryScreen(state("20", "12", "19", "-3", closer = 0, correcting = true), SkyjoRoundEntryActions())
+    }
+
     @Test
     fun impossible() = capture("skyjo_round_entry_impossible_dark", darkTheme = true) {
         SkyjoRoundEntryScreen(state("5", "150", "12", correcting = true), SkyjoRoundEntryActions())

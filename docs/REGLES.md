@@ -96,6 +96,12 @@ Points de fin de manche (Papayoo, mode « Total », et Skyjo) et paris du Papayo
 
 Nombre refusé (pari du début de manche, points d'une variante) : hors limites ou vide, la case passe en rouge et dit ce qui est attendu (« Un nombre de 0 à 250 »). Le bouton « Manche jouée : saisir les points », « Terminé » ou « Enregistrer les changements » est bloqué jusqu'à la correction ; le dernier nombre accepté est gardé.
 
+Manche impossible à valider : le bouton est grisé et un message dit pourquoi juste au-dessus, dans tous les jeux.
+
+- Ce qui manque, en gris, avec le nom des joueurs : « Il manque le score de Sam et Léa. », « Il manque qui a fermé. » (Skyjo), « Il manque les points de Léa. » (Papayoo, mode « Total »).
+- Ce qui est faux, en rouge : « Le score de Paul doit être entre −17 et 142. »
+- Au Papayoo, les points restant à attribuer sont en haut de l'écran (« Reste : 58 », ou en rouge « 12 points de trop »), et les cartes non attribuées dans la carte du mode « Détail ».
+
 ### Enregistrement impossible
 
 Valider ou corriger une manche, modifier une partie : si l'enregistrement échoue, l'écran reste ouvert avec toute la saisie et affiche « Enregistrement impossible. Réessayer. » au-dessus du bouton, qui permet un nouvel essai.
@@ -121,13 +127,26 @@ Toutes les parties, tous jeux confondus, de la dernière utilisée à la plus an
 
 Même disposition pour tous les jeux :
 
-- **Manche suivante** (« Lancer la manche », « Saisir la manche ») : en haut, sous le titre, avant le classement ; dessous, le donneur (Papayoo) ou qui commence (Skyjo). Le bouton défile avec la page.
+- **Manche suivante** (« Lancer la manche », « Saisir la manche ») : en haut, sous le titre, avant le classement. À sa gauche, dès la première manche jouée, « Manche 4 / Corriger » ouvre la correction de la dernière. Dessous, le donneur (Papayoo) ou qui commence (Skyjo). Le bouton défile avec la page.
 - Puis le classement, le graphe et le tableau des manches ; « Terminer la partie » et « Dupliquer » sont en bas, dès la première manche jouée.
 - **Graphe de progression** : il occupe toute la largeur de sa carte. Le score de la cible ou de la limite est écrit au-dessus de sa ligne. Par défaut, le haut du graphe est 10 % au-dessus du plus haut score ; « Voir la cible » ou « Voir la limite » l'étend. À partir de 80 % de la cible ou de la limite, elle est toujours visible.
 
-### Titre d'une partie
+### Corriger ou supprimer une manche
 
-« Partie du 20 déc. », sur une ligne, écrit plus petit au besoin. Sur un petit téléphone, il passe sur deux lignes plutôt que de couper la date.
+Seulement la dernière, avec les mêmes gestes pour tous les jeux :
+
+- **Corriger** : « Manche 4 / Corriger » en haut d'une partie en cours, ou un appui sur la dernière ligne du tableau des manches. Sur une partie terminée, seul le tableau le permet, et l'indique : « Toucher la dernière manche pour la corriger ou la supprimer ».
+- **Supprimer** : « Supprimer la manche 4 », en rouge sous « Valider la manche », sur la page de correction. Une confirmation est demandée, puis la partie s'affiche de nouveau.
+
+### En-tête des pages
+
+Même en-tête pour toutes les pages qui ont un retour : flèche alignée sur le bord des cartes, icône éventuelle, titre de même taille partout, ligne d'information, puis au plus un stylo dans un rond, à droite. Un titre trop long passe sur deux lignes.
+
+En haut d'une partie :
+
+- **Icône du jeu, avec un « ? »** : la toucher, n'importe où, ouvre le rappel des règles.
+- **« Partie du 20 déc. »**, sur une ligne, puis les manches jouées et la fin de partie (« 4 manches · limite 100 »).
+- **Stylo** : modifie la partie ; absent si elle est terminée.
 
 ### Partie terminée
 
@@ -223,7 +242,7 @@ Le 1 garde sa valeur (+1) et donne en plus −10 à qui le ramasse.
 
 #### Score exact
 
-Tomber pile sur la cible divise le score par deux (arrondi inférieur) ; la partie continue.
+Tomber pile sur la cible divise le score par deux (arrondi inférieur) ; la partie continue, sauf si un autre joueur atteint ou dépasse la cible à la même manche. Cible 350 : Camille tombe à 350 et passe à 175, Paul est à 372, la partie s'arrête.
 
 #### Vengeance
 
@@ -257,7 +276,7 @@ Un joueur qui a reçu le Papayoo peut le rendre à celui qui le lui a donné, à
 
 ### Rappel des règles
 
-« ? » en haut de l'écran de la partie, même terminée. Il rappelle les règles de la **prochaine manche**, donc à jour si la partie a été modifiée.
+Icône du jeu, avec un « ? », en haut de l'écran de la partie, même terminée. Elle rappelle les règles de la **prochaine manche**, donc à jour si la partie a été modifiée.
 
 - **Règles de base** :
   - points des cartes et total d'une manche ;
@@ -347,6 +366,8 @@ Chaque variante s'active séparément.
 
 Un total **exactement égal à la limite** est divisé par deux (100 → 50). Il ne déclenche pas de palier.
 
+Il vaut à chaque manche, même si le total n'a pas bougé : un joueur resté à 100 grâce à Survie, Sauvetage activé ensuite, fait 0 et passe à 50.
+
 #### Paliers
 
 - Un total exactement égal à un multiple de 25, positif et inférieur à la limite, donne un bonus : 25, 50, 75 pour une limite de 100.
@@ -359,12 +380,13 @@ Un total **exactement égal à la limite** est divisé par deux (100 → 50). Il
 - Un joueur dont le total **dépasse** la limite est éliminé. À la limite exacte, il reste en jeu.
 - La partie s'arrête quand il reste un seul joueur, quand tous les derniers joueurs sont éliminés dans la même manche, ou au nombre maximum de manches s'il est fixé.
 - Si tous les derniers joueurs sont éliminés ensemble, leur classement suit leur total final.
+- **Survie prévue pour la manche suivante** (partie modifiée), puis dernière manche corrigée : si un joueur dépasse la limite, la partie s'arrête, comme sans Survie. Personne n'est éliminé, car cette manche se jouait sans Survie. Limite 100, total corrigé à 100 : la partie continue ; à 101 : elle s'arrête. On peut la reprendre avec une limite plus haute. Même règle si c'est une limite plus basse qui est prévue.
 - Classement général : joueurs encore en jeu d'abord, puis éliminés, du dernier au premier sorti.
 
 #### Kit de secours
 
 - Va au joueur en jeu qui a le plus haut score de la manche, après doublement. En cas d'égalité, chaque ex æquo en reçoit un.
-- Si ce joueur vient d'être éliminé, le kit va au plus haut score parmi les joueurs restants.
+- Si ce joueur vient d'être éliminé, le kit va au plus haut score parmi les joueurs restants. Il y reste si l'éliminé revient ensuite en jeu, limite relevée : Camille éliminée à 120, kit à Paul, limite portée à 150, Paul le garde.
 - Utilisable quand il le souhaite pendant la manche suivante : il prend 1 carte dans la pioche et remplace la carte de son choix, ou la refuse.
 - Non utilisé, il est perdu à la fin de cette manche.
 - L'application indique qui possède un kit et permet de le cocher une fois utilisé.
@@ -390,9 +412,9 @@ Un total **exactement égal à la limite** est divisé par deux (100 → 50). Il
 
 - **Nouvelle partie** : le mode se choisit directement ; « Personnalisé » s'affiche, sans mode choisi, dès qu'un réglage s'en écarte. La fin de partie et les variantes se modifient dans un volet.
 - **Partie** : classement avec une barre vers la limite, à la couleur du joueur (pas de barre sans limite de points). Un éliminé affiche sa manche de sortie. Le détenteur du kit de secours a une case « Utilisé » sous son nom.
-- **Rappel des règles** : « ? » en haut de l'écran de la partie, même terminée. Il rappelle les règles de la prochaine manche : début de manche, fermeture, fin de partie, puis, après un trait et le titre « Variantes », seulement celles qui ont un effet, avec leurs réglages. Sans variante, ni trait ni titre.
+- **Rappel des règles** : icône du jeu, avec un « ? », en haut de l'écran de la partie, même terminée. Elle rappelle les règles de la prochaine manche : début de manche, fermeture, fin de partie, puis, après un trait et le titre « Variantes », seulement celles qui ont un effet, avec leurs réglages. Sans variante, ni trait ni titre.
 - **Fin de manche** : qui a fermé, puis le score des cartes de chacun, de −17 à 142. Les boutons « − » et « + » ajustent le score de 1 ; descendre sous 0 donne un score négatif. Quand tout est saisi, le résultat s'affiche avec une explication par ligne : « Fermeture ratée : 9 × 2 », « Pile 100 : Sauvetage, 100 → 50 », « Palier 50 : −10 », « Reçoit le kit de secours ».
-- **Rappel des règles** : le « ? » en haut d'une partie liste les règles et les variantes en vigueur.
+- **Rappel des règles** : l'icône du jeu, en haut d'une partie, liste les règles et les variantes en vigueur.
 
 ### Reprendre ou dupliquer
 
@@ -561,7 +583,8 @@ Comme le téléphone (par défaut), clair ou sombre.
 
 - À chaque fin de partie, tous jeux confondus, le même fichier est réécrit. Une confirmation brève s'affiche.
 - Le fichier se choisit à la première fin de partie, ou dans les réglages ; une sauvegarde y est alors faite tout de suite. « Plus tard » repose la question à la fin de partie suivante.
-- Écriture impossible : proposition de choisir un autre fichier.
+- Écriture impossible : proposition de choisir un autre fichier. La sauvegarde précédente n'est pas perdue.
+- Écriture coupée par l'arrêt de l'application : terminée à la prochaine ouverture (Android).
 - Le volet indique le nom du fichier et la date de la dernière sauvegarde automatique.
 - Version web : possible dans Chrome et Edge. Après une réouverture, le navigateur peut redemander l'autorisation d'écrire dans le fichier : l'application la demande à la fin de partie.
 

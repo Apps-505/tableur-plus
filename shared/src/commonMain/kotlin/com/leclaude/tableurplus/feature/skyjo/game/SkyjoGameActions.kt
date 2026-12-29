@@ -16,7 +16,6 @@ data class SkyjoGameActions(
     val onFinish: () -> Unit = {},
     val onDuplicate: () -> Unit = {},
     val onDelete: () -> Unit = {},
-    val onDeleteLastRound: () -> Unit = {},
     val finished: FinishedGameActions = FinishedGameActions(),
     val onConfirmEnd: (SkyjoGameEnd) -> Unit = {},
     val onDismissEnd: () -> Unit = {},

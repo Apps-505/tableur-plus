@@ -2,6 +2,7 @@ package com.leclaude.tableurplus.feature.papayoo.round
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,18 +17,23 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooRoundError
 import com.leclaude.tableurplus.feature.game.CloseWhenDeleted
+import com.leclaude.tableurplus.feature.game.DeleteRoundButton
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.entry_edit_title
 import com.leclaude.tableurplus.resources.entry_excess
+import com.leclaude.tableurplus.resources.entry_missing_points
 import com.leclaude.tableurplus.resources.entry_mode_detail
 import com.leclaude.tableurplus.resources.entry_mode_total
 import com.leclaude.tableurplus.resources.entry_remaining
 import com.leclaude.tableurplus.resources.entry_title
 import com.leclaude.tableurplus.resources.entry_validate
 import com.leclaude.tableurplus.ui.components.ChoiceRow
+import com.leclaude.tableurplus.ui.components.EntryIssue
 import com.leclaude.tableurplus.ui.components.SaveButton
 import com.leclaude.tableurplus.ui.components.ScreenHeader
+import com.leclaude.tableurplus.ui.format.enumeration
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -58,6 +64,7 @@ fun PapayooRoundEntryRoute(
             onTogglePayoo = viewModel::togglePayoo,
             onToggleDetailPapayoo = viewModel::toggleDetailPapayoo,
             onSave = viewModel::save,
+            onDeleteRound = viewModel::deleteRound,
         ),
         modifier = modifier,
     )
@@ -105,14 +112,17 @@ fun PapayooRoundEntryScreen(
                     item(key = "results") { PapayooResultsCard(entry) }
                 }
             }
-            if (entry.evaluation.errors.isNotEmpty()) item(key = "error") { ErrorLine(entry) }
             item(key = "save") {
-                SaveButton(
-                    label = stringResource(Res.string.entry_validate),
-                    onClick = actions.onSave,
-                    enabled = entry.evaluation.score != null && !entry.saving,
-                    failed = entry.saveFailed,
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Issue(entry)
+                    SaveButton(
+                        label = stringResource(Res.string.entry_validate),
+                        onClick = actions.onSave,
+                        enabled = entry.evaluation.score != null && !entry.saving,
+                        failed = entry.saveFailed,
+                    )
+                    if (entry.editing) DeleteRoundButton(entry.roundNumber, actions.onDeleteRound)
+                }
             }
         }
     }
@@ -166,10 +176,23 @@ private fun RemainingLine(entry: PapayooRoundEntryUi) {
     )
 }
 
-/** Première erreur à corriger, s'il y en a une. */
+/** Points qui manquent, sinon première erreur à corriger, s'il y en a une. */
 @Composable
-private fun ErrorLine(entry: PapayooRoundEntryUi) {
+private fun Issue(entry: PapayooRoundEntryUi) {
     val names = entry.seats.associate { it.id to it.name }
-    val message = entry.evaluation.errors.firstNotNullOfOrNull { papayooErrorMessage(it, names) } ?: return
-    Text(text = message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+    val missing = entry.evaluation.missing
+    if (missing.isNotEmpty()) {
+        val list = enumeration(missing.map { names[it].orEmpty() })
+        EntryIssue(stringResource(Res.string.entry_missing_points, list), wrong = false)
+        return
+    }
+    entry.evaluation.errors.forEach { error ->
+        val message = papayooErrorMessage(error, names) ?: return@forEach
+        EntryIssue(message, wrong = !error.isMissing())
+        return
+    }
 }
+
+/** Vrai s'il manque un joueur à désigner : rien n'est faux dans ce qui est déjà saisi. */
+private fun PapayooRoundError.isMissing(): Boolean = this == PapayooRoundError.PayooOneHolderMissing ||
+    this == PapayooRoundError.PapayooGiverMissing || this == PapayooRoundError.PapayooHolderMissing

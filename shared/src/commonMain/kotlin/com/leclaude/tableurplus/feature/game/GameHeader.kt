@@ -1,19 +1,28 @@
 package com.leclaude.tableurplus.feature.game
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.edit_game
 import com.leclaude.tableurplus.resources.game_title
-import com.leclaude.tableurplus.resources.game_undo
-import com.leclaude.tableurplus.resources.ic_undo
+import com.leclaude.tableurplus.resources.ic_rules
 import com.leclaude.tableurplus.resources.rounds_count
+import com.leclaude.tableurplus.resources.rules_title
 import com.leclaude.tableurplus.ui.components.HeaderInfo
-import com.leclaude.tableurplus.ui.components.PenButton
+import com.leclaude.tableurplus.ui.components.HeaderPenButton
 import com.leclaude.tableurplus.ui.components.ScreenHeader
 import com.leclaude.tableurplus.ui.format.shortDate
 import com.leclaude.tableurplus.ui.games.GameIcon
@@ -27,11 +36,7 @@ import kotlin.Long
 import kotlin.String
 import kotlin.Unit
 
-/**
- * En-tête d'une partie : jeu, date, manches jouées et [end] (fin de partie), puis les boutons.
- *
- * @param extraAction bouton propre au jeu, avant les autres.
- */
+/** En-tête d'une partie : jeu et ses règles, date, manches jouées et [end] (fin de partie), puis modification. */
 @Composable
 internal fun GameHeader(
     game: PlayableGame,
@@ -40,27 +45,16 @@ internal fun GameHeader(
     end: String,
     finished: Boolean,
     onBack: () -> Unit,
-    onUndo: () -> Unit,
+    onRules: () -> Unit,
     onEdit: () -> Unit,
-    extraAction: @Composable () -> Unit = {},
 ) {
     ScreenHeader(
         title = stringResource(Res.string.game_title, shortDate(createdAt)),
         onBack = onBack,
-        maxTitleLines = 2,
-        icon = { GameIcon(game, modifier = Modifier.padding(end = 10.dp), size = 40.dp) },
+        icon = { RulesIcon(game, onRules) },
         actions = {
-            extraAction()
             // Une partie terminée se reprend avec le bouton « Reprendre » ; en cours, ses paramètres se modifient.
-            if (!finished) PenButton(stringResource(Res.string.edit_game), onClick = onEdit)
-            if (rounds > 0) {
-                IconButton(onClick = onUndo) {
-                    Icon(
-                        painterResource(Res.drawable.ic_undo),
-                        contentDescription = stringResource(Res.string.game_undo),
-                    )
-                }
-            }
+            if (!finished) HeaderPenButton(stringResource(Res.string.edit_game), onClick = onEdit)
         },
         // Espaces insécables : si la ligne est trop longue, elle se coupe entre deux informations.
         subtitle = {
@@ -68,4 +62,29 @@ internal fun GameHeader(
             HeaderInfo("$played · $end".replace(Regex("(?<![·,]) (?!·)"), "\u00A0"))
         },
     )
+}
+
+/** Icône du jeu avec un « ? » au coin : la toucher, n'importe où, ouvre le rappel des règles. */
+@Composable
+private fun RulesIcon(game: PlayableGame, onRules: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Box(
+        modifier = Modifier
+            .padding(end = 8.dp)
+            .size(48.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(role = Role.Button, onClick = onRules),
+    ) {
+        GameIcon(game, modifier = Modifier.align(Alignment.CenterStart), size = 40.dp)
+        Icon(
+            painter = painterResource(Res.drawable.ic_rules),
+            contentDescription = stringResource(Res.string.rules_title),
+            tint = colors.primary,
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .background(colors.background, CircleShape)
+                .padding(1.dp)
+                .size(22.dp),
+        )
+    }
 }

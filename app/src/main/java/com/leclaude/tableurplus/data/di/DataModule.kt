@@ -10,6 +10,7 @@ import com.leclaude.tableurplus.data.backup.AndroidBackupFiles
 import com.leclaude.tableurplus.data.db.TableurPlusDatabase
 import com.leclaude.tableurplus.domain.backup.BackupFileStore
 import org.koin.android.ext.koin.androidContext
+import org.koin.dsl.bind
 import org.koin.dsl.module
 
 /** Propre à Android : base Room (pilote SQLite d'Android), fichiers de sauvegarde, version. */
@@ -24,7 +25,7 @@ val dataModule = module {
             .build()
     }
     single<PlatformFeatures> { NoPlatformFeatures }
-    single<BackupFileStore> { AndroidBackupFiles(androidContext()) }
+    single { AndroidBackupFiles(androidContext()) } bind BackupFileStore::class
     single {
         val context = androidContext()
         AppInfo(

@@ -58,10 +58,6 @@ class PapayooGameViewModel(
         launchAction(errors) { papayooRepository.finishGame(gameId) }
     }
 
-    fun deleteLastRound() {
-        launchAction(errors) { papayooRepository.deleteLastRound(gameId) }
-    }
-
     /** Rouvre la partie terminée, qui reste affichée ; cible atteinte : il faut d'abord en choisir une autre. */
     fun resume() {
         val game = uiState.value.game?.takeIf { it.finished } ?: return

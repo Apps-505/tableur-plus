@@ -13,7 +13,7 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 - Partie terminée : « Accueil » y revient directement.
 - Skyjo : « Dupliquer » en bas d'une partie en cours, comme au Papayoo.
 - Saisie des points et des paris : la touche Entrée passe à la case du joueur suivant, et valide le score proposé au Papayoo. Au Skyjo, avec un vrai clavier, elle s'arrêtait sur le bouton « + ».
-- Papayoo : « ? » en haut de la partie, pour rappeler les points des cartes, la cible, l'écart de la manche et les variantes actives.
+- Papayoo : rappel des règles en haut de la partie, pour revoir les points des cartes, la cible, l'écart de la manche et les variantes actives.
 - Politique de confidentialité ([`PRIVACY.md`](PRIVACY.md)), ouverte depuis « À propos ».
 - Statistiques comparées des joueurs d'une partie : victoires, places et moyenne par manche, côte à côte.
 - Réglages : « Signaler un problème », par e-mail ou sur GitHub, avec la version et l'appareil déjà remplis.
@@ -21,6 +21,9 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 
 ### Modifié
 
+- En haut d'une partie, moins d'icônes : toucher l'icône du jeu, avec son « ? », ouvre les règles, et le stylo modifie la partie. La dernière manche se corrige avec « Manche … Corriger », à gauche du bouton de la manche suivante, et se supprime depuis la page de correction. La flèche d'annulation disparaît.
+- Toutes les pages : flèche de retour alignée sur le bord des cartes, et titres de même taille.
+- Fin de manche : tant que la manche ne peut pas être validée, un message nomme les joueurs sans score ou dit ce qui est à corriger, dans les deux jeux.
 - Skyjo, rappel des règles : un trait et le titre « Variantes » séparent les règles de base des variantes, comme au Papayoo.
 - Partie en cours : « Lancer la manche » (Papayoo) et « Saisir la manche » (Skyjo) sont en haut, sous le titre.
 - Graphe de progression : toute la largeur de la carte, et un tiers plus haut.
@@ -35,8 +38,11 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 
 ### Corrigé
 
+- Skyjo : un score impossible, comme 150, est signalé comme tel. Avant, le message disait qu'il manquait un score.
+- Android : une sauvegarde coupée au milieu (application arrêtée, stockage plein) ne fait plus perdre la sauvegarde précédente.
 - Version web : l'adresse d'une partie supprimée ou inconnue ramène à l'accueil. Avant, la page restait vide, sans retour.
 - Papayoo : supprimer la dernière manche annule la variante Pari ajoutée après elle, et efface maintenant les paris déjà saisis. Avant, ils restaient sans être affichés et la manche ne pouvait plus être validée. Les parties et les sauvegardes déjà bloquées ainsi se débloquent seules.
+- Skyjo : Survie activée pour la suite, puis dernière manche corrigée avec un total au-delà de la limite : la partie s'arrête, et peut être reprise avec une limite plus haute. Avant, le joueur continuait au-delà de la limite.
 - Papayoo : un pari ou les points d'une variante hors limites, ou vides, sont signalés et bloquent le bouton. Avant, l'ancien nombre était gardé sans le dire.
 - Papayoo, téléphone couché : dans la fenêtre du choix de la cible, « Autre » est de nouveau accessible.
 - Petit téléphone : la date dans le titre d'une partie n'est plus coupée, le titre passe sur deux lignes.
@@ -50,6 +56,7 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 
 ### Projet
 
+- Tests : `./gradlew :domain:pitest`, à la demande, introduit des erreurs dans les règles et liste celles qu'aucun test ne voit (Pitest, licence Apache 2.0).
 - Tests des règles : chaque côté d'une condition compte dans la couverture minimale (90 % des branches, en plus des lignes). Cas ajoutés : changements déjà joués, joueurs partis, cible modifiée deux fois, saisies incomplètes.
 - Test de chaque variante dans la base et la sauvegarde : une variante ajoutée puis oubliée le fait échouer.
 - Tests : un enregistrement interrompu à n'importe quelle ligne ne laisse rien d'écrit à moitié, pour les deux jeux, les sauvegardes et les séries.
@@ -67,8 +74,10 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 - Interfaces des dépôts dans le module `domain` : un écran n'utilise plus la couche `data`, sans changement de comportement. Contrôlé par la CI (`verifier-robustesse`).
 - Tests : un refus attendu l'est pour la bonne raison, là où plusieurs vérifications peuvent refuser.
 - Modèle de PR : un bug corrigé vient avec un test qui échouait avant la correction (fichier commun).
+- Tests : scores de dix combinaisons de variantes, calculés à la main (Score exact avec Pari, Coup double avec Survie…).
 - Fonctionnalités retenues, dans l'ordre, et idées gardées : `docs/PROPOSITIONS.md`.
 - CI : construction et test du site dans un job à part de sa mise en ligne, pour pouvoir l'exiger avant une fusion sans dépendre de Cloudflare.
+- Agents : le hook de rappel leur donne aussi la stratégie de test commune (`regles/tests.md`) ; `docs/AJOUTER.md` y renvoie au lieu de la répéter.
 
 ## [0.5.0] - 2026-12-27
 
