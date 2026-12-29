@@ -14,6 +14,7 @@ import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameSetup
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooRoundRecord
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSavedGame
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSetupChange
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -97,5 +98,22 @@ class PapayooAchievementsTest {
         assertEquals(emptySet(), earned(listOf(round5(250, 0, 0, 0, 0), even), inherited = 1))
         assertEquals(setOf(Achievement.SWEEP), earned(listOf(even, round5(250, 0, 0, 0, 0)), inherited = 1))
         assertEquals(emptySet(), earned(listOf(received, returned, received, returned), revenge, inherited = 2))
+    }
+
+    @Test
+    fun roundsPlayedAfterLeavingAreIgnored() {
+        val four = FIVE_PLAYERS - CAMILLE
+        val game = PapayooSavedGame(
+            id = 1,
+            createdAt = 1,
+            setup = PapayooGameSetup(FIVE_PLAYERS, PapayooVariants.NONE),
+            records = listOf(nothing, nothing, PapayooRoundInput(four.zip(listOf(100, 50, 50, 50)).toMap()))
+                .map { PapayooRoundRecord(it, 2000) },
+            target = 2000,
+            finish = null,
+            changes = listOf(PapayooSetupChange(3, PapayooGameSetup(four, PapayooVariants.NONE))),
+        )
+        // Deux manches sans point, puis une où Camille n'est plus là.
+        assertEquals(emptySet(), PapayooAchievements.of(CAMILLE, game))
     }
 }

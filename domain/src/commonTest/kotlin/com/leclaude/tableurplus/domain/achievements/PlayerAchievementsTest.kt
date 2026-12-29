@@ -171,6 +171,12 @@ class PlayerAchievementsTest {
     }
 
     @Test
+    fun severalStepsReachedByCopiesAreUnlockedTogether() {
+        val copies = (1L..10L).map { game(it, won, copyOf = 99) }.toTypedArray()
+        assertEquals(listOf(11L, 11L), games(Achievement.CROWNS, *copies, game(11, last)))
+    }
+
+    @Test
     fun theResultOfACopyGivesNothingLater() {
         val hair = round(A to 1, B to 2, C to 30)
         assertEquals(emptyList(), games(Achievement.BUZZER_BEATER, game(1, hair, copyOf = 9), game(2, won)))

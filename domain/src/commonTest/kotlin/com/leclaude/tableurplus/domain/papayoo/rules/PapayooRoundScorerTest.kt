@@ -200,4 +200,15 @@ class PapayooRoundScorerTest {
             PapayooRoundScorer.score(round5(10, 10, 10, 10, 10), FIVE_PLAYERS, PapayooVariants.NONE)
         }
     }
+
+    @Test
+    fun a_card_holder_must_play_the_round() {
+        val stranger = PlayerId(99)
+        val errors = PapayooRoundScorer.validate(
+            round5(50, 50, 50, 50, 50, papayooHolder = stranger, payooOneHolder = stranger),
+            FIVE_PLAYERS,
+            PapayooVariants.NONE,
+        )
+        assertEquals(List(2) { PapayooRoundError.HolderWithoutPoints(stranger) }, errors)
+    }
 }

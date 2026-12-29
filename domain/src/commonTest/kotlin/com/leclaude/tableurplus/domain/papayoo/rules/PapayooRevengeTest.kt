@@ -236,4 +236,14 @@ class PapayooRevengeTest {
         listOf(0, 251).forEach { assertFailsWith<IllegalArgumentException> { PapayooRevengeVariant(it) } }
         listOf(1, 250).forEach { assertEquals(it, PapayooRevengeVariant(it).points) }
     }
+
+    @Test
+    fun a_round_without_the_giver_or_the_holder_opens_no_revenge() {
+        val pending = listOf(PapayooRevenge(SAM, CAMILLE))
+        listOf(null to null, CAMILLE to null, null to PAUL).forEach { (giver, holder) ->
+            val round = round5(50, 50, 50, 50, 50).copy(papayooGiver = giver, papayooHolder = holder)
+            assertNull(PapayooRevengeRules.opened(pending, round))
+            assertEquals(pending, PapayooRevengeRules.after(pending, round))
+        }
+    }
 }

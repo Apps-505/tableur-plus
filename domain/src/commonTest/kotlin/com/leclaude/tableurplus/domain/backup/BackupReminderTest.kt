@@ -22,6 +22,15 @@ class BackupReminderTest {
     }
 
     @Test
+    fun `the delay runs from the oldest game, wherever it is in the list`() {
+        val recent = GameDates(createdAt = 20 * day, changedAt = 20 * day)
+        listOf(games + recent, listOf(recent) + games).forEach { dates ->
+            assertNull(check(29, dates = dates))
+            assertEquals(Reminder(null), check(30, dates = dates))
+        }
+    }
+
+    @Test
     fun `after a backup, it waits 30 days and needs something new`() {
         assertNull(check(90, BackupSettings(lastBackupAt = 20 * day)))
         assertNull(check(34, BackupSettings(lastBackupAt = 5 * day)))
@@ -47,5 +56,10 @@ class BackupReminderTest {
         assertNull(check(40, BackupSettings(reminderSnoozedUntil = 41 * day)))
         assertEquals(Reminder(null), check(41, BackupSettings(reminderSnoozedUntil = 41 * day)))
         assertNull(check(400, BackupSettings(autoBackupUri = "auto")))
+    }
+
+    @Test
+    fun `postponed, it comes back 7 days later`() {
+        assertEquals(17 * day, BackupReminder.snoozeUntil(10 * day))
     }
 }

@@ -61,4 +61,21 @@ class PapayooNewGameSettingsTest {
         val last = game(2, usedAt = 2, setup = PapayooGameSetup(FIVE_PLAYERS, PapayooVariants.NONE))
         assertEquals(PapayooVariantChoice(false, slam), PapayooNewGameSettings.fromLast(listOf(older, last))?.variants)
     }
+
+    @Test
+    fun without_any_variant_in_the_past_nothing_is_in_reserve() {
+        val plain = game(1, usedAt = 1, setup = PapayooGameSetup(FIVE_PLAYERS, PapayooVariants.NONE))
+        assertEquals(
+            PapayooVariantChoice(enabled = false, PapayooVariants.NONE),
+            PapayooNewGameSettings.fromLast(listOf(plain))?.variants,
+        )
+    }
+
+    @Test
+    fun the_last_game_is_the_one_used_last_then_the_most_recent() {
+        val setup = PapayooGameSetup(FIVE_PLAYERS, PapayooVariants.NONE)
+        val games = listOf(game(1, usedAt = 9, setup), game(2, usedAt = 9, setup), game(3, usedAt = 5, setup))
+        assertEquals(2, PapayooNewGameSettings.last(games)?.id)
+        assertNull(PapayooNewGameSettings.last(emptyList()))
+    }
 }

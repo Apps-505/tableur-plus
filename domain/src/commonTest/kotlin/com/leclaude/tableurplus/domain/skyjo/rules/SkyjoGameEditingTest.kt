@@ -1,5 +1,6 @@
 package com.leclaude.tableurplus.domain.skyjo.rules
 
+import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameEnd
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoVariants
@@ -147,5 +148,34 @@ class SkyjoGameEditingTest {
         assertFailsWith<IllegalArgumentException> { SkyjoGameEngine.progress(setup, emptyList(), twice) }
         val noScore = listOf(SkyjoSetupChange(1, SkyjoGameSetup(players + D, CLASSIC)))
         assertFailsWith<IllegalArgumentException> { SkyjoGameEngine.progress(setup, emptyList(), noScore) }
+    }
+
+    @Test
+    fun anEditKeepsTheChangesOfPlayedRounds() {
+        val once = started.edited(SkyjoGameEdit(players + D, CLASSIC, mapOf(D to 30)))
+        val played = once.copy(records = once.records + round(A to 1, B to 2, C to 3, D to 4))
+        assertEquals(played, SkyjoGameEditing.base(played))
+
+        val twice = played.edited(SkyjoGameEditing.withEnd(played, SkyjoGameEnd.PointLimit(150)))
+        assertEquals(listOf(2, 3), twice.changes.map { it.beforeRound })
+        // L'arrivée de D appartient à la manche 2 : elle n'est pas redemandée.
+        assertEquals(emptyMap(), twice.changes.last().arrivals)
+        assertEquals(mapOf(A to 11, B to 23, C to 63, D to 34), twice.progress.totals)
+    }
+
+    @Test
+    fun noMoreThanEightPlayers() {
+        val arrivals = (4L..9L).map(::PlayerId)
+        val edit = SkyjoGameEdit(players + arrivals, CLASSIC, arrivals.associateWith { 30 })
+        assertEquals(listOf<SkyjoEditError>(SkyjoEditError.PlayerCount), SkyjoGameEditing.validate(edit, started))
+    }
+
+    @Test
+    fun anEliminatedPlayerCanLeave() {
+        val survival = game(SURVIVAL_ONLY, round(A to 10, B to 20, C to 105))
+        val edited = survival.edited(SkyjoGameEdit(listOf(A, B), SURVIVAL_ONLY)).progress
+        assertEquals(emptyMap(), edited.eliminations)
+        assertEquals(mapOf(C to 105), edited.departed)
+        assertEquals(listOf(A, B), edited.nextRound.players)
     }
 }
