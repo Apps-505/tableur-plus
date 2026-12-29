@@ -47,7 +47,7 @@ La touche Entrée du clavier passe à la case du joueur suivant ; sur la derniè
 
 ## Papayoo
 
-- **Début de manche** : « Lancer la manche », en haut de la partie, indique le donneur et à qui passer l'écart. La couleur du Papayoo et les paris se saisissent ici.
+- **Début de manche** : « Lancer la manche », en haut de la partie, indique le donneur et à qui passer l'écart. La couleur du Papayoo et les paris se saisissent ici. Un pari va de 0 à 250 : au-delà, la case passe en rouge.
 - **Rappel des règles** : le « ? » en haut de la partie donne les points des cartes, la cible, l'écart de la prochaine manche et les variantes de la partie.
 - **Fin de manche** : saisir les points de chacun (« Total ») ou cocher les Payoos ramassés (« Détail »). Le dernier score est proposé : toucher ✓ pour l'accepter, ou appuyer sur Entrée dans sa case. Le compteur « Reste » doit arriver à 0 pour valider.
 - **Variante « Vengeance »** : à la fin de la manche, toucher l'icône de qui a joué le Papayoo et de qui l'a ramassé. « Vengeances possibles », en haut de la partie, rappelle qui peut rendre le Papayoo à qui. Le nombre de points se règle avec la variante.

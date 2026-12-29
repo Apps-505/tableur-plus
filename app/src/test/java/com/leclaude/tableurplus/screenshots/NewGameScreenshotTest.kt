@@ -115,6 +115,16 @@ class NewGameScreenshotTest : ScreenshotTest() {
         Panel(base.copy(form = base.form.copy(variants = variants)), PapayooNewGamePanel.VARIANTS)
     }
 
+    /** Points refusés : message sous la case, « Terminé » bloqué. */
+    @Test
+    @Config(sdk = [35], qualifiers = "fr-w360dp-h1100dp-xhdpi")
+    fun wrongVariantPointsDark() = capture("new_game_panel_variants_wrong_dark", darkTheme = true) {
+        val base = state(4)
+        val wrong = PapayooVariants(bet = PapayooBetVariant(PapayooBetPenalty.Fixed(300)))
+        val form = base.form.copy(variants = PapayooVariantChoice(enabled = true, wrong))
+        Panel(base.copy(form = form), PapayooNewGamePanel.VARIANTS)
+    }
+
     @Test
     fun otherVariantsDark() = capture("new_game_panel_variants_dark", darkTheme = true) {
         val other = PapayooVariants(

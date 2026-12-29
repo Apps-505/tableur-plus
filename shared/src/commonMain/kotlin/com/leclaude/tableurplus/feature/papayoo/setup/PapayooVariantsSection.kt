@@ -56,6 +56,7 @@ import com.leclaude.tableurplus.resources.variant_rotation_no_pass
 import com.leclaude.tableurplus.resources.variant_rotation_progressive
 import com.leclaude.tableurplus.ui.components.ChoiceRow
 import com.leclaude.tableurplus.ui.components.SectionTitle
+import com.leclaude.tableurplus.ui.components.WrongFields
 import kotlinx.coroutines.flow.map
 import org.jetbrains.compose.resources.stringResource
 import kotlin.Boolean
@@ -65,11 +66,12 @@ import kotlin.String
 import kotlin.Unit
 import kotlin.collections.List
 
-/** Variantes : interrupteur général, puis le réglage de chacune. */
+/** Variantes : interrupteur général, puis le réglage de chacune. [wrongPoints] : points refusés, à corriger. */
 @Composable
 fun PapayooVariantsSection(
     choice: PapayooVariantChoice,
     playerCount: Int,
+    wrongPoints: WrongFields,
     onEnabled: (Boolean) -> Unit,
     onVariants: (PapayooVariants) -> Unit,
     modifier: Modifier = Modifier,
@@ -92,13 +94,18 @@ fun PapayooVariantsSection(
             Switch(checked = choice.enabled, onCheckedChange = null)
         }
         if (choice.enabled) {
-            VariantsCard(variants = choice.variants, playerCount = playerCount, onVariants = onVariants)
+            VariantsCard(choice.variants, playerCount, wrongPoints, onVariants)
         }
     }
 }
 
 @Composable
-private fun VariantsCard(variants: PapayooVariants, playerCount: Int, onVariants: (PapayooVariants) -> Unit) {
+private fun VariantsCard(
+    variants: PapayooVariants,
+    playerCount: Int,
+    wrongPoints: WrongFields,
+    onVariants: (PapayooVariants) -> Unit,
+) {
     Card(shape = RoundedCornerShape(16.dp)) {
         Column {
             VariantSwitch(
@@ -115,7 +122,7 @@ private fun VariantsCard(variants: PapayooVariants, playerCount: Int, onVariants
                 onChecked = { onVariants(variants.copy(payooOneBonus = it)) },
             )
             HorizontalDivider()
-            BetVariantRow(variants, onVariants)
+            BetVariantRow(variants, wrongPoints, onVariants)
             HorizontalDivider()
             RotationVariantRow(variants, playerCount, onVariants)
             HorizontalDivider()
@@ -126,13 +133,13 @@ private fun VariantsCard(variants: PapayooVariants, playerCount: Int, onVariants
                 onChecked = { onVariants(variants.copy(exactScore = it)) },
             )
             HorizontalDivider()
-            PapayooRevengeVariantRow(variants, onVariants)
+            PapayooRevengeVariantRow(variants, wrongPoints, onVariants)
         }
     }
 }
 
 @Composable
-private fun BetVariantRow(variants: PapayooVariants, onVariants: (PapayooVariants) -> Unit) {
+private fun BetVariantRow(variants: PapayooVariants, wrongPoints: WrongFields, onVariants: (PapayooVariants) -> Unit) {
     val bet = variants.bet
     Column {
         VariantSwitch(
@@ -166,6 +173,7 @@ private fun BetVariantRow(variants: PapayooVariants, onVariants: (PapayooVariant
                     label = stringResource(Res.string.variant_bet_penalty_points),
                     points = penalty.points,
                     range = 0..PapayooDeck.ROUND_TOTAL,
+                    wrongPoints = wrongPoints,
                     onPoints = { onVariants(variants.copy(bet = PapayooBetVariant(PapayooBetPenalty.Fixed(it)))) },
                 )
             }
