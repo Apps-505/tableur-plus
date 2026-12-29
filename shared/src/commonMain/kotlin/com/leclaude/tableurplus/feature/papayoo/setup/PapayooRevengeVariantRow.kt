@@ -13,11 +13,16 @@ import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.variant_revenge
 import com.leclaude.tableurplus.resources.variant_revenge_desc
 import com.leclaude.tableurplus.resources.variant_revenge_points
+import com.leclaude.tableurplus.ui.components.WrongFields
 import org.jetbrains.compose.resources.stringResource
 
 /** Variante « Vengeance » et ses points. */
 @Composable
-internal fun PapayooRevengeVariantRow(variants: PapayooVariants, onVariants: (PapayooVariants) -> Unit) {
+internal fun PapayooRevengeVariantRow(
+    variants: PapayooVariants,
+    wrongPoints: WrongFields,
+    onVariants: (PapayooVariants) -> Unit,
+) {
     val revenge = variants.revenge
     Column {
         VariantSwitch(
@@ -32,6 +37,7 @@ internal fun PapayooRevengeVariantRow(variants: PapayooVariants, onVariants: (Pa
                     label = stringResource(Res.string.variant_revenge_points),
                     points = revenge.points,
                     range = PapayooRevengeVariant.POINTS,
+                    wrongPoints = wrongPoints,
                     onPoints = { onVariants(variants.copy(revenge = PapayooRevengeVariant(it))) },
                 )
             }

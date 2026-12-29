@@ -54,6 +54,18 @@ class PapayooRoundScreenshotTest : ScreenshotTest() {
         )
     }
 
+    /** Pari refusé : message sous la case, bouton bloqué. */
+    @Test
+    @Config(sdk = [35], qualifiers = "fr-w360dp-h1100dp-xhdpi")
+    fun wrongBet() = capture("papayoo_round_start_wrong_bet") {
+        val game = SampleGames.game(listOf(round(50, 50, 50, 50, 50)))
+            .copy(draft = PapayooRoundDraft(papayooSuit = PapayooSuit.HEARTS, bets = bets + (ids[0] to 300)))
+        PapayooRoundStartScreen(
+            PapayooRoundStartUiState(loading = false, round = PapayooRoundStartUiMapper.map(game, SampleGames.players)),
+            PapayooRoundStartActions(),
+        )
+    }
+
     @Test
     fun totalEntryValid() = capture("papayoo_round_entry_total") {
         val form = PapayooRoundEntryForm(

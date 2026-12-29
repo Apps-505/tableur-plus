@@ -137,6 +137,7 @@
     <string name="option_other">Other…</string>
     <string name="new_game_target_hint">The game ends as soon as a player reaches or passes the target. The lowest score wins.</string>
     <string name="new_game_target_points">Points</string>
+    <string name="number_range_error">Enter a number from %1$d to %2$d</string>
     <string name="new_game_target_error">Enter a number from 1 to 9999</string>
     <string name="new_game_variants_on">On: choose the ones for this game</string>
     <string name="new_game_variants_off">Off: base rules only</string>

@@ -31,14 +31,19 @@ import kotlin.String
 import kotlin.Unit
 import kotlin.collections.List
 
-/** Contenu d'un volet de réglage. Chaque changement est pris en compte aussitôt ; « Terminé » ne fait que fermer. */
+/**
+ * Contenu d'un volet de réglage. Chaque changement est pris en compte aussitôt ; « Terminé » ne fait que fermer.
+ *
+ * @param canClose faux tant qu'un nombre est à corriger.
+ */
 @Composable
-internal fun PanelFrame(onClose: () -> Unit, content: @Composable (Modifier) -> Unit) {
+internal fun PanelFrame(onClose: () -> Unit, canClose: Boolean = true, content: @Composable (Modifier) -> Unit) {
     Column(modifier = Modifier.padding(bottom = 20.dp)) {
         content(Modifier.weight(1f, fill = false))
         ActionButton(
             label = stringResource(Res.string.action_done),
             onClick = onClose,
+            enabled = canClose,
             modifier = Modifier
                 .padding(start = 20.dp, end = 20.dp, top = 16.dp)
                 .fillMaxWidth(),

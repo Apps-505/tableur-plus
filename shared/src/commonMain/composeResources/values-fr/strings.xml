@@ -140,6 +140,7 @@
     <string name="option_other">Autre…</string>
     <string name="new_game_target_hint">La partie s’arrête dès qu’un joueur atteint ou dépasse la cible. Le plus petit score gagne.</string>
     <string name="new_game_target_points">Points</string>
+    <string name="number_range_error">Un nombre de %1$d à %2$d</string>
     <string name="new_game_target_error">Un nombre de 1 à 9999</string>
     <string name="new_game_variants_on">Activées : au choix pour cette partie</string>
     <string name="new_game_variants_off">Désactivées : règles de base uniquement</string>

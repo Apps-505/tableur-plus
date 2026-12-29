@@ -3,7 +3,9 @@ package com.leclaude.tableurplus.feature.papayoo.game
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -92,7 +94,13 @@ private fun TargetChoicesContent(
     onSelect: (Int?) -> Unit,
     onOther: (String) -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.selectableGroup()) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+        // Téléphone couché : les choix défilent.
+        modifier = Modifier
+            .verticalScroll(rememberScrollState())
+            .selectableGroup(),
+    ) {
         Text(
             text = stringResource(Res.string.target_minimum, request.minimumTarget),
             style = MaterialTheme.typography.bodyMedium,

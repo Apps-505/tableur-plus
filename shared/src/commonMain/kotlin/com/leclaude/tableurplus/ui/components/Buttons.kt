@@ -69,9 +69,16 @@ fun MainSideButton(label: String, onClick: () -> Unit, modifier: Modifier = Modi
 
 /** Action la plus utile d'une carte, d'un volet ou d'un message : bleu canard. */
 @Composable
-fun ActionButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, icon: DrawableResource? = null) {
+fun ActionButton(
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    icon: DrawableResource? = null,
+    enabled: Boolean = true,
+) {
     Button(
         onClick = onClick,
+        enabled = enabled,
         modifier = modifier.heightIn(min = StandardHeight),
         shape = StandardShape,
         contentPadding = standardPadding(icon),
