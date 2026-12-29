@@ -359,6 +359,7 @@ Un total **exactement égal à la limite** est divisé par deux (100 → 50). Il
 - Un joueur dont le total **dépasse** la limite est éliminé. À la limite exacte, il reste en jeu.
 - La partie s'arrête quand il reste un seul joueur, quand tous les derniers joueurs sont éliminés dans la même manche, ou au nombre maximum de manches s'il est fixé.
 - Si tous les derniers joueurs sont éliminés ensemble, leur classement suit leur total final.
+- **Survie prévue pour la manche suivante** (partie modifiée), puis dernière manche corrigée : si un joueur dépasse la limite, la partie s'arrête, comme sans Survie. Personne n'est éliminé, car cette manche se jouait sans Survie. Limite 100, total corrigé à 100 : la partie continue ; à 101 : elle s'arrête. On peut la reprendre avec une limite plus haute. Même règle si c'est une limite plus basse qui est prévue.
 - Classement général : joueurs encore en jeu d'abord, puis éliminés, du dernier au premier sorti.
 
 #### Kit de secours
