@@ -51,6 +51,7 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 
 ### Projet
 
+- Tests : `./gradlew :domain:pitest`, à la demande, introduit des erreurs dans les règles et liste celles qu'aucun test ne voit (Pitest, licence Apache 2.0).
 - Tests des règles : chaque côté d'une condition compte dans la couverture minimale (90 % des branches, en plus des lignes). Cas ajoutés : changements déjà joués, joueurs partis, cible modifiée deux fois, saisies incomplètes.
 - Test de chaque variante dans la base et la sauvegarde : une variante ajoutée puis oubliée le fait échouer.
 - Tests : un enregistrement interrompu à n'importe quelle ligne ne laisse rien d'écrit à moitié, pour les deux jeux, les sauvegardes et les séries.

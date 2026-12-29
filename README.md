@@ -26,6 +26,7 @@ JDK 17, SDK Android 37.1. Appareil ou émulateur : Android 12 (API 31) minimum.
 ./gradlew assembleDebug                      # APK de debug : app/build/outputs/apk/debug/
 ./gradlew :domain:allTests                   # tests des règles (JVM et WebAssembly)
 ./gradlew :domain:koverHtmlReport            # couverture : domain/build/reports/kover/html/
+./gradlew :domain:pitest -Pclasses='skyjo.rules.*'  # erreurs qu'aucun test ne voit ; sans -Pclasses : tout domain
 ./gradlew :app:verifyRoborazziDebug          # tests unitaires et d'écran (comparaison aux références)
 ./gradlew :app:recordRoborazziDebug          # tests d'écran (nouvelles références)
 ./gradlew connectedDebugAndroidTest          # tests de la base (appareil ou émulateur)
