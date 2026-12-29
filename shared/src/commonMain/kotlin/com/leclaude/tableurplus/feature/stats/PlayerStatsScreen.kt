@@ -6,8 +6,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -24,9 +22,12 @@ import com.leclaude.tableurplus.feature.players.PlayerRowUi
 import com.leclaude.tableurplus.feature.players.PlayersViewModel
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.games_count
+import com.leclaude.tableurplus.resources.icon_crown
 import com.leclaude.tableurplus.resources.players_edit
 import com.leclaude.tableurplus.resources.rounds_count
 import com.leclaude.tableurplus.resources.stats_empty
+import com.leclaude.tableurplus.resources.stats_empty_title
+import com.leclaude.tableurplus.ui.components.EmptyPage
 import com.leclaude.tableurplus.ui.components.HeaderInfo
 import com.leclaude.tableurplus.ui.components.HeaderPenButton
 import com.leclaude.tableurplus.ui.components.PlayerAvatar
@@ -42,6 +43,7 @@ import kotlin.Unit
 fun PlayerStatsRoute(
     onBack: () -> Unit,
     onOpenAchievements: () -> Unit,
+    onNewGame: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PlayerStatsViewModel = koinViewModel(),
     playersViewModel: PlayersViewModel = koinViewModel(),
@@ -56,6 +58,7 @@ fun PlayerStatsRoute(
         onEdit = { state.player?.let { playersViewModel.openEditor(PlayerEditor.Edit(it)) } },
         onSelect = viewModel::select,
         onOpenAchievements = onOpenAchievements,
+        onNewGame = onNewGame,
         modifier = modifier,
     )
     PlayerEditorWindow(editor, playersViewModel)
@@ -69,6 +72,7 @@ fun PlayerStatsScreen(
     onEdit: () -> Unit,
     onSelect: (PlayableGame?) -> Unit,
     onOpenAchievements: () -> Unit,
+    onNewGame: () -> Unit,
     modifier: Modifier = Modifier,
     initiallyOpen: PlayableGame? = null,
 ) {
@@ -83,10 +87,12 @@ fun PlayerStatsScreen(
         item(key = "games") { StatsGameChoice(state.selected, onSelect) }
         if (state.games.isEmpty()) {
             item(key = "empty") {
-                Text(
+                EmptyPage(
+                    picture = Res.drawable.icon_crown,
+                    title = stringResource(Res.string.stats_empty_title),
                     text = stringResource(Res.string.stats_empty),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    onNewGame = onNewGame,
+                    modifier = Modifier.padding(vertical = 12.dp),
                 )
             }
             item(key = "achievements") { AchievementsCard(state.achievements, onOpenAchievements) }

@@ -478,7 +478,8 @@
     <string name="ranking_column_wins">Wins (%)</string>
     <string name="ranking_unranked">Fewer than %1$d finished games</string>
     <string name="stats_all_games">All</string>
-    <string name="stats_empty">No game played.</string>
+    <string name="stats_empty_title">No games played</string>
+    <string name="stats_empty">Wins and places will be shown here.</string>
     <string name="stats_no_finished_game">No finished game yet.</string>
     <string name="stats_average_place_is">Average place: %1$s</string>
     <string name="stats_percent">%1$d%</string>
