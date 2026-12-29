@@ -218,6 +218,7 @@
     <string name="entry_error_payoo_one">Choose who took the Payoo 1.</string>
     <string name="entry_error_papayoo_giver">Choose who played the Papayoo.</string>
     <string name="entry_error_papayoo_holder">Choose who took the Papayoo.</string>
+    <string name="entry_error_both_cards">%1$s needs at least 41 points for both cards.</string>
     <string name="entry_error_holder">%1$s doesn’t have enough points for that card.</string>
     <string name="entry_error_negative">Points can’t be negative.</string>
     <string name="entry_bet_won">Bet won (%1$d)</string>

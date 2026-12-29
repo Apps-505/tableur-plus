@@ -218,6 +218,7 @@ Les succès obtenus à cette partie (§ 7) sont dans le classement et dans une c
 - Qui a ramassé le Papayoo est facultatif en saisie rapide, sauf avec la variante « Vengeance ». S'il est indiqué, ce joueur doit avoir au moins 40 points.
 - Qui a joué le Papayoo n'est demandé, et obligatoire, qu'avec la variante « Vengeance ».
 - Qui a ramassé le Payoo 1 est obligatoire avec la variante « Payoo 1 bonus ». Ce joueur doit avoir au moins 1 point.
+- Même joueur désigné pour le Papayoo et le Payoo 1 : au moins 41 points, 40 + 1. Une manche déjà enregistrée ou importée avec 40 points garde son score ; la corriger demande de le rectifier.
 
 ### Fin de partie
 

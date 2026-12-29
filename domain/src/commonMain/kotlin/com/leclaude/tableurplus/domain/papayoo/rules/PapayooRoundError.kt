@@ -22,6 +22,9 @@ sealed interface PapayooRoundError {
     /** Le joueur désigné pour le Payoo 1 ou le Papayoo n'a pas assez de points pour l'avoir ramassé. */
     data class HolderWithoutPoints(val player: PlayerId) : PapayooRoundError
 
+    /** Le joueur désigné pour le Papayoo et le Payoo 1 a 40 points : les deux cartes en font 41. */
+    data class BothCardsWithoutPoints(val player: PlayerId) : PapayooRoundError
+
     data object BetsNotAllowed : PapayooRoundError
 
     data class InvalidBet(val player: PlayerId) : PapayooRoundError
