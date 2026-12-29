@@ -72,7 +72,7 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 - Listes à suivre pour ajouter un jeu, une variante ou une donnée enregistrée : `docs/AJOUTER.md`. Réorganisation et nouveauté jamais dans la même PR ; erreurs volontaires pour vérifier les tests.
 - Lecture commune des parties : un seul endroit réunit les jeux pour les écrans communs et la sauvegarde, et un jeu oublié ne compile pas. Aucun changement de comportement.
 - Filet de sécurité : sauvegardes d'exemple figées, une partie entière de chaque jeu jouée par les tests, et tests des règles, de la sauvegarde et de la base qui manquaient.
-- Trois étapes prévues avant Skull King, homogénéité des pages, code des variantes, ajout de jeux, de variantes et de succès : `docs/PROPOSITIONS.md`.
+- Trois étapes prévues avant le prochain jeu, homogénéité des pages, code des variantes, ajout de jeux, de variantes et de succès. Le compteur libre passe avant Skull King : `docs/PROPOSITIONS.md`.
 - Travaux préalables et décisions du propriétaire sur la partie terminée, les victoires et les parties dupliquées : `docs/PROPOSITIONS.md`.
 - Essais sur téléphones simulés : une partie de chaque jeu dans Chrome et dans l'application sur Android, essai court de Safari avant une publication.
 - Essais sur téléphones simulés : un appui sur un volet attend la fin de son ouverture, et chaque joueur ajouté est vérifié. Avant, un téléphone simulé lent perdait parfois un appui.
