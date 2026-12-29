@@ -50,6 +50,7 @@ class SavedGameTest {
             assertEquals(seats, it.allPlayers)
             assertEquals(seats.associateWith { 1 }, it.places)
             assertNull(it.finishedAt)
+            assertNull(it.sourceGameId)
             assertEquals(20, it.changedAt)
         }
     }

@@ -6,6 +6,7 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 
 ### Ajouté
 
+- Succès : 17 à obtenir, communs à tous les jeux ou propres au Papayoo et au Skyjo. Affichés dans les statistiques d'un joueur, sur leur page et dans la partie qui les a fait obtenir. Les parties déjà jouées comptent.
 - Papayoo : variante « Vengeance ». Rendre le Papayoo à qui l'a donné, à une manche suivante, lui coûte 20 points de plus (réglable). Vengeances possibles affichées dans la partie, et deux statistiques de plus. Une sauvegarde faite avec cette version n'est pas lue par les versions précédentes.
 - Classement des joueurs, depuis l'onglet Joueurs : podium et tableau, par jeu, sur toutes les années ou la seule année en cours, au pourcentage ou au nombre de victoires.
 - « Rejouer » : nouvelle partie avec les joueurs, les réglages et les séries d'une partie terminée, depuis la partie, l'accueil ou l'historique.

@@ -40,6 +40,7 @@ Le compilateur donne une partie de la liste ([ADR 0009](adr/0009-lecture-commune
 |---|---|
 | `SeriesStandings` | Plus petit cumul en tête, et ordre des absents |
 | `GameStats.of` | Meilleure manche = plus petit score, pire = plus grand |
+| `GameCourse`, `PlayerAchievements` | Un point d'avance = le deuxième en a un de plus |
 | `CompareStatsUiMapper.means` | Moyenne la plus basse d'abord |
 | `MeansCard` (`CompareStatsScreen`) | Barre la plus longue = moyenne la plus haute |
 | `ChartScale`, `ScoreChart` | La limite est un plafond à ne pas atteindre ; `null` si le jeu n'en a pas |
@@ -51,7 +52,8 @@ Le compilateur donne une partie de la liste ([ADR 0009](adr/0009-lecture-commune
 ### Ce que le compilateur exige
 
 - [ ] `GameType` : ajouter le jeu **à la fin**, avec un `code` définitif. Puis `SavedGame` et `PlayableGame` (nom, icône `game_<jeu>.xml`), et compléter chaque `when` signalé.
-- [ ] Aucun `else` ajouté dans un `when` sur `GameType`, `SavedGame`, `PlayableGame`, `GameSettingsUi` ou `GameStatsUi` : il ferait taire le compilateur pour le jeu suivant. À relire dans le diff.
+- [ ] Succès ([ADR 0012](adr/0012-succes.md)) : `<Jeu>Achievements` (déroulement de la partie et succès propres au jeu, à décider avec le propriétaire), puis nom, icône et condition dans `AchievementTexts`.
+- [ ] Aucun `else` ajouté dans un `when` sur `GameType`, `SavedGame`, `PlayableGame`, `Achievement`, `GameSettingsUi` ou `GameStatsUi` : il ferait taire le compilateur pour le jeu suivant. À relire dans le diff.
 
 ### Ce que le compilateur ne voit pas
 
@@ -99,6 +101,7 @@ git grep -lE "meFirst|ME_FIRST|me_first"                   # Skyjo, simple rappe
 - [ ] **Affichage du résultat** : ce qui explique le score dans la saisie, le tableau des manches et le détail d'une manche.
 - [ ] **Rappel des règles** du jeu : `PapayooRulesDialog` ou `SkyjoRulesDialog`, avec un test qui la montre active et absente si elle ne l'est pas.
 - [ ] **Statistiques** : décider si la variante compte dans le score d'une manche (`REGLES.md`, § 7), puis `<Jeu>PlayerStats`.
+- [ ] **Succès** : décider si la variante en donne un, ou change la condition d'un autre (`REGLES.md`, § 7), puis `<Jeu>Achievements`.
 - [ ] **Tests** : variante seule, avec chacune des autres qui touchent au score, et désactivée ; `PapayooVariantsMapperTest` ou `SkyjoSettingsMapperTest` ; réglage autre que oui ou non : ses valeurs à essayer dans `BackupAllVariantsTest` ; capture du choix.
 
 ## Une donnée enregistrée

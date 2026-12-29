@@ -18,6 +18,9 @@ sealed interface SavedGame {
     /** Date de fin, null si la partie est en cours. */
     val finishedAt: Long?
 
+    /** Partie d'origine, encore enregistrée, si celle-ci en est une copie. */
+    val sourceGameId: Long?
+
     /** Places autour de la table à la création. */
     val firstSeats: List<PlayerId>
 
@@ -36,6 +39,7 @@ sealed interface SavedGame {
         override val createdAt get() = game.createdAt
         override val lastActivityAt get() = game.lastActivityAt
         override val finishedAt get() = game.finish?.at
+        override val sourceGameId get() = game.sourceGameId
         override val firstSeats get() = game.setup.players
         override val allPlayers get() = game.progress.allPlayers
         override val places get() = game.progress.ranking.associate { it.player to it.place }
@@ -47,6 +51,7 @@ sealed interface SavedGame {
         override val createdAt get() = game.createdAt
         override val lastActivityAt get() = game.lastActivityAt
         override val finishedAt get() = game.finish?.at
+        override val sourceGameId get() = game.sourceGameId
         override val firstSeats get() = game.setup.players
         override val allPlayers get() = game.progress.allPlayers
         override val places get() = game.progress.ranking.associate { it.player to it.place }

@@ -136,6 +136,8 @@ Mêmes boutons pour tous les jeux, sous le classement :
 - **Statistiques** : compare les joueurs de la partie (§ 7).
 - **Reprendre** et **Dupliquer** : selon les règles de chaque jeu.
 
+Les succès obtenus à cette partie (§ 7) sont dans le classement et dans une carte sous les boutons.
+
 ### Supprimer une partie
 
 - « Supprimer la partie », en rouge, en bas de l'écran de la partie, pour tous les jeux et après confirmation. Pas de suppression depuis l'historique.
@@ -458,6 +460,53 @@ Ouvert par la carte « Classement » de l'onglet Joueurs. Il porte sur tous les 
 - **Tableau** : rang, icône, nom, « 38 % (9) » ou « 9 (38 %) » selon le tri, et nombre de parties. Glisser le tableau vers la gauche, ou toucher le titre de la dernière colonne, remplace le nombre de parties par la place moyenne.
 - **Personne de classé** : un message le dit à la place du podium et du tableau, avec le minimum à atteindre ; les joueurs sans rang restent dessous.
 - Toucher un joueur ouvre ses statistiques, sur le même choix de jeu mais toujours sur toutes les années.
+
+### Succès
+
+Un succès est acquis à un joueur, sur toutes ses parties. Seules les parties **terminées** avec au moins une manche jouée en donnent, même terminées à la main.
+
+| Succès | Condition | Jeu |
+|---|---|---|
+| Couronnes | Gagner 1, 10, 25 parties | Tous |
+| Pilier de table | Terminer 10, 50, 100 parties | Tous |
+| Passe de trois | Gagner 3 parties de suite | Tous |
+| Touche-à-tout | Gagner à 2 jeux différents | Tous |
+| I didn't hear no bell | Gagner après avoir été dernier à la moitié de la partie, en 4 manches ou plus | Tous |
+| Sur le fil | Gagner avec un seul point d'avance | Tous |
+| Guess who's back | Gagner juste après une dernière place | Tous |
+| Je crois que je vole | Perdre plus de 3 places en une manche | Tous |
+| Razzia | Ramasser les 250 points d'une manche | Papayoo |
+| Mains propres | Ne ramasser aucun point à 3 manches d'une partie | Papayoo |
+| Bonne poire | Ramasser 3 fois le Papayoo dans une partie, quand son détenteur est saisi | Papayoo |
+| Visionnaire | Réussir un pari d'au moins 20 points | Papayoo |
+| Œil pour œil | Rendre 2 Papayoos dans une partie, avec « Vengeance » | Papayoo |
+| Sang-froid | Finir une manche avec des cartes sous 0 | Skyjo |
+| Double tour | Réussir 2 fermetures dans une partie | Skyjo |
+| Analyste | Rater une fermeture, avec un score retenu de 40 ou plus | Skyjo |
+| Sniper | Tomber pile sur la limite, avec « Sauvetage » | Skyjo |
+
+- **Paliers** : Couronnes et Pilier de table en ont trois, bronze, argent et or, montrés par une médaille en bas à droite de l'icône.
+- **Date** : celle de la fin de la partie. Une correction ultérieure ne la déplace pas.
+- **Jamais enregistrés** : calculés à partir de l'historique. Les parties déjà jouées comptent ; en supprimer, en corriger ou en reprendre une peut retirer un succès, sans message.
+- **Ex æquo** : une première place partagée est une victoire, sauf pour « Sur le fil ». Une dernière place partagée est une dernière place, sauf si tous sont à égalité.
+- **Moitié de la partie** : après 2 manches sur 4 ou 5, 3 sur 6 ou 7.
+- **Places perdues** : entre les joueurs présents avant et après la manche. Une arrivée ou un départ n'en fait pas perdre.
+- **Deux sortes de succès** :
+  - de manche : « Je crois que je vole » et ceux propres à un jeu ;
+  - de partie : les sept autres.
+- **Joueur parti en cours** : il garde ses succès de manche, datés de la fin de la partie. La partie ne compte pas pour ses succès de partie : ni victoire, ni défaite, ni série interrompue.
+- **Partie dupliquée** :
+  - seules les manches jouées dans la copie donnent des succès de manche ;
+  - elle compte dans les victoires, les parties terminées et les séries, mais un palier ainsi atteint n'arrive qu'à la partie suivante qui n'est pas une copie, même perdue ;
+  - elle ne donne ni « Sur le fil », ni « I didn't hear no bell », ni « Guess who's back » ;
+  - si l'originale est supprimée, sa plus ancienne copie prend sa place et compte comme elle.
+
+Affichage :
+
+- **Statistiques d'un joueur** : la carte « Succès » donne leur nombre (« 9 sur 17 ») et les 5 derniers obtenus, à tous les jeux quel que soit le choix. Elle ouvre la page des succès.
+- **Page des succès** : ceux de tous les jeux, puis de chaque jeu. Un succès pas encore obtenu est en gris.
+- **Toucher un succès** montre sa condition et sa date, ou « Pas encore obtenu ». Avec des paliers : une ligne par palier, avec sa date ou l'avancement (« 5 / 10 »).
+- **Partie terminée** : les succès qu'elle a fait obtenir sont sous le nom du joueur dans le classement (deux icônes, puis « +1 »), et dans une carte sous les boutons, avec leur condition. Si une partie fait passer deux paliers du même succès, seul le plus haut est montré.
 
 ### Ce qui compte
 

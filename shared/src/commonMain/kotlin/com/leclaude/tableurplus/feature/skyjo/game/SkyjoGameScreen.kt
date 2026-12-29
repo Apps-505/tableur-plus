@@ -20,6 +20,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.leclaude.tableurplus.feature.achievements.EarnedAchievementUi
+import com.leclaude.tableurplus.feature.achievements.GameAchievementsCard
+import com.leclaude.tableurplus.feature.achievements.GameAchievementsViewModel
 import com.leclaude.tableurplus.feature.backup.GameBackup
 import com.leclaude.tableurplus.feature.game.ChartLimitTexts
 import com.leclaude.tableurplus.feature.game.CloseWhenDeleted
@@ -66,8 +69,10 @@ fun SkyjoGameRoute(
     onReplay: () -> Unit = {},
     onOpenStats: () -> Unit = {},
     viewModel: SkyjoGameViewModel = koinViewModel(),
+    achievementsViewModel: GameAchievementsViewModel = koinViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val earned by achievementsViewModel.earned.collectAsStateWithLifecycle()
     val openCopy by viewModel.openCopy.collectAsStateWithLifecycle()
     val deleted by viewModel.deleted.collectAsStateWithLifecycle()
     CloseWhenDeleted(deleted, onBack)
@@ -100,6 +105,7 @@ fun SkyjoGameRoute(
             onDismissEnd = viewModel::dismissEnd,
         ),
         modifier = modifier,
+        earned = earned,
         series = { GameSeriesLinks(onOpenSeries) },
         backup = { GameBackup() },
     )
@@ -108,7 +114,7 @@ fun SkyjoGameRoute(
 private enum class OpenDialog { RULES, FINISH, UNDO }
 
 /**
- * Partie : [series] sous le titre, [backup] sous le gagnant,
+ * Partie : [series] sous le titre, [backup] sous le gagnant, succès [earned] dans le classement et sous les boutons,
  * manche suivante, classement, progression, manches et fin de partie.
  */
 @Composable
@@ -116,6 +122,7 @@ fun SkyjoGameScreen(
     state: SkyjoGameUiState,
     actions: SkyjoGameActions,
     modifier: Modifier = Modifier,
+    earned: List<EarnedAchievementUi> = emptyList(),
     backup: @Composable () -> Unit = {},
     series: @Composable () -> Unit = {},
 ) {
@@ -150,9 +157,10 @@ fun SkyjoGameScreen(
             } else {
                 item(key = "next") { NextRound(game, actions.onEnterRound) }
             }
-            item(key = "ranking") { SkyjoRankingCard(game, actions.onKitUsed) }
+            item(key = "ranking") { SkyjoRankingCard(game, actions.onKitUsed, earned) }
             if (game.departed.isNotEmpty()) item(key = "departed") { DepartedCard(game.departed) }
             if (game.finished) item(key = "replay") { FinishedGameButtons(actions.finished) }
+            if (earned.isNotEmpty()) item(key = "achievements") { GameAchievementsCard(earned) }
             if (game.rounds.isNotEmpty()) {
                 item(key = "chart") { ProgressCard(game, selected, onSelect = { selected = it }) }
                 item(key = "rounds") { SkyjoRoundsCard(game, actions.onCorrectLastRound) }

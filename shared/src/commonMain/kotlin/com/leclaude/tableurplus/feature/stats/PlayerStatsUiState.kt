@@ -7,6 +7,7 @@ import com.leclaude.tableurplus.domain.skyjo.stats.SkyjoPlayerStats
 import com.leclaude.tableurplus.domain.stats.GameStats
 import com.leclaude.tableurplus.domain.stats.RoundBins
 import com.leclaude.tableurplus.domain.stats.averageOrNull
+import com.leclaude.tableurplus.feature.achievements.AchievementsUi
 import com.leclaude.tableurplus.feature.players.PlayerRowUi
 import com.leclaude.tableurplus.ui.games.PlayableGame
 import kotlinx.coroutines.flow.map
@@ -22,6 +23,7 @@ import kotlin.collections.List
  * @property selected jeu choisi, null pour tous les jeux.
  * @property summary victoires et places, pour le choix [selected].
  * @property games détail de chaque jeu auquel il a joué, pour le choix [selected].
+ * @property achievements ses succès, à tous les jeux quel que soit le choix.
  */
 data class PlayerStatsUiState(
     val loading: Boolean = true,
@@ -31,6 +33,7 @@ data class PlayerStatsUiState(
     val selected: PlayableGame? = null,
     val summary: PlacesUi = PlacesUi(),
     val games: List<GameStatsUi> = emptyList(),
+    val achievements: AchievementsUi = AchievementsUi.NONE,
 )
 
 /** Place obtenue à une partie terminée. */

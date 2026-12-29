@@ -53,7 +53,7 @@ La touche Entrée du clavier passe à la case du joueur suivant ; sur la derniè
 - **Variante « Vengeance »** : à la fin de la manche, toucher l'icône de qui a joué le Papayoo et de qui l'a ramassé. « Vengeances possibles », en haut de la partie, rappelle qui peut rendre le Papayoo à qui. Le nombre de points se règle avec la variante.
 - **Corriger ou supprimer** : seule la dernière manche peut être corrigée, en la touchant dans le tableau, ou supprimée, avec la flèche en haut.
 - **Modifier la partie** : le stylo en haut change les joueurs, le donneur, la cible ou les variantes à partir de la manche suivante.
-- **Partie terminée** : « Rejouer » recommence avec les mêmes joueurs et réglages, « Accueil » revient à l'accueil, « Statistiques » compare les joueurs, « Reprendre » la continue, « Dupliquer » en crée une copie.
+- **Partie terminée** : « Rejouer » recommence avec les mêmes joueurs et réglages, « Accueil » revient à l'accueil, « Statistiques » compare les joueurs, « Reprendre » la continue, « Dupliquer » en crée une copie. Les succès obtenus sont sous les noms, et expliqués plus bas.
 
 ## Skyjo
 
@@ -64,13 +64,14 @@ La touche Entrée du clavier passe à la case du joueur suivant ; sur la derniè
 - **Quitter en cours de saisie** : les scores déjà saisis sont retrouvés au retour.
 - **Corriger ou supprimer** : seule la dernière manche peut être corrigée, en la touchant dans le tableau, ou supprimée, avec la flèche en haut.
 - **Modifier la partie** : le stylo en haut change les joueurs, la fin de partie ou les variantes à partir de la manche suivante.
-- **Partie terminée** : « Rejouer » recommence avec les mêmes joueurs et réglages, « Accueil » revient à l'accueil, « Statistiques » compare les joueurs, « Reprendre » la continue, « Dupliquer » en crée une copie. Si la limite est atteinte, il faut d'abord la relever.
+- **Partie terminée** : « Rejouer » recommence avec les mêmes joueurs et réglages, « Accueil » revient à l'accueil, « Statistiques » compare les joueurs, « Reprendre » la continue, « Dupliquer » en crée une copie. Les succès obtenus sont sous les noms, et expliqués plus bas. Si la limite est atteinte, il faut d'abord la relever.
 
 ## Joueurs
 
 Onglet **Joueurs**. Les joueurs sont communs à tous les jeux.
 
 - **Statistiques** : toucher un joueur. Victoires, places aux dernières parties, puis une carte par jeu à déplier. « Papayoo » ou « Skyjo », en haut, n'en montre qu'un.
+- **Succès** : dans les statistiques d'un joueur, la carte « Succès » ouvre tous les siens. Les gris restent à obtenir ; en toucher un donne sa condition et sa date. Ils sont calculés à partir des parties terminées, y compris les anciennes.
 - **Classement** : la carte couronnée, en haut. Podium et tableau des joueurs ayant au moins 5 parties terminées, par jeu, sur toutes les années ou depuis le 1er janvier, au pourcentage ou au nombre de victoires. Glisser le tableau vers la gauche montre la place moyenne.
 - **Ajouter** : « Ajouter un joueur », saisir le nom, puis « Ajouter ». Une icône est proposée au hasard ; la toucher pour en choisir une autre.
 - **Modifier** : toucher son stylo, changer le nom ou l'icône, puis « Enregistrer ». Toucher la grande pastille ouvre toutes les icônes et la recherche.

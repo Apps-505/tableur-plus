@@ -17,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.leclaude.tableurplus.feature.achievements.AchievementsCard
 import com.leclaude.tableurplus.feature.players.PlayerEditor
 import com.leclaude.tableurplus.feature.players.PlayerEditorWindow
 import com.leclaude.tableurplus.feature.players.PlayerRowUi
@@ -40,6 +41,7 @@ import kotlin.Unit
 @Composable
 fun PlayerStatsRoute(
     onBack: () -> Unit,
+    onOpenAchievements: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PlayerStatsViewModel = koinViewModel(),
     playersViewModel: PlayersViewModel = koinViewModel(),
@@ -53,18 +55,20 @@ fun PlayerStatsRoute(
         onBack = onBack,
         onEdit = { state.player?.let { playersViewModel.openEditor(PlayerEditor.Edit(it)) } },
         onSelect = viewModel::select,
+        onOpenAchievements = onOpenAchievements,
         modifier = modifier,
     )
     PlayerEditorWindow(editor, playersViewModel)
 }
 
-/** Statistiques d'un joueur : victoires, dernières places, puis une carte par jeu. [initiallyOpen] : jeu déplié. */
+/** Statistiques d'un joueur : victoires, dernières places, succès, puis une par jeu. [initiallyOpen] : jeu déplié. */
 @Composable
 fun PlayerStatsScreen(
     state: PlayerStatsUiState,
     onBack: () -> Unit,
     onEdit: () -> Unit,
     onSelect: (PlayableGame?) -> Unit,
+    onOpenAchievements: () -> Unit,
     modifier: Modifier = Modifier,
     initiallyOpen: PlayableGame? = null,
 ) {
@@ -85,12 +89,14 @@ fun PlayerStatsScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            item(key = "achievements") { AchievementsCard(state.achievements, onOpenAchievements) }
             return@LazyColumn
         }
         item(key = "wins") { WinsCard(state.summary) }
         if (state.summary.places.isNotEmpty()) {
             item(key = "places") { RecentPlacesCard(state.summary.recent, showGames = state.selected == null) }
         }
+        item(key = "achievements") { AchievementsCard(state.achievements, onOpenAchievements) }
         items(state.games, key = { it.game }) { stats ->
             GameStatsCard(
                 stats = stats,
