@@ -125,7 +125,7 @@ Module `web`, repris de skyjobar et de papayo-reloaded : [ADR 0006](adr/0006-ver
 - **Fichiers** (`WebBackupFiles`, `BackupLaunchers.wasmJs.kt`) : `BackupFileStore.canAutoSave` est vrai si le navigateur sait réécrire un fichier choisi (`showSaveFilePicker`), sinon chaque sauvegarde est un téléchargement. Le fichier automatique est gardé dans IndexedDB. Les fenêtres de fichiers doivent s'ouvrir directement à l'appui, sinon le navigateur les bloque.
 - **Installation, protection des données, nouvelle version** : `PlatformFeatures` (`WebPlatformFeatures` sur le web, `NoPlatformFeatures` sur Android). Les messages déjà vus sont notés dans le stockage local du navigateur, pas dans la base.
 - **Navigation** : l'adresse suit l'écran ouvert (`#skyjo/12`), les boutons du navigateur fonctionnent.
-- **Mise en ligne** (`web.yml`) : Cloudflare Pages, projet `sans-rancune`. Release normale : `sans-rancune.pages.dev` ; `main` : `main.sans-rancune.pages.dev` ; PR : `pr-<numéro>.sans-rancune.pages.dev`. Une version d'essai est construite et testée, sans aller sur l'adresse principale. Sans les secrets `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID`, rien n'est mis en ligne.
+- **Mise en ligne** (`web.yml`) : Cloudflare Pages, projet `sans-rancune`. Release normale : `sans-rancune.pages.dev` ; `main` : `main.sans-rancune.pages.dev` ; PR : `pr-<numéro>.sans-rancune.pages.dev`. Une version d'essai est construite et testée, sans aller sur l'adresse principale. Sans les secrets `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID`, rien n'est mis en ligne. Deux jobs : `web` construit et teste le site, `deploy` met en ligne ce même site. Panne de Cloudflare : seul `deploy` échoue ; le relancer seul suffit.
 
 ### Reste à faire (étape 5)
 
@@ -139,6 +139,10 @@ Module `web`, repris de skyjobar et de papayo-reloaded : [ADR 0006](adr/0006-ver
 - Une partie entière par jeu, jouée à l'écran dans la vraie application sous Robolectric (`PapayooFullGameTest`, `SkyjoFullGameTest`, gestes communs dans `testing/FullGameTest`). Les joueurs y sont ajoutés sans la fenêtre de saisie, qui bloque Robolectric.
 - Écrans : captures Roborazzi comparées à `app/src/test/snapshots`.
 - Base : tests sur émulateur (`app/src/androidTest`).
+<<<<<<< HEAD
 - Enregistrements interrompus (`*InterruptedWriteTest`, vraie base sous Robolectric) : chaque action qui écrit plusieurs lignes échoue à la première, puis à la deuxième, jusqu'à la dernière (`testing/WriteFailures`). Après chaque panne, la base doit être celle d'avant. Une nouvelle action de ce genre s'ajoute au test de son jeu.
 - Version web : `web/smoke/smoke.mjs` dans Chrome, à chaque passage de `web.yml` (démarrage, base gardée, hors ligne, réseau lent, base refusée, affichage coupé, import et téléchargement d'une sauvegarde, nouvelle version, page demandée pendant l'installation).
+=======
+- Version web : `web/smoke/smoke.mjs` dans Chrome, à chaque passage de `web.yml`, job `web` (démarrage, base gardée, hors ligne, réseau lent, base refusée, affichage coupé, import et téléchargement d'une sauvegarde, nouvelle version, page demandée pendant l'installation).
+>>>>>>> origin/main
 - Téléphones simulés : `web/smoke/phones`, lancé à la demande par `phones.yml`. Une partie de chaque jeu dans Chrome et dans l'appli sur Android ; avant une publication, essai court de Safari sur iPhone et sur Mac ([ADR 0007](adr/0007-telephones-simules.md)).

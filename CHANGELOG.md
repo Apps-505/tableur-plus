@@ -50,6 +50,7 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 
 - Tests des règles : chaque côté d'une condition compte dans la couverture minimale (90 % des branches, en plus des lignes). Cas ajoutés : changements déjà joués, joueurs partis, cible modifiée deux fois, saisies incomplètes.
 - Test de chaque variante dans la base et la sauvegarde : une variante ajoutée puis oubliée le fait échouer.
+- Tests : un enregistrement interrompu à n'importe quelle ligne ne laisse rien d'écrit à moitié, pour les deux jeux, les sauvegardes et les séries.
 - Sauvegarde : une donnée nouvelle dont un score dépend augmentera la version du fichier ([ADR 0010](docs/adr/0010-version-sauvegarde.md)). Le format actuel ne change pas.
 - Fenêtre du rappel des règles et bouton « ? » du Skyjo mis en commun, pour servir à d'autres jeux. Aucun changement visible.
 - Listes à suivre pour ajouter un jeu, une variante ou une donnée enregistrée : `docs/AJOUTER.md`. Réorganisation et nouveauté jamais dans la même PR ; erreurs volontaires pour vérifier les tests.
@@ -63,7 +64,7 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 - Interfaces des dépôts dans le module `domain` : un écran n'utilise plus la couche `data`, sans changement de comportement. Contrôlé par la CI (`verifier-robustesse`).
 - Modèle de PR : un bug corrigé vient avec un test qui échouait avant la correction (fichier commun).
 - Fonctionnalités retenues, dans l'ordre, et idées gardées : `docs/PROPOSITIONS.md`.
-- Tests : un enregistrement interrompu à n'importe quelle ligne ne laisse rien d'écrit à moitié, pour les deux jeux, les sauvegardes et les séries.
+- CI : construction et test du site dans un job à part de sa mise en ligne, pour pouvoir l'exiger avant une fusion sans dépendre de Cloudflare.
 
 ## [0.5.0] - 2026-12-27
 
