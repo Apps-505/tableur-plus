@@ -133,7 +133,7 @@ Module `web`, repris de skyjobar et de papayo-reloaded : [ADR 0006](adr/0006-ver
 
 ## Tests
 
-- `domain` : tests sur JVM et WebAssembly, couverture d'au moins 90 % des lignes et des branches (chaque côté d'une condition).
+- `domain` : tests sur JVM et WebAssembly, couverture d'au moins 90 % des lignes et des branches (chaque côté d'une condition). Refus que plusieurs vérifications peuvent donner : `assertRefused("extrait du message") { … }` dit laquelle, au lieu d'`assertFailsWith`.
 - Sauvegardes d'exemple figées, une par jeu (`app/src/test/resources/backups`, `BackupSamplesTest`) : elles doivent toujours se relire à l'identique. Un fichier existant ne change jamais ; nouveau format ou nouvelle donnée : en ajouter un. Scores attendus calculés à la main d'après [REGLES.md](REGLES.md).
 - Chaque variante, activée seule dans la vraie base, au départ et en cours de partie, puis sauvegardée et importée (`BackupAllVariantsTest`). Les variantes sont lues dans leur classe : une nouvelle, oubliée dans la base ou la sauvegarde, fait échouer le test.
 - Une partie entière par jeu, jouée à l'écran dans la vraie application sous Robolectric (`PapayooFullGameTest`, `SkyjoFullGameTest`, gestes communs dans `testing/FullGameTest`). Les joueurs y sont ajoutés sans la fenêtre de saisie, qui bloque Robolectric.

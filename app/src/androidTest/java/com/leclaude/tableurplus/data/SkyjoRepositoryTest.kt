@@ -16,6 +16,7 @@ import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoGameEdit
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoGameLifecycle
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoGameSetup
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoSavedGame
+import com.leclaude.tableurplus.testing.assertRefused
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -23,7 +24,6 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -84,7 +84,7 @@ class SkyjoRepositoryTest {
         val smaller = SkyjoRoundDraft(mapOf(seating[1] to 4))
         games.saveDraft(id, smaller)
         assertEquals(smaller, game(id).draft)
-        assertFailsWith<IllegalArgumentException> { games.saveDraft(id, SkyjoRoundDraft(closer = PlayerId(99))) }
+        assertRefused("pas en jeu") { games.saveDraft(id, SkyjoRoundDraft(closer = PlayerId(99))) }
         games.addRound(id, round(5, 6, 7))
         assertEquals(SkyjoRoundDraft.EMPTY, game(id).draft)
     }
@@ -98,21 +98,21 @@ class SkyjoRepositoryTest {
         val saved = game(id)
         assertFalse(assertNotNull(saved.finish).manual)
         assertEquals(setOf(seating[0]), saved.progress.winners)
-        assertFailsWith<IllegalArgumentException> { games.addRound(id, round(1, 2, 3)) }
+        assertRefused("est terminée") { games.addRound(id, round(1, 2, 3)) }
     }
 
     @Test
     fun invalidRoundsAreRefused() = runTest {
         val id = newGame(seating, classic)
-        assertFailsWith<IllegalArgumentException> { games.addRound(id, round(5, 143, 20)) }
-        assertFailsWith<IllegalArgumentException> { games.addRound(id, round(5, 20)) }
+        assertRefused("IMPOSSIBLE_SCORE") { games.addRound(id, round(5, 143, 20)) }
+        assertRefused("MISSING_SCORE") { games.addRound(id, round(5, 20)) }
         assertTrue(game(id).records.isEmpty())
     }
 
     @Test
     fun correctingOrDeletingTheLastRoundRecomputesTheEnd() = runTest {
         val id = newGame(seating, classic)
-        assertFailsWith<IllegalArgumentException> { games.deleteLastRound(id) }
+        assertRefused("n'a aucune manche") { games.deleteLastRound(id) }
         games.addRound(id, round(5, 60, 20))
         games.addRound(id, round(5, 40, 20))
         assertTrue(game(id).isFinished)
@@ -130,7 +130,7 @@ class SkyjoRepositoryTest {
         val id = newGame(seating, withKit)
         games.addRound(id, round(5, 30, 20))
         assertEquals(setOf(seating[1]), game(id).progress.kitHolders)
-        assertFailsWith<IllegalArgumentException> { games.setKitUsed(id, seating[0], used = true) }
+        assertRefused("pas de kit") { games.setKitUsed(id, seating[0], used = true) }
 
         games.setKitUsed(id, seating[1], used = true)
         games.setKitUsed(id, seating[1], used = true)
@@ -158,8 +158,8 @@ class SkyjoRepositoryTest {
     fun resumingAFinishedGameNeedsAFartherEnd() = runTest {
         val id = newGame(seating, SkyjoGameSettings(SkyjoGameEnd.RoundCount(1)))
         games.addRound(id, round(5, 60, 20))
-        assertFailsWith<IllegalArgumentException> { games.resumeGame(id) }
-        assertFailsWith<IllegalArgumentException> { games.resumeGame(id, SkyjoGameEnd.RoundCount(1)) }
+        assertRefused("nouvelle limite") { games.resumeGame(id) }
+        assertRefused("TooFewRounds") { games.resumeGame(id, SkyjoGameEnd.RoundCount(1)) }
         assertTrue(game(id).isFinished)
         games.resumeGame(id, SkyjoGameEnd.RoundCount(4))
         val resumed = game(id)
@@ -181,7 +181,7 @@ class SkyjoRepositoryTest {
         assertEquals(table, edited.progress.nextRound.players)
         assertEquals(mapOf(seating[2] to 25), edited.progress.departed)
         // Julie est partie : une manche avec elle est refusée.
-        assertFailsWith<IllegalArgumentException> { games.addRound(id, round(5, 6, 7)) }
+        assertRefused("UNEXPECTED_SCORE") { games.addRound(id, round(5, 6, 7)) }
         games.addRound(id, SkyjoRoundInput(mapOf(sam to 1, seating[0] to 10, seating[1] to 45), closer = sam))
         assertEquals(mapOf(sam to 31, seating[0] to 15, seating[1] to 105), game(id).progress.totals)
         assertFalse(game(id).isFinished)
@@ -207,7 +207,7 @@ class SkyjoRepositoryTest {
         games.editGame(id, SkyjoGameEdit(seating, SkyjoGameSettings(SkyjoGameEnd.PointLimit(110))))
         games.addRound(id, round(5, 50, 25))
         assertTrue(game(id).isFinished)
-        assertFailsWith<IllegalArgumentException> { games.duplicateGame(id) }
+        assertRefused("nouvelle limite") { games.duplicateGame(id) }
         // La copie refusée n'a rien laissé.
         assertEquals(1, games.observeGames().first().size)
 

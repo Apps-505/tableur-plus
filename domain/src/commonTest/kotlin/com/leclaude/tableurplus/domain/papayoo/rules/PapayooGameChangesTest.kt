@@ -8,9 +8,9 @@ import com.leclaude.tableurplus.domain.papayoo.fixtures.PAUL
 import com.leclaude.tableurplus.domain.papayoo.fixtures.round5
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooPassRotation
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
+import com.leclaude.tableurplus.domain.testing.assertRefused
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 
 /** Changements de paramètres rejoués par le moteur : ce qui est lu, et ce qui est refusé. */
@@ -42,8 +42,7 @@ class PapayooGameChangesTest {
     @Test
     fun two_changes_before_the_same_round_are_refused() {
         val change = PapayooSetupChange(beforeRound = 2, setup = setup)
-        val error = assertFailsWith<IllegalArgumentException> { progress(change, change) }
-        assertEquals("Deux changements avant la même manche", error.message)
+        assertRefused("avant la même manche") { progress(change, change) }
     }
 
     @Test
@@ -51,18 +50,16 @@ class PapayooGameChangesTest {
         val six = PapayooSetupChange(beforeRound = 2, setup = setup.copy(players = FIVE_PLAYERS + PlayerId(6)))
         val nobody = PapayooSetupChange(beforeRound = 2, setup = setup, arrivals = mapOf(CAMILLE to 10))
         listOf(six, nobody).forEach { change ->
-            val error = assertFailsWith<IllegalArgumentException> { progress(change) }
-            assertEquals("Score d'arrivée manquant ou en trop : ${change.arrivals.keys}", error.message)
+            assertRefused("Score d'arrivée manquant ou en trop : ${change.arrivals.keys}") { progress(change) }
         }
     }
 
     @Test
     fun a_changed_target_needs_its_previous_value() {
         listOf(350 to null, null to 500).forEach { (previous, target) ->
-            val error = assertFailsWith<IllegalArgumentException> {
+            assertRefused("Cible avant et après attendues ensemble") {
                 PapayooSetupChange(beforeRound = 2, setup, previousTarget = previous, target = target)
             }
-            assertEquals("Cible avant et après attendues ensemble", error.message)
         }
     }
 

@@ -18,9 +18,9 @@ import com.leclaude.tableurplus.domain.papayoo.model.PapayooRoundDraft
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooRoundInput
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooSuit
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
+import com.leclaude.tableurplus.domain.testing.assertRefused
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -210,7 +210,7 @@ class PapayooGameEditingTest {
         )
         val finished = game.copy(finish = PapayooFinishState(1, manual = true))
         assertEquals(listOf(PapayooEditError.Finished), PapayooGameEditing.validate(edit(target = 400), finished))
-        assertFailsWith<IllegalArgumentException> { PapayooGameEditing.change(edit(target = 10), game) }
+        assertRefused("TargetTooLow") { PapayooGameEditing.change(edit(target = 10), game) }
     }
 
     @Test
@@ -247,10 +247,10 @@ class PapayooGameEditingTest {
     @Test
     fun changes_must_follow_the_rounds() {
         val change = PapayooSetupChange(beforeRound = 5, setup = setup)
-        assertFailsWith<IllegalArgumentException> {
+        assertRefused("après la prochaine manche") {
             PapayooGameEngine.progress(setup, game.records, 350, listOf(change))
         }
-        assertFailsWith<IllegalArgumentException> { PapayooSetupChange(beforeRound = 0, setup = setup) }
+        assertRefused("numérotées à partir de 1") { PapayooSetupChange(beforeRound = 0, setup = setup) }
     }
 
     @Test

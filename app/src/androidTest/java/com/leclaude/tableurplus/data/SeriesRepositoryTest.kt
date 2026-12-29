@@ -15,6 +15,7 @@ import com.leclaude.tableurplus.domain.repository.SeriesNameError
 import com.leclaude.tableurplus.domain.series.SeriesChoice
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoGameSetup
+import com.leclaude.tableurplus.testing.assertRefused
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -22,7 +23,6 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
@@ -70,8 +70,8 @@ class SeriesRepositoryTest {
 
         // Un autre jeu a ses propres séries, même de même nom.
         val papayoo = papayooGame()
-        assertFailsWith<IllegalArgumentException> { series.setSeries(papayoo, SeriesChoice(existing = setOf(evening))) }
-        assertFailsWith<IllegalArgumentException> { series.addGames(evening, setOf(papayoo)) }
+        assertRefused("autre jeu") { series.setSeries(papayoo, SeriesChoice(existing = setOf(evening))) }
+        assertRefused("autre jeu") { series.addGames(evening, setOf(papayoo)) }
         series.setSeries(papayoo, SeriesChoice(created = listOf("Réveillon")))
         assertEquals(setOf(papayoo), all().single { it.game == GameType.PAPAYOO }.gameIds)
     }

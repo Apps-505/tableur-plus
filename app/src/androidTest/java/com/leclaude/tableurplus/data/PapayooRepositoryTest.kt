@@ -7,12 +7,12 @@ import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameLifecycle
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameSetup
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooRevenge
+import com.leclaude.tableurplus.testing.assertRefused
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import org.junit.runner.RunWith
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -34,8 +34,8 @@ class PapayooRepositoryTest : PapayooRepositoryTestBase() {
     @Test
     fun aGameWithoutAnyRoundHasNothingToCorrect() = runTest {
         val id = games.createGame(PapayooGameSetup(seating, variants), 300)
-        assertFailsWith<IllegalArgumentException> { games.replaceLastRound(id, round(100, 50, 100)) }
-        assertFailsWith<IllegalArgumentException> { games.deleteLastRound(id) }
+        assertRefused("n'a aucune manche") { games.replaceLastRound(id, round(100, 50, 100)) }
+        assertRefused("n'a aucune manche") { games.deleteLastRound(id) }
     }
 
     @Test
@@ -48,13 +48,13 @@ class PapayooRepositoryTest : PapayooRepositoryTestBase() {
         assertTrue(saved.isFinished)
         assertFalse(saved.finish!!.manual)
         assertEquals(setOf(seating[1]), saved.progress.winners)
-        assertFailsWith<IllegalArgumentException> { games.addRound(id, round(100, 50, 100)) }
+        assertRefused("est terminée") { games.addRound(id, round(100, 50, 100)) }
     }
 
     @Test
     fun invalidRoundsAreRefused() = runTest {
         val id = games.createGame(PapayooGameSetup(seating, PapayooVariants.NONE), 300)
-        assertFailsWith<IllegalArgumentException> { games.addRound(id, round(100, 100, 40)) }
+        assertRefused("WrongTotal") { games.addRound(id, round(100, 100, 40)) }
         assertTrue(game(id).records.isEmpty())
     }
 
@@ -90,7 +90,7 @@ class PapayooRepositoryTest : PapayooRepositoryTestBase() {
     fun resumingAFinishedGameNeedsAHigherTarget() = runTest {
         val id = games.createGame(PapayooGameSetup(seating, PapayooVariants.NONE), 150)
         games.addRound(id, round(50, 50, 150))
-        assertFailsWith<IllegalArgumentException> { games.resumeGame(id) }
+        assertRefused("plus haut score") { games.resumeGame(id) }
         games.resumeGame(id, newTarget = 400)
         val resumed = game(id)
         assertFalse(resumed.isFinished)
@@ -134,7 +134,7 @@ class PapayooRepositoryTest : PapayooRepositoryTestBase() {
 
         fun given(giver: Int, holder: Int) =
             round(100, 50, 100).copy(papayooGiver = seating[giver], papayooHolder = seating[holder])
-        assertFailsWith<IllegalArgumentException> { games.addRound(id, round(100, 50, 100)) }
+        assertRefused("PapayooGiverMissing") { games.addRound(id, round(100, 50, 100)) }
         games.addRound(id, given(0, 1))
         games.addRound(id, given(1, 0))
         assertEquals(235, game(id).progress.totals.getValue(seating[0]))

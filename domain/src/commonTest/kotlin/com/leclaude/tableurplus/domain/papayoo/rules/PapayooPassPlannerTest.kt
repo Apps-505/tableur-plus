@@ -7,9 +7,9 @@ import com.leclaude.tableurplus.domain.papayoo.fixtures.LEA
 import com.leclaude.tableurplus.domain.papayoo.fixtures.PAUL
 import com.leclaude.tableurplus.domain.papayoo.fixtures.SAM
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooPassRotation
+import com.leclaude.tableurplus.domain.testing.assertRefused
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -74,8 +74,8 @@ class PapayooPassPlannerTest {
 
     @Test
     fun invalid_inputs_are_rejected() {
-        assertFailsWith<IllegalArgumentException> { PapayooPassPlanner.seatOffset(0, 5, null) }
-        assertFailsWith<IllegalArgumentException> { PapayooPassPlanner.seatOffset(1, 2, null) }
-        assertFailsWith<IllegalArgumentException> { PapayooPassPlanner.passes(1, listOf(CAMILLE, CAMILLE, PAUL), null) }
+        assertRefused("numérotées à partir de 1") { PapayooPassPlanner.seatOffset(0, 5, null) }
+        assertRefused("Nombre de joueurs invalide") { PapayooPassPlanner.seatOffset(1, 2, null) }
+        assertRefused("assis deux fois") { PapayooPassPlanner.passes(1, listOf(CAMILLE, CAMILLE, PAUL), null) }
     }
 }

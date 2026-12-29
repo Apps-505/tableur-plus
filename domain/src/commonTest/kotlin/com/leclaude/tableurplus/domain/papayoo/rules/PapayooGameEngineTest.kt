@@ -9,9 +9,9 @@ import com.leclaude.tableurplus.domain.papayoo.fixtures.SAM
 import com.leclaude.tableurplus.domain.papayoo.fixtures.round5
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooSuit
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
+import com.leclaude.tableurplus.domain.testing.assertRefused
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -83,11 +83,11 @@ class PapayooGameEngineTest {
 
     @Test
     fun invalid_setups_and_targets_are_rejected() {
-        assertFailsWith<IllegalArgumentException> { PapayooGameSetup(listOf(CAMILLE, PAUL), PapayooVariants.NONE) }
-        assertFailsWith<IllegalArgumentException> {
+        assertRefused("Nombre de joueurs invalide") { PapayooGameSetup(listOf(CAMILLE, PAUL), PapayooVariants.NONE) }
+        assertRefused("figure deux fois") {
             PapayooGameSetup(listOf(CAMILLE, PAUL, PAUL), PapayooVariants.NONE)
         }
-        assertFailsWith<IllegalArgumentException> {
+        assertRefused("cible doit être positive") {
             PapayooGameEngine.progress(baseSetup, emptyList(), currentTarget = 0)
         }
     }

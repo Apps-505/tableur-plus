@@ -6,9 +6,9 @@ import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoRoundInput
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoVariants
+import com.leclaude.tableurplus.domain.testing.assertRefused
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -117,9 +117,9 @@ class SkyjoGameEngineTest {
 
     @Test
     fun setupIsChecked() {
-        assertFailsWith<IllegalArgumentException> { SkyjoGameSetup(listOf(A), CLASSIC) }
-        assertFailsWith<IllegalArgumentException> { SkyjoGameSetup(listOf(A, A), CLASSIC) }
-        assertFailsWith<IllegalArgumentException> { SkyjoGameSetup((1L..9L).map(::PlayerId), CLASSIC) }
+        assertRefused("Nombre de joueurs invalide") { SkyjoGameSetup(listOf(A), CLASSIC) }
+        assertRefused("figure deux fois") { SkyjoGameSetup(listOf(A, A), CLASSIC) }
+        assertRefused("Nombre de joueurs invalide") { SkyjoGameSetup((1L..9L).map(::PlayerId), CLASSIC) }
     }
 
     @Test
