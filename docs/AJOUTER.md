@@ -13,15 +13,8 @@ Les fichiers sont cités par leur nom, unique dans l'appli : `git ls-files | gre
 
 ### Avant d'envoyer
 
-- [ ] **Erreurs volontaires**, pour chaque règle de jeu et chaque donnée nouvelle ou modifiée :
-  1. dans une copie locale du dépôt, introduire une seule erreur : `<` au lieu de `<=`, bonus oublié, donnée non écrite ou non relue ;
-  2. lancer les tests : au moins un doit échouer. Sinon, ajouter le test manquant ;
-  3. retirer l'erreur, passer à la suivante. Ne jamais en envoyer une, même sur une branche d'essai ;
-  4. donner dans la PR le tableau « erreur → test qui échoue » (exemple : [PR #44](https://github.com/Apps-505/tableur-plus/pull/44)).
-
-  Raison : au premier essai, 21 erreurs sur 70 ne faisaient échouer aucun test.
-- [ ] `./gradlew :domain:allTests :domain:koverVerify :app:verifyRoborazziDebug` : `testDebugUnitTest` seul ne compare pas les captures.
-- [ ] `./gradlew :app:compileDebugAndroidTestKotlin :shared:compileKotlinWasmJs` : les tests sur émulateur et la version web compilent. Les autres commandes sont dans le [README](../README.md#commandes).
+- [ ] **Tests** : règles communes, [§ 6](https://github.com/Apps-505/standards/blob/main/regles/tests.md) : quel test pour quel changement, commandes, erreurs volontaires (exemple de tableau : [PR #44](https://github.com/Apps-505/tableur-plus/pull/44)).
+- [ ] `./gradlew :shared:compileKotlinWasmJs` : la version web compile. Les autres commandes sont dans le [README](../README.md#commandes).
 - [ ] Écran modifié : procédure `captures-reference`.
 - [ ] Texte modifié dans un écran joué par les téléphones simulés : `web/smoke/phones/scenario.mjs` adapté, puis `node run.mjs local`.
 - [ ] Téléphones simulés (`phones.yml`), dans les cas prévus par [AGENTS.md](../AGENTS.md).
