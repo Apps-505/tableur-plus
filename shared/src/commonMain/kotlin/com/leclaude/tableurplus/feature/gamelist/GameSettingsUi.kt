@@ -1,8 +1,8 @@
 package com.leclaude.tableurplus.feature.gamelist
 
 import androidx.compose.runtime.Composable
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariant
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
-import com.leclaude.tableurplus.feature.papayoo.setup.PapayooVariantTag
 import com.leclaude.tableurplus.feature.papayoo.setup.papayooVariantLabel
 import com.leclaude.tableurplus.feature.skyjo.setup.skyjoEndLabel
 import com.leclaude.tableurplus.feature.skyjo.setup.skyjoVariantsLabel
@@ -16,7 +16,7 @@ import kotlin.collections.List
 
 /** Fin de partie et variantes, propres à chaque jeu. */
 sealed interface GameSettingsUi {
-    data class Papayoo(val target: Int, val variants: List<PapayooVariantTag>) : GameSettingsUi
+    data class Papayoo(val target: Int, val variants: List<PapayooVariant>) : GameSettingsUi
 
     data class Skyjo(val settings: SkyjoGameSettings) : GameSettingsUi
 }

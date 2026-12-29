@@ -3,6 +3,7 @@ package com.leclaude.tableurplus.feature.papayoo.game
 import androidx.compose.runtime.Composable
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooBetPenalty
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooPassRotation
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariant
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooDeck
 import com.leclaude.tableurplus.feature.game.RuleItem
@@ -10,7 +11,6 @@ import com.leclaude.tableurplus.feature.game.RulesDialog
 import com.leclaude.tableurplus.feature.game.RulesSectionTitle
 import com.leclaude.tableurplus.feature.papayoo.round.PapayooPassDirection
 import com.leclaude.tableurplus.feature.papayoo.round.papayooDirectionLabel
-import com.leclaude.tableurplus.feature.papayoo.setup.PapayooVariantTag
 import com.leclaude.tableurplus.feature.papayoo.setup.papayooVariantLabel
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.new_game_target
@@ -59,9 +59,9 @@ fun PapayooRulesDialog(rules: PapayooRulesUi, onDismiss: () -> Unit) {
             )
         }
         RuleItem(stringResource(Res.string.start_pass), passDescription(rules))
-        val variants = PapayooVariantTag.of(rules.variants)
+        val variants = PapayooVariant.active(rules.variants)
         if (variants.isNotEmpty()) RulesSectionTitle(stringResource(Res.string.new_game_variants))
-        variants.forEach { tag -> RuleItem(papayooVariantLabel(tag), variantDescription(tag, rules.variants)) }
+        variants.forEach { RuleItem(papayooVariantLabel(it), variantDescription(it, rules.variants)) }
     }
 }
 
@@ -92,27 +92,27 @@ private fun passDirection(direction: PapayooPassDirection): String = when (direc
 }
 
 @Composable
-private fun variantDescription(tag: PapayooVariantTag, variants: PapayooVariants): String = when (tag) {
-    PapayooVariantTag.GRAND_SLAM -> listOfNotNull(
+private fun variantDescription(variant: PapayooVariant, variants: PapayooVariants): String = when (variant) {
+    PapayooVariant.GRAND_SLAM -> listOfNotNull(
         stringResource(Res.string.variant_grand_slam_desc),
         if (variants.payooOneBonus) stringResource(Res.string.rules_grand_slam_payoo_one) else null,
     ).joinToString(" ")
 
-    PapayooVariantTag.PAYOO_ONE -> stringResource(Res.string.variant_payoo_one_desc)
+    PapayooVariant.PAYOO_ONE -> stringResource(Res.string.variant_payoo_one_desc)
 
-    PapayooVariantTag.BET -> listOfNotNull(
+    PapayooVariant.BET -> listOfNotNull(
         stringResource(Res.string.variant_bet_desc),
         variants.bet?.let { penaltyDescription(it.missPenalty) },
     ).joinToString(" ")
 
-    PapayooVariantTag.ROTATION -> listOfNotNull(
+    PapayooVariant.ROTATION -> listOfNotNull(
         stringResource(Res.string.variant_rotation_desc),
         variants.passRotation?.let { rotationDescription(it) },
     ).joinToString(" ")
 
-    PapayooVariantTag.EXACT_SCORE -> stringResource(Res.string.variant_exact_score_desc)
+    PapayooVariant.EXACT_SCORE -> stringResource(Res.string.variant_exact_score_desc)
 
-    PapayooVariantTag.REVENGE -> variants.revenge?.let {
+    PapayooVariant.REVENGE -> variants.revenge?.let {
         pluralStringResource(Res.plurals.rules_revenge, it.points, it.points)
     }.orEmpty()
 }

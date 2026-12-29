@@ -17,3 +17,4 @@ Chaque décision structurante est notée dans un fichier numéroté. Une décisi
 | [0011](0011-rejouer.md) | « Rejouer » et boutons d'une partie terminée | Acceptée |
 | [0012](0012-succes.md) | Succès calculés, jamais enregistrés | Acceptée |
 | [0013](0013-pages-homogenes.md) | Pages homogènes | Acceptée |
+| [0014](0014-catalogue-des-variantes.md) | Un catalogue de variantes par jeu, et leur contrôle d'impact | Acceptée |

@@ -3,6 +3,7 @@ package com.leclaude.tableurplus.feature.papayoo.game
 import com.leclaude.tableurplus.domain.model.Player
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooDealerRotation
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariant
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameEngine
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameLifecycle
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooRevenge
@@ -11,7 +12,6 @@ import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSavedGame
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSetupChange
 import com.leclaude.tableurplus.feature.game.DepartedRow
 import com.leclaude.tableurplus.feature.game.ScoreSeries
-import com.leclaude.tableurplus.feature.papayoo.setup.PapayooVariantTag
 import kotlinx.coroutines.flow.map
 import kotlin.Boolean
 import kotlin.Int
@@ -100,8 +100,8 @@ sealed interface PapayooChangeItem {
     /** Ordre autour de la table modifié (mêmes joueurs ou non). */
     data object Seating : PapayooChangeItem
 
-    /** Nouvelles variantes : [tags] vide si plus aucune. */
-    data class Variants(val tags: List<PapayooVariantTag>) : PapayooChangeItem
+    /** Nouvelles variantes : [variants] vide si plus aucune. */
+    data class Variants(val variants: List<PapayooVariant>) : PapayooChangeItem
 
     data class Dealer(val name: String) : PapayooChangeItem
 
@@ -213,7 +213,7 @@ object PapayooGameUiMapper {
             }
             val kept = new.players.filter { it in old.players }
             if (kept != old.players.filter { it in new.players }) add(PapayooChangeItem.Seating)
-            if (new.variants != old.variants) add(PapayooChangeItem.Variants(PapayooVariantTag.of(new.variants)))
+            if (new.variants != old.variants) add(PapayooChangeItem.Variants(PapayooVariant.active(new.variants)))
             if (new.firstDealer !=
                 before.nextRound.dealer
             ) {

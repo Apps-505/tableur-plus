@@ -122,8 +122,6 @@ data class PapayooGameProgress(
 /** Rejoue les manches d'une partie pour obtenir scores cumulés, classement et fin de partie. */
 object PapayooGameEngine {
 
-    private const val HALF = 2
-
     /**
      * [changes] : changements de paramètres ; chacun s'applique à partir de sa manche, et un changement
      * placé après la dernière manche enregistrée vaut pour la prochaine.
@@ -213,20 +211,13 @@ object PapayooGameEngine {
             val score = PapayooRoundScorer.score(record.input, rules.players, rules.variants, rules.revenges)
             if (rules.variants.revenge != null) revenges = PapayooRevengeRules.after(revenges, record.input)
             rules.players.forEach { totals[it] = totals.getValue(it) + score.totalOf(it) }
-            val halved = applyExactScore(totals, record.target, rules.variants)
-            return PapayooProgressRound(number, record, rules, score, halved, totals.toMap())
+            val halved = if (rules.variants.exactScore) {
+                PapayooExactScore.corrections(totals, record.target)
+            } else {
+                emptyMap()
+            }
+            totals += halved
+            return PapayooProgressRound(number, record, rules, score, halved.keys, totals.toMap())
         }
-    }
-
-    /** Divise par deux (arrondi inférieur) le score de qui tombe pile sur la cible. */
-    private fun applyExactScore(
-        totals: MutableMap<PlayerId, Int>,
-        target: Int,
-        variants: PapayooVariants,
-    ): Set<PlayerId> {
-        if (!variants.exactScore) return emptySet()
-        val halved = totals.filterValues { it == target }.keys
-        halved.forEach { totals[it] = target.floorDiv(HALF) }
-        return halved
     }
 }

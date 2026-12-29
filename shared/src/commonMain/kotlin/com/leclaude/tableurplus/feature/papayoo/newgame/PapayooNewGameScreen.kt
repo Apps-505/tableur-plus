@@ -11,12 +11,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooDealerRotation
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariant
 import com.leclaude.tableurplus.feature.newgame.MissingChoice
 import com.leclaude.tableurplus.feature.newgame.NewGameFrame
 import com.leclaude.tableurplus.feature.newgame.NewGameFrameState
 import com.leclaude.tableurplus.feature.newgame.PlayersCard
 import com.leclaude.tableurplus.feature.papayoo.setup.PapayooSeatingInfo
-import com.leclaude.tableurplus.feature.papayoo.setup.PapayooVariantTag
 import com.leclaude.tableurplus.feature.papayoo.setup.papayooVariantLabel
 import com.leclaude.tableurplus.feature.players.NewPlayerDialog
 import com.leclaude.tableurplus.feature.series.SeriesPanelActions
@@ -140,7 +140,7 @@ private fun SettingsCard(state: PapayooNewGameUiState, onOpenPanel: (PapayooNewG
             onEdit = { onOpenPanel(PapayooNewGamePanel.TARGET) },
         )
         HorizontalDivider()
-        val variants = PapayooVariantTag.of(state.form.variants.effective)
+        val variants = PapayooVariant.active(state.form.variants.effective)
         SettingRow(
             title = stringResource(Res.string.new_game_variants),
             summary = if (variants.isEmpty()) {

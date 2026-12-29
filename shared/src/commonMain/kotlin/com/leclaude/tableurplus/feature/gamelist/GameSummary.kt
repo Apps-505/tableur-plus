@@ -3,9 +3,9 @@ package com.leclaude.tableurplus.feature.gamelist
 import com.leclaude.tableurplus.domain.games.SavedGame
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.model.PlayerNames
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariant
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSavedGame
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoSavedGame
-import com.leclaude.tableurplus.feature.papayoo.setup.PapayooVariantTag
 import com.leclaude.tableurplus.feature.skyjo.game.skyjoLimitProgress
 import com.leclaude.tableurplus.ui.games.PlayableGame
 import kotlinx.coroutines.flow.map
@@ -78,7 +78,7 @@ object GameSummaries {
             RankedPlayer(it.player, it.total, it.place, (it.total.toFloat() / game.target).coerceIn(0f, 1f))
         },
         winners = game.progress.winners,
-        settings = GameSettingsUi.Papayoo(game.target, PapayooVariantTag.of(game.progress.setup.variants)),
+        settings = GameSettingsUi.Papayoo(game.target, PapayooVariant.active(game.progress.setup.variants)),
     )
 
     private fun summary(game: SkyjoSavedGame): GameSummary {
