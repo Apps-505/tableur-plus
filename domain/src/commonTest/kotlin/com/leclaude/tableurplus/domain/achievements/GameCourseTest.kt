@@ -52,6 +52,8 @@ class GameCourseTest {
         assertFalse(
             course(standing(1, 2, 3, 4, 5), standing(3, 1, 2, 4, 5), standing(5, 1, 2, 3, 4)).hasFallen(me),
         )
+        // À égalité avec tous, puis dernier : quatre places perdues.
+        assertTrue(course(standing(1, 1, 1, 1, 1), standing(5, 1, 2, 3, 4)).hasFallen(me))
         // Aucun classement avant la première manche.
         assertFalse(course(standing(5, 1, 2, 3, 4)).hasFallen(me))
     }

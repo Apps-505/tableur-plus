@@ -19,6 +19,9 @@ class BackupReminderTest {
         assertNull(check(29))
         assertEquals(Reminder(null), check(30))
         assertNull(check(400, dates = emptyList()))
+        val later = listOf(GameDates(createdAt = 5 * day, changedAt = 10 * day))
+        assertNull(check(34, dates = later))
+        assertEquals(Reminder(null), check(35, dates = later))
     }
 
     @Test
