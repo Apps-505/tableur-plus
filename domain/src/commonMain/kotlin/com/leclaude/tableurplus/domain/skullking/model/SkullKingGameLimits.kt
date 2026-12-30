@@ -12,4 +12,10 @@ object SkullKingGameLimits {
 
     /** Tous les bonus d'une manche pour un seul joueur : les 14 (50), deux sirènes (40) et cinq pirates (150). */
     const val MAX_BONUS = 240
+
+    /** Gain de chacun des deux alliés d'une carte Butin. */
+    const val LOOT_BONUS = 20
+
+    /** Un joueur s'allie au plus deux fois : une par carte Butin. */
+    const val MAX_LOOT_BONUS = 40
 }

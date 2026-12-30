@@ -4,6 +4,7 @@ import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.skullking.fixtures.CAMILLE
 import com.leclaude.tableurplus.domain.skullking.fixtures.JULIE
 import com.leclaude.tableurplus.domain.skullking.fixtures.PAUL
+import com.leclaude.tableurplus.domain.skullking.fixtures.SKULL_KING_SETUP
 import com.leclaude.tableurplus.domain.skullking.fixtures.line
 import com.leclaude.tableurplus.domain.skullking.model.SkullKingPlayerRound
 import com.leclaude.tableurplus.domain.skullking.model.SkullKingRoundInput
@@ -51,7 +52,8 @@ class SkullKingRoundScorerTest {
 
     private fun errors(cards: Int, vararg lines: SkullKingPlayerRound): List<SkullKingRoundError> {
         val players = listOf(CAMILLE, PAUL, JULIE).take(lines.size)
-        return SkullKingRoundScorer.validate(SkullKingRoundInput(players.zip(lines).toMap()), players, cards)
+        val setup = SkullKingGameSetup(players, CAMILLE)
+        return SkullKingRoundScorer.validate(SkullKingRoundInput(players.zip(lines).toMap()), setup, cards)
     }
 
     @Test
@@ -114,7 +116,10 @@ class SkullKingRoundScorerTest {
     fun everyPlayerIsNeededAndNobodyElse() {
         val mismatch = listOf<SkullKingRoundError>(SkullKingRoundError.PlayersMismatch)
         val input = SkullKingRoundInput(mapOf(CAMILLE to line(1, 1), PAUL to line(0, 0)))
-        assertEquals(mismatch, SkullKingRoundScorer.validate(input, listOf(CAMILLE, PAUL, JULIE), 1))
-        assertEquals(mismatch, SkullKingRoundScorer.validate(input, listOf(CAMILLE, PlayerId(9)), 1))
+        assertEquals(mismatch, SkullKingRoundScorer.validate(input, SKULL_KING_SETUP, 1))
+        assertEquals(
+            mismatch,
+            SkullKingRoundScorer.validate(input, SkullKingGameSetup(listOf(CAMILLE, PlayerId(9)), CAMILLE), 1),
+        )
     }
 }

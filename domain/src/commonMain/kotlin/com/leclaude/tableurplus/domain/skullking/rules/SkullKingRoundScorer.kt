@@ -4,6 +4,8 @@ import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.skullking.model.SkullKingGameLimits
 import com.leclaude.tableurplus.domain.skullking.model.SkullKingPlayerRound
 import com.leclaude.tableurplus.domain.skullking.model.SkullKingRoundInput
+import com.leclaude.tableurplus.domain.skullking.model.SkullKingVariant
+import com.leclaude.tableurplus.domain.skullking.model.SkullKingVariants
 import kotlin.math.abs
 
 /** Raison pour laquelle une manche ne peut pas être validée. */
@@ -19,6 +21,9 @@ sealed interface SkullKingRoundError {
     data class WrongTrickTotal(val total: Int, val expected: Int) : SkullKingRoundError
 
     data class InvalidBonus(val player: PlayerId) : SkullKingRoundError
+
+    /** Pli détruit ou défaussé par une carte qui n'est pas dans la partie. */
+    data class LostTrickNotAllowed(val variant: SkullKingVariant) : SkullKingRoundError
 }
 
 /** Bonus permis à un joueur : de 0 à [max], par pas de [step]. */
@@ -43,29 +48,52 @@ object SkullKingRoundScorer {
     private const val ZERO_BID_POINTS = 10
 
     /** Liste des erreurs de saisie d'une manche à [cards] cartes ; vide si elle peut être validée. */
-    fun validate(input: SkullKingRoundInput, players: List<PlayerId>, cards: Int): List<SkullKingRoundError> {
-        if (input.players.keys != players.toSet()) return listOf(SkullKingRoundError.PlayersMismatch)
+    fun validate(input: SkullKingRoundInput, setup: SkullKingGameSetup, cards: Int): List<SkullKingRoundError> {
+        if (input.players.keys != setup.players.toSet()) return listOf(SkullKingRoundError.PlayersMismatch)
         return buildList {
             input.players.forEach { (player, line) ->
                 if (line.bid !in 0..cards) add(SkullKingRoundError.InvalidBid(player))
                 if (line.tricks !in 0..cards) add(SkullKingRoundError.InvalidTricks(player))
-                if (line.bonus !in bonusRange(line)) add(SkullKingRoundError.InvalidBonus(player))
+                if (line.bonus !in bonusRange(line, setup.variants)) add(SkullKingRoundError.InvalidBonus(player))
+            }
+            if (input.krakenTrick && SkullKingVariant.KRAKEN !in lostTrickVariants(setup)) {
+                add(SkullKingRoundError.LostTrickNotAllowed(SkullKingVariant.KRAKEN))
+            }
+            if (input.whaleTrick && SkullKingVariant.WHITE_WHALE !in lostTrickVariants(setup)) {
+                add(SkullKingRoundError.LostTrickNotAllowed(SkullKingVariant.WHITE_WHALE))
             }
             val total = input.players.values.sumOf { it.tricks }
-            if (!isPossibleTotal(total, players.size, cards)) {
-                add(SkullKingRoundError.WrongTrickTotal(total, cards))
+            val expected = cards - input.lostTricks
+            if (total > expected || (total < expected && !hasGhost(setup))) {
+                add(SkullKingRoundError.WrongTrickTotal(total, expected))
             }
         }
     }
 
     /** À 2 joueurs, les plis qui manquent sont ceux du fantôme. */
-    private fun isPossibleTotal(total: Int, playerCount: Int, cards: Int): Boolean =
-        if (playerCount == 2) total <= cards else total == cards
+    fun hasGhost(setup: SkullKingGameSetup): Boolean = setup.players.size == 2
 
-    /** Bonus permis : seulement avec une mise réussie d'un pli ou plus. */
-    fun bonusRange(line: SkullKingPlayerRound): SkullKingBonusRange = when {
-        line.isMade && line.bid > 0 -> SkullKingBonusRange(SkullKingGameLimits.MAX_BONUS)
-        else -> SkullKingBonusRange.NONE
+    /**
+     * Variantes dont un pli perdu est à signaler. Aucune à 2 joueurs : un pli peut toujours manquer, à cause du
+     * fantôme.
+     */
+    fun lostTrickVariants(setup: SkullKingGameSetup): List<SkullKingVariant> =
+        if (hasGhost(setup)) emptyList() else SkullKingVariant.active(setup.variants).filter { it.losesTrick }
+
+    /**
+     * Bonus permis à un joueur.
+     *
+     * Le Butin demande deux mises réussies, même avec « Bonus même si la mise est ratée » : il élargit seulement les
+     * bonus d'une mise réussie. Une mise à zéro réussie n'a aucun pli, donc aucun autre bonus.
+     */
+    fun bonusRange(line: SkullKingPlayerRound, variants: SkullKingVariants): SkullKingBonusRange {
+        val loot = if (variants.loot) SkullKingGameLimits.MAX_LOOT_BONUS else 0
+        return when {
+            line.isMade && line.bid == 0 -> SkullKingBonusRange(loot, step = SkullKingGameLimits.LOOT_BONUS)
+            line.isMade -> SkullKingBonusRange(SkullKingGameLimits.MAX_BONUS + loot)
+            variants.keptBonus && line.tricks > 0 -> SkullKingBonusRange(SkullKingGameLimits.MAX_BONUS)
+            else -> SkullKingBonusRange.NONE
+        }
     }
 
     /** Score d'une manche à [cards] cartes. La saisie doit être valide (voir [validate]). */
