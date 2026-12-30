@@ -42,6 +42,7 @@ Décidé avec le propriétaire le 2026-12-30, à écrire dans `REGLES.md` avec c
 - **Saisie** : les mises sur une page, puis les plis et les bonus sur une autre. Donneur et premier joueur affichés.
 - **Statistiques** : mises réussies, mises à zéro réussies sur tentées, bonus moyen par manche ; répartition −50 et moins, −40 à −10, 0 à 30, 40 à 60, 70 à 100, 110 et plus.
 - **Succès** : Passager clandestin / Stowaway (mise à zéro réussie avec 8 cartes ou plus), Métronome / Metronome (5 mises réussies de suite dans une partie), Pactole / Jackpot (60 points de bonus ou plus en une manche), Naufrage / Shipwreck (80 points perdus ou plus en une manche). « Au buzzer » : 10 points d'avance, puisque tous les scores sont des multiples de 10.
+- **Contrôle du découpage** : ajouter `skullking` à la liste des jeux avec `GameType` (`GameFilesTest`) ; d'ici là, le lancer à la main avec ce nom.
 - **Icône** : une carte noire avec une ancre, devant une carte jaune avec une pièce d'or au centre.
 - **Historique** : quatre icônes à côté de la recherche, dont le texte devient « Nom ».
 - **Nom** : gardé, avec une phrase dans « À propos » disant que l'app est indépendante des éditeurs des trois jeux. Un compteur déjà nommé « Skull King » est gardé, et les anciennes sauvegardes restent lisibles.
