@@ -1,6 +1,13 @@
-# Ajouter un jeu, une variante ou une donnée
+# Ajouter un jeu, une variante, un succès ou une donnée
 
-Listes à suivre, en plus des règles communes ([AGENTS.md](../AGENTS.md)). Lire « Dans tous les cas », puis chaque liste concernée : une variante qui demande une saisie de plus suit aussi « Une donnée enregistrée » ; un jeu suit aussi les deux autres.
+Listes à suivre, en plus des règles communes ([AGENTS.md](../AGENTS.md)). Lire « Dans tous les cas », puis chaque liste concernée :
+
+| Ajout | Listes à suivre |
+|---|---|
+| Un jeu | Les quatre : ses variantes, ses succès, ses tables et sa sauvegarde |
+| Une variante | « Une variante » ; « Une donnée enregistrée » pour son réglage, et pour la saisie si elle demande plus ; « Un succès » si elle en donne un |
+| Un succès | « Un succès » |
+| Une donnée | « Une donnée enregistrée » |
 
 Les fichiers sont cités par leur nom, unique dans l'appli : `git ls-files | grep <nom>`. `<Jeu>` : `Papayoo`, `Skyjo`…
 
@@ -34,7 +41,7 @@ Le compilateur donne une partie de la liste ([ADR 0009](adr/0009-lecture-commune
 ### Ce que le compilateur exige
 
 - [ ] `GameType` : ajouter le jeu **à la fin**, avec un `code` définitif. Puis `SavedGame` et `PlayableGame` (nom, icône `game_<jeu>.xml`), et compléter chaque `when` signalé.
-- [ ] Succès ([ADR 0012](adr/0012-succes.md)) : `<Jeu>Achievements` (déroulement de la partie et succès propres au jeu, à décider avec le propriétaire), puis nom, icône et condition dans `AchievementTexts`. Une partie d'exemple pour chacun dans `EveryAchievementTest`.
+- [ ] Succès : `<Jeu>Achievements` donne le déroulement de la partie (`course`) et les succès propres au jeu (`of`), au moins un aujourd'hui (`GameCourseTest`). Puis « Un succès » pour chacun.
 - [ ] Aucun `else` ajouté dans un `when` sur `GameType`, `SavedGame`, `PlayableGame`, `Achievement`, `GameSettingsUi` ou `GameStatsUi` : il ferait taire le compilateur pour le jeu suivant. À relire dans le diff.
 
 ### Ce que le compilateur ne voit pas
@@ -48,6 +55,8 @@ Le compilateur donne une partie de la liste ([ADR 0009](adr/0009-lecture-commune
 - [ ] Choix du jeu sur un téléphone étroit (`SMALL_PHONE`) : `NewGameFrame`, `HistoryFilters` et `StatsGameChoice` affichent un bouton par jeu ; capture de chacun.
 - [ ] Scores négatifs ou plus longs que ceux des autres jeux : clavier de saisie, classement, tableau des manches et graphe.
 - [ ] « Nouvelle partie » : ligne « Série » (`SeriesPanel`), et réglages repris de la dernière partie (`<Jeu>NewGameSettings`).
+- [ ] Statistiques : tranches de la répartition des manches (`<Jeu>PlayerStats.BINS`), fixes pour tout le jeu, à décider avec le propriétaire.
+- [ ] Jeu qui en réunit plusieurs, comme un compteur au choix : les séries (`DefaultSeriesRepository`, `BackupMapper.checkSeries`, `importSeries`) et les statistiques ne distinguent que le type de jeu. Elles mélangeraient sans erreur des parties sans rapport, ou de sens de score contraire.
 - [ ] Nom du jeu ajouté au contrôle du découpage : `AGENTS.md` **et** `.github/workflows/android.yml` (`jeux:`).
 - [ ] Textes qui citent les jeux : `README.md`, `GUIDE.md`, `REGLES.md` (§ 1, 7 et 9), `ARCHITECTURE.md` (tables), `web/src/wasmJsMain/resources/index.html` et `manifest.webmanifest`.
 - [ ] Signe nouveau à l'écran (couleur de carte, symbole) : l'ajouter à `symbols.ttf` ([ARCHITECTURE.md](ARCHITECTURE.md#version-web)).
@@ -56,8 +65,11 @@ Le compilateur donne une partie de la liste ([ADR 0009](adr/0009-lecture-commune
 
 - [ ] `<Jeu>FullGameTest`, d'après `FullGameTest` : une partie entière à l'écran, de la création au gagnant, classement vérifié après chaque manche. Le choix d'une série et « Modifier la partie » y sont essayés d'office.
 - [ ] `<Jeu>InterruptedWriteTest` : enregistrement interrompu à chaque ligne. `GameFilesTest` signale un de ces tests ou `<Jeu>RepositoryTest` manquant, et un jeu absent du contrôle du découpage.
+- [ ] Doublures et exemples : `Fake<Jeu>Repository`, `<Jeu>Games`.
+- [ ] Tests communs qui citent chaque jeu, à compléter sans les assouplir : `SavedGameTest`, `EveryAchievementTest`, `HistoryViewModelTest`, `AchievementsViewModelTest`, `GameTypeTest` (sans changer les codes existants).
+- [ ] Jeu à variantes : son catalogue et ses propres `<Jeu>VariantCatalogTest`, `<Jeu>VariantImpactTest` avec `<Jeu>ReferenceScores` et `<Jeu>RandomGames`, `<Jeu>PreviewAllVariantsTest` et `<Jeu>VariantSwitchesTest`. Rien ne signale leur absence : les lister dans la PR.
 - [ ] Sauvegarde d'exemple `<jeu>-v<version>.json`, lue par `BackupSamplesTest`.
-- [ ] Partie du jeu ajoutée à `BackupAllGamesTest`, ses variantes à `BackupAllVariantsTest`, et partie ajoutée à `savedGames` (`SavedGames.kt`) ; `GameTypeTest` complété, sans changer les codes existants.
+- [ ] Partie du jeu ajoutée à `BackupAllGamesTest`, ses variantes à `BackupAllVariantsTest`, et partie ajoutée à `savedGames` (`SavedGames.kt`).
 - [ ] `<Jeu>RepositoryTest` sur émulateur, captures de chaque écran, une partie du jeu dans `scenario.mjs`.
 
 ## Une variante
@@ -89,13 +101,47 @@ git grep -lE "meFirst|ME_FIRST|me_first"                   # Skyjo, simple rappe
 - [ ] **Affichage du résultat** : ce qui explique le score dans la saisie, le tableau des manches et le détail d'une manche.
 - [ ] **Rappel des règles** du jeu : `PapayooRulesDialog` ou `SkyjoRulesDialog`, avec un test qui la montre active et absente si elle ne l'est pas.
 - [ ] **Statistiques** : décider si la variante compte dans le score d'une manche (`REGLES.md`, § 7), puis `<Jeu>PlayerStats`.
-- [ ] **Succès** : décider si la variante en donne un, ou change la condition d'un autre (`REGLES.md`, § 7), puis `<Jeu>Achievements`.
+- [ ] **Succès** : décider si la variante en donne un (« Un succès »), ou change la condition d'un autre (`REGLES.md`, § 7, puis `<Jeu>Achievements`).
 - [ ] **Contrôle d'impact**, avant le calcul :
   1. écrire la règle dans `<Jeu>ReferenceScores`, d'après `REGLES.md`, sans copier ni appeler le moteur ;
   2. ajouter la variante aux parties au hasard, `<Jeu>RandomGames`, avec des manches qui la déclenchent souvent, et vérifier leur nombre dans `<Jeu>VariantImpactTest` ;
   3. l'ajouter dans ce test à la liste des variantes (`alone` au Papayoo ; `counted` ou `reminded` au Skyjo) : il échoue tant qu'elle y manque, ou si les parties au hasard ne la déclenchent jamais ;
   4. paire signalée par le test : effet voulu, avec sa règle dans `REGLES.md` et un exemple chiffré dans les tests, la déclarer dans `linked` ; sinon, corriger le calcul. Règle absente ou pas claire : demander au propriétaire.
 - [ ] **Tests** : ceux du § 13, étape 6, écrits avant le code ; l'interrupteur dans `<Jeu>VariantSwitchesTest` ; `PapayooVariantsMapperTest` ou `SkyjoSettingsMapperTest` ; réglage autre que oui ou non : ses valeurs à essayer dans `BackupAllVariantsTest` ; capture du choix.
+
+## Un succès
+
+Calculé à chaque lecture, jamais enregistré ([ADR 0012](adr/0012-succes.md)) : ni base, ni sauvegarde à modifier, et les parties déjà jouées comptent. Le prévenir : un succès ajouté apparaît aussitôt chez les joueurs qui l'avaient mérité.
+
+### À décider avec le propriétaire, puis à écrire dans `REGLES.md`, § 7
+
+- [ ] Nom en français et en anglais, condition exacte avec un exemple juste atteint et un exemple juste manqué, image.
+- [ ] Un jeu ou tous ; un seul palier ou plusieurs.
+- [ ] **Succès de manche ou de partie** (§ 7, « Deux sortes de succès ») : un joueur parti en cours ne garde que les succès de manche ; une copie ne donne que ceux de ses propres manches.
+- [ ] Doublon : même condition qu'un succès existant, ou toujours obtenu en même temps qu'un autre.
+
+### Où intervenir
+
+- [ ] `Achievement` : une entrée, à la place voulue dans la liste affichée ; `game` à `null` pour tous les jeux ; paliers croissants.
+- [ ] **Condition**, à un seul de ces endroits :
+
+  | Succès | Où |
+  |---|---|
+  | Propre à un jeu | `<Jeu>Achievements.of`, manches reprises d'une autre partie exclues |
+  | Commun, de manche | `GameCourse`, appelé par `Career.add` (`PlayerAchievements`) |
+  | Commun, dû au résultat d'une partie | `Career.resultsOf` |
+  | Commun, compté d'une partie à l'autre | `Career.count`, **avec `addUp`** : écrit directement dans `counts`, il serait donné par une copie |
+
+- [ ] Deux scores à comparer : `SavedGame.scoreOrder`, jamais `<` ni `>` ([ADR 0015](adr/0015-sens-du-score.md)).
+- [ ] `AchievementTexts` : nom, image et condition, signalés par la compilation ; textes en anglais dans `values`, en français dans `values-fr`. **Un texte laissé en français dans `values` n'est vu par aucun test** : relire les deux fichiers.
+- [ ] Image : une icône du catalogue (`icon_*`) si un dessin convient ; sinon `tools/player-icons/achievements/<image>.svg`, dont `achievements.mjs` tire `achievement_<image>.xml` ([README](../tools/player-icons/README.md)). Nom et image uniques (`AchievementIconsTest`).
+
+### Tests
+
+- [ ] `EveryAchievementTest` : une partie où Camille l'obtient. Il échoue si la condition n'est jamais calculée ou si le jeu est faux.
+- [ ] `<Jeu>AchievementsTest`, `GameCourseTest` ou `PlayerAchievementsTest` : condition juste manquée, atteinte et dépassée ; copie, joueur parti en cours ; chaque palier. Un ancien test qui échoue parce qu'il donne la liste exacte des succès obtenus : y ajouter le nouveau, ne pas l'assouplir.
+- [ ] Erreurs volontaires : seuil décalé d'un, condition jugée sur les manches d'une copie.
+- [ ] Procédure `captures-reference` : la page des succès et la carte des statistiques changent (nombre total).
 
 ## Une donnée enregistrée
 
@@ -112,6 +158,7 @@ git grep -lE "meFirst|ME_FIRST|me_first"                   # Skyjo, simple rappe
 
   Tout champ ajouté ou modifié fait échouer `BackupFormatTest`, qui rappelle cette décision : compléter `backup-format/v<version>.txt` si la version est gardée, ou créer celui de la nouvelle version.
 - [ ] **Anciennes sauvegardes** : les fichiers de `app/src/test/resources/backups` ne changent **jamais**. Ajouter un fichier qui contient la donnée, avec des scores calculés à la main, et l'ajouter à `saving the samples again loses nothing`. Version incrémentée : ce test échoue pour les anciens fichiers ; adapter la comparaison du numéro dans le test, pas les fichiers.
+- [ ] **Donnée sans joueur** (réglage gardé, par exemple) : `DefaultBackupRepository.hasData` ne regarde que les joueurs ; sans le compléter, l'import ne préviendrait pas que l'appli contient déjà quelque chose.
 - [ ] **Import** : une donnée incohérente (joueur inconnu ou absent de la manche) est refusée, avec un test dans `BackupMapperTest`. Une règle plus stricte ne doit pas rendre illisible une ancienne sauvegarde.
 - [ ] **Écrans** : saisie, correction, détail, et ce qui s'affiche quand la donnée manque (parties d'avant).
 - [ ] **Confidentialité** : nouveau type de donnée, autorisation ou accès à Internet : [PRIVACY.md](../PRIVACY.md), en français et en anglais, avec sa date.
