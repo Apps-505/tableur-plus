@@ -37,7 +37,7 @@ Avant le compteur libre, premier jeu ajouté depuis la mise en commun du code.
 ### 9. Compteur libre paramétrable
 
 - Pour tout jeu sans écrans à lui : nom, sens du score, fin de partie (score, nombre de manches ou à la main), scores négatifs.
-- Premier jeu où le plus grand score peut gagner : séries, meilleure manche, moyennes et graphe supposent aujourd'hui l'inverse.
+- Premier jeu où le plus grand score peut gagner : le code commun y est prêt, le sens venant de chaque partie ([ADR 0015](adr/0015-sens-du-score.md)).
 - **À décider** : réglages exacts, compteurs gardés et proposés de nouveau, statistiques et séries propres à chaque compteur.
 
 ### 10. Skull King

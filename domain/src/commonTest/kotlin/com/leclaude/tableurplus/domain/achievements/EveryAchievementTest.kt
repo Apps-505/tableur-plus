@@ -96,6 +96,14 @@ class EveryAchievementTest {
         assertEquals(Achievement.entries.filter { it.game == type }.toSet(), earned, "$type")
     }
 
+    /** Sans quoi séries, statistiques et succès communs contrediraient le classement du jeu (ADR 0015). */
+    @Test
+    fun theScoreOrderOfAGameMatchesItsRanking() = GameType.entries.flatMap(::examples).forEach { game ->
+        val totals = GameCourse.of(game).totals
+        val best = totals.values.minWithOrNull(game.scoreOrder.bestFirst())
+        assertEquals(totals.filterValues { it == best }.keys, game.places.filterValues { it == 1 }.keys, "$game")
+    }
+
     /** Dix parties : dernière, gagnée d'un point, gagnée à un autre jeu, remontée, chute, puis des victoires. */
     private val career: List<SavedGame> = run {
         val won = round(B to 10, me to 1, C to 30)

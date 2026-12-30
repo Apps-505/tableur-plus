@@ -1,5 +1,7 @@
 package com.leclaude.tableurplus.domain.stats
 
+import com.leclaude.tableurplus.domain.model.ScoreOrder
+
 /** Score d'une manche et date de sa partie. */
 data class DatedScore(val score: Int, val playedAt: Long)
 
@@ -22,6 +24,7 @@ data class GameStats(
     val worstRound: DatedScore?,
     val distribution: List<Int>,
     val results: List<GameResult>,
+    val order: ScoreOrder,
 ) {
     val roundsPlayed: Int get() = roundScores?.count ?: 0
 
@@ -34,15 +37,23 @@ data class GameStats(
 
     companion object {
         /** À score égal, la meilleure et la pire manche sont les plus anciennes. */
-        fun of(gamesPlayed: Int, rounds: List<DatedScore>, bins: RoundBins, results: List<GameResult>): GameStats {
+        fun of(
+            gamesPlayed: Int,
+            rounds: List<DatedScore>,
+            bins: RoundBins,
+            results: List<GameResult>,
+            order: ScoreOrder,
+        ): GameStats {
             val scores = rounds.sortedBy { it.playedAt }
+            val bestFirst = compareBy<DatedScore, Int>(order.bestFirst()) { it.score }
             return GameStats(
                 gamesPlayed = gamesPlayed,
                 roundScores = ValueSummary.of(scores.map { it.score }),
-                bestRound = scores.minByOrNull { it.score },
-                worstRound = scores.maxByOrNull { it.score },
+                bestRound = scores.minWithOrNull(bestFirst),
+                worstRound = scores.maxWithOrNull(bestFirst),
                 distribution = bins.count(scores.map { it.score }),
                 results = results.sortedBy { it.finishedAt },
+                order = order,
             )
         }
     }

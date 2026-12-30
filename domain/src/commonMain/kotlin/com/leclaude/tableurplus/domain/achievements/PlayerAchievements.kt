@@ -3,6 +3,7 @@ package com.leclaude.tableurplus.domain.achievements
 import com.leclaude.tableurplus.domain.games.SavedGame
 import com.leclaude.tableurplus.domain.model.GameType
 import com.leclaude.tableurplus.domain.model.PlayerId
+import com.leclaude.tableurplus.domain.model.ScoreOrder
 
 /** Palier [step] (à partir de 1) d'un succès, obtenu à la partie [gameId], finie à la date [at]. */
 data class AchievementUnlock(val achievement: Achievement, val step: Int, val gameId: Long, val at: Long)
@@ -60,13 +61,15 @@ private class Career(private val player: PlayerId) {
         if (game.places.getValue(player) != 1) return emptyList()
         return listOfNotNull(
             Achievement.COMEBACK.takeIf { course.wasLastHalfway(player) },
-            Achievement.BUZZER_BEATER.takeIf { isAheadByOne(course.totals) },
+            Achievement.BUZZER_BEATER.takeIf { isAheadByOne(course.totals, game.scoreOrder) },
             Achievement.GUESS_WHO.takeIf { wasLast },
         )
     }
 
-    private fun isAheadByOne(totals: Map<PlayerId, Int>): Boolean =
-        (totals - player).values.minOrNull() == totals.getValue(player) + 1
+    private fun isAheadByOne(totals: Map<PlayerId, Int>, order: ScoreOrder): Boolean {
+        val second = (totals - player).values.minWithOrNull(order.bestFirst()) ?: return false
+        return order.lead(totals.getValue(player), second) == 1
+    }
 
     /** Victoires, parties terminées et séries : les copies comptent aussi. */
     private fun count(game: SavedGame) {

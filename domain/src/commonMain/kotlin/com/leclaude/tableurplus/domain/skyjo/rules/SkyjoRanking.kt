@@ -1,11 +1,15 @@
 package com.leclaude.tableurplus.domain.skyjo.rules
 
 import com.leclaude.tableurplus.domain.model.PlayerId
+import com.leclaude.tableurplus.domain.model.ScoreOrder
 
 /** Place d'un joueur au classement ; plusieurs joueurs peuvent partager une place. */
 data class SkyjoRankedPlayer(val player: PlayerId, val total: Int, val place: Int)
 
 object SkyjoRanking {
+    /** Pour le code commun aux jeux ; [of] en est la règle complète. */
+    val ORDER = ScoreOrder.LOWEST_WINS
+
     /**
      * Joueurs en jeu d'abord, puis éliminés du dernier au premier sorti ([eliminations] : manche de sortie) ; ensuite,
      * le plus petit total devant. Les ex æquo partagent leur place et la suivante est sautée (1, 1, 3).

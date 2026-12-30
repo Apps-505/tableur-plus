@@ -2,9 +2,13 @@ package com.leclaude.tableurplus.feature.stats
 
 import androidx.lifecycle.SavedStateHandle
 import com.leclaude.tableurplus.data.repository.DefaultAllGamesRepository
+import com.leclaude.tableurplus.domain.model.PlayerId
+import com.leclaude.tableurplus.domain.model.ScoreOrder
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooFinishState
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoFinishState
+import com.leclaude.tableurplus.domain.skyjo.stats.SkyjoPlayerStats
+import com.leclaude.tableurplus.feature.players.PlayerRowUi
 import com.leclaude.tableurplus.testing.FakePapayooRepository
 import com.leclaude.tableurplus.testing.FakePlayerRepository
 import com.leclaude.tableurplus.testing.FakeSkyjoRepository
@@ -93,6 +97,17 @@ class CompareStatsViewModelTest {
         assertEquals(PlayableGame.entries, state.means.map { it.game })
         // Léa n'a pas joué au Skyjo.
         assertEquals(4, state.means.last().means.size)
+    }
+
+    @Test
+    fun `the best mean comes first, whichever score wins`() {
+        fun names(order: ScoreOrder) = listOf(1L, 2L, 3L).map { id ->
+            val stats = SkyjoPlayerStats.of(PlayerId(id), skyjo.games.value)
+            val row = PlayerRowUi(PlayerId(id), "J$id", icon = "", colorIndex = 0, gamesPlayed = 1)
+            row to listOf(GameStatsUi.Skyjo(stats.copy(common = stats.common.copy(order = order))))
+        }.let { CompareStatsUiMapper.map(it, PlayableGame.SKYJO) }.means.single().means.map { it.player.name }
+        assertEquals(listOf("J2", "J1", "J3"), names(ScoreOrder.LOWEST_WINS))
+        assertEquals(listOf("J3", "J1", "J2"), names(ScoreOrder.HIGHEST_WINS))
     }
 
     @Test

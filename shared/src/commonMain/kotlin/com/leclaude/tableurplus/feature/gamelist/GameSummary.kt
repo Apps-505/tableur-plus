@@ -3,8 +3,11 @@ package com.leclaude.tableurplus.feature.gamelist
 import com.leclaude.tableurplus.domain.games.SavedGame
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.model.PlayerNames
+import com.leclaude.tableurplus.domain.model.ScoreOrder
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariant
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooRanking
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSavedGame
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoRanking
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoSavedGame
 import com.leclaude.tableurplus.feature.skyjo.game.skyjoLimitProgress
 import com.leclaude.tableurplus.ui.games.PlayableGame
@@ -34,6 +37,7 @@ data class GameSummary(
     val roundsPlayed: Int,
     val ranking: List<RankedPlayer>,
     val winners: Collection<PlayerId>,
+    val scoreOrder: ScoreOrder,
     val settings: GameSettingsUi,
 ) {
     fun toListItem(names: Map<PlayerId, String>) = GameListItem(
@@ -78,6 +82,7 @@ object GameSummaries {
             RankedPlayer(it.player, it.total, it.place, (it.total.toFloat() / game.target).coerceIn(0f, 1f))
         },
         winners = game.progress.winners,
+        scoreOrder = PapayooRanking.ORDER,
         settings = GameSettingsUi.Papayoo(game.target, PapayooVariant.active(game.progress.setup.variants)),
     )
 
@@ -101,6 +106,7 @@ object GameSummaries {
                 )
             },
             winners = game.progress.winners,
+            scoreOrder = SkyjoRanking.ORDER,
             settings = GameSettingsUi.Skyjo(settings),
         )
     }

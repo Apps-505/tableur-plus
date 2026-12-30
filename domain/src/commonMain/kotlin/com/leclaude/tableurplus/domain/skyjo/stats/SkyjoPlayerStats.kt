@@ -5,6 +5,7 @@ import com.leclaude.tableurplus.domain.skyjo.model.SkyjoAdjustment
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoClosing
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoPlayerRound
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoProgressRound
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoRanking
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoRoundScorer
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoSavedGame
 import com.leclaude.tableurplus.domain.stats.DatedScore
@@ -48,6 +49,7 @@ data class SkyjoPlayerStats(
                     rounds = rounds.map { DatedScore(it.result.score, it.playedAt) },
                     bins = BINS,
                     results = mine.mapNotNull { result(player, it) },
+                    order = SkyjoRanking.ORDER,
                 ),
                 closings = rounds.count { it.result.closing != SkyjoClosing.NONE },
                 successfulClosings = rounds.count { it.result.closing == SkyjoClosing.SUCCESS },
