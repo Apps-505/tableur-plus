@@ -683,6 +683,7 @@ Un compteur sert à un jeu qui n'a pas ses propres écrans : Belote, Tarot… Ch
 - **Icône**, parmi celles de l'app, et **nom**, unique : les majuscules ne comptent pas ; « Papayoo » et « Skyjo » sont refusés.
 - **Qui gagne** : le plus grand ou le plus petit total.
 - **Fin de partie**, une seule : un score, de 1 à 99 999 ; un nombre de manches, de 1 à 99 ; ou à la main. Elle est proposée à chaque partie, où elle peut être changée. « Rejouer » garde celle de la partie.
+- **Valeurs de départ** : le plus grand total gagne, fin à 1000 points (10 manches si l'on choisit « Manches »), icône au hasard parmi celles qu'aucun autre compteur n'a.
 - **Modifier** : le nom et l'icône changent partout, la fin vaut pour les parties suivantes. « Qui gagne » ne change plus dès qu'une partie l'utilise.
 - **Supprimer** : seulement un compteur sans partie, après confirmation.
 

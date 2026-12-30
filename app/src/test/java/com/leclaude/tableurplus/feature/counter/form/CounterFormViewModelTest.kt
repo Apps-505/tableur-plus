@@ -5,6 +5,7 @@ import com.leclaude.tableurplus.domain.counter.model.Counter
 import com.leclaude.tableurplus.domain.counter.model.CounterEnd
 import com.leclaude.tableurplus.domain.model.ScoreOrder
 import com.leclaude.tableurplus.domain.repository.CounterUse
+import com.leclaude.tableurplus.feature.counter.setup.CounterEndChoices
 import com.leclaude.tableurplus.feature.players.NameError
 import com.leclaude.tableurplus.testing.CounterGames
 import com.leclaude.tableurplus.testing.FakeCounterRepository
@@ -48,6 +49,14 @@ class CounterFormViewModelTest {
         assertEquals(Counter(3, "Tarot", "crown", ScoreOrder.LOWEST_WINS, CounterEnd.Manual), created)
         viewModel.onCreatedShown()
         assertNull(viewModel.created.value)
+    }
+
+    @Test
+    fun `a new counter starts with the highest total, 1000 points or 10 rounds`() {
+        viewModel.create()
+        assertEquals(ScoreOrder.HIGHEST_WINS, form.order)
+        assertEquals(CounterEnd.Target(1000), form.end)
+        assertEquals(CounterEnd.RoundCount(10), CounterEndChoices.DEFAULT_ROUNDS)
     }
 
     @Test
