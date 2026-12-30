@@ -10,7 +10,6 @@ La complexité est relative. Les points encore ouverts sont à trancher avec le 
 
 | Étape | Fonctionnalité | Complexité |
 |---|---|---|
-| 8 | Ajout de jeux, de variantes et de succès | Petite à moyenne |
 | 9 | Compteur libre paramétrable | Grande |
 | 10 | Skull King | Grande |
 
@@ -22,22 +21,15 @@ Avant la première étape. Chacun dans sa PR, sans changement visible.
 |---|---|---|
 | A. Filet de sécurité | Sauvegardes d'exemple figées, une partie entière par jeu jouée par les tests, tests manquants | Fait |
 | B. Lecture commune des parties | Un seul endroit réunit les jeux ; un jeu oublié ne compile pas. Les moteurs de calcul restent séparés | Fait |
-| C. Cadre écrit | [Listes à suivre](AJOUTER.md) pour ajouter un jeu, une variante ou une donnée. Réorganisation et nouveauté jamais dans la même PR | Fait |
+| C. Cadre écrit | [Listes à suivre](AJOUTER.md) pour ajouter un jeu, une variante, un succès ou une donnée. Réorganisation et nouveauté jamais dans la même PR | Fait |
 | D. Outils de compilation | Environnement « tableur-plus » des sessions cloud | Fait |
-
-### 8. Ajout de jeux, de variantes et de succès
-
-Avant le compteur libre, premier jeu ajouté depuis la mise en commun du code.
-
-- Vérifier comment chaque ajout est prévu : endroits à modifier, oublis que la compilation ou les tests détectent, oublis que rien ne détecte.
-- Essayer pour de bon, sans rien envoyer : ajouter un jeu, une variante et un succès fictifs en suivant [AJOUTER.md](AJOUTER.md) à la lettre, et noter ce qui manque.
-- Compléter AJOUTER.md, avec une liste « un succès », et proposer les contrôles ou simplifications utiles.
-- **À décider** : les contrôles et simplifications retenus.
 
 ### 9. Compteur libre paramétrable
 
 - Pour tout jeu sans écrans à lui : nom, sens du score, fin de partie (score, nombre de manches ou à la main), scores négatifs.
 - Premier jeu où le plus grand score peut gagner : le code commun y est prêt, le sens venant de chaque partie ([ADR 0015](adr/0015-sens-du-score.md)).
+- Noms de jeux coupés à trois jeux sur un téléphone étroit (« Nouvelle partie ») : proposer plusieurs dessins au propriétaire.
+- Pas de succès propre au compteur : ne pas afficher sa carte, et adapter `GameCourseTest`, qui en exige un par jeu.
 - **À décider** : réglages exacts, compteurs gardés et proposés de nouveau, statistiques et séries propres à chaque compteur.
 
 ### 10. Skull King

@@ -65,6 +65,7 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 
 ### Projet
 
+- Liste à suivre pour ajouter un succès, et liste « Un jeu » complétée après l'essai d'un jeu, d'une variante et d'un succès fictifs ([AJOUTER.md](docs/AJOUTER.md)).
 - Succès : la liste des succès comptés d'une partie à l'autre se remplit toute seule, au lieu d'être tenue à la main. Aucun changement visible.
 - Sens du score lu dans chaque partie, et non plus supposé par les séries, les statistiques et les succès communs, pour les prochains jeux où le plus grand score gagne ([ADR 0015](docs/adr/0015-sens-du-score.md)). Aucun changement visible.
 - Tests : une variante ajoutée au catalogue, puis oubliée dans le contrôle d'impact, l'aperçu de la saisie ou les interrupteurs, fait échouer un test.
