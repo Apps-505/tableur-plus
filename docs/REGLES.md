@@ -777,6 +777,14 @@ Effets entre variantes :
 - Tout est gardé au fil de la frappe : fermer l'app ne perd rien. Un nombre impossible est signalé, mais pas gardé.
 - La correction de la dernière manche s'ouvre sur les plis ; ses mises se modifient aussi.
 
+### Écran d'une partie
+
+- En-tête : manches jouées sur celles prévues. Sous « Lancer la manche » : cartes, donneur et premier joueur de la prochaine manche.
+- Tableau des manches : sous chaque score, la mise et les plis (« 2/1 »).
+- Les paramètres d'une partie ne se modifient pas.
+- À égalité en tête, « Jouer une manche de départage » remplace « Reprendre ».
+- Le rappel des règles ne cite que ce qui vaut pour la partie : nombre de joueurs et variantes actives.
+
 ### Fin de partie
 
 - La partie s'arrête après la 10e manche, ou à la main. Le plus grand total gagne.

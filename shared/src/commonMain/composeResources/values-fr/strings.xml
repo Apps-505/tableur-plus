@@ -820,4 +820,31 @@
     <string name="variant_loot">Butin</string>
     <string name="variant_loot_desc">+20 pour deux alliés qui réussissent leur mise</string>
     <string name="variant_loot_two_players">Pas à 2 joueurs</string>
+    <plurals name="skull_king_rounds_out_of">
+        <item quantity="one">%1$d manche sur %2$d</item>
+        <item quantity="many">%1$d manches sur %2$d</item>
+        <item quantity="other">%1$d manches sur %2$d</item>
+    </plurals>
+    <plurals name="skull_king_next_deal">
+        <item quantity="one">%1$d carte · %2$s distribue, %3$s commence</item>
+        <item quantity="many">%1$d cartes · %2$s distribue, %3$s commence</item>
+        <item quantity="other">%1$d cartes · %2$s distribue, %3$s commence</item>
+    </plurals>
+    <string name="skull_king_tie_break">Jouer une manche de départage</string>
+    <string name="skull_king_rounds_hint">Sous le score : mise/plis.</string>
+    <string name="skull_king_rules_cards">Cartes</string>
+    <string name="skull_king_rules_cards_desc">1 carte chacun à la première manche, puis une de plus à chaque manche.</string>
+    <string name="skull_king_rules_cards_max">%1$d au plus : le paquet n’en permet pas davantage.</string>
+    <string name="skull_king_rules_starter">Premier joueur</string>
+    <string name="skull_king_rules_starter_desc">Le voisin de gauche du donneur. La distribution tourne dans le sens horaire.</string>
+    <string name="skull_king_rules_made">Mise réussie</string>
+    <string name="skull_king_rules_made_desc">20 points par pli. Mise à zéro : 10 points par carte distribuée.</string>
+    <string name="skull_king_rules_missed">Mise ratée</string>
+    <string name="skull_king_rules_missed_desc">−10 points par pli d’écart, en trop ou en moins. Mise à zéro : −10 points par carte distribuée.</string>
+    <string name="skull_king_rules_bonus">Bonus, pour chaque pli remporté</string>
+    <string name="skull_king_rules_bonus_desc">14 vert, jaune ou violet : 10. 14 noir : 20. Sirène prise par un pirate : 20. Pirate pris par Skull King : 30. Skull King pris par une sirène : 40.</string>
+    <string name="skull_king_rules_bonus_made">Seulement si la mise est réussie.</string>
+    <string name="skull_king_rules_ghost">Fantôme</string>
+    <string name="skull_king_rules_ghost_desc">À 2 joueurs, le troisième jeu de cartes joue aussi, sans marquer de points.</string>
+    <string name="skull_king_rules_end">Après la manche %1$d ; à égalité en tête, un départage est possible.</string>
 </resources>

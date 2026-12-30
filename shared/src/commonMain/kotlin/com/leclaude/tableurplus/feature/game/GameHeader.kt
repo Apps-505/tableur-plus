@@ -48,19 +48,30 @@ internal fun GameHeader(
     onRules: () -> Unit,
     onEdit: () -> Unit,
 ) {
+    val played = pluralStringResource(Res.plurals.rounds_count, rounds, rounds)
+    // Une partie terminée se reprend avec le bouton « Reprendre » ; en cours, ses paramètres se modifient.
+    GameHeader(game, createdAt, "$played · $end", onBack, onRules, onEdit = if (finished) null else onEdit)
+}
+
+/** En-tête d'une partie : jeu et ses règles, date, [info] ; [onEdit] null si ses paramètres ne se modifient pas. */
+@Composable
+internal fun GameHeader(
+    game: ShownGame,
+    createdAt: Long,
+    info: String,
+    onBack: () -> Unit,
+    onRules: () -> Unit,
+    onEdit: (() -> Unit)? = null,
+) {
     ScreenHeader(
         title = stringResource(Res.string.game_title, shortDate(createdAt)),
         onBack = onBack,
         icon = { RulesIcon(game, onRules) },
         actions = {
-            // Une partie terminée se reprend avec le bouton « Reprendre » ; en cours, ses paramètres se modifient.
-            if (!finished) HeaderPenButton(stringResource(Res.string.edit_game), onClick = onEdit)
+            if (onEdit != null) HeaderPenButton(stringResource(Res.string.edit_game), onClick = onEdit)
         },
         // Espaces insécables : si la ligne est trop longue, elle se coupe entre deux informations.
-        subtitle = {
-            val played = pluralStringResource(Res.plurals.rounds_count, rounds, rounds)
-            HeaderInfo("$played · $end".replace(Regex("(?<![·,]) (?!·)"), "\u00A0"))
-        },
+        subtitle = { HeaderInfo(info.replace(Regex("(?<![·,]) (?!·)"), "\u00A0")) },
     )
 }
 

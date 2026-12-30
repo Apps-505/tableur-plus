@@ -33,7 +33,7 @@ En cours : règles et variantes écrites et calculées ([REGLES.md](REGLES.md#12
 | 2 | Variantes | Fait |
 | 3 | Base et dépôt | Fait |
 | 4 | Mises, fin de manche, choix des variantes | Fait |
-| 5 | Écran d'une partie, rappel des règles | À faire |
+| 5 | Écran d'une partie, rappel des règles | Fait |
 | 6 | Mise en service : nouvelle partie, choix du jeu, historique, sauvegarde, statistiques, séries, succès, « À propos », guide, téléphones simulés | À faire |
 
 Décidé avec le propriétaire le 2026-12-30, à écrire dans `REGLES.md` avec chaque PR :
