@@ -39,7 +39,7 @@ Référence vivante des règles appliquées par l'application ; ce fichier fait 
 ### Partie en cours
 
 - En-tête : icône et nom du jeu en bleu canard, plus grand que ceux des joueurs et séparé d'eux par un trait fin, sans zone de couleur différente.
-- Joueurs en liste verticale, par ordre alphabétique, avec leur icône, leur nom en gras, une barre de progression vers la cible (Papayoo) ou la limite (Skyjo) et leur score. Pas de barre dans une partie de Skyjo jouée en nombre de manches. L'ordre alphabétique ne vaut que pour l'accueil.
+- Joueurs en liste verticale, par ordre alphabétique, avec leur icône, leur nom en gras, une barre de progression vers la cible (Papayoo, compteur) ou la limite (Skyjo) et leur score. Pas de barre dans une partie de Skyjo jouée en nombre de manches. L'ordre alphabétique ne vaut que pour l'accueil.
 - **Trois premiers** : numéro 1, 2 ou 3 sur l'icône du joueur.
   - Égalité : même numéro, puis on saute le rang suivant (1, 1, 3).
   - Partie à 2 ou 3 joueurs : seul le premier rang est indiqué.

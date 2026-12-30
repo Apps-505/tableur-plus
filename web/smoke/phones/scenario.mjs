@@ -1,5 +1,6 @@
 // Scénario joué sur chaque téléphone simulé : une partie de Papayoo, leurs statistiques,
-// une partie de Skyjo, une partie d'un compteur créé sur place, puis redémarrage et perte du réseau. Les noms de fonctions du téléphone sont décrits dans screen.mjs.
+// une partie de Skyjo, une partie d'un compteur créé sur place, puis redémarrage et perte du réseau.
+// Les noms de fonctions du téléphone sont décrits dans screen.mjs.
 import { screenOf, sleep } from './screen.mjs'
 
 const DATABASE_EXISTS = `
