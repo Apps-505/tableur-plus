@@ -39,6 +39,9 @@ data class PlayerAchievements(val unlocks: List<AchievementUnlock>, val counts: 
 private class Career(private val player: PlayerId) {
     val counts = mutableMapOf<Achievement, Int>()
     val unlocks = mutableListOf<AchievementUnlock>()
+
+    /** Succès comptés d'une partie à l'autre, notés par [addUp]. */
+    private val addedUp = mutableSetOf<Achievement>()
     private val gamesWon = mutableSetOf<GameType>()
     private var streak = 0
     private var wasLast = false
@@ -77,10 +80,15 @@ private class Career(private val player: PlayerId) {
         streak = if (won) streak + 1 else 0
         if (won) gamesWon += game.type
         wasLast = GameCourse.isLast(player, game.places)
-        counts[Achievement.REGULAR] = counted(Achievement.REGULAR) + 1
-        counts[Achievement.CROWNS] = counted(Achievement.CROWNS) + if (won) 1 else 0
-        counts[Achievement.HAT_TRICK] = maxOf(counted(Achievement.HAT_TRICK), streak)
-        counts[Achievement.VERSATILE] = gamesWon.size
+        addUp(Achievement.REGULAR, counted(Achievement.REGULAR) + 1)
+        addUp(Achievement.CROWNS, counted(Achievement.CROWNS) + if (won) 1 else 0)
+        addUp(Achievement.HAT_TRICK, maxOf(counted(Achievement.HAT_TRICK), streak))
+        addUp(Achievement.VERSATILE, gamesWon.size)
+    }
+
+    private fun addUp(achievement: Achievement, count: Int) {
+        counts[achievement] = count
+        addedUp += achievement
     }
 
     private fun counted(achievement: Achievement): Int = counts[achievement] ?: 0
@@ -95,16 +103,10 @@ private class Career(private val player: PlayerId) {
      */
     private fun unlock(game: SavedGame, onlyRounds: Boolean) {
         val at = game.finishedAt ?: return
-        Achievement.entries.filterNot { onlyRounds && it in COUNTED }.forEach { achievement ->
+        Achievement.entries.filterNot { onlyRounds && it in addedUp }.forEach { achievement ->
             val done = unlocks.count { it.achievement == achievement }
             val reached = achievement.steps.count { it <= counted(achievement) }
             for (step in done + 1..reached) unlocks += AchievementUnlock(achievement, step, game.id, at)
         }
-    }
-
-    private companion object {
-        /** Succès comptés d'une partie à l'autre. */
-        val COUNTED =
-            setOf(Achievement.CROWNS, Achievement.REGULAR, Achievement.HAT_TRICK, Achievement.VERSATILE)
     }
 }
