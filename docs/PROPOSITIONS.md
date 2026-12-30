@@ -25,12 +25,12 @@ Avant la première étape. Chacun dans sa PR, sans changement visible.
 
 ### 10. Skull King
 
-En cours : règles de base écrites et calculées ([REGLES.md](REGLES.md#12-skull-king)). Le jeu sera proposé dans l'app à la dernière PR.
+En cours : règles et variantes écrites et calculées ([REGLES.md](REGLES.md#12-skull-king)). Le jeu sera proposé dans l'app à la dernière PR.
 
 | PR | Contenu | État |
 |---|---|---|
 | 1 | Règles et calcul de base | Fait |
-| 2 | Variantes | À faire |
+| 2 | Variantes | Fait |
 | 3 | Base et dépôt | À faire |
 | 4 | Nouvelle partie, mises, fin de manche | À faire |
 | 5 | Écran d'une partie, rappel des règles | À faire |
@@ -38,7 +38,6 @@ En cours : règles de base écrites et calculées ([REGLES.md](REGLES.md#12-skul
 
 Décidé avec le propriétaire le 2026-12-30, à écrire dans `REGLES.md` avec chaque PR :
 
-- **Variantes**, désactivées au départ et fixées pour toute la partie : bonus gardé si la mise est ratée ; Kraken et Baleine blanche, avec une case à cocher si un pli est détruit ; Butin, 20 points pour chacun des deux alliés si leurs deux mises sont réussies, ajoutés à la main au total des bonus, et non proposé à 2 joueurs.
 - **Saisie** : les mises sur une page, puis les plis et les bonus sur une autre. Donneur et premier joueur affichés.
 - **Statistiques** : mises réussies, mises à zéro réussies sur tentées, bonus moyen par manche ; répartition −50 et moins, −40 à −10, 0 à 30, 40 à 60, 70 à 100, 110 et plus.
 - **Succès** : Passager clandestin / Stowaway (mise à zéro réussie avec 8 cartes ou plus), Métronome / Metronome (5 mises réussies de suite dans une partie), Pactole / Jackpot (60 points de bonus ou plus en une manche), Naufrage / Shipwreck (80 points perdus ou plus en une manche). « Au buzzer » : 10 points d'avance, puisque tous les scores sont des multiples de 10.

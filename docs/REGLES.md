@@ -746,11 +746,29 @@ De 2 à 8 joueurs, les mêmes pendant toute la partie.
 | Pirate pris par Skull King | 30 chacun |
 | Skull King pris par une sirène | 40 |
 
+### Variantes
+
+Toutes désactivées au départ, et fixées pour toute la partie.
+
+- **Bonus même si la mise est ratée** : les bonus des plis remportés s'ajoutent aussi à une mise ratée, mise à zéro comprise.
+- **Kraken** : il peut détruire un pli, que personne ne remporte.
+- **Baleine blanche** : elle peut faire défausser un pli, que personne ne remporte.
+- **Butin** : 20 points de bonus pour chacun des deux alliés, celui qui a joué la carte et celui qui l'a remportée, si leurs **deux** mises sont réussies. Deux alliances au plus par joueur et par manche. Pas proposé à 2 joueurs.
+
+Effets entre variantes :
+
+- Le Butin demande deux mises réussies, même si les bonus d'une mise ratée sont gardés. Il est ajouté à la main au total des bonus : l'app rappelle la règle, sans la vérifier.
+- Une mise à zéro réussie n'a pas d'autre bonus que le Butin : 20 ou 40.
+- Une mise à zéro se compte toujours sur les cartes distribuées, même si un pli est détruit.
+- Le Kraken et la Baleine peuvent prendre chacun un pli dans la même manche.
+- À 8 joueurs, toujours 8 cartes au plus, même avec les cartes de ces variantes.
+
 ### Contrôles de la saisie
 
 - Mise et plis : de 0 au nombre de cartes. La somme des mises est libre.
 - La somme des plis est égale au nombre de cartes. À 2 joueurs, elle peut être plus petite : le reste va au fantôme, le troisième jeu de cartes, qui ne marque pas de points.
-- Bonus : un multiple de 10, 240 au plus. C'est le cas extrême : tous les 14 (50), deux sirènes (40) et cinq pirates (150).
+- **Pli détruit** : avec le Kraken ou la Baleine blanche, une case par carte dit qu'un pli a été perdu ; il en faut alors un de moins. À 2 joueurs, rien à cocher : un pli peut déjà manquer.
+- Bonus : un multiple de 10, 240 au plus, ou 280 avec le Butin et une mise réussie. Aucun bonus sans pli remporté, sauf le Butin. 240 est le cas extrême : tous les 14 (50), deux sirènes (40) et cinq pirates (150).
 
 ### Fin de partie
 
@@ -772,6 +790,14 @@ De 2 à 8 joueurs, les mêmes pendant toute la partie.
 | 7 | 6 | 1 | 1 | 14 jaune, Skull King pris par une sirène : 50 | 70 |
 | 8 | 6 | 2 | 1 | 14 noir remporté, perdu car la mise est ratée | −10 |
 | 9 | 8, à la manche 10, à 8 joueurs | 0 | 0 | – | 80 |
+
+| N° | Avec une variante | Sans | Avec |
+|---|---|---|---|
+| 10 | Bonus gardé : mise 2, 1 pli, 14 noir | −10 | −10 + 20 = 10 |
+| 11 | Bonus gardé : 9 cartes, mise 0, 1 pli, 14 noir | −90 | −90 + 20 = −70 |
+| 12 | Bonus gardé : mise 3, 1 pli, 14 noir | −20 | −20 + 20 = 0 |
+| 13 | Butin : 6 cartes, mise 0, 0 pli, un allié qui réussit aussi | 60 | 60 + 20 = 80 |
+| 14 | Kraken ou Baleine : 6 cartes, plis 1, 0 et 4 | Refusé | Accepté, avec un pli signalé perdu |
 
 Partie entière : mise/plis, bonus éventuel, puis total.
 

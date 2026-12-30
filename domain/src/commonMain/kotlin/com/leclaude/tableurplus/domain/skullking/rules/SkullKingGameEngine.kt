@@ -3,6 +3,7 @@ package com.leclaude.tableurplus.domain.skullking.rules
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.skullking.model.SkullKingGameLimits
 import com.leclaude.tableurplus.domain.skullking.model.SkullKingRoundInput
+import com.leclaude.tableurplus.domain.skullking.model.SkullKingVariants
 
 /**
  * Paramètres d'une partie, fixés à sa création.
@@ -10,11 +11,16 @@ import com.leclaude.tableurplus.domain.skullking.model.SkullKingRoundInput
  * @property players joueurs dans le sens horaire autour de la table.
  * @property firstDealer joueur qui distribue la première manche.
  */
-data class SkullKingGameSetup(val players: List<PlayerId>, val firstDealer: PlayerId) {
+data class SkullKingGameSetup(
+    val players: List<PlayerId>,
+    val firstDealer: PlayerId,
+    val variants: SkullKingVariants = SkullKingVariants(),
+) {
     init {
         require(players.size in SkullKingGameLimits.PLAYERS) { "Nombre de joueurs invalide : ${players.size}" }
         require(players.distinct().size == players.size) { "Un joueur figure deux fois" }
         require(firstDealer in players) { "Le donneur n'est pas dans la partie" }
+        require(variants == variants.forPlayers(players.size)) { "Butin impossible à ${players.size} joueurs" }
     }
 }
 
@@ -77,7 +83,7 @@ object SkullKingGameEngine {
         val rounds = records.mapIndexed { index, record ->
             val deal = deal(setup, index + 1)
             require(record.cards == deal.cards) { "Manche ${deal.number} : nombre de cartes invalide, ${record.cards}" }
-            val errors = SkullKingRoundScorer.validate(record.input, setup.players, record.cards)
+            val errors = SkullKingRoundScorer.validate(record.input, setup, record.cards)
             require(errors.isEmpty()) { "Manche ${deal.number} : $errors" }
             val results = SkullKingRoundScorer.score(record.input, record.cards)
             totals = totals.mapValues { (player, total) -> total + results.getValue(player).score }
