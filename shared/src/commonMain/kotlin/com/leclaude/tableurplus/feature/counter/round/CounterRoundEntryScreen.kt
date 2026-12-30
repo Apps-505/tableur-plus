@@ -30,9 +30,13 @@ import com.leclaude.tableurplus.resources.counter_round_points
 import com.leclaude.tableurplus.resources.counter_total
 import com.leclaude.tableurplus.resources.entry_edit_title
 import com.leclaude.tableurplus.resources.entry_missing_score
+import com.leclaude.tableurplus.resources.entry_step_down
+import com.leclaude.tableurplus.resources.entry_step_up
 import com.leclaude.tableurplus.resources.entry_title
 import com.leclaude.tableurplus.resources.entry_validate
 import com.leclaude.tableurplus.ui.components.EntryIssue
+import com.leclaude.tableurplus.ui.components.NumberStepper
+import com.leclaude.tableurplus.ui.components.NumberStepperLabels
 import com.leclaude.tableurplus.ui.components.PlayerAvatar
 import com.leclaude.tableurplus.ui.components.PlayerName
 import com.leclaude.tableurplus.ui.components.SaveButton
@@ -129,10 +133,15 @@ private fun ScoresCard(entry: CounterRoundEntryUi, actions: CounterRoundEntryAct
                         PlayerName(seat.name, MaterialTheme.typography.titleSmall)
                         Total(seat)
                     }
-                    CounterScoreStepper(
+                    NumberStepper(
                         chain = chain,
-                        player = seat.id,
-                        name = seat.name,
+                        fieldKey = seat.id,
+                        labels = NumberStepperLabels(
+                            field = seat.name,
+                            down = stringResource(Res.string.entry_step_down, seat.name),
+                            up = stringResource(Res.string.entry_step_up, seat.name),
+                        ),
+                        rules = CounterRoundEntryLogic,
                         value = seat.text,
                         onValue = { actions.onScore(seat.id, it) },
                     )
