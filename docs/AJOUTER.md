@@ -45,7 +45,7 @@ Le compilateur donne une partie de la liste ([ADR 0009](adr/0009-lecture-commune
 ### Ce que le compilateur exige
 
 - [ ] `GameType` : ajouter le jeu **à la fin**, avec un `code` définitif. Puis `SavedGame` et `PlayableGame` (nom, icône `game_<jeu>.xml`), et compléter chaque `when` signalé.
-- [ ] Succès ([ADR 0012](adr/0012-succes.md)) : `<Jeu>Achievements` (déroulement de la partie et succès propres au jeu, à décider avec le propriétaire), puis nom, icône et condition dans `AchievementTexts`.
+- [ ] Succès ([ADR 0012](adr/0012-succes.md)) : `<Jeu>Achievements` (déroulement de la partie et succès propres au jeu, à décider avec le propriétaire), puis nom, icône et condition dans `AchievementTexts`. Une partie d'exemple pour chacun dans `EveryAchievementTest`.
 - [ ] Aucun `else` ajouté dans un `when` sur `GameType`, `SavedGame`, `PlayableGame`, `Achievement`, `GameSettingsUi` ou `GameStatsUi` : il ferait taire le compilateur pour le jeu suivant. À relire dans le diff.
 
 ### Ce que le compilateur ne voit pas
