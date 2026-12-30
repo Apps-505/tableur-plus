@@ -96,6 +96,7 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 - Agents : le hook de rappel leur donne aussi la stratégie de test commune (`regles/tests.md`) ; `docs/AJOUTER.md` y renvoie au lieu de la répéter.
 - Agents : le hook de rappel leur donne aussi les règles communes sur les variantes d'un jeu (`regles/variantes.md`), à vérifier avant de coder ; `docs/AJOUTER.md` y renvoie.
 - Agents : le hook de rappel leur donne aussi les règles de design (`regles/design.md`, `regles/pages.md`) quand ils touchent à un écran, un widget, un texte ou une image (fichier commun).
+- Agents : le hook de rappel cite [AJOUTER.md](docs/AJOUTER.md) et donne les règles des variantes dès qu'ils touchent aux règles, aux réglages, à la liste des jeux ou aux succès (fichier commun).
 
 ## [0.5.0] - 2026-12-27
 
