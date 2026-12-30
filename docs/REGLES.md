@@ -674,6 +674,52 @@ L'application s'ouvre aussi dans un navigateur, avec les mêmes écrans, et fonc
 
 ## 11. Prévu
 
+### Compteur libre
+
+En cours de développement : pas encore dans l'app. Règles validées par le propriétaire le 2026-12-30.
+
+Un compteur sert à un jeu qui n'a pas ses propres écrans : Belote, Tarot… Chacun a son nom, son icône et ses règles, et reste proposé pour les parties suivantes.
+
+**Créer un compteur**
+
+- « Nouvelle partie » → « Compteurs », puis un compteur ou « Nouveau ». Les compteurs sont classés du dernier utilisé au plus ancien.
+- **Icône**, parmi celles de l'app, et **nom**, unique : les majuscules ne comptent pas ; « Papayoo » et « Skyjo » sont refusés.
+- **Qui gagne** : le plus grand ou le plus petit total.
+- **Fin de partie**, une seule : un score, de 1 à 99 999 ; un nombre de manches, de 1 à 99 ; ou à la main. Elle est proposée à chaque partie, où elle peut être changée.
+- **Modifier** : le nom et l'icône changent partout, la fin vaut pour les parties suivantes. « Qui gagne » ne change plus dès qu'une partie l'utilise.
+- **Supprimer** : seulement un compteur sans partie, après confirmation.
+
+**Jouer**
+
+- De 2 à 8 joueurs, les mêmes pendant toute la partie.
+- **Manche** : un score pour chaque joueur, de −9 999 à 9 999. Zéro se saisit ; une case vide empêche de valider.
+- **Touches « − » et « + »** : elles changent le score de 1. Dans une case vide, « − » écrit le signe moins.
+- Total avant et après sous le nom : « 604 → 686 ». S'ils ne tiennent pas sur une ligne, seul le nouveau : « → −20499 ».
+- **Fin** : la partie s'arrête quand un joueur atteint ou dépasse le score de fin, ou après la dernière manche. Le meilleur total gagne, même si plusieurs joueurs ont dépassé. À égalité, la place est partagée et la suivante est sautée (1, 1, 3).
+- « Terminer la partie » dès la première manche jouée ; sans manche, la partie se supprime.
+- **Reprendre ou dupliquer** : une partie arrêtée à la main garde sa fin. Si la fin est atteinte, il en faut une autre qui laisse jouer : un score au-dessus de tous les totaux, plus de manches, ou à la main.
+
+**Exemples de référence** (Camille, Paul, Julie)
+
+| N° | Règles | Avant | Dernière manche | Après |
+|---|---|---|---|---|
+| 1 | Plus grand, cible 1000 | 950, 980, 400 | 60, 60, 100 | 1010, **1040**, 500 : Paul, Camille, Julie |
+| 2 | Plus grand, cible 1000 | 960, 980, 600 | 60, 40, 100 | **1020**, **1020**, 700 : Camille et Paul gagnent, Julie 3e |
+| 3 | Plus grand, cible 1000 | 990 (Camille) | 9, puis 10 | 999 : la partie continue ; 1000 : elle s'arrête |
+| 4 | Plus petit, limite 100 | 45, 80, 60 | 10, 25, 30 | **55**, 105, 90 : Camille, Julie, Paul |
+| 5 | Plus grand, 3 manches | −26, 78, −52, puis 78, −26, −52 | −52, −26, 78 | 0, **26**, −26 : Paul, Camille, Julie |
+| 6 | Exemple 1 corrigé | 950, 980, 400 | 40, 10, 100 | 990, 990, 500 : la partie est de nouveau en cours |
+| 7 | Exemple 1 repris | 1010, 1040, 500 | – | Score de fin : au moins 1041, ou à la main |
+
+**Retrouver**
+
+- **Historique** : une icône pour tous les compteurs ; la recherche accepte aussi leur nom.
+- **Statistiques et séries** : propres à chaque compteur. Pas de répartition des scores.
+- **Classement et succès communs** : les parties comptent. Chaque compteur est un jeu différent pour « Touche-à-tout ». Pas de succès propre aux compteurs.
+- **Import d'une sauvegarde** : même nom et même gagnant, c'est le même compteur, et celui de l'app garde ses réglages. Même nom et gagnant contraire : il est ajouté sous « Belote (2) ».
+
+### Idées
+
 - Fonctionnalités retenues et idées gardées : [PROPOSITIONS.md](PROPOSITIONS.md). Elles ne s'appliquent pas tant qu'elles ne sont pas écrites ici.
 - Volet « Réglages » : s'il doit recevoir plus de réglages, il deviendra une page.
 - Évolution possible, non décidée : calculer les points d'une manche de Papayoo à partir d'une photo des cartes.

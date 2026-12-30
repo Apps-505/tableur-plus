@@ -65,6 +65,7 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 
 ### Projet
 
+- Compteur libre : règles écrites et calcul des scores, pas encore utilisés par l'app.
 - Nom, icône et statistiques d'une partie séparés des écrans de son jeu, pour le futur compteur libre ([ADR 0016](docs/adr/0016-jeu-affiche.md)). Aucun changement visible.
 - Liste à suivre pour ajouter un succès, et liste « Un jeu » complétée après l'essai d'un jeu, d'une variante et d'un succès fictifs ([AJOUTER.md](docs/AJOUTER.md)).
 - Succès : la liste des succès comptés d'une partie à l'autre se remplit toute seule, au lieu d'être tenue à la main. Aucun changement visible.
