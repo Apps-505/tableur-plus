@@ -2,6 +2,9 @@ package com.leclaude.tableurplus.domain.papayoo.rules
 
 import com.leclaude.tableurplus.domain.model.PlayerId
 
+/** Total divisé par deux (variante « Score exact ») : [from], pile sur la cible, devient [to]. */
+data class PapayooHalving(val from: Int, val to: Int)
+
 /** Variante « Score exact » (docs/REGLES.md, « Papayoo ») : le moteur la vérifie en dernier, sur le total. */
 object PapayooExactScore {
 

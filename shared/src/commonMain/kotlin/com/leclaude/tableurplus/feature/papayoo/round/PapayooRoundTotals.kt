@@ -46,6 +46,7 @@ import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.entry_accept_suggestion
 import com.leclaude.tableurplus.resources.entry_bet_lost
 import com.leclaude.tableurplus.resources.entry_bet_won
+import com.leclaude.tableurplus.resources.entry_exact_score
 import com.leclaude.tableurplus.resources.entry_grand_slam
 import com.leclaude.tableurplus.resources.entry_payoo_one_bonus
 import com.leclaude.tableurplus.resources.entry_points_label
@@ -63,7 +64,7 @@ import com.leclaude.tableurplus.ui.theme.ScoreTextStyle
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-/** Détail du résultat d'un joueur : pari, bonus du Payoo 1, Grand Chelem, vengeance. */
+/** Détail du résultat d'un joueur : pari, bonus du Payoo 1, Grand Chelem, vengeance, Score exact. */
 @Composable
 internal fun papayooPlayerNote(entry: PapayooRoundEntryUi, player: PlayerId): String {
     val score = entry.evaluation.score ?: return ""
@@ -77,6 +78,7 @@ internal fun papayooPlayerNote(entry: PapayooRoundEntryUi, player: PlayerId): St
         }
         if (result.payooOneBonus != 0) add(stringResource(Res.string.entry_payoo_one_bonus))
         if (result.revengePoints != 0) add(stringResource(Res.string.entry_revenge_points, result.revengePoints))
+        entry.halvings[player]?.let { add(stringResource(Res.string.entry_exact_score, it.from, it.to)) }
     }.joinToString(" · ")
 }
 

@@ -75,13 +75,20 @@ data class PapayooGameRankingRow(
     val remaining: Int,
 )
 
-/** [results] : résultat de chaque joueur, null s'il n'a pas joué cette manche ; [revenge] : vengeance prise. */
+/**
+ * [results] : résultat de chaque joueur, null s'il n'a pas joué cette manche ; [revenge] : vengeance prise ;
+ * [halvings] : totaux divisés par deux par le Score exact.
+ */
 data class PapayooRoundRow(
     val number: Int,
     val results: List<Int?>,
     val inherited: Boolean,
     val revenge: PapayooRevengeRow? = null,
+    val halvings: List<PapayooHalvingRow> = emptyList(),
 )
+
+/** Total divisé par deux (variante « Score exact ») ; [player] : index dans les joueurs de la partie. */
+data class PapayooHalvingRow(val player: Int, val from: Int, val to: Int)
 
 /** Vengeance possible ou prise ; [avenger] et [culprit] : index dans les joueurs de la partie. */
 data class PapayooRevengeRow(val avenger: Int, val culprit: Int, val points: Int)
@@ -142,6 +149,9 @@ object PapayooGameUiMapper {
                     results = everyone.map { round.score.players[it]?.total },
                     inherited = round.record.inherited,
                     revenge = round.score.revenge?.let { revengeRow(it.revenge, it.points, everyone) },
+                    halvings = round.halvings.map { (player, halving) ->
+                        PapayooHalvingRow(everyone.indexOf(player), halving.from, halving.to)
+                    },
                 )
             },
             winners = if (game.isFinished) {

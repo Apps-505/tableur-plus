@@ -170,6 +170,7 @@
     <string name="game_revenges">Possible revenges</string>
     <string name="game_revenge_pending">%1$s can get revenge on %2$s: +%3$d</string>
     <string name="game_revenge_taken">%1$s gets revenge on %2$s: +%3$d</string>
+    <string name="game_exact_score">%1$s: Exact score, %2$d → %3$d</string>
     <string name="game_next_round">Start round %1$d</string>
     <string name="game_finish_confirm_title">Finish the game?</string>
     <string name="game_finish_confirm_text">The game is closed with the current scores.</string>
@@ -226,6 +227,7 @@
     <string name="entry_payoo_one_bonus">Payoo 1: −10</string>
     <string name="entry_grand_slam">Grand Slam!</string>
     <string name="entry_revenge_points">Revenge: +%1$d</string>
+    <string name="entry_exact_score">Exact score: %1$d → %2$d</string>
     <string name="entry_revenge">%1$s gets revenge: %2$s takes +%3$d</string>
     <string name="entry_papayoo_title">Papayoo</string>
     <string name="entry_played_by">Played by</string>

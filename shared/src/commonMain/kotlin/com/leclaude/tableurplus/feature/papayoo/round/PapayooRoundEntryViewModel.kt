@@ -9,6 +9,8 @@ import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooEntryDraft
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooSuit
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameLifecycle
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooHalving
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooRoundRules
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSavedGame
 import com.leclaude.tableurplus.domain.repository.PapayooRepository
@@ -36,6 +38,7 @@ import kotlinx.coroutines.withContext
  * Saisie de fin de manche.
  *
  * @property roundNumber manche saisie ; [editing] vrai pour corriger une manche déjà enregistrée.
+ * @property halvings totaux que la manche diviserait par deux (variante « Score exact ») ; vide si elle est incomplète.
  * @property saved vrai une fois la manche enregistrée : l'écran se ferme.
  */
 data class PapayooRoundEntryUi(
@@ -46,6 +49,7 @@ data class PapayooRoundEntryUi(
     val papayooSuit: PapayooSuit?,
     val form: PapayooRoundEntryForm,
     val evaluation: PapayooRoundEntryEvaluation,
+    val halvings: Map<PlayerId, PapayooHalving> = emptyMap(),
     val saving: Boolean = false,
     val saved: Boolean = false,
     val saveFailed: Boolean = false,
@@ -100,6 +104,14 @@ class PapayooRoundEntryViewModel(
             val source = game.source(correction)
             val suit = source?.input?.papayooSuit ?: game.draft.papayooSuit
             val bets = source?.input?.bets ?: game.draft.bets
+            val evaluation = PapayooRoundEntryLogic.evaluate(
+                currentForm,
+                rules.players,
+                rules.variants,
+                suit,
+                bets,
+                rules.revenges,
+            )
             PapayooRoundEntryUiState(
                 loading = false,
                 entry = PapayooRoundEntryUi(
@@ -109,14 +121,8 @@ class PapayooRoundEntryViewModel(
                     variants = rules.variants,
                     papayooSuit = suit,
                     form = currentForm,
-                    evaluation = PapayooRoundEntryLogic.evaluate(
-                        currentForm,
-                        rules.players,
-                        rules.variants,
-                        suit,
-                        bets,
-                        rules.revenges,
-                    ),
+                    evaluation = evaluation,
+                    halvings = game.halvings(evaluation, correction),
                     saving = save.saving,
                     saved = save.saved,
                     saveFailed = save.failed,
@@ -232,6 +238,12 @@ class PapayooRoundEntryViewModel(
 /** Règles de la manche corrigée, sinon de la manche suivante. */
 private fun PapayooSavedGame.rules(correction: Boolean): PapayooRoundRules =
     if (correction) progress.rounds.last().rules else progress.nextRound
+
+/** Totaux divisés par deux si la saisie est enregistrée ; aucun tant qu'elle n'est pas complète et valide. */
+private fun PapayooSavedGame.halvings(evaluation: PapayooRoundEntryEvaluation, correction: Boolean) =
+    evaluation.input?.takeIf { evaluation.score != null }
+        ?.let { PapayooGameLifecycle.preview(this, it, correction).halvings }
+        .orEmpty()
 
 /** Manche corrigée ; null pour une nouvelle manche. */
 private fun PapayooSavedGame.source(correction: Boolean) = if (correction) records.lastOrNull() else null
