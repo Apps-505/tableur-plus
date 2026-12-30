@@ -134,6 +134,21 @@ class HistoryViewModelTest {
         assertEquals(PlayableGame.SKYJO to 2L, second.openCopy.value)
     }
 
+    /** Sans cette question, copier la partie échouerait : elle serait déjà finie. Sans `else`, pour chaque jeu. */
+    @Test
+    fun `a game of any kind that reached its end asks for a new one before the copy`() = runTest {
+        PlayableGame.entries.forEach { game ->
+            val viewModel = when (game) {
+                PlayableGame.PAPAYOO -> viewModel()
+                PlayableGame.SKYJO -> viewModel(FakeSkyjoRepository(listOf(over)))
+            }
+            viewModel.duplicate(game, 1)
+            val state = viewModel.uiState.value
+            assertEquals(1, listOfNotNull(state.targetRequest, state.endRequest).size, "$game")
+            assertNull(viewModel.openCopy.value, "$game")
+        }
+    }
+
     @Test
     fun `the series of a game are saved when their choice is closed`() = runTest {
         val viewModel = viewModel()

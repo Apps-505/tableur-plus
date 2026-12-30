@@ -51,9 +51,10 @@ Le compilateur donne une partie de la liste ([ADR 0009](adr/0009-lecture-commune
 ### Ce que le compilateur ne voit pas
 
 - [ ] Base : tables `<jeu>_*` ([ADR 0002](adr/0002-base-commune.md)), entités et DAO dans `TableurPlusDatabase`, procédure `migration-room`.
-- [ ] Koin : DAO et dépôt dans `RepositoryModule`, ViewModels dans `ViewModelModule`. `KoinModulesTest` ne voit pas un ViewModel oublié ; la partie entière, si.
+- [ ] Koin : DAO et dépôt dans `RepositoryModule`, ViewModels dans `ViewModelModule`. `KoinModulesTest` voit un dépôt oublié ; `NavigationWiringTest`, un ViewModel oublié.
 - [ ] Sauvegarde : liste du jeu dans `BackupFile`, `<Jeu>BackupMapper`, et **`CURRENT_VERSION` incrémentée** ([ADR 0004](adr/0004-sauvegarde-json.md)). Voir « Une donnée enregistrée ».
-- [ ] Navigation : destinations dans `Destinations`, avec un `@SerialName` propre au jeu (adresse sur le web), et écrans dans `TableurPlusNavHost`.
+- [ ] Navigation : destinations dans `Destinations`, avec un `@SerialName` propre au jeu (adresse sur le web), et écrans dans `TableurPlusNavHost`. Écran où l'on saisit quelque chose : l'ajouter aussi à `entryScreens`, sinon recharger la page pour une mise à jour effacerait la saisie. `NavigationWiringTest` signale chaque oubli.
+- [ ] Copie depuis l'historique (`HistoryViewModel.duplicate`) : une partie arrivée à sa fin demande d'abord une nouvelle fin, sinon la copie échoue.
 - [ ] Écrans : composants communs de l'[ADR 0013](adr/0013-pages-homogenes.md) (en-tête, choix, cases de joueurs, messages, fenêtres à une seule case), puis les questions de « Relire un écran » ([`pages.md`](https://github.com/Apps-505/standards/blob/main/regles/pages.md)).
 - [ ] Choix du jeu sur un téléphone étroit (`SMALL_PHONE`) : `NewGameFrame`, `HistoryFilters` et `StatsGameChoice` affichent un bouton par jeu ; capture de chacun.
 - [ ] Scores négatifs ou plus longs que ceux des autres jeux : clavier de saisie, classement, tableau des manches et graphe.
@@ -64,7 +65,8 @@ Le compilateur donne une partie de la liste ([ADR 0009](adr/0009-lecture-commune
 
 ### Tests
 
-- [ ] `<Jeu>FullGameTest` : une partie entière à l'écran, de la création au gagnant, classement vérifié après chaque manche.
+- [ ] `<Jeu>FullGameTest`, d'après `FullGameTest` : une partie entière à l'écran, de la création au gagnant, classement vérifié après chaque manche. Le choix d'une série et « Modifier la partie » y sont essayés d'office.
+- [ ] `<Jeu>InterruptedWriteTest` : enregistrement interrompu à chaque ligne. `GameFilesTest` signale un de ces tests ou `<Jeu>RepositoryTest` manquant, et un jeu absent du contrôle du découpage.
 - [ ] Sauvegarde d'exemple `<jeu>-v<version>.json`, lue par `BackupSamplesTest`.
 - [ ] Partie du jeu ajoutée à `BackupAllGamesTest`, ses variantes à `BackupAllVariantsTest`, et partie ajoutée à `savedGames` (`SavedGames.kt`) ; `GameTypeTest` complété, sans changer les codes existants.
 - [ ] `<Jeu>RepositoryTest` sur émulateur, captures de chaque écran, une partie du jeu dans `scenario.mjs`.
