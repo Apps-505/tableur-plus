@@ -1,5 +1,7 @@
 package com.leclaude.tableurplus.feature.gamelist
 
+import com.leclaude.tableurplus.domain.counter.model.CounterEnd
+import com.leclaude.tableurplus.domain.counter.rules.CounterSavedGame
 import com.leclaude.tableurplus.domain.games.SavedGame
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.model.PlayerNames
@@ -11,6 +13,7 @@ import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoRanking
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoSavedGame
 import com.leclaude.tableurplus.feature.skyjo.game.skyjoLimitProgress
 import com.leclaude.tableurplus.ui.games.PlayableGame
+import com.leclaude.tableurplus.ui.games.ShownCounter
 import com.leclaude.tableurplus.ui.games.ShownGame
 import kotlinx.coroutines.flow.map
 import kotlin.Boolean
@@ -68,6 +71,7 @@ object GameSummaries {
     private fun summary(saved: SavedGame): GameSummary = when (saved) {
         is SavedGame.Papayoo -> summary(saved.game)
         is SavedGame.Skyjo -> summary(saved.game)
+        is SavedGame.Counter -> summary(saved.game)
     }
 
     private fun summary(game: PapayooSavedGame) = GameSummary(
@@ -109,6 +113,27 @@ object GameSummaries {
             winners = game.progress.winners,
             scoreOrder = SkyjoRanking.ORDER,
             settings = GameSettingsUi.Skyjo(settings),
+        )
+    }
+
+    private fun summary(game: CounterSavedGame): GameSummary {
+        val end = game.progress.setup.end
+        return GameSummary(
+            game = ShownCounter.of(game.counter),
+            id = game.id,
+            createdAt = game.createdAt,
+            lastActivityAt = game.lastActivityAt,
+            finished = game.isFinished,
+            everyone = game.players,
+            playerCount = game.players.size,
+            roundsPlayed = game.progress.rounds.size,
+            ranking = game.progress.ranking.map { ranked ->
+                val progress = (end as? CounterEnd.Target)?.let { ranked.total.toFloat() / it.score }
+                RankedPlayer(ranked.player, ranked.total, ranked.place, progress?.coerceIn(0f, 1f))
+            },
+            winners = game.progress.winners,
+            scoreOrder = game.counter.order,
+            settings = GameSettingsUi.Counter(end, game.counter.order),
         )
     }
 }

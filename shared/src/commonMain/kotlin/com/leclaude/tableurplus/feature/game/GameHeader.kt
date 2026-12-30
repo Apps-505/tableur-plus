@@ -14,7 +14,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.edit_game
@@ -49,34 +48,10 @@ internal fun GameHeader(
     onRules: () -> Unit,
     onEdit: () -> Unit,
 ) {
-    GameHeader(
-        icon = { modifier, size -> GameIcon(game, modifier, size) },
-        createdAt = createdAt,
-        rounds = rounds,
-        end = end,
-        finished = finished,
-        onBack = onBack,
-        onRules = onRules,
-        onEdit = onEdit,
-    )
-}
-
-/** En-tête avec une [icon] dessinée par le jeu lui-même (compteur). */
-@Composable
-internal fun GameHeader(
-    icon: @Composable (Modifier, Dp) -> Unit,
-    createdAt: Long,
-    rounds: Int,
-    end: String,
-    finished: Boolean,
-    onBack: () -> Unit,
-    onRules: () -> Unit,
-    onEdit: () -> Unit,
-) {
     ScreenHeader(
         title = stringResource(Res.string.game_title, shortDate(createdAt)),
         onBack = onBack,
-        icon = { RulesIcon(icon, onRules) },
+        icon = { RulesIcon(game, onRules) },
         actions = {
             // Une partie terminée se reprend avec le bouton « Reprendre » ; en cours, ses paramètres se modifient.
             if (!finished) HeaderPenButton(stringResource(Res.string.edit_game), onClick = onEdit)
@@ -91,7 +66,7 @@ internal fun GameHeader(
 
 /** Icône du jeu avec un « ? » au coin : la toucher, n'importe où, ouvre le rappel des règles. */
 @Composable
-private fun RulesIcon(icon: @Composable (Modifier, Dp) -> Unit, onRules: () -> Unit) {
+private fun RulesIcon(game: ShownGame, onRules: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Box(
         modifier = Modifier
@@ -100,7 +75,7 @@ private fun RulesIcon(icon: @Composable (Modifier, Dp) -> Unit, onRules: () -> U
             .clip(RoundedCornerShape(12.dp))
             .clickable(role = Role.Button, onClick = onRules),
     ) {
-        icon(Modifier.align(Alignment.CenterStart), 40.dp)
+        GameIcon(game, Modifier.align(Alignment.CenterStart), size = 40.dp)
         Icon(
             painter = painterResource(Res.drawable.ic_rules),
             contentDescription = stringResource(Res.string.rules_title),

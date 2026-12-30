@@ -5,14 +5,18 @@ import androidx.lifecycle.viewModelScope
 import com.leclaude.tableurplus.core.ActionErrors
 import com.leclaude.tableurplus.core.TimeSource
 import com.leclaude.tableurplus.core.launchAction
+import com.leclaude.tableurplus.domain.counter.model.CounterEnd
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameLifecycle
 import com.leclaude.tableurplus.domain.repository.AllGamesRepository
+import com.leclaude.tableurplus.domain.repository.CounterRepository
 import com.leclaude.tableurplus.domain.repository.PapayooRepository
 import com.leclaude.tableurplus.domain.repository.PlayerRepository
 import com.leclaude.tableurplus.domain.repository.SeriesRepository
 import com.leclaude.tableurplus.domain.repository.SkyjoRepository
 import com.leclaude.tableurplus.domain.series.SeriesChoice
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameEnd
+import com.leclaude.tableurplus.feature.counter.game.CounterEndAction
+import com.leclaude.tableurplus.feature.counter.game.CounterEndRequest
 import com.leclaude.tableurplus.feature.gamelist.GameSummaries
 import com.leclaude.tableurplus.feature.papayoo.game.PapayooTargetAction
 import com.leclaude.tableurplus.feature.papayoo.game.PapayooTargetRequest
@@ -40,6 +44,7 @@ class HistoryViewModel(
     allGamesRepository: AllGamesRepository,
     private val papayooRepository: PapayooRepository,
     private val skyjoRepository: SkyjoRepository,
+    private val counterRepository: CounterRepository,
     playerRepository: PlayerRepository,
     private val seriesRepository: SeriesRepository,
     private val errors: ActionErrors,
@@ -71,6 +76,7 @@ class HistoryViewModel(
                 months = HistoryUiMapper.map(games, players, filter, now, series),
                 targetRequest = request.target,
                 endRequest = request.end,
+                counterEndRequest = request.counterEnd?.second,
                 seriesPicker = picking?.let {
                     HistorySeriesPickerUi(it.game, SeriesPicker.options(series, it.game.played, it.choice))
                 },
@@ -84,7 +90,10 @@ class HistoryViewModel(
 
     fun setStatus(status: HistoryStatus) = filter.update { it.copy(status = status) }
 
-    /** Papayoo : la cible de la copie est toujours demandée. Skyjo : seulement si la fin est déjà atteinte. */
+    /**
+     * Papayoo : la cible de la copie est toujours demandée. Skyjo et compteurs : seulement si la fin est
+     * déjà atteinte.
+     */
     fun duplicate(game: PlayableGame, gameId: Long) {
         launchAction(errors) {
             when (game) {
@@ -104,6 +113,15 @@ class HistoryViewModel(
                         copyRequest.value = CopyRequest(end = request)
                     }
                 }
+
+                PlayableGame.COUNTER -> counterRepository.observeGame(gameId).first()?.let {
+                    val request = CounterEndRequest.of(it, CounterEndAction.DUPLICATE)
+                    if (request == null) {
+                        copyCounter(gameId, end = null)
+                    } else {
+                        copyRequest.value = CopyRequest(counterEnd = gameId to request)
+                    }
+                }
             }
         }
     }
@@ -120,6 +138,12 @@ class HistoryViewModel(
         val request = copyRequest.value.end ?: return
         dismissCopy()
         launchAction(errors) { copySkyjo(request.gameId, end) }
+    }
+
+    fun confirmCounterEnd(end: CounterEnd) {
+        val (gameId, _) = copyRequest.value.counterEnd ?: return
+        dismissCopy()
+        launchAction(errors) { copyCounter(gameId, end) }
     }
 
     fun dismissCopy() {
@@ -159,8 +183,16 @@ class HistoryViewModel(
         _openCopy.value = PlayableGame.SKYJO to skyjoRepository.duplicateGame(gameId, end)
     }
 
-    /** Question à poser avant de copier une partie, selon le jeu. */
-    private data class CopyRequest(val target: PapayooTargetRequest? = null, val end: SkyjoEndRequest? = null)
+    private suspend fun copyCounter(gameId: Long, end: CounterEnd?) {
+        _openCopy.value = PlayableGame.COUNTER to counterRepository.duplicateGame(gameId, end)
+    }
+
+    /** Question à poser avant de copier une partie, selon le jeu ; [counterEnd] : la partie, puis la question. */
+    private data class CopyRequest(
+        val target: PapayooTargetRequest? = null,
+        val end: SkyjoEndRequest? = null,
+        val counterEnd: Pair<Long, CounterEndRequest>? = null,
+    )
 
     private data class SeriesRequest(val game: ShownGame, val gameId: Long, val choice: SeriesChoice)
 

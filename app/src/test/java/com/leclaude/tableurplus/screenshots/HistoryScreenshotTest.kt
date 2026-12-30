@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.leclaude.tableurplus.domain.counter.rules.CounterFinishState
 import com.leclaude.tableurplus.domain.model.GameType
 import com.leclaude.tableurplus.domain.model.PlayedGame
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooFinishState
@@ -15,6 +16,7 @@ import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoFinishState
 import com.leclaude.tableurplus.feature.game.DeleteGameButton
 import com.leclaude.tableurplus.feature.gamelist.GameSummaries
+import com.leclaude.tableurplus.feature.gamelist.GameSummary
 import com.leclaude.tableurplus.feature.history.HistoryActions
 import com.leclaude.tableurplus.feature.history.HistoryFilter
 import com.leclaude.tableurplus.feature.history.HistoryScreen
@@ -22,6 +24,7 @@ import com.leclaude.tableurplus.feature.history.HistoryStatus
 import com.leclaude.tableurplus.feature.history.HistoryUiMapper
 import com.leclaude.tableurplus.feature.history.HistoryUiState
 import com.leclaude.tableurplus.feature.history.historyKey
+import com.leclaude.tableurplus.testing.CounterGames
 import com.leclaude.tableurplus.testing.SampleGames
 import com.leclaude.tableurplus.testing.SkyjoGames
 import com.leclaude.tableurplus.testing.savedGames
@@ -67,7 +70,27 @@ class HistoryScreenshotTest : ScreenshotTest() {
         ),
     )
 
-    private fun state(filter: HistoryFilter = HistoryFilter(), series: List<Series> = emptyList()) = HistoryUiState(
+    /** Parties de deux compteurs, dont une en cours. */
+    private val counterGames = GameSummaries.of(
+        savedGames(
+            counter = listOf(
+                CounterGames.game(CounterGames.round(310, 120, 80), CounterGames.round(90, 250, -40))
+                    .copy(id = 21, lastActivityAt = at("2026-12-26T14:05")),
+                CounterGames.game(CounterGames.round(4, 7, 5), counter = CounterGames.golf)
+                    .copy(
+                        id = 22,
+                        lastActivityAt = at("2026-12-20T20:00"),
+                        finish = CounterFinishState(at = 1, manual = true),
+                    ),
+            ),
+        ),
+    )
+
+    private fun state(
+        filter: HistoryFilter = HistoryFilter(),
+        series: List<Series> = emptyList(),
+        games: List<GameSummary> = this.games,
+    ) = HistoryUiState(
         loading = false,
         now = now,
         filter = filter,
@@ -114,6 +137,12 @@ class HistoryScreenshotTest : ScreenshotTest() {
     @Config(sdk = [35], qualifiers = SMALL_PHONE)
     fun series() = capture("history_series") {
         History(state(series = listOf(Series(1, PlayedGame(GameType.PAPAYOO), "Réveillon", setOf(1, 3)))))
+    }
+
+    @Test
+    @Config(sdk = [35], qualifiers = "fr-w360dp-h1000dp-xhdpi")
+    fun counters() = capture("history_counters_small") {
+        History(state(HistoryFilter(game = PlayableGame.COUNTER), games = games + counterGames), open = 21)
     }
 
     @Test

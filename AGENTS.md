@@ -14,7 +14,7 @@ Avant tout travail, lire les règles communes des projets Apps-505 : le sommaire
 - Règles fonctionnelles : [docs/REGLES.md](docs/REGLES.md), qui fait foi (règles communes, § 11).
 - **Jeu, variante, succès ou donnée enregistrée à ajouter ou à modifier** : dérouler les listes de [docs/AJOUTER.md](docs/AJOUTER.md), avant de coder puis avant d'envoyer. Pour toute PR : réorganisation et nouveauté jamais ensemble.
 - Les règles des jeux restent dans le module `domain` (Kotlin pur, fonctions pures, testées) ; les écrans n'en contiennent pas. Les jeux ne partagent pas leur moteur de calcul.
-- Jeux à passer au contrôle du découpage (`regles/code.md`, § 4), avant d'envoyer du Kotlin : `papayoo skyjo`. Nouveau jeu : l'ajouter ici et dans `.github/workflows/android.yml`.
+- Jeux à passer au contrôle du découpage (`regles/code.md`, § 4), avant d'envoyer du Kotlin : `papayoo skyjo counter`. Nouveau jeu : l'ajouter ici et dans `.github/workflows/android.yml`.
 - Couverture Kover de `domain` : au moins 90 % des lignes et 90 % des branches (la CI échoue en dessous).
 - Le code commun (`domain`, `shared`) doit toujours compiler pour Android et pour le web (WebAssembly).
 - Base : tables communes à tous les jeux, et tables propres à un jeu préfixées par son nom ([ADR 0002](docs/adr/0002-base-commune.md)).

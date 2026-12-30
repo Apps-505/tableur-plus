@@ -3,9 +3,12 @@ package com.leclaude.tableurplus.data.backup
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.leclaude.tableurplus.domain.backup.BackupRepository
 import com.leclaude.tableurplus.domain.backup.ImportMode
+import com.leclaude.tableurplus.domain.counter.model.Counter
+import com.leclaude.tableurplus.domain.counter.model.CounterEnd
 import com.leclaude.tableurplus.domain.games.SavedGame
 import com.leclaude.tableurplus.domain.model.GameType
 import com.leclaude.tableurplus.domain.model.PlayerId
+import com.leclaude.tableurplus.domain.model.ScoreOrder
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooBetPenalty
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooBetVariant
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooDealerRotation
@@ -15,6 +18,7 @@ import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameEdit
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameSetup
 import com.leclaude.tableurplus.domain.repository.AllGamesRepository
+import com.leclaude.tableurplus.domain.repository.CounterRepository
 import com.leclaude.tableurplus.domain.repository.PapayooRepository
 import com.leclaude.tableurplus.domain.repository.PlayerRepository
 import com.leclaude.tableurplus.domain.repository.SkyjoRepository
@@ -87,20 +91,39 @@ class BackupAllVariantsTest {
             repository.editGame(changed, SkyjoGameEdit(seats, settings))
         }
 
+    /** Un compteur n'a pas de variante : ses réglages sont le sens du score et la fin. */
+    private val counterEnds = ScoreOrder.entries.flatMap { order ->
+        listOf(CounterEnd.Target(750), CounterEnd.RoundCount(12), CounterEnd.Manual).map { order to it }
+    }
+
+    private suspend fun createCounterGames(repository: CounterRepository, seats: List<PlayerId>) =
+        ScoreOrder.entries.forEach { order ->
+            val counter = Counter(0, "Compteur $order", "fox", order, CounterEnd.Target(20))
+            val id = repository.createCounter(counter).getOrThrow()
+            counterEnds.filter { it.first == order }.forEach { (_, end) ->
+                repository.createGame(id, seats, end)
+                val changed = repository.createGame(id, seats, CounterEnd.Target(20))
+                repository.changeEnd(changed, end)
+            }
+        }
+
     /** Sans `else` : un nouveau jeu ne compile qu'avec ses variantes. */
     private fun variantsOf(type: GameType): Set<Any> = when (type) {
         GameType.PAPAYOO -> papayooVariants.toSet()
         GameType.SKYJO -> skyjoVariants.toSet()
+        GameType.COUNTER -> counterEnds.toSet()
     }
 
     private fun atStart(saved: SavedGame): Any = when (saved) {
         is SavedGame.Papayoo -> saved.game.setup.variants
         is SavedGame.Skyjo -> saved.game.setup.settings.variants
+        is SavedGame.Counter -> saved.game.counter.order to saved.game.end
     }
 
     private fun changed(saved: SavedGame): Any? = when (saved) {
         is SavedGame.Papayoo -> saved.game.changes.singleOrNull()?.setup?.variants
         is SavedGame.Skyjo -> saved.game.changes.singleOrNull()?.setup?.settings?.variants
+        is SavedGame.Counter -> saved.game.changes.singleOrNull()?.let { saved.game.counter.order to it.end }
     }
 
     private fun kept(games: List<SavedGame>): Map<GameType, Kept> = games.groupBy { it.type }.mapValues { (_, all) ->
@@ -115,6 +138,7 @@ class BackupAllVariantsTest {
         val seats = listOf("Camille", "Paul", "Julie").map { players.addPlayer(it, "fox").getOrThrow().id }
         createPapayooGames(koin.get(), seats)
         createSkyjoGames(koin.get(), seats)
+        createCounterGames(koin.get(), seats)
         val games = koin.get<AllGamesRepository>()
         val expected = GameType.entries.associateWith { Kept(variantsOf(it), variantsOf(it)) }
         assertEquals(expected, kept(games.observeGames().first()), "Base")

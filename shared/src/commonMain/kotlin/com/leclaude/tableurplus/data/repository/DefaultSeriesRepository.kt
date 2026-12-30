@@ -60,22 +60,22 @@ class DefaultSeriesRepository(private val database: TableurPlusDatabase) : Serie
     override suspend fun delete(seriesId: Long) = seriesDao.delete(seriesId)
 
     /** Jeu d'une série ou d'une partie : son type et, pour un compteur, lequel. */
-    private data class PlayedGame(val type: String, val counterId: Long)
+    private data class SeriesOwner(val type: String, val counterId: Long)
 
-    private suspend fun playedGame(gameId: Long) = PlayedGame(
+    private suspend fun playedGame(gameId: Long) = SeriesOwner(
         type = requireNotNull(gameDao.get(gameId)) { "Partie $gameId introuvable" }.type,
         counterId = database.counterDao().counterOf(gameId) ?: NO_COUNTER,
     )
 
-    private suspend fun requireSameGame(seriesId: Long, game: PlayedGame) {
+    private suspend fun requireSameGame(seriesId: Long, game: SeriesOwner) {
         val series = requireNotNull(seriesDao.get(seriesId)) { "Série $seriesId introuvable" }
-        require(PlayedGame(series.type, series.counterId) == game) {
+        require(SeriesOwner(series.type, series.counterId) == game) {
             "La série « ${series.name} » est celle d'un autre jeu"
         }
     }
 
     /** Série de ce nom, créée si elle n'existe pas. */
-    private suspend fun idOf(game: PlayedGame, name: String): Long {
+    private suspend fun idOf(game: SeriesOwner, name: String): Long {
         val cleaned = PlayerNames.clean(name)
         require(cleaned.isNotEmpty()) { "Nom de série vide" }
         val key = PlayerNames.key(cleaned)

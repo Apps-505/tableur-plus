@@ -84,7 +84,7 @@ fun PlayerStatsScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item(key = "header") { Header(player, state.roundsPlayed, onBack, onEdit) }
-        item(key = "games") { StatsGameChoice(state.selected, onSelect) }
+        item(key = "games") { StatsGameChoice(state.choices, state.selected, onSelect) }
         if (state.games.isEmpty()) {
             item(key = "empty") {
                 EmptyPage(

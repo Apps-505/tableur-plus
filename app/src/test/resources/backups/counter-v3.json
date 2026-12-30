@@ -1,0 +1,283 @@
+{
+    "format": "tableur-plus",
+    "version": 3,
+    "exportedAt": 1798700000000,
+    "players": [
+        {
+            "id": 11,
+            "name": "Camille",
+            "icon": "fox"
+        },
+        {
+            "id": 12,
+            "name": "Paul",
+            "icon": "octopus"
+        },
+        {
+            "id": 13,
+            "name": "Julie",
+            "icon": "sunflower"
+        },
+        {
+            "id": 14,
+            "name": "Sam",
+            "icon": "trumpet"
+        },
+        {
+            "id": 15,
+            "name": "Léa",
+            "icon": "butterfly"
+        }
+    ],
+    "papayoo": [],
+    "skyjo": [],
+    "series": [
+        {
+            "type": "counter",
+            "name": "Vacances",
+            "games": [
+                401,
+                402
+            ],
+            "counter": 31
+        },
+        {
+            "type": "counter",
+            "name": "Vacances",
+            "games": [
+                403
+            ],
+            "counter": 32
+        }
+    ],
+    "counters": [
+        {
+            "id": 31,
+            "createdAt": 1798600000000,
+            "name": "Belote",
+            "icon": "four_leaf_clover",
+            "order": "highest",
+            "end": {
+                "target": 300,
+                "rounds": null
+            }
+        },
+        {
+            "id": 32,
+            "createdAt": 1798600000001,
+            "name": "Golf",
+            "icon": "icon_removed_since",
+            "order": "lowest",
+            "end": {
+                "target": null,
+                "rounds": 3
+            }
+        },
+        {
+            "id": 33,
+            "createdAt": 1798600000002,
+            "name": "Tarot",
+            "icon": "crown",
+            "order": "highest",
+            "end": {
+                "target": null,
+                "rounds": null
+            }
+        }
+    ],
+    "counterGames": [
+        {
+            "id": 401,
+            "counter": 31,
+            "createdAt": 1798610000000,
+            "lastActivityAt": 1798613600000,
+            "finishedAt": 1798613600000,
+            "finishedManually": false,
+            "sourceGameId": null,
+            "seats": [
+                11,
+                12,
+                13
+            ],
+            "end": {
+                "target": 300,
+                "rounds": null
+            },
+            "rounds": [
+                {
+                    "inherited": false,
+                    "scores": [
+                        {
+                            "player": 11,
+                            "points": 100
+                        },
+                        {
+                            "player": 12,
+                            "points": 80
+                        },
+                        {
+                            "player": 13,
+                            "points": -20
+                        }
+                    ]
+                },
+                {
+                    "inherited": false,
+                    "scores": [
+                        {
+                            "player": 11,
+                            "points": 120
+                        },
+                        {
+                            "player": 12,
+                            "points": 150
+                        },
+                        {
+                            "player": 13,
+                            "points": 0
+                        }
+                    ]
+                },
+                {
+                    "inherited": false,
+                    "scores": [
+                        {
+                            "player": 11,
+                            "points": 90
+                        },
+                        {
+                            "player": 12,
+                            "points": 280
+                        },
+                        {
+                            "player": 13,
+                            "points": 40
+                        }
+                    ]
+                }
+            ],
+            "changes": [
+                {
+                    "beforeRound": 2,
+                    "end": {
+                        "target": 500,
+                        "rounds": null
+                    }
+                }
+            ]
+        },
+        {
+            "id": 402,
+            "counter": 31,
+            "createdAt": 1798620000000,
+            "lastActivityAt": 1798623600000,
+            "finishedAt": 1798623600000,
+            "finishedManually": true,
+            "sourceGameId": 401,
+            "seats": [
+                11,
+                12,
+                13
+            ],
+            "end": {
+                "target": 300,
+                "rounds": null
+            },
+            "rounds": [
+                {
+                    "inherited": true,
+                    "scores": [
+                        {
+                            "player": 11,
+                            "points": 100
+                        },
+                        {
+                            "player": 12,
+                            "points": 80
+                        },
+                        {
+                            "player": 13,
+                            "points": -20
+                        }
+                    ]
+                },
+                {
+                    "inherited": true,
+                    "scores": [
+                        {
+                            "player": 11,
+                            "points": 120
+                        },
+                        {
+                            "player": 12,
+                            "points": 150
+                        },
+                        {
+                            "player": 13,
+                            "points": 0
+                        }
+                    ]
+                },
+                {
+                    "inherited": false,
+                    "scores": [
+                        {
+                            "player": 11,
+                            "points": 10
+                        },
+                        {
+                            "player": 12,
+                            "points": 0
+                        },
+                        {
+                            "player": 13,
+                            "points": 5
+                        }
+                    ]
+                }
+            ],
+            "changes": [
+                {
+                    "beforeRound": 2,
+                    "end": {
+                        "target": 500,
+                        "rounds": null
+                    }
+                }
+            ]
+        },
+        {
+            "id": 403,
+            "counter": 32,
+            "createdAt": 1798630000000,
+            "lastActivityAt": 1798633600000,
+            "finishedAt": null,
+            "finishedManually": false,
+            "sourceGameId": null,
+            "seats": [
+                15,
+                14
+            ],
+            "end": {
+                "target": null,
+                "rounds": 3
+            },
+            "rounds": [
+                {
+                    "inherited": false,
+                    "scores": [
+                        {
+                            "player": 15,
+                            "points": -4
+                        },
+                        {
+                            "player": 14,
+                            "points": 7
+                        }
+                    ]
+                }
+            ],
+            "changes": []
+        }
+    ]
+}

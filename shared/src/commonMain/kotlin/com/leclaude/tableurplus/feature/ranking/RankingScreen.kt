@@ -78,7 +78,7 @@ fun RankingScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item(key = "header") { ScreenHeader(title = stringResource(Res.string.ranking_title), onBack = onBack) }
-        item(key = "games") { StatsGameChoice(state.choice.game, onSelectGame) }
+        item(key = "games") { StatsGameChoice(state.games, state.choice.game, onSelectGame) }
         item(key = "choices") { PeriodAndSort(state.choice, onSelectPeriod, onSelectSort) }
         if (state.ranked.isEmpty()) {
             item(key = "nobody") { NobodyRanked(state.choice.period) }

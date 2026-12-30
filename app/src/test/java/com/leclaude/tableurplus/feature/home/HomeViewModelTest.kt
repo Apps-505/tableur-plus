@@ -3,6 +3,7 @@ package com.leclaude.tableurplus.feature.home
 import com.leclaude.tableurplus.core.TimeSource
 import com.leclaude.tableurplus.data.repository.DefaultAllGamesRepository
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
+import com.leclaude.tableurplus.testing.FakeCounterRepository
 import com.leclaude.tableurplus.testing.FakePapayooRepository
 import com.leclaude.tableurplus.testing.FakePlayerRepository
 import com.leclaude.tableurplus.testing.FakeSeriesRepository
@@ -28,7 +29,11 @@ class HomeViewModelTest {
         val skyjo =
             listOf(SkyjoGames.game(SkyjoGameMode.CLASSIC.settings, SkyjoGames.round(5, 10, 15, 20)).copy(id = 2))
         val viewModel = HomeViewModel(
-            DefaultAllGamesRepository(FakePapayooRepository(papayoo), FakeSkyjoRepository(skyjo)),
+            DefaultAllGamesRepository(
+                FakePapayooRepository(papayoo),
+                FakeSkyjoRepository(skyjo),
+                FakeCounterRepository(),
+            ),
             FakePlayerRepository(SampleGames.players),
             FakeSeriesRepository(),
             TimeSource { NOW },

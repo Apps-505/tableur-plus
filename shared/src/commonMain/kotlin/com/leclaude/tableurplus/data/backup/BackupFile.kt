@@ -3,8 +3,8 @@ package com.leclaude.tableurplus.data.backup
 import kotlinx.serialization.Serializable
 
 /**
- * Fichier de sauvegarde (JSON) : joueurs communs, puis les parties de chaque jeu. Les identifiants n'ont de sens qu'à
- * l'intérieur du fichier ; ceux des parties sont uniques, tous jeux confondus.
+ * Fichier de sauvegarde (JSON) : joueurs communs, compteurs, puis les parties de chaque jeu. Les identifiants n'ont de
+ * sens qu'à l'intérieur du fichier ; ceux des parties sont uniques, tous jeux confondus.
  *
  * Évolution : ajouter un champ facultatif sans effet sur un score garde la [version]. Tout autre changement
  * l'incrémente, y compris un jeu de plus : une version précédente de l'appli refuse alors le fichier au lieu d'en
@@ -18,14 +18,16 @@ data class BackupFile(
     val players: List<BackupPlayer>,
     val papayoo: List<PapayooBackupGame> = emptyList(),
     val skyjo: List<SkyjoBackupGame> = emptyList(),
+    val counters: List<CounterBackup> = emptyList(),
+    val counterGames: List<CounterBackupGame> = emptyList(),
     val series: List<BackupSeries> = emptyList(),
 ) {
     companion object {
         /** Propre à cette appli : le fichier d'une autre est refusé, même s'il lui ressemble. */
         const val FORMAT = "tableur-plus"
 
-        /** Version 2 : variante « Vengeance » du Papayoo. */
-        const val CURRENT_VERSION = 2
+        /** Version 2 : variante « Vengeance » du Papayoo. Version 3 : compteurs. */
+        const val CURRENT_VERSION = 3
     }
 }
 
@@ -37,9 +39,12 @@ data class BackupHeader(val format: String, val version: Int)
 @Serializable
 data class BackupPlayer(val id: Long, val name: String, val icon: String? = null)
 
-/** [type] : jeu (`GameType.code`) ; [games] : identifiants de ses parties. */
+/**
+ * [type] : jeu (`GameType.code`) ; [games] : identifiants de ses parties ; [counter] : identifiant de son compteur,
+ * seulement pour une série de compteur.
+ */
 @Serializable
-data class BackupSeries(val type: String, val name: String, val games: List<Long>)
+data class BackupSeries(val type: String, val name: String, val games: List<Long>, val counter: Long? = null)
 
 /** Score de départ d'un joueur qui arrive ou revient en cours de partie. */
 @Serializable

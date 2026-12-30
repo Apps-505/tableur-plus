@@ -350,6 +350,7 @@ try {
     await checkDisplayLost()
     await Promise.all(['papayoo/999', 'papayoo-manche/999', 'papayoo-saisie/999', 'papayoo-modifier/999'].map(checkMissing))
     await Promise.all(['skyjo/999', 'skyjo-saisie/999', 'skyjo-modifier/999', 'serie/999'].map(checkMissing))
+    await Promise.all(['compteur/999', 'compteur-saisie/999', 'compteur-modifier/999'].map(checkMissing))
     await Promise.all([checkBackup(), checkFirstVisit(), checkUpdate(false)])
     await checkUpdate(true)
     await checkPageDuringInstall()

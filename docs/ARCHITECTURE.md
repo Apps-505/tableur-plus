@@ -6,7 +6,7 @@ Kotlin Multiplatform et Compose Multiplatform, comme papayo-reloaded et skyjobar
 
 | Module | Contenu | Dépend de |
 |---|---|---|
-| `domain` | Règles des noms de joueurs, types de jeux, partie de n'importe quel jeu (`games`), un paquet par jeu (`papayoo`, `skyjo`) avec ses règles, et les interfaces des dépôts (`repository`, `settings`, `backup`). Kotlin pur | rien |
+| `domain` | Règles des noms de joueurs, types de jeux, partie de n'importe quel jeu (`games`), un paquet par jeu (`papayoo`, `skyjo`, `counter`) avec ses règles, et les interfaces des dépôts (`repository`, `settings`, `backup`). Kotlin pur | rien |
 | `shared` | Base Room, dépôts, ViewModels, écrans, thème, textes, icônes | `domain` |
 | `app` | Point d'entrée Android, base sur Android, tests d'écran et tests sur émulateur | `shared` |
 | `web` | Point d'entrée du navigateur, base sur le web, page et fichiers du site | `shared` |
@@ -29,15 +29,15 @@ Un `when` sur `GameType`, `PlayableGame`, `ShownGame`, `SavedGame` ou un type pa
 
 ## Écrans des jeux
 
-- `feature/home` et `feature/newgame` : communs à tous les jeux. `PlayableGame` liste les jeux qui ont leurs écrans ; `ShownGame` est le jeu qu'une partie affiche (nom, icône, statistiques), le même pour le Papayoo et le Skyjo ([ADR 0016](adr/0016-jeu-affiche.md)).
+- `feature/home` et `feature/newgame` : communs à tous les jeux. `PlayableGame` liste les jeux qui ont leurs écrans ; `ShownGame` est le jeu qu'une partie affiche (nom, icône, statistiques), le même pour le Papayoo et le Skyjo, et un `ShownCounter` pour chaque compteur ([ADR 0016](adr/0016-jeu-affiche.md)).
 - `feature/history` : l'historique de tous les jeux. `feature/gamelist` : ce que l'accueil et l'historique ont en commun. `GameSummary` résume une partie quel que soit le jeu ; un nouveau jeu y ajoute sa conversion et ses réglages (`GameSettingsUi`), exigés par le compilateur.
 - Variantes ([ADR 0014](adr/0014-catalogue-des-variantes.md)) : un catalogue par jeu dans `domain` (`PapayooVariant`, `SkyjoVariant`) dit lesquelles sont actives et dans quel ordre les afficher ; `shared` leur donne un nom et une description. L'ordre du calcul est dans le moteur du jeu.
-- `feature/stats` : statistiques d'un joueur, et comparaison des joueurs d'une partie. Les calculs sont dans `domain` : `PapayooPlayerStats` et `SkyjoPlayerStats` choisissent ce qui compte dans leur jeu, `domain/stats` fait les moyennes et les décomptes communs.
+- `feature/stats` : statistiques d'un joueur, et comparaison des joueurs d'une partie. Les calculs sont dans `domain` : `PapayooPlayerStats`, `SkyjoPlayerStats` et `CounterPlayerStats` choisissent ce qui compte dans leur jeu, `domain/stats` fait les moyennes et les décomptes communs.
 - `feature/ranking` : classement de tous les joueurs, et la carte qui l'ouvre dans l'onglet Joueurs. `PlayerRanking` (`domain/stats`) le calcule à partir de ce que `SavedGame` a de commun (fin et places) : un nouveau jeu y entre sans rien ajouter.
 - `feature/achievements` : succès d'un joueur (carte, page, volet) et succès obtenus à une partie. `domain/achievements` les calcule à partir des `SavedGame` ([ADR 0012](adr/0012-succes.md)) : `GameCourse` donne le déroulement d'une partie quel que soit le jeu, `PapayooAchievements` et `SkyjoAchievements` les succès propres à leur jeu. Un nouveau jeu y ajoute les siens, exigés par le compilateur.
 - `feature/game`, `feature/setup` et `feature/editgame` : morceaux d'écran communs, sans règle de jeu (en-tête, correction et suppression de la dernière manche, cadre du rappel des règles, classement, graphe, tableau des manches, joueurs à table, cadre de « Modifier la partie »).
 - `feature/papayoo` et `feature/skyjo` : un paquet par jeu, avec `newgame`, `setup` (réglages), `game`, `round` et `editgame`. Un jeu n'utilise jamais le paquet de l'autre.
-- `feature/counter` : compteurs, pas encore proposés par l'appli : `form` (créer, modifier, supprimer un compteur), `setup` (fin de partie), `round` (saisie d'une manche), `game` (partie et nouvelle fin), `editgame` (changer la fin).
+- `feature/counter` : compteurs : `newgame` (choix du compteur et de la partie), `form` (créer, modifier, supprimer un compteur), `setup` (fin de partie), `round` (saisie d'une manche), `game` (partie et nouvelle fin), `editgame` (changer la fin).
 - Code propre à un jeu, dans tous les modules : il porte le nom du jeu (`PapayooGameScreen`, `skyjoChangeText`), selon la règle commune « Découpage et noms » (`regles/code.md`, § 4), contrôlée par la CI.
 - Le contenu de chaque volet est séparé de sa fenêtre, pour être capturé par les tests d'écran.
 - Boutons : toujours ceux de `ui/components/Buttons.kt` (ADR [0003](adr/0003-boutons-communs.md) et [0011](adr/0011-rejouer.md)).
@@ -50,7 +50,8 @@ Décision et format : ADR [0004](adr/0004-sauvegarde-json.md) et [0010](adr/0010
 | Élément | Rôle |
 |---|---|
 | `data/backup/BackupMapper` | Écrit le fichier ; le lit et le vérifie en entier |
-| `PapayooBackupMapper`, `SkyjoBackupMapper` | Partie d'un jeu ↔ fichier |
+| `PapayooBackupMapper`, `SkyjoBackupMapper`, `CounterBackupMapper` | Partie d'un jeu ↔ fichier |
+| `CounterImport` | Compteurs du fichier, retrouvés dans la base ou ajoutés |
 | `BackupRepository` | Export, vérification (`CheckedBackup`), et import en une transaction |
 | `BackupExporter` | Fait une sauvegarde et note sa date |
 | `BackupFileStore` | Accès aux fichiers, propre à la plateforme (`AndroidBackupFiles`) |
@@ -59,7 +60,7 @@ Décision et format : ADR [0004](adr/0004-sauvegarde-json.md) et [0010](adr/0010
 
 - Android vide un document avant de l'écrire. `AndroidBackupFiles` garde donc d'abord la nouvelle sauvegarde dans l'appli (`PendingBackup`) : écriture refusée, la précédente est remise ; appli arrêtée au milieu, `MainActivity` termine l'écriture au démarrage suivant. Sur le web, le navigateur ne remplace le fichier qu'une fois l'écriture finie.
 - La fin de partie est détectée en observant les parties, une fois la manche enregistrée. Un import ne la déclenche pas.
-- `PapayooGameWriter` et `SkyjoGameWriter` écrivent une partie complète ; la création, la copie et l'import passent par eux.
+- `PapayooGameWriter`, `SkyjoGameWriter` et `CounterGameWriter` écrivent une partie complète ; la création, la copie et l'import passent par eux.
 - Un nouveau jeu ajoute sa liste au fichier, son convertisseur, et incrémente la version du format. La lecture de la base et du fichier, l'écriture et l'import passent par `SavedGame` : un jeu oublié ne compile pas. La version du format, elle, reste à changer à la main.
 
 ## Base de données
@@ -95,7 +96,7 @@ Skyjo :
 | `skyjo_used_kits` | Kits de secours utilisés pendant la manche en cours |
 | `skyjo_draft_scores` | Scores de la manche en cours, pas encore validés |
 
-Compteurs ([ADR 0017](adr/0017-base-des-compteurs.md)), pas encore proposés par l'appli :
+Compteurs ([ADR 0017](adr/0017-base-des-compteurs.md)) :
 
 | Table | Contenu |
 |---|---|
@@ -154,7 +155,7 @@ Module `web`, repris de skyjobar et de papayo-reloaded : [ADR 0006](adr/0006-ver
 - Contrôle d'impact entre variantes (`<Jeu>VariantImpactTest`), sur des parties au hasard, toujours les mêmes : toutes les combinaisons donnent les scores d'un second calcul, écrit d'après [REGLES.md](REGLES.md) sans le moteur (`<Jeu>ReferenceScores`) ; seules les paires de variantes déclarées changent l'effet l'une de l'autre ; une modification suivie d'une correction ne bloque aucune manche. Dans l'appli, l'aperçu de la saisie est le score enregistré (`<Jeu>PreviewAllVariantsTest`) et chaque interrupteur ne change que sa variante (`<Jeu>VariantSwitchesTest`).
 - Sauvegardes d'exemple figées, une par jeu (`app/src/test/resources/backups`, `BackupSamplesTest`) : elles doivent toujours se relire à l'identique. Un fichier existant ne change jamais ; nouveau format ou nouvelle donnée : en ajouter un. Scores attendus calculés à la main d'après [REGLES.md](REGLES.md).
 - Chaque variante, activée seule dans la vraie base, au départ et en cours de partie, puis sauvegardée et importée (`BackupAllVariantsTest`). Les variantes sont lues dans leur classe : une nouvelle, oubliée dans la base ou la sauvegarde, fait échouer le test.
-- Une partie entière par jeu, jouée à l'écran dans la vraie application sous Robolectric (`PapayooFullGameTest`, `SkyjoFullGameTest`, gestes communs dans `testing/FullGameTest`). Les joueurs y sont ajoutés sans la fenêtre de saisie, qui bloque Robolectric.
+- Une partie entière par jeu, jouée à l'écran dans la vraie application sous Robolectric (`PapayooFullGameTest`, `SkyjoFullGameTest`, `CounterFullGameTest`, gestes communs dans `testing/FullGameTest`). Les joueurs y sont ajoutés sans la fenêtre de saisie, qui bloque Robolectric.
 - Oublis que le compilateur ne voit pas, cherchés dans le texte du code : écrans, adresses web, écrans de saisie, ViewModels absents de Koin (`NavigationWiringTest`), tests et contrôles propres à chaque jeu (`GameFilesTest`).
 - Erreurs volontaires automatiques (`:domain:pitest`, Pitest 1.31) : à la demande, jamais en CI. L'outil introduit des centaines de petites erreurs dans les règles et liste les lignes où aucun test ne les voit ; beaucoup sont sans effet, à examiner une par une. Il ne remplace pas les erreurs volontaires choisies à la main : il ne connaît ni l'ordre des variantes ni une règle oubliée.
 - Écrans : captures Roborazzi comparées à `app/src/test/snapshots`.

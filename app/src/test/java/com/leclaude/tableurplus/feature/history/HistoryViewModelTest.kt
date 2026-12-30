@@ -2,10 +2,14 @@ package com.leclaude.tableurplus.feature.history
 
 import com.leclaude.tableurplus.core.ActionErrors
 import com.leclaude.tableurplus.data.repository.DefaultAllGamesRepository
+import com.leclaude.tableurplus.domain.counter.model.CounterEnd
+import com.leclaude.tableurplus.domain.counter.rules.CounterFinishState
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameEnd
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoFinishState
 import com.leclaude.tableurplus.feature.papayoo.game.PapayooTargetAction
+import com.leclaude.tableurplus.testing.CounterGames
+import com.leclaude.tableurplus.testing.FakeCounterRepository
 import com.leclaude.tableurplus.testing.FakePapayooRepository
 import com.leclaude.tableurplus.testing.FakePlayerRepository
 import com.leclaude.tableurplus.testing.FakeSeriesRepository
@@ -15,6 +19,7 @@ import com.leclaude.tableurplus.testing.SampleGames
 import com.leclaude.tableurplus.testing.SkyjoGames
 import com.leclaude.tableurplus.testing.assertReported
 import com.leclaude.tableurplus.ui.games.PlayableGame
+import com.leclaude.tableurplus.ui.games.ShownCounter
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -44,15 +49,22 @@ class HistoryViewModelTest {
     private val over = SkyjoGames.game(SkyjoGameMode.CLASSIC.settings, SkyjoGames.round(4, 110, 20, 18))
         .copy(finish = SkyjoFinishState(at = 2, manual = false))
 
+    private val belote = CounterGames.game(CounterGames.round(300, 200, 100))
+    private val beloteOver = CounterGames.game(CounterGames.round(1010, 200, 100))
+        .copy(finish = CounterFinishState(at = 2, manual = false))
+    private val yams = CounterGames.game(counter = CounterGames.belote.copy(id = 2, name = "Yams")).copy(id = 2)
+
     private val series = FakeSeriesRepository()
 
     private fun TestScope.viewModel(
         skyjo: FakeSkyjoRepository = FakeSkyjoRepository(listOf(running)),
+        counters: FakeCounterRepository = FakeCounterRepository(),
     ): HistoryViewModel {
         val viewModel = HistoryViewModel(
-            DefaultAllGamesRepository(papayoo, skyjo),
+            DefaultAllGamesRepository(papayoo, skyjo, counters),
             papayoo,
             skyjo,
+            counters,
             FakePlayerRepository(SampleGames.players),
             series,
             errors,
@@ -67,7 +79,7 @@ class HistoryViewModelTest {
     @Test
     fun `a game icon keeps only its games, then shows all again`() = runTest {
         val viewModel = viewModel()
-        assertEquals(PlayableGame.entries.toSet(), shown(viewModel).toSet())
+        assertEquals(setOf(PlayableGame.PAPAYOO, PlayableGame.SKYJO), shown(viewModel).toSet())
         viewModel.toggleGame(PlayableGame.SKYJO)
         assertEquals(listOf(PlayableGame.SKYJO), shown(viewModel))
         viewModel.toggleGame(PlayableGame.PAPAYOO)
@@ -141,12 +153,42 @@ class HistoryViewModelTest {
             val viewModel = when (game) {
                 PlayableGame.PAPAYOO -> viewModel()
                 PlayableGame.SKYJO -> viewModel(FakeSkyjoRepository(listOf(over)))
+                PlayableGame.COUNTER -> viewModel(counters = FakeCounterRepository(initialGames = listOf(beloteOver)))
             }
             viewModel.duplicate(game, 1)
             val state = viewModel.uiState.value
-            assertEquals(1, listOfNotNull(state.targetRequest, state.endRequest).size, "$game")
+            assertEquals(1, listOfNotNull(state.targetRequest, state.endRequest, state.counterEndRequest).size, "$game")
             assertNull(viewModel.openCopy.value, "$game")
         }
+    }
+
+    @Test
+    fun `one icon keeps the games of every counter, and the search finds one by its name`() = runTest {
+        val viewModel = viewModel(counters = FakeCounterRepository(initialGames = listOf(belote, yams)))
+        viewModel.toggleGame(PlayableGame.COUNTER)
+        assertEquals(setOf("Belote", "Yams"), shown(viewModel).map { (it as ShownCounter).name }.toSet())
+        viewModel.toggleGame(PlayableGame.COUNTER)
+        viewModel.setQuery("yÂm")
+        assertEquals(listOf("Yams"), shown(viewModel).map { (it as ShownCounter).name })
+        viewModel.setQuery("belote paul")
+        assertEquals(listOf("Belote"), shown(viewModel).map { (it as ShownCounter).name })
+    }
+
+    @Test
+    fun `a counter game is copied at once, unless its end is reached`() = runTest {
+        val first = viewModel(counters = FakeCounterRepository(initialGames = listOf(belote)))
+        first.duplicate(PlayableGame.COUNTER, 1)
+        assertNull(first.uiState.value.counterEndRequest)
+        assertEquals(PlayableGame.COUNTER to 2L, first.openCopy.value)
+
+        val counters = FakeCounterRepository(initialGames = listOf(beloteOver))
+        val second = viewModel(counters = counters)
+        second.duplicate(PlayableGame.COUNTER, 1)
+        assertNull(second.openCopy.value)
+        second.confirmCounterEnd(CounterEnd.Target(1500))
+        assertNull(second.uiState.value.counterEndRequest)
+        assertEquals(PlayableGame.COUNTER to 2L, second.openCopy.value)
+        assertEquals(CounterEnd.Target(1500), counters.games.value.last().progress.setup.end)
     }
 
     @Test

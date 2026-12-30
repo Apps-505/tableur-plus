@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.leclaude.tableurplus.feature.counter.newgame.CounterNewGameRoute
 import com.leclaude.tableurplus.feature.papayoo.newgame.PapayooNewGameRoute
 import com.leclaude.tableurplus.feature.skyjo.newgame.SkyjoNewGameRoute
 import com.leclaude.tableurplus.ui.games.PlayableGame
@@ -33,6 +34,13 @@ fun NewGameRoute(
             onBack = onBack,
             onGame = viewModel::select,
             onGameCreated = { onGameCreated(PlayableGame.SKYJO, it) },
+            modifier = modifier,
+        )
+
+        PlayableGame.COUNTER -> CounterNewGameRoute(
+            onBack = onBack,
+            onGame = viewModel::select,
+            onGameCreated = { onGameCreated(PlayableGame.COUNTER, it) },
             modifier = modifier,
         )
 

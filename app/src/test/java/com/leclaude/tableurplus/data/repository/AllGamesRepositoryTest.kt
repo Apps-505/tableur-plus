@@ -2,6 +2,8 @@ package com.leclaude.tableurplus.data.repository
 
 import com.leclaude.tableurplus.domain.games.SavedGame
 import com.leclaude.tableurplus.domain.model.GameType
+import com.leclaude.tableurplus.testing.CounterGames
+import com.leclaude.tableurplus.testing.FakeCounterRepository
 import com.leclaude.tableurplus.testing.FakePapayooRepository
 import com.leclaude.tableurplus.testing.FakeSkyjoRepository
 import com.leclaude.tableurplus.testing.SampleGames
@@ -14,22 +16,26 @@ import kotlin.test.assertEquals
 class AllGamesRepositoryTest {
     private val papayoo = SampleGames.game(emptyList(), id = 1)
     private val skyjo = SkyjoGames.skyjobar().copy(id = 2)
+    private val counter = CounterGames.game().copy(id = 4)
     private val papayooRepository = FakePapayooRepository(listOf(papayoo))
     private val skyjoRepository = FakeSkyjoRepository(listOf(skyjo))
-    private val repository = DefaultAllGamesRepository(papayooRepository, skyjoRepository)
+    private val counterRepository = FakeCounterRepository(initialGames = listOf(counter))
+    private val repository = DefaultAllGamesRepository(papayooRepository, skyjoRepository, counterRepository)
 
     @Test
     fun `the games of every kind are read, each under its own game`() = runTest {
         val games = repository.observeGames().first()
-        assertEquals(listOf(SavedGame.Papayoo(papayoo), SavedGame.Skyjo(skyjo)), games)
+        assertEquals(listOf(SavedGame.Papayoo(papayoo), SavedGame.Skyjo(skyjo), SavedGame.Counter(counter)), games)
         assertEquals(GameType.entries, games.map { it.type })
     }
 
     @Test
     fun `a change in any game is seen`() = runTest {
         papayooRepository.games.value = emptyList()
-        assertEquals(listOf(2L), repository.observeGames().first().map { it.id })
+        assertEquals(listOf(2L, 4L), repository.observeGames().first().map { it.id })
         skyjoRepository.games.value += skyjo.copy(id = 3)
+        assertEquals(listOf(2L, 3L, 4L), repository.observeGames().first().map { it.id })
+        counterRepository.games.value = emptyList()
         assertEquals(listOf(2L, 3L), repository.observeGames().first().map { it.id })
     }
 }

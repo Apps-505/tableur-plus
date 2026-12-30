@@ -10,7 +10,6 @@ La complexité est relative. Les points encore ouverts sont à trancher avec le 
 
 | Étape | Fonctionnalité | Complexité |
 |---|---|---|
-| 9 | Compteur libre paramétrable | Grande |
 | 10 | Skull King | Grande |
 
 ### Travaux préalables
@@ -24,14 +23,6 @@ Avant la première étape. Chacun dans sa PR, sans changement visible.
 | C. Cadre écrit | [Listes à suivre](AJOUTER.md) pour ajouter un jeu, une variante, un succès ou une donnée. Réorganisation et nouveauté jamais dans la même PR | Fait |
 | D. Outils de compilation | Environnement « tableur-plus » des sessions cloud | Fait |
 
-### 9. Compteur libre paramétrable
-
-- Pour tout jeu sans écrans à lui : nom, sens du score, fin de partie (score, nombre de manches ou à la main), scores négatifs.
-- Premier jeu où le plus grand score peut gagner : le code commun y est prêt, le sens venant de chaque partie ([ADR 0015](adr/0015-sens-du-score.md)).
-- Noms de jeux coupés à trois jeux sur un téléphone étroit (« Nouvelle partie ») : proposer plusieurs dessins au propriétaire.
-- Pas de succès propre au compteur : ne pas afficher sa carte, et adapter `GameCourseTest`, qui en exige un par jeu.
-- **À décider** : réglages exacts, compteurs gardés et proposés de nouveau, statistiques et séries propres à chaque compteur.
-
 ### 10. Skull King
 
 - Règles de base, avec un seul total de bonus par joueur et par manche. Extensions plus tard.
@@ -43,6 +34,7 @@ Non retenues pour l'instant. Les plus utiles d'abord.
 
 | Idée | Complexité | Intérêt | Ce que ça touche | Risques | Avis |
 |---|---|---|---|---|---|
+| Compteurs : équipes, donneur, modèles prêts, plusieurs conditions de fin, joueurs modifiés en cours de partie, répartition des scores | Moyenne, chacun | Variable | Règles, tables, sauvegarde et écrans des compteurs | Un réglage de plus à chaque création | Remis à plus tard par le propriétaire le 2026-12-30 |
 | Écran gardé allumé pendant une partie | Petite | Fort : le téléphone reste sur la table | Écrans de partie et de saisie, code propre à Android et au web | Batterie ; un navigateur peut refuser | À reprendre en premier |
 | Partager le résultat en image | Moyenne | Fort | Carte de résultat commune, création de l'image propre à chaque plateforme | Partage depuis Safari à essayer | Après les succès, pour les y inclure |
 | Faits marquants d'une partie (remontée, victoire serrée, Papayoo pris plusieurs fois) | Moyenne | Moyen | Un calcul par jeu, une carte commune | Répète en partie les succès | Remplacés par les succès, choix du propriétaire |
@@ -50,7 +42,7 @@ Non retenues pour l'instant. Les plus utiles d'abord.
 | Face-à-face et séries de victoires | Petite à moyenne | Moyen | Calculs communs, écran des statistiques | Peu parlant sous 3 à 5 parties communes | Après le classement |
 | Corriger n'importe quelle manche | Moyenne à grande | Moyen | Règles, dépôts et écrans des deux jeux | Change la suite : fin, éliminations, kits, vengeances | Déconseillé tant que le besoin est rare |
 | Export vers un tableur | Petite à moyenne | Faible | Création d'un fichier, partage | Format à maintenir pour chaque jeu | Seulement si l'usage existe |
-| Autres jeux prêts à jouer | Grande, par jeu | Variable | Moteur, écrans, tables et sauvegarde | Entretien qui grandit | Jeu par jeu, après le compteur libre |
+| Autres jeux prêts à jouer | Grande, par jeu | Variable | Moteur, écrans, tables et sauvegarde | Entretien qui grandit | Jeu par jeu |
 | Suivre la partie sur plusieurs téléphones | Grande | Fort pour les grandes tables | Serveur, synchronisation, conflits de saisie | Coût, données personnelles, fin du « tout hors ligne » | Déconseillé |
 | Amis ou groupes en ligne | Grande | Faible | Serveur, comptes, invitations | Les mêmes | Déconseillé |
 | Jeux joués sur les téléphones | Grande | Faible | Un jeu complet, avec un serveur | Hors du périmètre | Déconseillé |

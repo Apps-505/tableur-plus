@@ -6,7 +6,7 @@ Référence vivante des règles appliquées par l'application ; ce fichier fait 
 
 ## 1. Périmètre
 
-- Application qui **compte les points** de deux jeux : Papayoo et Skyjo. D'autres jeux pourront s'ajouter ; rien n'est développé pour eux.
+- Application qui **compte les points** du Papayoo, du Skyjo et, avec un [compteur](#11-compteurs), de tout autre jeu.
 - Un seul téléphone pour toute la table. Android 12 minimum, puis version web installable. Fonctionne hors ligne.
 - Une seule liste de joueurs et un seul historique, tous jeux confondus.
 - Les sauvegardes de papayo-reloaded et de skyjobar ne sont pas reprises.
@@ -39,7 +39,7 @@ Référence vivante des règles appliquées par l'application ; ce fichier fait 
 ### Partie en cours
 
 - En-tête : icône et nom du jeu en bleu canard, plus grand que ceux des joueurs et séparé d'eux par un trait fin, sans zone de couleur différente.
-- Joueurs en liste verticale, par ordre alphabétique, avec leur icône, leur nom en gras, une barre de progression vers la cible (Papayoo) ou la limite (Skyjo) et leur score. Pas de barre dans une partie de Skyjo jouée en nombre de manches. L'ordre alphabétique ne vaut que pour l'accueil.
+- Joueurs en liste verticale, par ordre alphabétique, avec leur icône, leur nom en gras, une barre de progression vers la cible (Papayoo, compteur) ou la limite (Skyjo) et leur score. Pas de barre dans une partie jouée en nombre de manches ou, avec un compteur, terminée à la main. L'ordre alphabétique ne vaut que pour l'accueil.
 - **Trois premiers** : numéro 1, 2 ou 3 sur l'icône du joueur.
   - Égalité : même numéro, puis on saute le rang suivant (1, 1, 3).
   - Partie à 2 ou 3 joueurs : seul le premier rang est indiqué.
@@ -134,8 +134,8 @@ Nom d'un joueur ou d'une série : la fenêtre reste ouverte et affiche « Enregi
 Toutes les parties, tous jeux confondus, de la dernière utilisée à la plus ancienne, groupées par mois. L'année n'est écrite que si ce n'est pas l'année en cours.
 
 - **Séries** : les parties d'une série sont réunies dans une carte à son nom, à la date de la dernière utilisée, avec leur nombre et le joueur en tête du cumul. Toucher son titre ouvre la série. Une partie de plusieurs séries apparaît dans chacune.
-- **Recherche** par nom de joueur ou de série, sans tenir compte des majuscules ni des accents. Plusieurs mots : la partie doit les contenir tous. Un joueur parti en cours de partie compte aussi.
-- **Icônes des jeux** : toucher une icône ne montre que ce jeu ; la toucher de nouveau montre tous les jeux.
+- **Recherche** par nom de joueur, de série ou de compteur, sans tenir compte des majuscules ni des accents. Plusieurs mots : la partie doit les contenir tous. Un joueur parti en cours de partie compte aussi.
+- **Icônes des jeux** : toucher une icône ne montre que ce jeu, ou tous les compteurs ; la toucher de nouveau montre tous les jeux.
 - **Toutes / En cours / Terminées**. Les filtres et la recherche s'ajoutent.
 - **Une partie** : icône du jeu, « Paul a gagné » ou « Camille en tête », joueurs et manches, date, puis « En cours » ou l'icône couronnée du gagnant.
 - **Toucher une partie** déplie son détail : un joueur par ligne dans l'ordre du classement, avec sa barre vers la limite ou la cible et son score, puis fin de partie, variantes et boutons. Une seule partie est dépliée à la fois.
@@ -476,10 +476,10 @@ Toucher un joueur dans la liste ouvre ses statistiques. Le stylo modifie son nom
 
 ### Écran
 
-- **Tous / Papayoo / Skyjo** : tous les jeux, ou un seul.
-- **Victoires** : part, nombre et place moyenne, sur les parties terminées. Tous jeux confondus, rien d'autre n'est additionné : les scores des deux jeux ne se comparent pas.
+- **Tous / Papayoo / Skyjo**, puis chaque compteur auquel il a joué : tous les jeux, ou un seul.
+- **Victoires** : part, nombre et place moyenne, sur les parties terminées. Tous jeux confondus, rien d'autre n'est additionné : les scores de deux jeux ne se comparent pas.
 - **Places aux 5 dernières parties** terminées, de la plus ancienne à la plus récente, avec l'icône du jeu quand tous les jeux sont affichés.
-- **Une carte par jeu joué**, à déplier : victoires, place moyenne et moyenne par manche, puis le détail et la répartition des scores.
+- **Une carte par jeu joué**, à déplier : victoires, place moyenne et moyenne par manche, puis le détail et la répartition des scores (sauf pour un compteur).
 - **Un seul jeu** : sa carte ne répète ni les victoires ni la place moyenne, et son détail est toujours affiché.
 - **Aucune partie** dans ce choix : la [page vide](#page-vide), puis la carte « Succès ».
 
@@ -487,16 +487,16 @@ Toucher un joueur dans la liste ouvre ses statistiques. Le stylo modifie son nom
 
 « Statistiques », sur une partie terminée, montre côte à côte tous ceux qui y ont joué, même partis en cours :
 
-- **Tous / Papayoo / Skyjo** : d'abord le jeu de la partie.
+- **Tous / Papayoo / Skyjo**, puis les compteurs auxquels l'un d'eux a joué : d'abord le jeu de la partie.
 - **Tableau** : parties terminées, victoires, part de victoires et place moyenne. La meilleure part de victoires d'abord, puis la meilleure place moyenne ; sans partie terminée, en dernier.
-- **Moyenne par manche** : une carte par jeu, la plus basse d'abord.
+- **Moyenne par manche** : une carte par jeu, la meilleure d'abord : la plus basse, ou la plus haute si le plus grand total gagne.
 - Toucher un joueur ouvre ses statistiques, sur le même choix de jeu.
 
 ### Classement des joueurs
 
 Ouvert par la carte « Classement » de l'onglet Joueurs. Il porte sur tous les joueurs et sur les parties **terminées**.
 
-- **Choix**, qui s'ajoutent : jeu (Tous, Papayoo, Skyjo), période (« Toujours » ou « Année ») et tri (« % » ou « Victoires »). Il s'ouvre toujours sur Tous, Toujours et « % ».
+- **Choix**, qui s'ajoutent : jeu (Tous, Papayoo, Skyjo ou un compteur), période (« Toujours » ou « Année ») et tri (« % » ou « Victoires »). Il s'ouvre toujours sur Tous, Toujours et « % ».
 - **Année** : les parties finies depuis le 1er janvier à 0 h, à l'heure du téléphone.
 - **Être classé** : au moins 5 parties terminées, pour le jeu et la période affichés. En dessous, le joueur est à part, sans rang : « 3 parties sur 5 ». Sans aucune partie terminée dans ce choix, il n'est pas affiché.
 - **Ordre** :
@@ -597,7 +597,7 @@ Comme le téléphone (par défaut), clair ou sombre.
 
 ### Contenu d'une sauvegarde
 
-- Un seul fichier contient tous les joueurs, toutes les parties et toutes les séries, de tous les jeux.
+- Un seul fichier contient tous les joueurs, tous les compteurs, toutes les parties et toutes les séries, de tous les jeux.
 - Il contient aussi le début de la manche en cours : couleur du Papayoo, paris, kits de secours utilisés. Une fin de manche commencée mais pas validée n'y est pas.
 - Les réglages de l'appli n'y sont pas.
 - Les sauvegardes de papayo-reloaded et de skyjobar ne peuvent pas être importées.
@@ -627,8 +627,9 @@ Comme le téléphone (par défaut), clair ou sombre.
 - Le fichier est vérifié en entier avant tout changement : chaque partie est rejouée avec ses règles. Fichier d'une autre appli, d'une version plus récente ou abîmé : refusé, rien n'est importé.
 - Application vide : import direct. Sinon, choix :
   - **Fusionner** ajoute les parties absentes et garde les autres ;
-  - **Remplacer** efface tous les joueurs et toutes les parties, puis importe.
+  - **Remplacer** efface tous les joueurs, tous les compteurs et toutes les parties, puis importe.
 - Les joueurs sont rapprochés par leur nom ; un joueur déjà présent garde son icône.
+- Les compteurs suivent leurs propres règles ([Retrouver ses parties](#retrouver-ses-parties)). Un compteur renommé depuis la sauvegarde revient à part, sous son ancien nom.
 - Une série rejoint celle de même nom et de même jeu, s'il y en a une.
 - Une partie est déjà présente si elle a le même jeu, la même date de création et les mêmes joueurs aux mêmes places. Elle est alors ignorée, même si elle a avancé depuis dans l'un des deux.
 
@@ -636,9 +637,9 @@ Comme le téléphone (par défaut), clair ou sombre.
 
 Une série regroupe des parties d'un même jeu sous un nom et cumule leurs scores.
 
-- Une partie peut être dans plusieurs séries, ou dans aucune. Papayoo et Skyjo ne se mélangent pas : leurs points ne se comparent pas.
-- Le nom est unique pour chaque jeu ; les majuscules ne comptent pas.
-- Le plus petit cumul est en tête. Les ex æquo partagent leur place et la suivante est sautée (1, 1, 3).
+- Une partie peut être dans plusieurs séries, ou dans aucune. Deux jeux, ou deux compteurs, ne se mélangent pas : leurs points ne se comparent pas.
+- Le nom est unique pour chaque jeu et chaque compteur ; les majuscules ne comptent pas.
+- Le meilleur cumul est en tête : le plus petit au Papayoo et au Skyjo, celui que choisit le compteur sinon. Les ex æquo partagent leur place et la suivante est sautée (1, 1, 3).
 - La moyenne est le cumul divisé par le nombre de parties jouées.
 - Une partie en cours ne compte qu'une fois terminée.
 - Un joueur absent d'une partie terminée au moins sort du classement ; il est affiché à part avec son nombre de parties. Un joueur parti en cours de partie est compté comme absent de cette partie.
@@ -672,24 +673,20 @@ L'application s'ouvre aussi dans un navigateur, avec les mêmes écrans, et fonc
 - **Nouvelle version** : bandeau en haut de l'écran, avec « Recharger ». La croix le ferme jusqu'à la prochaine ouverture. Il ne s'affiche pas sur les écrans de saisie (nouvelle partie, manche, modification), car recharger effacerait la saisie.
 - L'accueil montre un seul message à la fois : l'installation, puis la protection des données, puis le rappel de sauvegarde.
 
-## 11. Prévu
-
-### Compteur libre
-
-En cours de développement : pas encore dans l'app. Règles validées par le propriétaire le 2026-12-30.
+## 11. Compteurs
 
 Un compteur sert à un jeu qui n'a pas ses propres écrans : Belote, Tarot… Chacun a son nom, son icône et ses règles, et reste proposé pour les parties suivantes.
 
-**Créer un compteur**
+### Créer un compteur
 
-- « Nouvelle partie » → « Compteurs », puis un compteur ou « Nouveau ». Les compteurs sont classés du dernier utilisé au plus ancien.
+- « Nouvelle partie » → « Compteurs », puis un compteur ou « Nouveau ». Les compteurs sont classés du dernier utilisé au plus ancien ; le premier est choisi d'avance. Sans aucun compteur, le bouton du bas en crée un.
 - **Icône**, parmi celles de l'app, et **nom**, unique : les majuscules ne comptent pas ; « Papayoo » et « Skyjo » sont refusés.
 - **Qui gagne** : le plus grand ou le plus petit total.
-- **Fin de partie**, une seule : un score, de 1 à 99 999 ; un nombre de manches, de 1 à 99 ; ou à la main. Elle est proposée à chaque partie, où elle peut être changée.
+- **Fin de partie**, une seule : un score, de 1 à 99 999 ; un nombre de manches, de 1 à 99 ; ou à la main. Elle est proposée à chaque partie, où elle peut être changée. « Rejouer » garde celle de la partie.
 - **Modifier** : le nom et l'icône changent partout, la fin vaut pour les parties suivantes. « Qui gagne » ne change plus dès qu'une partie l'utilise.
 - **Supprimer** : seulement un compteur sans partie, après confirmation.
 
-**Jouer**
+### Jouer avec un compteur
 
 - De 2 à 8 joueurs, les mêmes pendant toute la partie.
 - **Manche** : un score pour chaque joueur, de −9 999 à 9 999. Zéro se saisit ; une case vide empêche de valider.
@@ -700,7 +697,7 @@ Un compteur sert à un jeu qui n'a pas ses propres écrans : Belote, Tarot… Ch
 - **Changer la fin d'une partie en cours** : possible, si la nouvelle fin laisse jouer au moins une manche. Comme au Skyjo, elle vaut à partir de la prochaine manche et une ligne du tableau des manches en garde la trace ; supprimer la manche qui la précède l'annule.
 - **Reprendre ou dupliquer** : une partie arrêtée à la main garde sa fin. Si la fin est atteinte, il en faut une autre qui laisse jouer : un score au-dessus de tous les totaux, plus de manches, ou à la main.
 
-**Exemples de référence** (Camille, Paul, Julie)
+### Exemples de référence (Camille, Paul, Julie)
 
 | N° | Règles | Avant | Dernière manche | Après |
 |---|---|---|---|---|
@@ -712,12 +709,14 @@ Un compteur sert à un jeu qui n'a pas ses propres écrans : Belote, Tarot… Ch
 | 6 | Exemple 1 corrigé | 950, 980, 400 | 40, 10, 100 | 990, 990, 500 : la partie est de nouveau en cours |
 | 7 | Exemple 1 repris | 1010, 1040, 500 | – | Score de fin : au moins 1041, ou à la main |
 
-**Retrouver**
+### Retrouver ses parties
 
 - **Historique** : une icône pour tous les compteurs ; la recherche accepte aussi leur nom.
 - **Statistiques et séries** : propres à chaque compteur. Pas de répartition des scores.
 - **Classement et succès communs** : les parties comptent. Chaque compteur est un jeu différent pour « Touche-à-tout ». Pas de succès propre aux compteurs.
 - **Import d'une sauvegarde** : même nom et même gagnant, c'est le même compteur, et celui de l'app garde ses réglages. Même nom et gagnant contraire : il est ajouté sous « Belote (2) ».
+
+## 12. Prévu
 
 ### Idées
 

@@ -1,9 +1,14 @@
 package com.leclaude.tableurplus.data.backup
 
+import com.leclaude.tableurplus.domain.counter.model.Counter
+import com.leclaude.tableurplus.domain.counter.model.CounterEnd
+import com.leclaude.tableurplus.domain.counter.rules.CounterFinishState
+import com.leclaude.tableurplus.domain.counter.rules.CounterSavedGame
 import com.leclaude.tableurplus.domain.model.GameType
 import com.leclaude.tableurplus.domain.model.PlayedGame
 import com.leclaude.tableurplus.domain.model.Player
 import com.leclaude.tableurplus.domain.model.PlayerId
+import com.leclaude.tableurplus.domain.model.ScoreOrder
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooRoundDraft
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooSuit
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooFinishState
@@ -225,5 +230,61 @@ class BackupSamplesTest {
             // Un ancien fichier est réécrit dans le format actuel, avec le même contenu.
             assertEquals(file.copy(version = BackupFile.CURRENT_VERSION), BackupMapper.decode(again))
         }
+    }
+
+    private val counterFile = read("counter-v3.json")
+    private val counters = BackupMapper.counters(counterFile)
+    private val counterGames =
+        counterFile.counterGames.associate { it.id to CounterBackupMapper.toDomain(it, counters, ::PlayerId) }
+
+    private fun CounterSavedGame.places() = progress.ranking.map { "${it.place}. ${name(it.player)} ${it.total}" }
+
+    @Test
+    fun `the counters keep their name, their order and their end`() {
+        assertEquals(
+            listOf(
+                Counter(31, "Belote", "four_leaf_clover", ScoreOrder.HIGHEST_WINS, CounterEnd.Target(300)),
+                Counter(32, "Golf", "icon_removed_since", ScoreOrder.LOWEST_WINS, CounterEnd.RoundCount(3)),
+                Counter(33, "Tarot", "crown", ScoreOrder.HIGHEST_WINS, CounterEnd.Manual),
+            ),
+            counters.values.toList(),
+        )
+        assertEquals(
+            listOf(
+                BackupSeries("counter", "Vacances", listOf(401, 402), counter = 31),
+                BackupSeries("counter", "Vacances", listOf(403), counter = 32),
+            ),
+            counterFile.series,
+        )
+    }
+
+    @Test
+    fun `a counter game whose end changed, stopped at its new score`() {
+        val game = counterGames.getValue(401)
+        assertEquals(
+            listOf(
+                "Camille 100, Paul 80, Julie -20",
+                "Camille 220, Paul 230, Julie -20",
+                // Camille aurait dépassé 300, mais la fin est à 500 depuis la manche 2 : Paul l'atteint.
+                "Camille 310, Paul 510, Julie 20",
+            ),
+            game.progress.rounds.map { line(it.totalsAfter) },
+        )
+        assertEquals(listOf("1. Paul 510", "2. Camille 310", "3. Julie 20"), game.places())
+        assertEquals(CounterEnd.Target(500), game.progress.setup.end)
+        assertEquals(CounterFinishState(at = 1_798_613_600_000, manual = false), game.finish)
+    }
+
+    @Test
+    fun `a copied counter game stopped by hand on a tie, and one in progress where the lowest wins`() {
+        val copy = counterGames.getValue(402)
+        assertEquals(listOf("1. Camille 230", "1. Paul 230", "3. Julie -15"), copy.places())
+        assertEquals(401, copy.sourceGameId)
+        assertEquals(listOf(true, true, false), copy.records.map { it.inherited })
+        assertEquals(CounterFinishState(at = 1_798_623_600_000, manual = true), copy.finish)
+
+        val golf = counterGames.getValue(403)
+        assertEquals(listOf("1. Léa -4", "2. Sam 7"), golf.places())
+        assertEquals(null, golf.finish)
     }
 }

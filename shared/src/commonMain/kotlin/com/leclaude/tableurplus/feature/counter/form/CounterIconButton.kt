@@ -1,6 +1,5 @@
 package com.leclaude.tableurplus.feature.counter.form
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -19,37 +18,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.ic_edit
 import com.leclaude.tableurplus.resources.icons_change
+import com.leclaude.tableurplus.ui.games.CounterIcon
 import com.leclaude.tableurplus.ui.icons.PlayerIconPicker
-import com.leclaude.tableurplus.ui.icons.PlayerIcons
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-
-/**
- * Icône d'un compteur : celle choisie dans l'app, sur un fond qui la distingue de la pastille d'un joueur.
- * [name] : lu à voix haute, quand il n'est pas écrit à côté.
- */
-@Composable
-fun CounterIcon(icon: String, modifier: Modifier = Modifier, size: Dp = 44.dp, name: String? = null) {
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = modifier
-            .size(size)
-            .background(CounterIconBackground, RoundedCornerShape(size * CORNER_RATIO)),
-    ) {
-        PlayerIcons.find(icon)?.let {
-            Image(painterResource(it.drawable), contentDescription = name, modifier = Modifier.size(size * ICON_RATIO))
-        }
-    }
-}
 
 /** [CounterIcon] avec un stylo : la toucher ouvre toutes les icônes et la recherche. */
 @Composable
@@ -92,8 +71,3 @@ internal fun CounterIconButton(icon: String, onIcon: (String) -> Unit) {
         )
     }
 }
-
-/** Le même en clair et en sombre, comme les icônes des jeux. */
-private val CounterIconBackground = Color(0xFF0E6E88)
-private const val CORNER_RATIO = 0.27f
-private const val ICON_RATIO = 0.7f

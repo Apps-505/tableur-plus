@@ -18,7 +18,9 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.text.TextRange
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.screenshots.SMALL_PHONE
@@ -79,6 +81,17 @@ class CounterRoundEntryScreenTest {
         assertEquals("-135", entered()[0])
         composeRule.onNodeWithContentDescription("Ajouter 1 au score de ${names[0]}").performClick()
         assertEquals("-134", entered()[0])
+    }
+
+    /** Case touchée à gauche du signe : le curseur est devant lui. */
+    @Test
+    fun `a score typed before the lone minus sign stays negative`() {
+        show(0, 0, 0)
+        composeRule.onNodeWithContentDescription("Retirer 1 au score de ${names[0]}").performClick()
+        field(names[0]).performTextInputSelection(TextRange.Zero)
+        field(names[0]).performTextInput("2")
+        field(names[0]).performTextInput("0")
+        assertEquals("-20", entered()[0])
     }
 
     @Test

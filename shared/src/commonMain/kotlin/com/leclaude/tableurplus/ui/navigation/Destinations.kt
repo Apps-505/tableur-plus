@@ -87,3 +87,16 @@ data class SkyjoRoundEntryDestination(val gameId: Long, val correction: Boolean 
 @Serializable
 @SerialName("skyjo-modifier")
 data class SkyjoEditGameDestination(val gameId: Long)
+
+@Serializable
+@SerialName("compteur")
+data class CounterGameDestination(val gameId: Long)
+
+/** [correction] : corriger la dernière manche au lieu d'en saisir une nouvelle. */
+@Serializable
+@SerialName("compteur-saisie")
+data class CounterRoundEntryDestination(val gameId: Long, val correction: Boolean = false)
+
+@Serializable
+@SerialName("compteur-modifier")
+data class CounterEditGameDestination(val gameId: Long)

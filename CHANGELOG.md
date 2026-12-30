@@ -6,6 +6,7 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 
 ### Ajouté
 
+- **Compteurs** : pour tout jeu qui n'a pas ses écrans, un compteur à créer depuis « Nouvelle partie » : nom, icône, plus grand ou plus petit total, fin au score, au nombre de manches ou à la main. Scores négatifs permis. Statistiques, séries et classement propres à chacun. Une sauvegarde faite avec cette version n'est pas lue par les versions précédentes.
 - Papayoo : le Score exact est expliqué à la fin de la manche, avant de la valider, et dans le tableau : « Score exact : 350 → 175 ».
 - Succès : 17 à obtenir, communs à tous les jeux ou propres au Papayoo et au Skyjo. Affichés dans les statistiques d'un joueur, sur leur page et dans la partie qui les a fait obtenir. Les parties déjà jouées comptent.
 - Papayoo : variante « Vengeance ». Rendre le Papayoo à qui l'a donné, à une manche suivante, lui coûte 20 points de plus (réglable). Vengeances possibles affichées dans la partie, et deux statistiques de plus. Une sauvegarde faite avec cette version n'est pas lue par les versions précédentes.
@@ -22,6 +23,8 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 
 ### Modifié
 
+- « Nouvelle partie » : l'icône de chaque jeu est au-dessus de son nom.
+- Historique : le texte de la recherche n'est plus coupé sur un téléphone étroit.
 - Fenêtres à une seule case (cible libre, nouveau joueur, nouvelle série) : le clavier s'ouvre tout de suite et Entrée valide.
 - Choix côte à côte, lignes à cocher et catégories d'icônes plus faciles à toucher.
 - Textes : « app » partout ; « Terminer la partie » et « Autre… » dans tous les jeux ; bouton rouge « Effacer et enregistrer » quand une modification efface le début de la manche ; « Annuler » reste visible en ajoutant des parties à une série.

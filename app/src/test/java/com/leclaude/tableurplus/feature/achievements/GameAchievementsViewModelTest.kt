@@ -9,6 +9,7 @@ import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoFinishState
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoGameSetup
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoSetupChange
 import com.leclaude.tableurplus.testing.AchievementSamples
+import com.leclaude.tableurplus.testing.FakeCounterRepository
 import com.leclaude.tableurplus.testing.FakePapayooRepository
 import com.leclaude.tableurplus.testing.FakePlayerRepository
 import com.leclaude.tableurplus.testing.FakeSkyjoRepository
@@ -37,6 +38,7 @@ class GameAchievementsViewModelTest {
             DefaultAllGamesRepository(
                 FakePapayooRepository(initialGames = listOf(AchievementSamples.papayoo)),
                 FakeSkyjoRepository(listOf(AchievementSamples.lost, won)),
+                FakeCounterRepository(),
             ),
             FakePlayerRepository(SampleGames.players),
         )

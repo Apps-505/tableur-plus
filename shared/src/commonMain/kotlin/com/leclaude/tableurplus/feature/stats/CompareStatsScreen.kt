@@ -104,9 +104,9 @@ fun CompareStatsScreen(
                 subtitle = { HeaderInfo(stringResource(Res.string.stats_players_of_game)) },
             )
         }
-        item(key = "games") { StatsGameChoice(state.selected, onSelect) }
+        item(key = "games") { StatsGameChoice(state.choices, state.selected, onSelect) }
         item(key = "players") { PlayersTable(state.players, onOpenPlayer) }
-        items(state.means, key = { it.game }) { MeansCard(it) }
+        items(state.means, key = { it.game.key }) { MeansCard(it) }
     }
 }
 

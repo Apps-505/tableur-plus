@@ -5,6 +5,7 @@ import com.leclaude.tableurplus.data.repository.DefaultAllGamesRepository
 import com.leclaude.tableurplus.domain.model.GameType
 import com.leclaude.tableurplus.domain.model.PlayedGame
 import com.leclaude.tableurplus.domain.series.Series
+import com.leclaude.tableurplus.testing.FakeCounterRepository
 import com.leclaude.tableurplus.testing.FakePapayooRepository
 import com.leclaude.tableurplus.testing.FakeSeriesRepository
 import com.leclaude.tableurplus.testing.FakeSkyjoRepository
@@ -32,6 +33,7 @@ class GameChoiceViewModelTest {
             DefaultAllGamesRepository(
                 FakePapayooRepository(listOfNotNull(papayooAt?.let { papayoo.copy(lastActivityAt = it) })),
                 FakeSkyjoRepository(listOfNotNull(skyjoAt?.let { skyjo.copy(lastActivityAt = it) })),
+                FakeCounterRepository(),
             ),
             FakeSeriesRepository(listOf(Series(3, PlayedGame(GameType.SKYJO), "Réveillon", setOf(1)))),
         )

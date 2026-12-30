@@ -762,4 +762,10 @@
         <item quantity="one">Ne change plus : %1$d partie l’utilise.</item>
         <item quantity="other">Ne change plus : %1$d parties l’utilisent.</item>
     </plurals>
+    <string name="game_counter_name">Compteurs</string>
+    <string name="counter_add">Nouveau</string>
+    <string name="counter_missing">Créer un compteur</string>
+    <string name="counter_intro">Un compteur sert à tous les jeux qui n’ont pas leur case : Belote, Tarot…</string>
+    <string name="counter_edit">Modifier le compteur</string>
+    <string name="counter_setting">Compteur</string>
 </resources>

@@ -8,6 +8,7 @@ import com.leclaude.tableurplus.feature.ranking.RankedPlayerUi
 import com.leclaude.tableurplus.feature.ranking.RankingChoice
 import com.leclaude.tableurplus.feature.ranking.RankingUiState
 import com.leclaude.tableurplus.feature.ranking.UnrankedPlayerUi
+import com.leclaude.tableurplus.ui.games.PlayableGame
 
 /** Classement d'exemple : huit joueurs classés, dont deux ex æquo au pourcentage, et deux sans rang. */
 object RankingSamples {
@@ -36,6 +37,7 @@ object RankingSamples {
     /** Au nombre de victoires, il n'y a plus d'ex æquo. */
     fun state(sort: RankingSort = RankingSort.SHARE) = RankingUiState(
         loading = false,
+        games = listOf(PlayableGame.PAPAYOO, PlayableGame.SKYJO),
         choice = RankingChoice(sort = sort),
         ranked = when (sort) {
             RankingSort.SHARE -> byShare

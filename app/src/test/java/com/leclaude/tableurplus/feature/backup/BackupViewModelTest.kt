@@ -11,6 +11,7 @@ import com.leclaude.tableurplus.domain.backup.ImportResult
 import com.leclaude.tableurplus.domain.model.Player
 import com.leclaude.tableurplus.testing.FakeBackupFileStore
 import com.leclaude.tableurplus.testing.FakeBackupRepository
+import com.leclaude.tableurplus.testing.FakeCounterRepository
 import com.leclaude.tableurplus.testing.FakePapayooRepository
 import com.leclaude.tableurplus.testing.FakePlayerRepository
 import com.leclaude.tableurplus.testing.FakeSettingsRepository
@@ -52,6 +53,7 @@ class BackupViewModelTest {
             allGamesRepository = DefaultAllGamesRepository(
                 FakePapayooRepository(),
                 FakeSkyjoRepository(if (players.isEmpty()) emptyList() else listOf(game)),
+                FakeCounterRepository(),
             ),
             playerRepository = FakePlayerRepository(players),
             backupRepository = backups,

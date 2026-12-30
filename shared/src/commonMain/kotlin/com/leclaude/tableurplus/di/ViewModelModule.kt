@@ -9,6 +9,7 @@ import com.leclaude.tableurplus.feature.backup.GameBackupViewModel
 import com.leclaude.tableurplus.feature.counter.editgame.CounterEditGameViewModel
 import com.leclaude.tableurplus.feature.counter.form.CounterFormViewModel
 import com.leclaude.tableurplus.feature.counter.game.CounterGameViewModel
+import com.leclaude.tableurplus.feature.counter.newgame.CounterNewGameViewModel
 import com.leclaude.tableurplus.feature.counter.round.CounterRoundEntryViewModel
 import com.leclaude.tableurplus.feature.history.HistoryViewModel
 import com.leclaude.tableurplus.feature.home.HomeViewModel
@@ -61,6 +62,7 @@ val viewModelModule = module {
     viewModelOf(::SkyjoGameViewModel)
     viewModelOf(::SkyjoEditGameViewModel)
     viewModelOf(::SkyjoRoundEntryViewModel)
+    viewModelOf(::CounterNewGameViewModel)
     viewModelOf(::CounterFormViewModel)
     viewModelOf(::CounterGameViewModel)
     viewModelOf(::CounterEditGameViewModel)

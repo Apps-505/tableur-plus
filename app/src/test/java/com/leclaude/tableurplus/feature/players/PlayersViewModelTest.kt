@@ -4,6 +4,7 @@ import com.leclaude.tableurplus.data.repository.DefaultAllGamesRepository
 import com.leclaude.tableurplus.domain.model.Player
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooFinishState
+import com.leclaude.tableurplus.testing.FakeCounterRepository
 import com.leclaude.tableurplus.testing.FakePapayooRepository
 import com.leclaude.tableurplus.testing.FakePlayerRepository
 import com.leclaude.tableurplus.testing.FakeSkyjoRepository
@@ -35,7 +36,7 @@ class PlayersViewModelTest {
         FakePapayooRepository(initialGames = listOf(game.copy(finish = PapayooFinishState(1, manual = true)), game))
     }
     private val viewModel by lazy {
-        PlayersViewModel(repository, DefaultAllGamesRepository(papayoo, FakeSkyjoRepository()))
+        PlayersViewModel(repository, DefaultAllGamesRepository(papayoo, FakeSkyjoRepository(), FakeCounterRepository()))
     }
     private val state get() = viewModel.uiState.value
 

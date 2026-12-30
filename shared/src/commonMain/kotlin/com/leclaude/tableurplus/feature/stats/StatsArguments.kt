@@ -1,7 +1,6 @@
 package com.leclaude.tableurplus.feature.stats
 
 import androidx.lifecycle.SavedStateHandle
-import com.leclaude.tableurplus.ui.games.PlayableGame
 import com.leclaude.tableurplus.ui.games.ShownGame
 import kotlin.String
 
@@ -15,6 +14,7 @@ object StatsArguments {
 
     fun of(game: ShownGame?): String = game?.key ?: ALL_GAMES
 
-    fun selected(savedStateHandle: SavedStateHandle): PlayableGame? =
-        PlayableGame.entries.firstOrNull { it.key == savedStateHandle.get<String>(SELECTED_GAME) }
+    /** [ShownGame.key] du jeu choisi ; null : tous les jeux. */
+    fun selected(savedStateHandle: SavedStateHandle): String? =
+        savedStateHandle.get<String>(SELECTED_GAME)?.takeIf { it != ALL_GAMES }
 }

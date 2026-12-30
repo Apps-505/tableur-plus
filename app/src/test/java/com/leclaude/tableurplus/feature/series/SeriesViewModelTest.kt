@@ -10,6 +10,7 @@ import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoRoundInput
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoFinishState
 import com.leclaude.tableurplus.feature.players.NameError
+import com.leclaude.tableurplus.testing.FakeCounterRepository
 import com.leclaude.tableurplus.testing.FakePapayooRepository
 import com.leclaude.tableurplus.testing.FakePlayerRepository
 import com.leclaude.tableurplus.testing.FakeSeriesRepository
@@ -62,7 +63,7 @@ class SeriesViewModelTest {
     private fun TestScope.viewModel(): SeriesViewModel {
         val viewModel = SeriesViewModel(
             SavedStateHandle(mapOf(SeriesViewModel.SERIES_ID to 1L)),
-            DefaultAllGamesRepository(FakePapayooRepository(), FakeSkyjoRepository(games)),
+            DefaultAllGamesRepository(FakePapayooRepository(), FakeSkyjoRepository(games), FakeCounterRepository()),
             FakePlayerRepository(SampleGames.players),
             repository,
             errors,
@@ -141,7 +142,7 @@ class SeriesViewModelTest {
     fun `an open game shows its place in each series`() = runTest {
         val viewModel = GameSeriesViewModel(
             SavedStateHandle(mapOf(GameSeriesViewModel.GAME_ID to 2L)),
-            DefaultAllGamesRepository(FakePapayooRepository(), FakeSkyjoRepository(games)),
+            DefaultAllGamesRepository(FakePapayooRepository(), FakeSkyjoRepository(games), FakeCounterRepository()),
             repository,
         )
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.places.collect {} }

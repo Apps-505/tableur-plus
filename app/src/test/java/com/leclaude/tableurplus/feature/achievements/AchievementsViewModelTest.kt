@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import com.leclaude.tableurplus.data.repository.DefaultAllGamesRepository
 import com.leclaude.tableurplus.domain.achievements.Achievement
 import com.leclaude.tableurplus.testing.AchievementSamples
+import com.leclaude.tableurplus.testing.FakeCounterRepository
 import com.leclaude.tableurplus.testing.FakePapayooRepository
 import com.leclaude.tableurplus.testing.FakePlayerRepository
 import com.leclaude.tableurplus.testing.FakeSkyjoRepository
@@ -33,6 +34,7 @@ class AchievementsViewModelTest {
         val games = DefaultAllGamesRepository(
             FakePapayooRepository(initialGames = listOf(AchievementSamples.papayoo)),
             FakeSkyjoRepository(listOf(AchievementSamples.lost, AchievementSamples.won) + AchievementSamples.streak),
+            FakeCounterRepository(),
         )
         val handle = SavedStateHandle(mapOf(AchievementsViewModel.PLAYER_ID to SampleGames.ids[player].value))
         val viewModel = AchievementsViewModel(handle, players, games) { NOW }
@@ -45,7 +47,8 @@ class AchievementsViewModelTest {
         val state = viewModel().uiState.value
         assertEquals("Camille", state.player?.name)
         assertEquals(NOW, state.now)
-        assertEquals(listOf(null) + PlayableGame.entries, state.achievements.groups.map { it.game })
+        // Aucun groupe « Compteurs » : ils n'ont pas de succès propre.
+        assertEquals(listOf(null, PlayableGame.PAPAYOO, PlayableGame.SKYJO), state.achievements.groups.map { it.game })
         state.achievements.groups.forEach { group ->
             assertEquals(setOf(group.game?.type), group.achievements.map { it.achievement.game }.toSet())
         }

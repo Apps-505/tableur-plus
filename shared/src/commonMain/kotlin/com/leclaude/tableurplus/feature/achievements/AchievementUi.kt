@@ -34,9 +34,10 @@ data class AchievementsUi(val groups: List<AchievementGroupUi>, val latest: List
             }
             val games = listOf(null) + PlayableGame.entries
             return AchievementsUi(
-                groups = games.map { game ->
-                    AchievementGroupUi(game, all.values.filter { it.achievement.game == game?.type })
-                },
+                groups = games
+                    .map { game -> AchievementGroupUi(game, all.values.filter { it.achievement.game == game?.type }) }
+                    // Pas de succès propre aux compteurs.
+                    .filter { it.achievements.isNotEmpty() },
                 latest = player.unlocks.asReversed().map { it.achievement }.distinct().take(LATEST).map(all::getValue),
             )
         }

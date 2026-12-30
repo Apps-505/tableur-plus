@@ -1,6 +1,11 @@
 package com.leclaude.tableurplus.domain.games
 
+import com.leclaude.tableurplus.domain.counter.model.Counter
+import com.leclaude.tableurplus.domain.counter.model.CounterEnd
+import com.leclaude.tableurplus.domain.counter.rules.CounterFinishState
+import com.leclaude.tableurplus.domain.counter.rules.CounterSavedGame
 import com.leclaude.tableurplus.domain.model.GameType
+import com.leclaude.tableurplus.domain.model.PlayedGame
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.model.ScoreOrder
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
@@ -41,9 +46,30 @@ class SavedGameTest {
         ),
     )
 
+    private fun counter(finish: CounterFinishState?, order: ScoreOrder = ScoreOrder.LOWEST_WINS) = SavedGame.Counter(
+        CounterSavedGame(
+            id = 7,
+            createdAt = 10,
+            counter = Counter(4, "Belote", "fox", order, CounterEnd.Manual),
+            players = seats,
+            end = CounterEnd.Manual,
+            records = emptyList(),
+            finish = finish,
+            lastActivityAt = 20,
+        ),
+    )
+
+    @Test
+    fun aCounterGivesItsOwnOrderAndItsOwnGame() {
+        val game = counter(finish = null, order = ScoreOrder.HIGHEST_WINS)
+        assertEquals(ScoreOrder.HIGHEST_WINS, game.scoreOrder)
+        assertEquals(PlayedGame(GameType.COUNTER, counter = 4), game.played)
+        assertEquals(PlayedGame(GameType.SKYJO), skyjo(finish = null).played)
+    }
+
     @Test
     fun everyGameGivesItsCommonData() {
-        val games = listOf(papayoo(finish = null), skyjo(finish = null))
+        val games = listOf(papayoo(finish = null), skyjo(finish = null), counter(finish = null))
         assertEquals(GameType.entries, games.map { it.type })
         games.forEach {
             assertEquals(listOf(7L, 10L, 20L), listOf(it.id, it.createdAt, it.lastActivityAt))
@@ -60,7 +86,11 @@ class SavedGameTest {
     @Test
     fun theLastChangeIncludesTheEnd() {
         listOf(15L to 20L, 30L to 30L).forEach { (end, changed) ->
-            listOf(papayoo(PapayooFinishState(end, manual = true)), skyjo(SkyjoFinishState(end, manual = true)))
+            listOf(
+                papayoo(PapayooFinishState(end, manual = true)),
+                skyjo(SkyjoFinishState(end, manual = true)),
+                counter(CounterFinishState(end, manual = true)),
+            )
                 .forEach {
                     assertEquals(end, it.finishedAt)
                     assertEquals(changed, it.changedAt)

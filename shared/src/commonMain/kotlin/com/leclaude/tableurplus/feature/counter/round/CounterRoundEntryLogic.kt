@@ -8,10 +8,14 @@ object CounterRoundEntryLogic {
     private const val MAX_DIGITS = 4
     private const val MINUS = "-"
 
-    /** Garde le signe moins de tête et quatre chiffres au plus : aucun score tapé n'est hors limites. */
-    fun clean(text: String): String {
+    /**
+     * Garde le signe moins de tête et quatre chiffres au plus : aucun score tapé n'est hors limites. Case qui n'avait
+     * que ce signe ([before]) : un chiffre tapé devant lui, curseur à gauche, ne le fait pas disparaître.
+     */
+    fun clean(text: String, before: String = ""): String {
         val trimmed = text.trim()
-        val sign = if (trimmed.startsWith('-') || trimmed.startsWith('−')) MINUS else ""
+        val leading = trimmed.startsWith('-') || trimmed.startsWith('−')
+        val sign = if (leading || (before == MINUS && MINUS in trimmed)) MINUS else ""
         return sign + trimmed.filter { it in '0'..'9' }.take(MAX_DIGITS)
     }
 
