@@ -129,6 +129,11 @@ class CounterImportTest {
         fun totals(file: BackupFile) = BackupMapper.games(file, player = ::PlayerId)
             .sortedBy { it.createdAt }.map { game -> game.places.values.toList() to game.finishedAt }
         assertEquals(totals(original), totals(exported))
+
+        fun inherited(file: BackupFile) =
+            file.counterGames.sortedBy { it.createdAt }.map { game -> game.rounds.map { it.inherited } }
+        assertEquals(inherited(original), inherited(exported))
+        assertTrue(inherited(exported).flatten().containsAll(listOf(true, false)))
         assertEquals(
             original.counters.map { it.name to it.createdAt },
             exported.counters.map { it.name to it.createdAt },
