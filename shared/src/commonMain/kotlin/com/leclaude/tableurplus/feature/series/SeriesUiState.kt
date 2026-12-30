@@ -99,6 +99,7 @@ object SeriesUiMapper {
         finished = game.finished,
         scores = game.ranking.associate { it.player to it.total },
         winners = game.winners.toSet(),
+        order = game.scoreOrder,
     )
 
     private fun table(games: List<GameSummary>, names: Map<PlayerId, String>): SeriesTableUi {

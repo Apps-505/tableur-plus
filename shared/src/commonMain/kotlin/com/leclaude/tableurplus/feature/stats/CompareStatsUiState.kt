@@ -28,7 +28,7 @@ data class ComparedPlayerUi(val player: PlayerRowUi, val summary: PlacesUi) {
     val winShare: Double get() = if (summary.places.isEmpty()) 0.0 else summary.wins.toDouble() / summary.places.size
 }
 
-/** Moyennes par manche à un jeu, la plus basse d'abord ; un joueur sans manche n'y est pas. */
+/** Moyennes par manche à un jeu, la meilleure d'abord ; un joueur sans manche n'y est pas. */
 data class RoundMeansUi(val game: PlayableGame, val means: List<PlayerMeanUi>)
 
 data class PlayerMeanUi(val player: PlayerRowUi, val mean: Double)
@@ -53,9 +53,11 @@ object CompareStatsUiMapper {
         )
     }
 
-    private fun means(stats: List<Pair<PlayerRowUi, List<GameStatsUi>>>, game: PlayableGame) = stats
-        .mapNotNull { (player, all) ->
-            all.first { it.game == game }.common.roundScores?.let { PlayerMeanUi(player, it.mean) }
-        }
-        .sortedBy { it.mean }
+    private fun means(stats: List<Pair<PlayerRowUi, List<GameStatsUi>>>, game: PlayableGame): List<PlayerMeanUi> {
+        val ofGame = stats.map { (player, all) -> player to all.first { it.game == game }.common }
+        val order = ofGame.firstOrNull()?.second?.order ?: return emptyList()
+        return ofGame
+            .mapNotNull { (player, common) -> common.roundScores?.let { PlayerMeanUi(player, it.mean) } }
+            .sortedWith(compareBy(order.bestFirst()) { it.mean })
+    }
 }

@@ -2,7 +2,10 @@ package com.leclaude.tableurplus.domain.games
 
 import com.leclaude.tableurplus.domain.model.GameType
 import com.leclaude.tableurplus.domain.model.PlayerId
+import com.leclaude.tableurplus.domain.model.ScoreOrder
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooRanking
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSavedGame
+import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoRanking
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoSavedGame
 
 /**
@@ -30,11 +33,15 @@ sealed interface SavedGame {
     /** Place de chaque joueur encore présent, ex æquo compris ; provisoire si la partie est en cours. */
     val places: Map<PlayerId, Int>
 
+    /** Sens du score de cette partie. */
+    val scoreOrder: ScoreOrder
+
     /** Dernier changement, fin comprise. */
     val changedAt: Long get() = maxOf(lastActivityAt, finishedAt ?: 0)
 
     data class Papayoo(val game: PapayooSavedGame) : SavedGame {
         override val type get() = GameType.PAPAYOO
+        override val scoreOrder get() = PapayooRanking.ORDER
         override val id get() = game.id
         override val createdAt get() = game.createdAt
         override val lastActivityAt get() = game.lastActivityAt
@@ -47,6 +54,7 @@ sealed interface SavedGame {
 
     data class Skyjo(val game: SkyjoSavedGame) : SavedGame {
         override val type get() = GameType.SKYJO
+        override val scoreOrder get() = SkyjoRanking.ORDER
         override val id get() = game.id
         override val createdAt get() = game.createdAt
         override val lastActivityAt get() = game.lastActivityAt

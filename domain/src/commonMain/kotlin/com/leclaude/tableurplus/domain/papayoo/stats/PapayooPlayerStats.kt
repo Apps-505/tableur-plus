@@ -2,6 +2,7 @@ package com.leclaude.tableurplus.domain.papayoo.stats
 
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooBetOutcome
+import com.leclaude.tableurplus.domain.papayoo.rules.PapayooRanking
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooRevengeRules
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSavedGame
 import com.leclaude.tableurplus.domain.stats.DatedScore
@@ -60,6 +61,7 @@ data class PapayooPlayerStats(
                     rounds = rounds.map { (date, round) -> DatedScore(round.score.totalOf(player), date) },
                     bins = BINS,
                     results = mine.mapNotNull { result(player, it) },
+                    order = PapayooRanking.ORDER,
                 ),
                 roundsWithoutPoints = scores.count { it.trickPoints == 0 },
                 papayooTaken = papayooHolders.count { it == player },

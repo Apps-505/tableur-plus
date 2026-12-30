@@ -2,6 +2,7 @@ package com.leclaude.tableurplus.domain.games
 
 import com.leclaude.tableurplus.domain.model.GameType
 import com.leclaude.tableurplus.domain.model.PlayerId
+import com.leclaude.tableurplus.domain.model.ScoreOrder
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooFinishState
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameSetup
@@ -52,6 +53,7 @@ class SavedGameTest {
             assertNull(it.finishedAt)
             assertNull(it.sourceGameId)
             assertEquals(20, it.changedAt)
+            assertEquals(ScoreOrder.LOWEST_WINS, it.scoreOrder)
         }
     }
 

@@ -27,19 +27,8 @@ Le compilateur donne une partie de la liste ([ADR 0009](adr/0009-lecture-commune
 ### Règles
 
 - [ ] Moteur dans `domain/<jeu>` (`model`, `rules`, `stats`), sans rien reprendre du moteur d'un autre jeu. Il peut faire l'objet d'une première PR, avant `GameType`.
-- [ ] **Sens du score.** Le plus petit gagne, partout dans le code commun. Si le nouveau jeu fait l'inverse, le sens se règle d'abord, dans sa propre PR `refactor:` :
-
-| Endroit | Ce qui est supposé |
-|---|---|
-| `SeriesStandings` | Plus petit cumul en tête, et ordre des absents |
-| `GameStats.of` | Meilleure manche = plus petit score, pire = plus grand |
-| `GameCourse`, `PlayerAchievements` | Un point d'avance = le deuxième en a un de plus |
-| `CompareStatsUiMapper.means` | Moyenne la plus basse d'abord |
-| `MeansCard` (`CompareStatsScreen`) | Barre la plus longue = moyenne la plus haute |
-| `ChartScale`, `ScoreChart` | La limite est un plafond à ne pas atteindre ; `null` si le jeu n'en a pas |
-| `RankedPlayer.progress` (`GameSummary`) | Barre vers cette limite ; `null` si le jeu n'en a pas |
-| `REGLES.md`, § 7 et 9 | Mêmes règles, en toutes lettres |
-
+- [ ] **Sens du score** : `SavedGame.scoreOrder` ([ADR 0015](adr/0015-sens-du-score.md)). Séries, meilleure manche, moyennes et succès communs le suivent. Dans le code commun, ne jamais comparer deux scores sans lui. `REGLES.md`, § 7 et 9 : préciser les règles si le plus grand gagne.
+- [ ] Limite ou cible (`ChartScale`, `RankedPlayer.progress`) : `null` si le jeu n'en a pas.
 - [ ] Fonctions communes à tous les jeux, prévues dès le moteur : fin automatique et à la main, reprise, copie, correction et suppression de la dernière manche, joueurs qui partent, arrivent ou reviennent, saisie gardée avant validation, ex æquo.
 
 ### Ce que le compilateur exige
