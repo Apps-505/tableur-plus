@@ -38,6 +38,7 @@ import kotlin.collections.List
 /**
  * Tableau des manches, une colonne par joueur ; seule la dernière manche se touche, pour la corriger.
  *
+ * @param hint explication au-dessus du tableau.
  * @param before contenu placé avant une manche (changement de paramètres).
  * @param after contenu placé sous une manche (explication d'un score).
  * @param footer contenu placé après la dernière manche.
@@ -48,6 +49,7 @@ internal fun RoundsTable(
     players: List<String>,
     rounds: Int,
     onCorrect: () -> Unit,
+    hint: String = stringResource(Res.string.game_last_round_hint),
     before: @Composable (round: Int) -> Unit = {},
     after: @Composable (round: Int) -> Unit = {},
     footer: @Composable () -> Unit = {},
@@ -57,7 +59,7 @@ internal fun RoundsTable(
     Card(shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             SectionTitle(stringResource(Res.string.game_rounds))
-            TableHint(stringResource(Res.string.game_last_round_hint))
+            TableHint(hint)
             TableRow(label = "", columns = players.size) { index ->
                 val style = MaterialTheme.typography.labelMedium
                 // À huit joueurs, un nom rétrécit au lieu de passer à la ligne.

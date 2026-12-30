@@ -27,6 +27,15 @@ object SkullKingSampleGames {
         round(line(0, 0), line(3, 3), line(1, 2)),
     )
 
+    /** Les cinq manches suivantes : Camille et Julie finissent à 250, Paul à 220. */
+    val tenRounds = fiveRounds + listOf(
+        round(line(2, 1), line(1, 1, 20), line(4, 4)),
+        round(line(3, 3, 10), line(0, 1), line(3, 3)),
+        round(line(2, 4), line(2, 2), line(3, 2)),
+        round(line(4, 4), line(3, 3, 60), line(0, 2)),
+        round(line(3, 4), line(2, 1), line(5, 5, 50)),
+    )
+
     fun game(
         rounds: List<SkullKingRoundInput> = emptyList(),
         variants: SkullKingVariants = SkullKingVariants(),

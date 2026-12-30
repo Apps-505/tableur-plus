@@ -24,9 +24,12 @@ import com.leclaude.tableurplus.ui.components.MainButton
 import com.leclaude.tableurplus.ui.components.MainSideButton
 import org.jetbrains.compose.resources.stringResource
 
-/** « Accueil » et « Rejouer » sur une ligne, puis « Statistiques », « Reprendre » et « Dupliquer » en cases. */
+/**
+ * « Accueil » et « Rejouer » sur une ligne, puis « Statistiques », « Reprendre » (si [resumable]) et « Dupliquer » en
+ * cases.
+ */
 @Composable
-fun FinishedGameButtons(actions: FinishedGameActions) {
+fun FinishedGameButtons(actions: FinishedGameActions, resumable: Boolean = true) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(modifier = Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             MainSideButton(
@@ -53,7 +56,9 @@ fun FinishedGameButtons(actions: FinishedGameActions) {
                 .weight(1f)
                 .fillMaxHeight()
             ActionTile(Res.drawable.ic_stats, stringResource(Res.string.stats_title), actions.onStats, tile)
-            ActionTile(Res.drawable.ic_resume, stringResource(Res.string.history_resume), actions.onResume, tile)
+            if (resumable) {
+                ActionTile(Res.drawable.ic_resume, stringResource(Res.string.history_resume), actions.onResume, tile)
+            }
             ActionTile(
                 Res.drawable.ic_duplicate,
                 stringResource(Res.string.history_duplicate),

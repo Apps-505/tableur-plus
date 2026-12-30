@@ -787,4 +787,29 @@
     <string name="variant_loot">Loot</string>
     <string name="variant_loot_desc">+20 for two allies who both make their bid</string>
     <string name="variant_loot_two_players">Not with 2 players</string>
+    <plurals name="skull_king_rounds_out_of">
+        <item quantity="one">%1$d round out of %2$d</item>
+        <item quantity="other">%1$d rounds out of %2$d</item>
+    </plurals>
+    <plurals name="skull_king_next_deal">
+        <item quantity="one">%1$d card · %2$s deals, %3$s starts</item>
+        <item quantity="other">%1$d cards · %2$s deals, %3$s starts</item>
+    </plurals>
+    <string name="skull_king_tie_break">Play a tie-break round</string>
+    <string name="skull_king_rounds_hint">Below the score: bid/tricks.</string>
+    <string name="skull_king_rules_cards">Cards</string>
+    <string name="skull_king_rules_cards_desc">1 card each in the first round, then one more each round.</string>
+    <string name="skull_king_rules_cards_max">%1$d at most: the deck has no more.</string>
+    <string name="skull_king_rules_starter">First player</string>
+    <string name="skull_king_rules_starter_desc">The player to the dealer’s left. The deal moves clockwise.</string>
+    <string name="skull_king_rules_made">Bid made</string>
+    <string name="skull_king_rules_made_desc">20 points per trick. Zero bid: 10 points per card dealt.</string>
+    <string name="skull_king_rules_missed">Bid missed</string>
+    <string name="skull_king_rules_missed_desc">−10 points per trick over or under. Zero bid: −10 points per card dealt.</string>
+    <string name="skull_king_rules_bonus">Bonuses, for each trick won</string>
+    <string name="skull_king_rules_bonus_desc">Green, yellow or purple 14: 10. Black 14: 20. Mermaid taken by a pirate: 20. Pirate taken by the Skull King: 30. Skull King taken by a mermaid: 40.</string>
+    <string name="skull_king_rules_bonus_made">Only if the bid is made.</string>
+    <string name="skull_king_rules_ghost">Ghost</string>
+    <string name="skull_king_rules_ghost_desc">With 2 players, the third hand plays too but does not score.</string>
+    <string name="skull_king_rules_end">After round %1$d; if the lead is shared, a tie-break is possible.</string>
 </resources>
