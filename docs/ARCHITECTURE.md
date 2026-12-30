@@ -6,7 +6,7 @@ Kotlin Multiplatform et Compose Multiplatform, comme papayo-reloaded et skyjobar
 
 | Module | Contenu | Dépend de |
 |---|---|---|
-| `domain` | Règles des noms de joueurs, types de jeux, partie de n'importe quel jeu (`games`), un paquet par jeu (`papayoo`, `skyjo`, `counter`) avec ses règles, et les interfaces des dépôts (`repository`, `settings`, `backup`). Kotlin pur | rien |
+| `domain` | Règles des noms de joueurs, types de jeux, partie de n'importe quel jeu (`games`), un paquet par jeu (`papayoo`, `skyjo`, `counter`, `skullking`) avec ses règles, et les interfaces des dépôts (`repository`, `settings`, `backup`). Kotlin pur | rien |
 | `shared` | Base Room, dépôts, ViewModels, écrans, thème, textes, icônes | `domain` |
 | `app` | Point d'entrée Android, base sur Android, tests d'écran et tests sur émulateur | `shared` |
 | `web` | Point d'entrée du navigateur, base sur le web, page et fichiers du site | `shared` |

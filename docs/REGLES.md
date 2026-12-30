@@ -717,7 +717,82 @@ Un compteur sert à un jeu qui n'a pas ses propres écrans : Belote, Tarot… Ch
 - **Classement et succès communs** : les parties comptent. Chaque compteur est un jeu différent pour « Touche-à-tout ». Pas de succès propre aux compteurs.
 - **Import d'une sauvegarde** : même nom et même gagnant, c'est le même compteur, et celui de l'app garde ses réglages. Même nom et gagnant contraire : il est ajouté sous « Belote (2) ».
 
-## 12. Prévu
+## 12. Skull King
+
+En construction : ces règles sont calculées, mais le jeu n'est pas encore proposé dans l'app.
+
+De 2 à 8 joueurs, les mêmes pendant toute la partie.
+
+### Déroulement
+
+- **10 manches** : 1 carte par joueur à la première, puis une de plus à chaque manche. À 8 joueurs, 8 cartes aux manches 9 et 10 : le paquet n'en permet pas plus.
+- Le premier donneur est choisi à chaque partie. La distribution tourne dans le sens horaire ; le voisin de gauche du donneur commence.
+- Avant de jouer, chacun annonce sa **mise** : les plis qu'il pense remporter.
+
+### Score d'une manche
+
+| Mise | Réussie | Ratée |
+|---|---|---|
+| 1 ou plus | 20 points par pli, plus les bonus | −10 par pli d'écart, en trop ou en moins |
+| 0 | 10 × cartes distribuées | −10 × cartes distribuées, quel que soit le nombre de plis |
+
+**Bonus** : un seul total par joueur et par manche, seulement si une mise de 1 ou plus est réussie.
+
+| Dans un pli remporté | Bonus |
+|---|---|
+| 14 vert, jaune ou violet | 10 chacun |
+| 14 noir | 20 |
+| Sirène prise par un pirate | 20 chacune |
+| Pirate pris par Skull King | 30 chacun |
+| Skull King pris par une sirène | 40 |
+
+### Contrôles de la saisie
+
+- Mise et plis : de 0 au nombre de cartes. La somme des mises est libre.
+- La somme des plis est égale au nombre de cartes. À 2 joueurs, elle peut être plus petite : le reste va au fantôme, le troisième jeu de cartes, qui ne marque pas de points.
+- Bonus : un multiple de 10, 240 au plus. C'est le cas extrême : tous les 14 (50), deux sirènes (40) et cinq pirates (150).
+
+### Fin de partie
+
+- La partie s'arrête après la 10e manche, ou à la main. Le plus grand total gagne.
+- **Égalité** : la victoire est partagée et la place suivante est sautée (1, 1, 3). Une **manche de départage** est proposée : tous les joueurs la jouent, avec autant de cartes qu'à la dernière manche.
+- **Reprendre ou dupliquer** : une partie arrêtée à la main continue comme prévu ; si toutes les manches sont jouées, une de plus s'ajoute.
+- Seule la **dernière manche** peut être corrigée ou supprimée. Supprimer un départage permet de le rejouer ; supprimer aussi la 10e manche ramène la partie à 10 manches.
+
+### Exemples de référence
+
+| N° | Cartes | Mise | Plis | Bonus | Score |
+|---|---|---|---|---|---|
+| 1 | 3 | 3 | 3 | – | 60 |
+| 2 | 5 | 2 | 4 | – | −20 |
+| 3 | 5 | 4 | 2 | – | −20 |
+| 4 | 7 | 0 | 0 | – | 70 |
+| 5 | 9 | 0 | 2 | – | −90 |
+| 6 | 9 | 0 | 1 | – | −90 |
+| 7 | 6 | 1 | 1 | 14 jaune, Skull King pris par une sirène : 50 | 70 |
+| 8 | 6 | 2 | 1 | 14 noir remporté, perdu car la mise est ratée | −10 |
+| 9 | 8, à la manche 10, à 8 joueurs | 0 | 0 | – | 80 |
+
+Partie entière : mise/plis, bonus éventuel, puis total.
+
+| Manche | Camille | Paul | Julie |
+|---|---|---|---|
+| 1 | 0/0 → 10 | 1/1, bonus 10 → 30 | 0/0 → 10 |
+| 2 | 1/1 → 30 | 1/0 → 20 | 0/1 → −10 |
+| 3 | 2/2, bonus 30 → 100 | 0/0 → 50 | 1/1 → 10 |
+| 4 | 1/2 → 90 | 2/1 → 40 | 1/1, bonus 40 → 70 |
+| 5 | 0/0 → 140 | 3/3 → 100 | 1/2 → 60 |
+| 6 | 2/1 → 130 | 1/1, bonus 20 → 140 | 4/4 → 140 |
+| 7 | 3/3, bonus 10 → 200 | 0/1 → 70 | 3/3 → 200 |
+| 8 | 2/4 → 180 | 2/2 → 110 | 3/2 → 190 |
+| 9 | 4/4 → 260 | 3/3, bonus 60 → 230 | 0/2 → 100 |
+| 10 | 3/4 → **250** | 2/1 → 220 | 5/5, bonus 50 → **250** |
+| Départage, 10 cartes | 3/3 → 310 | 4/3 → 210 | 4/4 → **330** |
+
+- Après la manche 10 : Camille et Julie 1res, Paul 3e. Après le départage, Julie gagne seule.
+- Manche 10 corrigée, Camille à 4/4 : 340, elle gagne seule.
+
+## 13. Prévu
 
 ### Idées
 
