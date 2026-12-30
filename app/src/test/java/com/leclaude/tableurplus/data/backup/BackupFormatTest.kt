@@ -19,19 +19,16 @@ class BackupFormatTest {
     private val version = BackupFile.CURRENT_VERSION
 
     /** Une ligne par champ : « SkyjoBackupScore.cards: INT ». */
-    private fun fields(descriptor: SerialDescriptor, seen: MutableSet<String> = mutableSetOf()): List<String> {
-        val own = if (descriptor.kind == StructureKind.CLASS && seen.add(descriptor.name)) {
-            (0 until descriptor.elementsCount).map { index ->
-                val optional = if (descriptor.isElementOptional(index)) ", facultatif" else ""
-                val type = type(descriptor.getElementDescriptor(index))
-                "${descriptor.name}.${descriptor.getElementName(index)}: $type$optional"
-            }
-        } else {
-            emptyList()
-        }
-        // Classe déjà vue : ses champs aussi.
-        if (own.isEmpty() && descriptor.kind == StructureKind.CLASS) return emptyList()
-        return own + descriptor.elementDescriptors.flatMap { fields(it, seen) }
+    private fun fields(descriptor: SerialDescriptor, seen: MutableSet<String> = mutableSetOf()): List<String> = when {
+        descriptor.kind != StructureKind.CLASS -> descriptor.elementDescriptors.flatMap { fields(it, seen) }
+        seen.add(descriptor.name) -> ownFields(descriptor) + descriptor.elementDescriptors.flatMap { fields(it, seen) }
+        else -> emptyList()
+    }
+
+    private fun ownFields(descriptor: SerialDescriptor) = (0 until descriptor.elementsCount).map { index ->
+        val optional = if (descriptor.isElementOptional(index)) ", facultatif" else ""
+        val type = type(descriptor.getElementDescriptor(index))
+        "${descriptor.name}.${descriptor.getElementName(index)}: $type$optional"
     }
 
     private val SerialDescriptor.name get() = serialName.removeSuffix("?").substringAfterLast('.')
@@ -54,6 +51,7 @@ class BackupFormatTest {
         // Version tout juste incrémentée : ce qui change depuis la précédente.
         val before = frozen(version) ?: frozen(version - 1).orEmpty()
         val changes = (current - before.toSet()).map { "+ $it" } + (before - current.toSet()).map { "- $it" }
+        val lines = changes.joinToString("") { "\n$it" }
         assertTrue(
             changes.isEmpty() && frozen(version) != null,
             """
@@ -61,7 +59,7 @@ class BackupFormatTest {
             Champ facultatif sans effet sur un score : compléter v$version.txt avec les lignes ci-dessous.
             Tout le reste, dont une variante comptée ou un jeu : incrémenter CURRENT_VERSION, puis créer le fichier de
             la nouvelle version, copie du précédent avec ces lignes. Ne pas toucher à ceux des versions d'avant.
-            """.trimIndent() + changes.joinToString("") { "\n$it" },
+            """.trimIndent() + lines,
         )
     }
 
