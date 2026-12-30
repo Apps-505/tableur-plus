@@ -739,4 +739,52 @@
     <string name="counter_intro">A counter works for any game without its own tile: Belote, Tarot…</string>
     <string name="counter_edit">Edit the counter</string>
     <string name="counter_setting">Counter</string>
+    <string name="skull_king_starts">%1$s starts</string>
+    <string name="skull_king_bids">Bids</string>
+    <string name="skull_king_bid_field">Bid of %1$s</string>
+    <string name="skull_king_step_down">%1$s: take %2$d off</string>
+    <string name="skull_king_step_up">%1$s: add %2$d</string>
+    <plurals name="skull_king_bids_total">
+        <item quantity="one">Bids: %1$d for %2$d trick</item>
+        <item quantity="other">Bids: %1$d for %2$d tricks</item>
+    </plurals>
+    <string name="skull_king_bids_continue">Round played: enter the tricks</string>
+    <string name="skull_king_bids_corrected">On to the tricks</string>
+    <string name="skull_king_missing_bid">Bid missing for %1$s.</string>
+    <string name="skull_king_impossible_bid">The bid of %1$s must be between 0 and %2$d.</string>
+    <string name="skull_king_tricks">Tricks won</string>
+    <string name="skull_king_tricks_field">Tricks of %1$s</string>
+    <plurals name="skull_king_tricks_total">
+        <item quantity="one">%1$d trick out of %2$d</item>
+        <item quantity="other">%1$d tricks out of %2$d</item>
+    </plurals>
+    <string name="skull_king_bid_short">· bid %1$d</string>
+    <string name="skull_king_bid_missed">Bid missed by %1$d</string>
+    <string name="skull_king_zero_missed">Zero bid missed</string>
+    <string name="skull_king_bonus">Bonus</string>
+    <string name="skull_king_bonus_field">Bonus of %1$s</string>
+    <string name="skull_king_loot_hint">Loot: +%1$d bonus for each of the two allies, if both bids are made.</string>
+    <plurals name="skull_king_ghost">
+        <item quantity="one">%1$d trick for the ghost</item>
+        <item quantity="other">%1$d tricks for the ghost</item>
+    </plurals>
+    <string name="skull_king_kraken_trick">1 trick destroyed by the Kraken</string>
+    <string name="skull_king_whale_trick">1 trick discarded by the White Whale</string>
+    <string name="skull_king_edit_bids">Edit the bids</string>
+    <string name="skull_king_missing_tricks">Tricks missing for %1$s.</string>
+    <string name="skull_king_impossible_tricks">The tricks of %1$s must be between 0 and %2$d.</string>
+    <plurals name="skull_king_wrong_total">
+        <item quantity="one">%1$d trick entered: there must be %2$d.</item>
+        <item quantity="other">%1$d tricks entered: there must be %2$d.</item>
+    </plurals>
+    <string name="skull_king_wrong_bonus">The bonus of %1$s must be a multiple of %2$d, %3$d at most.</string>
+    <string name="variant_kept_bonus">Bonus even if the bid is missed</string>
+    <string name="variant_kept_bonus_desc">Bonuses are also added to a missed bid</string>
+    <string name="variant_kraken">Kraken</string>
+    <string name="variant_kraken_desc">It can destroy a trick</string>
+    <string name="variant_white_whale">White Whale</string>
+    <string name="variant_white_whale_desc">It can have a trick discarded</string>
+    <string name="variant_loot">Loot</string>
+    <string name="variant_loot_desc">+20 for two allies who both make their bid</string>
+    <string name="variant_loot_two_players">Not with 2 players</string>
 </resources>

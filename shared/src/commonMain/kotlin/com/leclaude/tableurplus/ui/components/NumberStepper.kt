@@ -63,7 +63,7 @@ data class NumberStepperLabels(val field: String, val down: String, val up: Stri
 
 /**
  * Nombre d'un joueur, en un seul bloc : la case, à remplir au clavier, entre « − » et « + ». Son contenu part de
- * [value], puis chaque changement est annoncé par [onValue].
+ * [value], puis chaque changement est annoncé par [onValue]. [hint] : valeur d'une case vide, en gris.
  */
 @Composable
 internal fun NumberStepper(
@@ -74,6 +74,7 @@ internal fun NumberStepper(
     value: String,
     onValue: (String) -> Unit,
     modifier: Modifier = Modifier,
+    hint: String = "",
 ) {
     val state = rememberTextFieldState(value)
     val report by rememberUpdatedState(onValue)
@@ -93,7 +94,7 @@ internal fun NumberStepper(
                 shape = RoundedCornerShape(topStart = 12.dp, bottomStart = 12.dp),
                 onStep = { step(-1) },
             )
-            NumberField(chain, fieldKey, labels.field, rules, state, interactions, Modifier.weight(1f))
+            NumberField(chain, fieldKey, labels.field, rules, state, interactions, hint, Modifier.weight(1f))
             StepKey(
                 sign = "+",
                 description = labels.up,
@@ -155,22 +156,29 @@ private fun NumberField(
     rules: NumberStepperRules,
     state: TextFieldState,
     interactions: MutableInteractionSource,
+    hint: String,
     modifier: Modifier = Modifier,
 ) {
     val focusManager = LocalFocusManager.current
     val colors = MaterialTheme.colorScheme
     val last = chain.isLast(fieldKey)
+    val textStyle = ScoreTextStyle.copy(fontSize = 17.sp, textAlign = TextAlign.Center, color = colors.onSurface)
     BasicTextField(
         state = state,
         lineLimits = TextFieldLineLimits.SingleLine,
         inputTransformation = remember(rules) { cleaning(rules) },
         outputTransformation = RealMinus,
-        textStyle = ScoreTextStyle.copy(fontSize = 17.sp, textAlign = TextAlign.Center, color = colors.onSurface),
+        textStyle = textStyle,
         cursorBrush = SolidColor(colors.primary),
         interactionSource = interactions,
         keyboardOptions = numberKeyboard.copy(imeAction = if (last) ImeAction.Done else ImeAction.Next),
         onKeyboardAction = { if (last) focusManager.clearFocus() else chain.goToNext(fieldKey) },
-        decorator = { inner -> Box(contentAlignment = Alignment.Center) { inner() } },
+        decorator = { inner ->
+            Box(contentAlignment = Alignment.Center) {
+                if (state.text.isEmpty()) Text(hint, style = textStyle, color = colors.onSurfaceVariant)
+                inner()
+            }
+        },
         modifier = modifier
             .fillMaxHeight()
             .focusRequester(chain.requester(fieldKey))

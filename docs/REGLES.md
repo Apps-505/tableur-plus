@@ -770,6 +770,13 @@ Effets entre variantes :
 - **Pli détruit** : avec le Kraken ou la Baleine blanche, une case par carte dit qu'un pli a été perdu ; il en faut alors un de moins. À 2 joueurs, rien à cocher : un pli peut déjà manquer.
 - Bonus : un multiple de 10, 240 au plus, ou 280 avec le Butin et une mise réussie. Aucun bonus sans pli remporté, sauf le Butin. 240 est le cas extrême : tous les 14 (50), deux sirènes (40) et cinq pirates (150).
 
+### Saisie d'une manche
+
+- **Deux pages** : les mises avant de jouer, avec le nombre de cartes, le donneur et le premier joueur ; puis les plis et les bonus. « Modifier les mises » revient en arrière sans rien perdre.
+- Un bonus n'est demandé qu'au joueur qui peut en avoir un ; case vide : 0. Un bonus tapé avant de corriger les plis ne compte plus si la mise devient ratée.
+- Tout est gardé au fil de la frappe : fermer l'app ne perd rien. Un nombre impossible est signalé, mais pas gardé.
+- La correction de la dernière manche s'ouvre sur les plis ; ses mises se modifient aussi.
+
 ### Fin de partie
 
 - La partie s'arrête après la 10e manche, ou à la main. Le plus grand total gagne.

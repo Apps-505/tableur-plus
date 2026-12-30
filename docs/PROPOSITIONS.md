@@ -32,13 +32,12 @@ En cours : règles et variantes écrites et calculées ([REGLES.md](REGLES.md#12
 | 1 | Règles et calcul de base | Fait |
 | 2 | Variantes | Fait |
 | 3 | Base et dépôt | Fait |
-| 4 | Nouvelle partie, mises, fin de manche | À faire |
+| 4 | Mises, fin de manche, choix des variantes | Fait |
 | 5 | Écran d'une partie, rappel des règles | À faire |
-| 6 | Mise en service : choix du jeu, historique, sauvegarde, statistiques, séries, succès, « À propos », guide, téléphones simulés | À faire |
+| 6 | Mise en service : nouvelle partie, choix du jeu, historique, sauvegarde, statistiques, séries, succès, « À propos », guide, téléphones simulés | À faire |
 
 Décidé avec le propriétaire le 2026-12-30, à écrire dans `REGLES.md` avec chaque PR :
 
-- **Saisie** : les mises sur une page, puis les plis et les bonus sur une autre. Donneur et premier joueur affichés.
 - **Statistiques** : mises réussies, mises à zéro réussies sur tentées, bonus moyen par manche ; répartition −50 et moins, −40 à −10, 0 à 30, 40 à 60, 70 à 100, 110 et plus.
 - **Succès** : Passager clandestin / Stowaway (mise à zéro réussie avec 8 cartes ou plus), Métronome / Metronome (5 mises réussies de suite dans une partie), Pactole / Jackpot (60 points de bonus ou plus en une manche), Naufrage / Shipwreck (80 points perdus ou plus en une manche). « Au buzzer » : 10 points d'avance, puisque tous les scores sont des multiples de 10.
 - **Contrôle du découpage** : ajouter `skullking` à la liste des jeux avec `GameType` (`GameFilesTest`) ; d'ici là, le lancer à la main avec ce nom.
