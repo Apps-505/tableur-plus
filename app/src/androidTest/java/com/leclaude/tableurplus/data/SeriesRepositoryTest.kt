@@ -11,6 +11,7 @@ import com.leclaude.tableurplus.data.repository.DefaultSkyjoRepository
 import com.leclaude.tableurplus.domain.counter.model.Counter
 import com.leclaude.tableurplus.domain.counter.model.CounterEnd
 import com.leclaude.tableurplus.domain.model.GameType
+import com.leclaude.tableurplus.domain.model.PlayedGame
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.model.ScoreOrder
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
@@ -77,7 +78,7 @@ class SeriesRepositoryTest {
         assertRefused("autre jeu") { series.setSeries(papayoo, SeriesChoice(existing = setOf(evening))) }
         assertRefused("autre jeu") { series.addGames(evening, setOf(papayoo)) }
         series.setSeries(papayoo, SeriesChoice(created = listOf("Réveillon")))
-        assertEquals(setOf(papayoo), all().single { it.game == GameType.PAPAYOO }.gameIds)
+        assertEquals(setOf(papayoo), all().single { it.game == PlayedGame(GameType.PAPAYOO) }.gameIds)
     }
 
     @Test

@@ -1,6 +1,7 @@
 package com.leclaude.tableurplus.ui.games
 
 import androidx.compose.runtime.Composable
+import com.leclaude.tableurplus.domain.model.PlayedGame
 
 /**
  * Jeu tel qu'une partie le montre : son nom, son icône, ses statistiques. Pour un jeu qui a ses écrans, c'est
@@ -9,6 +10,9 @@ import androidx.compose.runtime.Composable
 sealed interface ShownGame {
     /** Écrans qui jouent ce jeu. */
     val playable: PlayableGame
+
+    /** Jeu dont il montre les parties, les séries et le classement. */
+    val played: PlayedGame
 
     /** Valeur unique et stable : adresse d'un écran, état gardé après une rotation. */
     val key: String

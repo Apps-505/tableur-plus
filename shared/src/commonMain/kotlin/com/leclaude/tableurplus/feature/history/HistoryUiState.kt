@@ -12,6 +12,7 @@ import com.leclaude.tableurplus.feature.series.SeriesUiMapper
 import com.leclaude.tableurplus.feature.skyjo.game.SkyjoEndRequest
 import com.leclaude.tableurplus.ui.format.Dates
 import com.leclaude.tableurplus.ui.games.PlayableGame
+import com.leclaude.tableurplus.ui.games.ShownGame
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.TimeZoneContext
@@ -49,7 +50,7 @@ sealed interface HistoryEntryUi {
 }
 
 /** Séries d'une partie en cours de choix. */
-data class HistorySeriesPickerUi(val game: PlayableGame, val options: List<SeriesOptionUi>)
+data class HistorySeriesPickerUi(val game: ShownGame, val options: List<SeriesOptionUi>)
 
 /** Parties et séries d'un mois ; [month] : de 1 à 12, [showYear] : une autre année que la nôtre. */
 data class HistoryMonthUi(val year: Int, val month: Int, val showYear: Boolean, val entries: List<HistoryEntryUi>)

@@ -179,7 +179,7 @@ private fun DuplicateButton(item: GameListItem, actions: HistoryActions, modifie
 private fun SeriesButton(item: GameListItem, label: StringResource, actions: HistoryActions, modifier: Modifier) {
     SecondaryButton(
         label = stringResource(label),
-        onClick = { actions.onEditSeries(item.game.playable, item.gameId) },
+        onClick = { actions.onEditSeries(item.game, item.gameId) },
         modifier = modifier,
         icon = Res.drawable.ic_series_add,
     )

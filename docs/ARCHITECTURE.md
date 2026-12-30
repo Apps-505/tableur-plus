@@ -19,6 +19,8 @@ Kotlin Multiplatform et Compose Multiplatform, comme papayo-reloaded et skyjobar
 
 Décision : [ADR 0009](adr/0009-lecture-commune.md). `AllGamesRepository` réunit les parties de tous les jeux ; les écrans communs (accueil, historique, séries, joueurs, statistiques, sauvegarde, choix du jeu) ne les lisent que là. Chaque partie y est un `SavedGame` (`domain/games`) : ce que tous les jeux ont en commun, et la partie du jeu. Les écrans d'un jeu gardent le dépôt de leur jeu ; l'historique aussi, seulement pour copier une partie.
 
+`PlayedGame` (`domain/model`) dit quelles parties sont comparables : le type de jeu et, pour un type qui en réunit plusieurs, lequel. Séries, classement et succès « Touche-à-tout » s'en servent, jamais de `GameType` seul.
+
 Un `when` sur `GameType`, `PlayableGame`, `ShownGame`, `SavedGame` ou un type par jeu (`GameSettingsUi`, `GameStatsUi`) n'a jamais de `else` : c'est ce qui empêche de compiler avec un jeu oublié.
 
 ## Navigation

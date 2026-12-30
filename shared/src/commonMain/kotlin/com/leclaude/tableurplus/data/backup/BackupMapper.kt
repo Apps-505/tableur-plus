@@ -30,7 +30,7 @@ object BackupMapper {
             BackupFile(
                 exportedAt = exportedAt,
                 players = players.map { BackupPlayer(it.id.value, it.name, it.icon) },
-                series = series.map { BackupSeries(it.game.code, it.name, it.gameIds.sorted()) },
+                series = series.map { BackupSeries(it.game.type.code, it.name, it.gameIds.sorted()) },
             ),
             ::add,
         ),

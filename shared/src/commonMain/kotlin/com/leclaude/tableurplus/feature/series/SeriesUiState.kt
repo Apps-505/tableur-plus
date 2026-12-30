@@ -82,7 +82,7 @@ object SeriesUiMapper {
     fun map(series: Series, games: List<GameSummary>, players: List<Player>): SeriesUi {
         val names = players.associate { it.id to it.name }
         val inSeries = SeriesPlaces.ordered(series, games)
-        val game = PlayableGame.of(series.game)
+        val game = PlayableGame.of(series.game.type)
         return SeriesUi(
             id = series.id,
             name = series.name,

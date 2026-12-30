@@ -3,6 +3,7 @@ package com.leclaude.tableurplus.feature.newgame
 import androidx.lifecycle.SavedStateHandle
 import com.leclaude.tableurplus.data.repository.DefaultAllGamesRepository
 import com.leclaude.tableurplus.domain.model.GameType
+import com.leclaude.tableurplus.domain.model.PlayedGame
 import com.leclaude.tableurplus.domain.series.Series
 import com.leclaude.tableurplus.testing.FakePapayooRepository
 import com.leclaude.tableurplus.testing.FakeSeriesRepository
@@ -32,7 +33,7 @@ class GameChoiceViewModelTest {
                 FakePapayooRepository(listOfNotNull(papayooAt?.let { papayoo.copy(lastActivityAt = it) })),
                 FakeSkyjoRepository(listOfNotNull(skyjoAt?.let { skyjo.copy(lastActivityAt = it) })),
             ),
-            FakeSeriesRepository(listOf(Series(3, GameType.SKYJO, "Réveillon", setOf(1)))),
+            FakeSeriesRepository(listOf(Series(3, PlayedGame(GameType.SKYJO), "Réveillon", setOf(1)))),
         )
 
     @Test

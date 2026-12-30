@@ -8,6 +8,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.leclaude.tableurplus.domain.model.GameType
+import com.leclaude.tableurplus.domain.model.PlayedGame
 import com.leclaude.tableurplus.domain.model.Player
 import com.leclaude.tableurplus.domain.series.Series
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
@@ -73,7 +74,7 @@ class SeriesScreenshotTest : ScreenshotTest() {
         names: List<Player> = SampleGames.players,
     ): SeriesUiState {
         val shown = if (running) games.dropLast(1) + games.last().copy(finish = null) else games
-        val series = Series(1, GameType.SKYJO, "Réveillon", shown.take(count).map { it.id }.toSet())
+        val series = Series(1, PlayedGame(GameType.SKYJO), "Réveillon", shown.take(count).map { it.id }.toSet())
         return SeriesUiState(
             loading = false,
             now = start + 4 * HOUR,

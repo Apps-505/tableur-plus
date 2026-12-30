@@ -1,7 +1,7 @@
 package com.leclaude.tableurplus.domain.stats
 
 import com.leclaude.tableurplus.domain.games.SavedGame
-import com.leclaude.tableurplus.domain.model.GameType
+import com.leclaude.tableurplus.domain.model.PlayedGame
 import com.leclaude.tableurplus.domain.model.PlayerId
 
 /** Ce qui départage d'abord les joueurs : part ou nombre de victoires. */
@@ -37,16 +37,21 @@ data class PlayerRanking(val ranked: List<RankedRecord>, val unranked: List<Play
         private val byWins = compareByDescending<PlayerRecord> { it.wins }.then(byShare)
 
         /**
-         * [type] : jeu compté, null pour tous. [since] : ne compte que les parties finies à cette date ou après, null
+         * [game] : jeu compté, null pour tous. [since] : ne compte que les parties finies à cette date ou après, null
          * pour toutes. Un joueur parti avant la fin d'une partie n'y a pas de place : elle ne compte pas pour lui.
          */
-        fun of(games: List<SavedGame>, sort: RankingSort, type: GameType? = null, since: Long? = null): PlayerRanking {
+        fun of(
+            games: List<SavedGame>,
+            sort: RankingSort,
+            game: PlayedGame? = null,
+            since: Long? = null,
+        ): PlayerRanking {
             val order = when (sort) {
                 RankingSort.SHARE -> byShare
                 RankingSort.WINS -> byWins
             }
             val (enough, few) = games
-                .filter { type == null || it.type == type }
+                .filter { game == null || it.played == game }
                 .filter { isCounted(it, since) }
                 .flatMap { it.places.entries }
                 .groupBy({ it.key }, { it.value })

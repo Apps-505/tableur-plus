@@ -1,6 +1,6 @@
 package com.leclaude.tableurplus.feature.newgame
 
-import com.leclaude.tableurplus.domain.model.GameType
+import com.leclaude.tableurplus.domain.model.PlayedGame
 import com.leclaude.tableurplus.domain.series.Series
 import com.leclaude.tableurplus.domain.series.SeriesChoice
 import com.leclaude.tableurplus.feature.series.SeriesPicker
@@ -9,7 +9,7 @@ import com.leclaude.tableurplus.feature.series.SeriesPicker
  * Séries cochées au départ d'une partie de [game], parmi [all]. [nextOf] : série dont on joue la « Partie suivante »,
  * s'il y en a une.
  */
-class NewGameSeries(private val all: List<Series>, game: GameType, nextOf: Long?) {
+class NewGameSeries(private val all: List<Series>, game: PlayedGame, nextOf: Long?) {
     private val next: Series? = all.firstOrNull { it.id == nextOf && it.game == game }
 
     /** Réglages vierges : aucune série, sauf pour une « Partie suivante ». */

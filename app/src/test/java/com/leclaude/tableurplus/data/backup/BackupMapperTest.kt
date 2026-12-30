@@ -3,6 +3,7 @@ package com.leclaude.tableurplus.data.backup
 import com.leclaude.tableurplus.domain.backup.BackupError
 import com.leclaude.tableurplus.domain.backup.BackupException
 import com.leclaude.tableurplus.domain.model.GameType
+import com.leclaude.tableurplus.domain.model.PlayedGame
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooRoundDraft
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooRoundInput
@@ -81,8 +82,8 @@ class BackupMapperTest {
     private val revengeGame = SampleGames.revengeGame(0 to 3, 3 to 0).copy(id = 5)
 
     private val series = listOf(
-        Series(7, GameType.PAPAYOO, "Réveillon", setOf(papayoo.id)),
-        Series(8, GameType.SKYJO, "Réveillon", setOf(2, 3)),
+        Series(7, PlayedGame(GameType.PAPAYOO), "Réveillon", setOf(papayoo.id)),
+        Series(8, PlayedGame(GameType.SKYJO), "Réveillon", setOf(2, 3)),
     )
 
     private val text =

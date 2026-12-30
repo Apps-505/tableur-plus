@@ -9,6 +9,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.leclaude.tableurplus.domain.model.GameType
+import com.leclaude.tableurplus.domain.model.PlayedGame
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.game_papayoo
 import com.leclaude.tableurplus.resources.game_papayoo_name
@@ -27,6 +28,7 @@ enum class PlayableGame(val type: GameType, val label: StringResource, val icon:
     ;
 
     override val playable get() = this
+    override val played get() = PlayedGame(type)
     override val key get() = name
 
     @Composable

@@ -1,6 +1,7 @@
 package com.leclaude.tableurplus.testing
 
 import com.leclaude.tableurplus.domain.model.GameType
+import com.leclaude.tableurplus.domain.model.PlayedGame
 import com.leclaude.tableurplus.domain.repository.SeriesNameError
 import com.leclaude.tableurplus.domain.repository.SeriesRepository
 import com.leclaude.tableurplus.domain.series.Series
@@ -9,8 +10,10 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 
 /** Faux dépôt en mémoire pour les séries de [game]. */
-class FakeSeriesRepository(initial: List<Series> = emptyList(), private val game: GameType = GameType.SKYJO) :
-    SeriesRepository {
+class FakeSeriesRepository(
+    initial: List<Series> = emptyList(),
+    private val game: PlayedGame = PlayedGame(GameType.SKYJO),
+) : SeriesRepository {
     val series = MutableStateFlow(initial)
 
     /** Fait échouer tous les enregistrements. */

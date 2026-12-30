@@ -1,6 +1,7 @@
 package com.leclaude.tableurplus.domain.games
 
 import com.leclaude.tableurplus.domain.model.GameType
+import com.leclaude.tableurplus.domain.model.PlayedGame
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.model.ScoreOrder
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooRanking
@@ -14,6 +15,9 @@ import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoSavedGame
  */
 sealed interface SavedGame {
     val type: GameType
+
+    /** Jeu auquel elle se compare. */
+    val played: PlayedGame get() = PlayedGame(type)
     val id: Long
     val createdAt: Long
     val lastActivityAt: Long

@@ -2,6 +2,7 @@ package com.leclaude.tableurplus.domain.stats
 
 import com.leclaude.tableurplus.domain.games.SavedGame
 import com.leclaude.tableurplus.domain.model.GameType
+import com.leclaude.tableurplus.domain.model.PlayedGame
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.papayoo.fixtures.FIVE_PLAYERS
 import com.leclaude.tableurplus.domain.papayoo.fixtures.round5
@@ -148,10 +149,10 @@ class PlayerRankingTest {
         )
         val games = times(4, order(listOf(b, a))) + papayoo
         assertEquals(PlayerRecord(a, 5, 1, 1.8), PlayerRanking.of(games, RankingSort.SHARE).ranked.last().record)
-        val skyjo = PlayerRanking.of(games, RankingSort.SHARE, GameType.SKYJO)
+        val skyjo = PlayerRanking.of(games, RankingSort.SHARE, PlayedGame(GameType.SKYJO))
         assertTrue(skyjo.ranked.isEmpty())
         assertEquals(mapOf(a to 4, b to 4), skyjo.unranked.associate { it.player to it.games })
-        assertEquals(5, PlayerRanking.of(games, RankingSort.SHARE, GameType.PAPAYOO).unranked.size)
+        assertEquals(5, PlayerRanking.of(games, RankingSort.SHARE, PlayedGame(GameType.PAPAYOO)).unranked.size)
     }
 
     @Test
