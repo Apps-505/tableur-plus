@@ -2,13 +2,17 @@ package com.leclaude.tableurplus.data
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.leclaude.tableurplus.data.db.TableurPlusDatabase
+import com.leclaude.tableurplus.data.repository.DefaultCounterRepository
 import com.leclaude.tableurplus.data.repository.DefaultGameRepository
 import com.leclaude.tableurplus.data.repository.DefaultPapayooRepository
 import com.leclaude.tableurplus.data.repository.DefaultPlayerRepository
 import com.leclaude.tableurplus.data.repository.DefaultSeriesRepository
 import com.leclaude.tableurplus.data.repository.DefaultSkyjoRepository
+import com.leclaude.tableurplus.domain.counter.model.Counter
+import com.leclaude.tableurplus.domain.counter.model.CounterEnd
 import com.leclaude.tableurplus.domain.model.GameType
 import com.leclaude.tableurplus.domain.model.PlayerId
+import com.leclaude.tableurplus.domain.model.ScoreOrder
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameSetup
 import com.leclaude.tableurplus.domain.repository.SeriesNameError
@@ -74,6 +78,29 @@ class SeriesRepositoryTest {
         assertRefused("autre jeu") { series.addGames(evening, setOf(papayoo)) }
         series.setSeries(papayoo, SeriesChoice(created = listOf("Réveillon")))
         assertEquals(setOf(papayoo), all().single { it.game == GameType.PAPAYOO }.gameIds)
+    }
+
+    @Test
+    fun eachCounterHasItsOwnSeries() = runTest {
+        val counters = DefaultCounterRepository(database, FakeTimeSource())
+        val games = listOf("Belote", "Tarot").map { name ->
+            val counter = Counter(0, name, "four_leaf_clover", ScoreOrder.HIGHEST_WINS, CounterEnd.Manual)
+            counters.createGame(counters.createCounter(counter).getOrThrow(), players, CounterEnd.Manual)
+        }
+        // Même nom de série pour deux compteurs et pour le Skyjo : trois séries.
+        (games + skyjoGame()).forEach { series.setSeries(it, SeriesChoice(created = listOf("Réveillon", "Vacances"))) }
+        val rows = database.seriesDao().getAll()
+        assertEquals(6, rows.size)
+        val (belote, tarot) = games.map { game -> rows.filter { row -> row.games.any { it.gameId == game } } }
+
+        assertRefused("autre jeu") { series.addGames(belote.first().series.id, setOf(games[1])) }
+        assertRefused("autre jeu") {
+            series.setSeries(games[1], SeriesChoice(existing = setOf(belote.first().series.id)))
+        }
+        // Le nom pris est cherché dans le même compteur seulement.
+        assertTrue(series.rename(belote.first().series.id, "Été").isSuccess)
+        assertTrue(series.rename(tarot.first().series.id, "été").isSuccess)
+        assertIs<SeriesNameError.AlreadyUsed>(series.rename(tarot.last().series.id, "Été").exceptionOrNull())
     }
 
     @Test

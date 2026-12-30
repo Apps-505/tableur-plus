@@ -35,8 +35,8 @@ interface SeriesDao {
     @Query("SELECT * FROM series WHERE id = :seriesId")
     suspend fun get(seriesId: Long): SeriesEntity?
 
-    @Query("SELECT * FROM series WHERE type = :type AND name_key = :nameKey")
-    suspend fun findByKey(type: String, nameKey: String): SeriesEntity?
+    @Query("SELECT * FROM series WHERE type = :type AND counter_id = :counterId AND name_key = :nameKey")
+    suspend fun findByKey(type: String, counterId: Long, nameKey: String): SeriesEntity?
 
     @Insert
     suspend fun insert(series: SeriesEntity): Long

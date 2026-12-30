@@ -3,6 +3,7 @@ package com.leclaude.tableurplus.data.backup
 import androidx.compose.runtime.key
 import androidx.room3.withWriteTransaction
 import com.leclaude.tableurplus.core.TimeSource
+import com.leclaude.tableurplus.data.db.NO_COUNTER
 import com.leclaude.tableurplus.data.db.PlayerEntity
 import com.leclaude.tableurplus.data.db.SeriesEntity
 import com.leclaude.tableurplus.data.db.SeriesGameEntity
@@ -86,7 +87,7 @@ class DefaultBackupRepository(private val database: TableurPlusDatabase, private
         if (series.games.isEmpty()) return
         val name = PlayerNames.clean(series.name)
         val key = PlayerNames.key(name)
-        val id = seriesDao.findByKey(series.type, key)?.id
+        val id = seriesDao.findByKey(series.type, NO_COUNTER, key)?.id
             ?: seriesDao.insert(SeriesEntity(type = series.type, name = name, nameKey = key))
         seriesDao.addGames(series.games.map { SeriesGameEntity(id, games.idOf(it)) })
     }

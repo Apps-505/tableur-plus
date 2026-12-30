@@ -5,6 +5,12 @@ import androidx.room3.ConstructedBy
 import androidx.room3.Database
 import androidx.room3.RoomDatabase
 import androidx.room3.RoomDatabaseConstructor
+import com.leclaude.tableurplus.data.db.counter.CounterDao
+import com.leclaude.tableurplus.data.db.counter.CounterDraftScoreEntity
+import com.leclaude.tableurplus.data.db.counter.CounterEntity
+import com.leclaude.tableurplus.data.db.counter.CounterGameEntity
+import com.leclaude.tableurplus.data.db.counter.CounterScoreEntity
+import com.leclaude.tableurplus.data.db.counter.CounterSetupChangeEntity
 import com.leclaude.tableurplus.data.db.papayoo.PapayooDao
 import com.leclaude.tableurplus.data.db.papayoo.PapayooDraftBetEntity
 import com.leclaude.tableurplus.data.db.papayoo.PapayooDraftScoreEntity
@@ -47,11 +53,16 @@ import com.leclaude.tableurplus.data.db.skyjo.SkyjoUsedKitEntity
         SkyjoScoreEntity::class,
         SkyjoSetupChangeEntity::class,
         SkyjoUsedKitEntity::class,
+        CounterEntity::class,
+        CounterGameEntity::class,
+        CounterScoreEntity::class,
+        CounterSetupChangeEntity::class,
+        CounterDraftScoreEntity::class,
     ],
-    version = 7,
+    version = 8,
     // Version 2 : tables du Papayoo ; version 3 : tables du Skyjo ; version 4 : réglages de la sauvegarde ;
     // version 5 : variante « Moi d'abord » du Skyjo ; version 6 : séries ;
-    // version 7 : variante « Vengeance » du Papayoo.
+    // version 7 : variante « Vengeance » du Papayoo ; version 8 : tables des compteurs, et compteur d'une série.
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
@@ -59,6 +70,7 @@ import com.leclaude.tableurplus.data.db.skyjo.SkyjoUsedKitEntity
         AutoMigration(from = 4, to = 5),
         AutoMigration(from = 5, to = 6),
         AutoMigration(from = 6, to = 7),
+        AutoMigration(from = 7, to = 8),
     ],
     exportSchema = true,
 )
@@ -73,6 +85,8 @@ abstract class TableurPlusDatabase : RoomDatabase() {
     abstract fun papayooDao(): PapayooDao
 
     abstract fun skyjoDao(): SkyjoDao
+
+    abstract fun counterDao(): CounterDao
 
     abstract fun settingsDao(): SettingsDao
 

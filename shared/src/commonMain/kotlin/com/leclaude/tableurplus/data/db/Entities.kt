@@ -96,7 +96,8 @@ data class RoundEntity(
 
 /**
  * Changement de paramètres d'une partie commencée, valable à partir de la manche `before_round`. Les joueurs présents
- * ensuite sont dans `setup_change_players`, les réglages dans les tables du jeu.
+ * ensuite sont dans `setup_change_players`, sauf pour un compteur, dont les joueurs ne changent pas ; les réglages sont
+ * dans les tables du jeu.
  */
 @Entity(
     tableName = "setup_changes",
@@ -144,11 +145,13 @@ data class SetupChangePlayerEntity(
 )
 
 /** Série de parties d'un jeu, dont les scores se cumulent (docs/adr/0005-series.md). */
-@Entity(tableName = "series", indices = [Index(value = ["type", "name_key"], unique = true)])
+@Entity(tableName = "series", indices = [Index(value = ["type", "counter_id", "name_key"], unique = true)])
 data class SeriesEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     /** Jeu de toutes ses parties (`GameType.code`). */
     val type: String,
+    /** Compteur de toutes ses parties ; [NO_COUNTER] pour les autres jeux, car null ne serait jamais en double. */
+    @ColumnInfo(name = "counter_id", defaultValue = "0") val counterId: Long = NO_COUNTER,
     val name: String,
     /** Clé d'unicité du nom (`PlayerNames.key`). */
     @ColumnInfo(name = "name_key") val nameKey: String,
@@ -196,6 +199,9 @@ data class AppSettingsEntity(
     /** La proposition de restauration au premier lancement a reçu une réponse. */
     @ColumnInfo(name = "restore_offer_done", defaultValue = "0") val restoreOfferDone: Boolean = false,
 )
+
+/** Compteur d'une série dont le jeu n'en a pas. */
+const val NO_COUNTER = 0L
 
 /** Identifiant des tables qui n'ont qu'une ligne. */
 const val SINGLE_ROW_ID = 0

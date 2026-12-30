@@ -697,6 +697,7 @@ Un compteur sert à un jeu qui n'a pas ses propres écrans : Belote, Tarot… Ch
 - Total avant et après sous le nom : « 604 → 686 ». S'ils ne tiennent pas sur une ligne, seul le nouveau : « → −20499 ».
 - **Fin** : la partie s'arrête quand un joueur atteint ou dépasse le score de fin, ou après la dernière manche. Le meilleur total gagne, même si plusieurs joueurs ont dépassé. À égalité, la place est partagée et la suivante est sautée (1, 1, 3).
 - « Terminer la partie » dès la première manche jouée ; sans manche, la partie se supprime.
+- **Changer la fin d'une partie en cours** : possible, si la nouvelle fin laisse jouer au moins une manche. Comme au Skyjo, elle vaut à partir de la prochaine manche et une ligne du tableau des manches en garde la trace ; supprimer la manche qui la précède l'annule.
 - **Reprendre ou dupliquer** : une partie arrêtée à la main garde sa fin. Si la fin est atteinte, il en faut une autre qui laisse jouer : un score au-dessus de tous les totaux, plus de manches, ou à la main.
 
 **Exemples de référence** (Camille, Paul, Julie)

@@ -28,7 +28,11 @@ data class CounterRoundRecord(val scores: Map<PlayerId, Int>, val inherited: Boo
 /** Une manche calculée. */
 data class CounterProgressRound(val number: Int, val record: CounterRoundRecord, val totalsAfter: Map<PlayerId, Int>)
 
-/** État d'une partie après ses manches. */
+/**
+ * État d'une partie après ses manches.
+ *
+ * @property setup règles en vigueur pour la prochaine manche.
+ */
 data class CounterGameProgress(
     val setup: CounterGameSetup,
     val rounds: List<CounterProgressRound>,
@@ -52,14 +56,22 @@ data class CounterGameProgress(
 /** Additionne les manches d'une partie. Sans état. */
 object CounterGameEngine {
 
-    fun progress(setup: CounterGameSetup, records: List<CounterRoundRecord>): CounterGameProgress {
+    /** [changes] : changements de fin ; le dernier est en vigueur. */
+    fun progress(
+        setup: CounterGameSetup,
+        records: List<CounterRoundRecord>,
+        changes: List<CounterEndChange> = emptyList(),
+    ): CounterGameProgress {
+        require(changes.distinctBy { it.beforeRound }.size == changes.size) { "Deux changements avant la même manche" }
+        require(changes.all { it.beforeRound <= records.size + 1 }) { "Changement placé après la prochaine manche" }
         var totals = setup.players.associateWith { 0 }
         val rounds = records.mapIndexed { index, record ->
             validate(setup, record.scores)
             totals = totals.mapValues { (player, total) -> total + record.scores.getValue(player) }
             CounterProgressRound(index + 1, record, totals)
         }
-        return CounterGameProgress(setup, rounds, totals)
+        val end = changes.maxByOrNull { it.beforeRound }?.end ?: setup.end
+        return CounterGameProgress(setup.copy(end = end), rounds, totals)
     }
 
     /** Refuse une manche où il manque un score, même 0, ou dont un score est hors limites. */
