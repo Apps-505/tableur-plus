@@ -79,7 +79,11 @@ data class PapayooProgressRound(
     val score: PapayooRoundScore,
     val halved: Set<PlayerId>,
     val totalsAfter: Map<PlayerId, Int>,
-)
+) {
+    /** Totaux des joueurs de [halved], avant et après la division. */
+    val halvings: Map<PlayerId, PapayooHalving>
+        get() = halved.associateWith { PapayooHalving(from = record.target, to = totalsAfter.getValue(it)) }
+}
 
 /**
  * État d'une partie après ses manches et ses changements de paramètres.

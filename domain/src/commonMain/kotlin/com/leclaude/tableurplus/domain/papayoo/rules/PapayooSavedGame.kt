@@ -2,6 +2,7 @@ package com.leclaude.tableurplus.domain.papayoo.rules
 
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooEntryDraft
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooRoundDraft
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooRoundInput
 
 /** Fin d'une partie : date (en millisecondes) et arrêt manuel ou cible atteinte. */
 data class PapayooFinishState(val at: Long, val manual: Boolean)
@@ -47,6 +48,19 @@ object PapayooGameLifecycle {
     fun current(games: List<PapayooSavedGame>): PapayooSavedGame? = games
         .filter { !it.isFinished }
         .maxWithOrNull(compareBy<PapayooSavedGame> { it.lastActivityAt }.thenBy { it.createdAt })
+
+    /**
+     * Manche telle que l'enregistrement de [input] la calculerait : la prochaine, ou la dernière si [correction].
+     * Une manche corrigée garde sa cible.
+     */
+    fun preview(game: PapayooSavedGame, input: PapayooRoundInput, correction: Boolean): PapayooProgressRound {
+        val records = if (correction) {
+            game.records.dropLast(1) + game.records.last().copy(input = input)
+        } else {
+            game.records + PapayooRoundRecord(input, game.target)
+        }
+        return PapayooGameEngine.progress(game.setup, records, game.target, game.changes).rounds.last()
+    }
 
     /**
      * État de fin après l'ajout, la correction ou la suppression d'une manche.

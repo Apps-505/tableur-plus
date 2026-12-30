@@ -245,7 +245,11 @@ private fun RoundsCard(game: PapayooGameUi, onEditLastRound: () -> Unit) {
                 ChangeLine(round, change.items.map { papayooChangeText(it) })
             }
         },
-        after = { round -> game.rounds[round - 1].revenge?.let { PapayooRevengeLine(it, game.players) } },
+        after = { round ->
+            val row = game.rounds[round - 1]
+            row.revenge?.let { PapayooRevengeLine(it, game.players) }
+            row.halvings.forEach { PapayooExactScoreLine(it, game.players) }
+        },
     ) { round, player -> ResultCell(game.rounds[round - 1].results[player]) }
 }
 

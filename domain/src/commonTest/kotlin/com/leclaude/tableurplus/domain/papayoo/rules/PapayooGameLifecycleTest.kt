@@ -2,6 +2,7 @@ package com.leclaude.tableurplus.domain.papayoo.rules
 
 import com.leclaude.tableurplus.domain.papayoo.fixtures.CAMILLE
 import com.leclaude.tableurplus.domain.papayoo.fixtures.FIVE_PLAYERS
+import com.leclaude.tableurplus.domain.papayoo.fixtures.PAUL
 import com.leclaude.tableurplus.domain.papayoo.fixtures.round5
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooEntryDraft
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooRoundDraft
@@ -97,5 +98,43 @@ class PapayooGameLifecycleTest {
         assertFalse(game.isRoundStarted)
         assertTrue(game.copy(draft = PapayooRoundDraft(papayooSuit = PapayooSuit.CLUBS)).isRoundStarted)
         assertTrue(game.copy(entry = PapayooEntryDraft(papayooHolder = CAMILLE)).isRoundStarted)
+    }
+
+    /** Cible relevée de 100 à 200 : la manche corrigée garde 100, la suivante vaut pour 200. */
+    @Test
+    fun the_preview_uses_the_target_of_the_round() {
+        val game = PapayooSavedGame(
+            id = 1,
+            createdAt = 0,
+            setup = PapayooGameSetup(FIVE_PLAYERS, PapayooVariants(exactScore = true)),
+            records = listOf(PapayooRoundRecord(round5(90, 40, 40, 40, 40), target = 100)),
+            target = 200,
+            finish = null,
+        )
+        val corrected = PapayooGameLifecycle.preview(game, round5(100, 20, 30, 50, 50), correction = true)
+        assertEquals(1, corrected.number)
+        assertEquals(mapOf(CAMILLE to PapayooHalving(from = 100, to = 50)), corrected.halvings)
+        val next = PapayooGameLifecycle.preview(game, round5(110, 60, 30, 30, 20), correction = false)
+        assertEquals(2, next.number)
+        assertEquals(mapOf(CAMILLE to PapayooHalving(from = 200, to = 100)), next.halvings)
+        assertEquals(100, next.totalsAfter.getValue(PAUL))
+    }
+
+    /** Score exact activé après la première manche : il vaut pour la suivante, pas pour la correction. */
+    @Test
+    fun the_preview_uses_the_variants_of_the_round() {
+        val game = PapayooSavedGame(
+            id = 1,
+            createdAt = 0,
+            setup = setup,
+            records = listOf(PapayooRoundRecord(round5(90, 40, 40, 40, 40), target = 200)),
+            target = 200,
+            finish = null,
+            changes = listOf(PapayooSetupChange(2, setup.copy(variants = PapayooVariants(exactScore = true)))),
+        )
+        val next = PapayooGameLifecycle.preview(game, round5(110, 60, 30, 30, 20), correction = false)
+        assertEquals(mapOf(CAMILLE to PapayooHalving(from = 200, to = 100)), next.halvings)
+        val corrected = PapayooGameLifecycle.preview(game, round5(200, 0, 0, 0, 50), correction = true)
+        assertEquals(emptyMap(), corrected.halvings)
     }
 }

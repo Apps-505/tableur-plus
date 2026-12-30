@@ -264,6 +264,8 @@ Le 1 garde sa valeur (+1) et donne en plus −10 à qui le ramasse.
 
 Tomber pile sur la cible divise le score par deux (arrondi inférieur) ; la partie continue, sauf si un autre joueur atteint ou dépasse la cible à la même manche. Cible 350 : Camille tombe à 350 et passe à 175, Paul est à 372, la partie s'arrête.
 
+**Affichage** : dans la saisie, sous le nom du joueur, dès que la manche est complète et avant de la valider : « Score exact : 350 → 175 ». Dans le tableau, une ligne sous la manche : « Camille : Score exact, 350 → 175 ». Une manche corrigée garde sa cible, donc son Score exact.
+
 #### Vengeance
 
 Un joueur qui a reçu le Papayoo peut le rendre à celui qui le lui a donné, à une manche suivante : ce dernier prend alors des points de plus.

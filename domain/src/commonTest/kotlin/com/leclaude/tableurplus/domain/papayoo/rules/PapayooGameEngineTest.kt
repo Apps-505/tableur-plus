@@ -53,6 +53,7 @@ class PapayooGameEngineTest {
         val progress = PapayooGameEngine.progress(exactSetup, records, currentTarget = 101)
         assertEquals(50, progress.totals.getValue(CAMILLE))
         assertEquals(setOf(CAMILLE), progress.rounds.single().halved)
+        assertEquals(mapOf(CAMILLE to PapayooHalving(from = 101, to = 50)), progress.rounds.single().halvings)
         assertFalse(progress.isTargetReached)
     }
 

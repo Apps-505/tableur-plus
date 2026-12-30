@@ -21,13 +21,16 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 
 /**
- * L'aperçu de la fin de manche est le score enregistré, pour une nouvelle manche puis en la corrigeant, avec toutes les
- * combinaisons de variantes qui touchent au score.
+ * L'aperçu de la fin de manche (score, et total divisé par le Score exact) est ce qui est enregistré, pour une
+ * nouvelle manche puis en la corrigeant, avec toutes les combinaisons de variantes qui touchent au score.
  */
 class PapayooPreviewAllVariantsTest {
 
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
+
+    /** Pour chaque Score exact rencontré : en correction ou non. */
+    private val exactScores = mutableListOf<Boolean>()
 
     private val switch = listOf(false, true)
 
@@ -52,7 +55,8 @@ class PapayooPreviewAllVariantsTest {
     /** Camille a donné le Papayoo à Paul, qui peut le lui rendre. */
     private fun repository(variants: PapayooVariants): FakePapayooRepository {
         val first = round(20, 90, 70, 40, 30, papayoo = 1).copy(papayooGiver = ids[0])
-        val game = SampleGames.game(listOf(first))
+        // Julie, à 70, tombe pile sur 320 quand un autre joueur fait le Grand Chelem.
+        val game = SampleGames.game(listOf(first), target = 320)
         val bets = if (variants.bet == null) emptyMap() else mapOf(ids[0] to 60, ids[1] to 250, ids[2] to 0)
         return FakePapayooRepository(
             listOf(game.copy(setup = game.setup.copy(variants = variants), draft = PapayooRoundDraft(bets = bets))),
@@ -81,21 +85,27 @@ class PapayooPreviewAllVariantsTest {
             ActionErrors(),
         )
         enter(viewModel, input, giver = ids[1])
-        val preview = assertNotNull(assertNotNull(viewModel.uiState.value.entry).evaluation.score)
+        val entry = assertNotNull(viewModel.uiState.value.entry)
+        val preview = assertNotNull(entry.evaluation.score)
         viewModel.save()
         val progress = games.games.value.single().progress
         assertEquals(2, progress.rounds.size)
         assertEquals(input.trickPoints, progress.rounds.last().record.input.trickPoints)
         assertEquals(progress.rounds.last().score, preview, "${progress.setup.variants}, correction : $correction")
+        assertEquals(progress.rounds.last().halvings, entry.halvings, "${progress.setup.variants}, $correction")
+        if (entry.halvings.isNotEmpty()) exactScores += correction
     }
 
     @Test
-    fun `the preview is the saved score with every combination of variants`() = allVariants.forEach { variants ->
-        val games = repository(variants)
-        val slam = round(250, 0, 0, 0, 0, payooOne = 0, papayoo = 0)
-        val shared = round(60, 50, 50, 50, 40, payooOne = 2, papayoo = 0)
-        assertPreviewIsSaved(games, slam, correction = false)
-        assertPreviewIsSaved(games, shared, correction = true)
-        assertPreviewIsSaved(games, slam, correction = true)
+    fun `the preview is the saved score with every combination of variants`() {
+        allVariants.forEach { variants ->
+            val games = repository(variants)
+            val slam = round(250, 0, 0, 0, 0, payooOne = 0, papayoo = 0)
+            val shared = round(60, 50, 50, 50, 40, payooOne = 2, papayoo = 0)
+            assertPreviewIsSaved(games, slam, correction = false)
+            assertPreviewIsSaved(games, shared, correction = true)
+            assertPreviewIsSaved(games, slam, correction = true)
+        }
+        assertEquals(setOf(false, true), exactScores.toSet(), "Score exact en saisie et en correction")
     }
 }
