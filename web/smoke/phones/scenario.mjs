@@ -233,7 +233,7 @@ export async function play(phone, server) {
 
     const gamesAreKept = async () => {
         await tap('Historique')
-        for (const game of ['Papayoo', 'Skyjo', 'Compteurs']) await find(game, { role: 'button' })
+        for (const game of ['Papayoo', 'Skyjo', 'Belote']) await find(game, { role: 'button' })
     }
     await step('Les trois parties sont toujours là après un redémarrage', async () => {
         await phone.open()

@@ -16,6 +16,14 @@ class CounterRoundEntryLogicTest {
     }
 
     @Test
+    fun `a digit typed before the lone minus sign keeps it, erasing it does not`() {
+        assertEquals("-2", CounterRoundEntryLogic.clean("2-", before = "-"))
+        assertEquals("", CounterRoundEntryLogic.clean("", before = "-"))
+        assertEquals("2", CounterRoundEntryLogic.clean("2", before = "-"))
+        assertEquals("12", CounterRoundEntryLogic.clean("12-", before = "12"))
+    }
+
+    @Test
     fun `minus writes its sign in an empty field, then changes the score by one`() {
         assertEquals("-", CounterRoundEntryLogic.step("", -1))
         assertEquals("-", CounterRoundEntryLogic.step("-", -1))

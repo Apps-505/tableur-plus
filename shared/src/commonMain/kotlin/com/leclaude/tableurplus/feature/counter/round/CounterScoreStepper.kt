@@ -175,7 +175,7 @@ private fun ScoreField(
 /** Refuse ce qui n'est pas un score, au fil de la frappe. */
 private val ReadableScore = InputTransformation {
     val typed = asCharSequence().toString()
-    val cleaned = CounterRoundEntryLogic.clean(typed)
+    val cleaned = CounterRoundEntryLogic.clean(typed, before = originalText.toString())
     if (cleaned != typed) replace(0, length, cleaned)
 }
 

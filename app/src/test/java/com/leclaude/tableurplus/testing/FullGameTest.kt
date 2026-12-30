@@ -110,7 +110,7 @@ abstract class FullGameTest {
         // Ajoutés sans passer par la fenêtre, qui bloque Robolectric (testée sur l'émulateur).
         val repository = GlobalContext.get().get<PlayerRepository>()
         runBlocking {
-            players.map { repository.addPlayer(it, "fox").getOrThrow() }
+            players.forEach { check(repository.addPlayer(it, "fox").isSuccess) }
             prepare()
         }
         tap("Nouvelle partie")

@@ -11,6 +11,7 @@ import org.koin.core.context.GlobalContext
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /** Une partie de Belote entière, à l'écran : choix du compteur, trois manches, fin au score. */
 @RunWith(AndroidJUnit4::class)
@@ -24,8 +25,8 @@ class CounterFullGameTest : FullGameTest() {
     override suspend fun prepare() {
         val counters = GlobalContext.get().get<CounterRepository>()
         // Le dernier créé est choisi d'office.
-        counters.createCounter(CounterGames.golf.copy(id = 0)).getOrThrow()
-        counters.createCounter(CounterGames.belote.copy(id = 0, end = CounterEnd.Target(300))).getOrThrow()
+        listOf(CounterGames.golf, CounterGames.belote.copy(end = CounterEnd.Target(300)))
+            .forEach { assertTrue(counters.createCounter(it.copy(id = 0)).isSuccess) }
     }
 
     /** [scores] : dans l'ordre des joueurs. */
