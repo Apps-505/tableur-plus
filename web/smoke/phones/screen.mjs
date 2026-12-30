@@ -123,18 +123,20 @@ export function screenOf(phone) {
     async function find(text, options) {
         for (let i = 0; phone.visibleOnly && i < 6; i++) {
             const e = await see(text, { ...options, timeout: 3000 }).catch(() => null)
-            if (e) return e
+            if (e) return { ...e, scrolled: i > 0 }
             await phone.scroll(250, await readScreen())
             await sleep(500)
         }
-        return see(text, options)
+        return { ...(await see(text, options)), scrolled: Boolean(phone.visibleOnly) }
     }
 
     async function tap(text, options) {
         let e = await find(text, options)
+        let { scrolled } = e
         // En haut et en bas de l'écran, les boutons de l'appli ne défilent pas : l'appui se fait où ils sont.
         for (let i = 0; i < 6 && (e.y < 20 || e.y > e.screen.height - 20); i++) {
             await phone.scroll(e.y > e.screen.height / 2 ? 250 : -250, e.screen)
+            scrolled = true
             await sleep(500)
             e = await see(text, options)
         }
@@ -144,8 +146,9 @@ export function screenOf(phone) {
             e = await see(text, options)
         }
         if (e.disabled) throw new Error(`« ${text} » est inactif`)
-        // Une feuille qui s'ouvre ou s'agrandit déplace ses boutons : attendre qu'ils ne bougent plus.
-        for (let i = 0; phone.evaluate && i < 10; i++) {
+        // Une feuille qui s'ouvre ou s'agrandit déplace ses boutons, et un appui sur une page qui défile encore ne fait
+        // que l'arrêter : attendre qu'ils ne bougent plus. Appli Android, lente à lire : seulement après un défilement.
+        for (let i = 0; (phone.evaluate || scrolled) && i < 10; i++) {
             const { x, y } = e
             await sleep(150)
             e = await see(text, options)
