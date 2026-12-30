@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,9 +20,11 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.rounds_count
 import com.leclaude.tableurplus.resources.stats_distribution
+import com.leclaude.tableurplus.ui.format.score
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.Int
@@ -68,16 +71,18 @@ private fun Bar(range: String, count: Int, part: Float, modifier: Modifier) {
             color = colors.onSurfaceVariant,
             maxLines = 1,
             softWrap = false,
+            autoSize = TextAutoSize.StepBased(8.sp, MaterialTheme.typography.labelSmall.fontSize, 0.5.sp),
         )
     }
 }
 
-/** « ≤ 0 », « 1–10 », « 61 + ». */
+/** « ≤ 0 », « 1–10 », « 61 + » ; « −40…−10 » si la tranche commence sous zéro, où un tiret se confondrait. */
 private fun rangeLabel(range: Pair<Int?, Int?>): String {
     val (low, high) = range
     return when {
-        low == null -> "≤ $high"
-        high == null -> "$low +"
+        low == null -> "≤ ${high?.let(::score)}"
+        high == null -> "${score(low)} +"
+        low < 0 -> "${score(low)}…${score(high)}"
         else -> "$low–$high"
     }
 }

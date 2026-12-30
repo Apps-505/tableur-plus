@@ -39,4 +39,4 @@ body:
     id: variants
     attributes:
       label: Jeu et variantes actives
-      description: Papayoo ou Skyjo, puis les variantes de la partie.
+      description: Papayoo, Skyjo, Skull King ou compteur, puis les variantes de la partie.

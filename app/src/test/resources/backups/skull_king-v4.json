@@ -1,0 +1,801 @@
+{
+    "format": "tableur-plus",
+    "version": 4,
+    "exportedAt": 1798800000000,
+    "players": [
+        {
+            "id": 11,
+            "name": "Camille",
+            "icon": "fox"
+        },
+        {
+            "id": 12,
+            "name": "Paul",
+            "icon": "octopus"
+        },
+        {
+            "id": 13,
+            "name": "Julie",
+            "icon": "sunflower"
+        },
+        {
+            "id": 14,
+            "name": "Sam",
+            "icon": "trumpet"
+        },
+        {
+            "id": 15,
+            "name": "Léa",
+            "icon": "butterfly"
+        }
+    ],
+    "papayoo": [],
+    "skyjo": [],
+    "series": [
+        {
+            "type": "skull_king",
+            "name": "Vacances",
+            "games": [
+                501,
+                503
+            ],
+            "counter": null
+        }
+    ],
+    "skullKing": [
+        {
+            "id": 501,
+            "createdAt": 1798710000000,
+            "lastActivityAt": 1798713600000,
+            "finishedAt": 1798713600000,
+            "finishedManually": false,
+            "sourceGameId": null,
+            "seats": [
+                11,
+                12,
+                13
+            ],
+            "firstDealer": 12,
+            "roundCount": 10,
+            "variants": {
+                "keptBonus": false,
+                "kraken": false,
+                "whiteWhale": false,
+                "loot": false
+            },
+            "rounds": [
+                {
+                    "cards": 1,
+                    "inherited": false,
+                    "krakenTrick": false,
+                    "whaleTrick": false,
+                    "scores": [
+                        {
+                            "player": 11,
+                            "bid": 0,
+                            "tricks": 0,
+                            "bonus": 0
+                        },
+                        {
+                            "player": 12,
+                            "bid": 1,
+                            "tricks": 1,
+                            "bonus": 10
+                        },
+                        {
+                            "player": 13,
+                            "bid": 0,
+                            "tricks": 0,
+                            "bonus": 0
+                        }
+                    ]
+                },
+                {
+                    "cards": 2,
+                    "inherited": false,
+                    "krakenTrick": false,
+                    "whaleTrick": false,
+                    "scores": [
+                        {
+                            "player": 11,
+                            "bid": 1,
+                            "tricks": 1,
+                            "bonus": 0
+                        },
+                        {
+                            "player": 12,
+                            "bid": 1,
+                            "tricks": 0,
+                            "bonus": 0
+                        },
+                        {
+                            "player": 13,
+                            "bid": 0,
+                            "tricks": 1,
+                            "bonus": 0
+                        }
+                    ]
+                },
+                {
+                    "cards": 3,
+                    "inherited": false,
+                    "krakenTrick": false,
+                    "whaleTrick": false,
+                    "scores": [
+                        {
+                            "player": 11,
+                            "bid": 2,
+                            "tricks": 2,
+                            "bonus": 30
+                        },
+                        {
+                            "player": 12,
+                            "bid": 0,
+                            "tricks": 0,
+                            "bonus": 0
+                        },
+                        {
+                            "player": 13,
+                            "bid": 1,
+                            "tricks": 1,
+                            "bonus": 0
+                        }
+                    ]
+                },
+                {
+                    "cards": 4,
+                    "inherited": false,
+                    "krakenTrick": false,
+                    "whaleTrick": false,
+                    "scores": [
+                        {
+                            "player": 11,
+                            "bid": 1,
+                            "tricks": 2,
+                            "bonus": 0
+                        },
+                        {
+                            "player": 12,
+                            "bid": 2,
+                            "tricks": 1,
+                            "bonus": 0
+                        },
+                        {
+                            "player": 13,
+                            "bid": 1,
+                            "tricks": 1,
+                            "bonus": 40
+                        }
+                    ]
+                },
+                {
+                    "cards": 5,
+                    "inherited": false,
+                    "krakenTrick": false,
+                    "whaleTrick": false,
+                    "scores": [
+                        {
+                            "player": 11,
+                            "bid": 0,
+                            "tricks": 0,
+                            "bonus": 0
+                        },
+                        {
+                            "player": 12,
+                            "bid": 3,
+                            "tricks": 3,
+                            "bonus": 0
+                        },
+                        {
+                            "player": 13,
+                            "bid": 1,
+                            "tricks": 2,
+                            "bonus": 0
+                        }
+                    ]
+                },
+                {
+                    "cards": 6,
+                    "inherited": false,
+                    "krakenTrick": false,
+                    "whaleTrick": false,
+                    "scores": [
+                        {
+                            "player": 11,
+                            "bid": 2,
+                            "tricks": 1,
+                            "bonus": 0
+                        },
+                        {
+                            "player": 12,
+                            "bid": 1,
+                            "tricks": 1,
+                            "bonus": 20
+                        },
+                        {
+                            "player": 13,
+                            "bid": 4,
+                            "tricks": 4,
+                            "bonus": 0
+                        }
+                    ]
+                },
+                {
+                    "cards": 7,
+                    "inherited": false,
+                    "krakenTrick": false,
+                    "whaleTrick": false,
+                    "scores": [
+                        {
+                            "player": 11,
+                            "bid": 3,
+                            "tricks": 3,
+                            "bonus": 10
+                        },
+                        {
+                            "player": 12,
+                            "bid": 0,
+                            "tricks": 1,
+                            "bonus": 0
+                        },
+                        {
+                            "player": 13,
+                            "bid": 3,
+                            "tricks": 3,
+                            "bonus": 0
+                        }
+                    ]
+                },
+                {
+                    "cards": 8,
+                    "inherited": false,
+                    "krakenTrick": false,
+                    "whaleTrick": false,
+                    "scores": [
+                        {
+                            "player": 11,
+                            "bid": 2,
+                            "tricks": 4,
+                            "bonus": 0
+                        },
+                        {
+                            "player": 12,
+                            "bid": 2,
+                            "tricks": 2,
+                            "bonus": 0
+                        },
+                        {
+                            "player": 13,
+                            "bid": 3,
+                            "tricks": 2,
+                            "bonus": 0
+                        }
+                    ]
+                },
+                {
+                    "cards": 9,
+                    "inherited": false,
+                    "krakenTrick": false,
+                    "whaleTrick": false,
+                    "scores": [
+                        {
+                            "player": 11,
+                            "bid": 4,
+                            "tricks": 4,
+                            "bonus": 0
+                        },
+                        {
+                            "player": 12,
+                            "bid": 3,
+                            "tricks": 3,
+                            "bonus": 60
+                        },
+                        {
+                            "player": 13,
+                            "bid": 0,
+                            "tricks": 2,
+                            "bonus": 0
+                        }
+                    ]
+                },
+                {
+                    "cards": 10,
+                    "inherited": false,
+                    "krakenTrick": false,
+                    "whaleTrick": false,
+                    "scores": [
+                        {
+                            "player": 11,
+                            "bid": 3,
+                            "tricks": 4,
+                            "bonus": 0
+                        },
+                        {
+                            "player": 12,
+                            "bid": 2,
+                            "tricks": 1,
+                            "bonus": 0
+                        },
+                        {
+                            "player": 13,
+                            "bid": 5,
+                            "tricks": 5,
+                            "bonus": 50
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": 502,
+            "createdAt": 1798720000000,
+            "lastActivityAt": 1798723600000,
+            "finishedAt": 1798723600000,
+            "finishedManually": false,
+            "sourceGameId": 501,
+            "seats": [
+                11,
+                12,
+                13
+            ],
+            "firstDealer": 12,
+            "roundCount": 11,
+            "variants": {
+                "keptBonus": false,
+                "kraken": false,
+                "whiteWhale": false,
+                "loot": false
+            },
+            "rounds": [
+                {
+                    "cards": 1,
+                    "inherited": true,
+                    "krakenTrick": false,
+                    "whaleTrick": false,
+                    "scores": [
+                        {
+                            "player": 11,
+                            "bid": 0,
+                            "tricks": 0,
+                            "bonus": 0
+                        },
+                        {
+                            "player": 12,
+                            "bid": 1,
+                            "tricks": 1,
+                            "bonus": 10
+                        },
+                        {
+                            "player": 13,
+                            "bid": 0,
+                            "tricks": 0,
+                            "bonus": 0
+                        }
+                    ]
+                },
+                {
+                    "cards": 2,
+                    "inherited": true,
+                    "krakenTrick": false,
+                    "whaleTrick": false,
+                    "scores": [
+                        {
+                            "player": 11,
+                            "bid": 1,
+                            "tricks": 1,
+                            "bonus": 0
+                        },
+                        {
+                            "player": 12,
+                            "bid": 1,
+                            "tricks": 0,
+                            "bonus": 0
+                        },
+                        {
+                            "player": 13,
+                            "bid": 0,
+                            "tricks": 1,
+                            "bonus": 0
+                        }
+                    ]
+                },
+                {
+                    "cards": 3,
+                    "inherited": true,
+                    "krakenTrick": false,
+                    "whaleTrick": false,
+                    "scores": [
+                        {
+                            "player": 11,
+                            "bid": 2,
+                            "tricks": 2,
+                            "bonus": 30
+                        },
+                        {
+                            "player": 12,
+                            "bid": 0,
+                            "tricks": 0,
+                            "bonus": 0
+                        },
+                        {
+                            "player": 13,
+                            "bid": 1,
+                            "tricks": 1,
+                            "bonus": 0
+                        }
+                    ]
+                },
+                {
+                    "cards": 4,
+                    "inherited": true,
+                    "krakenTrick": false,
+                    "whaleTrick": false,
+                    "scores": [
+                        {
+                            "player": 11,
+                            "bid": 1,
+                            "tricks": 2,
+                            "bonus": 0
+                        },
+                        {
+                            "player": 12,
+                            "bid": 2,
+                            "tricks": 1,
+                            "bonus": 0
+                        },
+                        {
+                            "player": 13,
+                            "bid": 1,
+                            "tricks": 1,
+                            "bonus": 40
+                        }
+                    ]
+                },
+                {
+                    "cards": 5,
+                    "inherited": true,
+                    "krakenTrick": false,
+                    "whaleTrick": false,
+                    "scores": [
+                        {
+                            "player": 11,
+                            "bid": 0,
+                            "tricks": 0,
+                            "bonus": 0
+                        },
+                        {
+                            "player": 12,
+                            "bid": 3,
+                            "tricks": 3,
+                            "bonus": 0
+                        },
+                        {
+                            "player": 13,
+                            "bid": 1,
+                            "tricks": 2,
+                            "bonus": 0
+                        }
+                    ]
+                },
+                {
+                    "cards": 6,
+                    "inherited": true,
+                    "krakenTrick": false,
+                    "whaleTrick": false,
+                    "scores": [
+                        {
+                            "player": 11,
+                            "bid": 2,
+                            "tricks": 1,
+                            "bonus": 0
+                        },
+                        {
+                            "player": 12,
+                            "bid": 1,
+                            "tricks": 1,
+                            "bonus": 20
+                        },
+                        {
+                            "player": 13,
+                            "bid": 4,
+                            "tricks": 4,
+                            "bonus": 0
+                        }
+                    ]
+                },
+                {
+                    "cards": 7,
+                    "inherited": true,
+                    "krakenTrick": false,
+                    "whaleTrick": false,
+                    "scores": [
+                        {
+                            "player": 11,
+                            "bid": 3,
+                            "tricks": 3,
+                            "bonus": 10
+                        },
+                        {
+                            "player": 12,
+                            "bid": 0,
+                            "tricks": 1,
+                            "bonus": 0
+                        },
+                        {
+                            "player": 13,
+                            "bid": 3,
+                            "tricks": 3,
+                            "bonus": 0
+                        }
+                    ]
+                },
+                {
+                    "cards": 8,
+                    "inherited": true,
+                    "krakenTrick": false,
+                    "whaleTrick": false,
+                    "scores": [
+                        {
+                            "player": 11,
+                            "bid": 2,
+                            "tricks": 4,
+                            "bonus": 0
+                        },
+                        {
+                            "player": 12,
+                            "bid": 2,
+                            "tricks": 2,
+                            "bonus": 0
+                        },
+                        {
+                            "player": 13,
+                            "bid": 3,
+                            "tricks": 2,
+                            "bonus": 0
+                        }
+                    ]
+                },
+                {
+                    "cards": 9,
+                    "inherited": true,
+                    "krakenTrick": false,
+                    "whaleTrick": false,
+                    "scores": [
+                        {
+                            "player": 11,
+                            "bid": 4,
+                            "tricks": 4,
+                            "bonus": 0
+                        },
+                        {
+                            "player": 12,
+                            "bid": 3,
+                            "tricks": 3,
+                            "bonus": 60
+                        },
+                        {
+                            "player": 13,
+                            "bid": 0,
+                            "tricks": 2,
+                            "bonus": 0
+                        }
+                    ]
+                },
+                {
+                    "cards": 10,
+                    "inherited": true,
+                    "krakenTrick": false,
+                    "whaleTrick": false,
+                    "scores": [
+                        {
+                            "player": 11,
+                            "bid": 3,
+                            "tricks": 4,
+                            "bonus": 0
+                        },
+                        {
+                            "player": 12,
+                            "bid": 2,
+                            "tricks": 1,
+                            "bonus": 0
+                        },
+                        {
+                            "player": 13,
+                            "bid": 5,
+                            "tricks": 5,
+                            "bonus": 50
+                        }
+                    ]
+                },
+                {
+                    "cards": 10,
+                    "inherited": false,
+                    "krakenTrick": false,
+                    "whaleTrick": false,
+                    "scores": [
+                        {
+                            "player": 11,
+                            "bid": 3,
+                            "tricks": 3,
+                            "bonus": 0
+                        },
+                        {
+                            "player": 12,
+                            "bid": 4,
+                            "tricks": 3,
+                            "bonus": 0
+                        },
+                        {
+                            "player": 13,
+                            "bid": 4,
+                            "tricks": 4,
+                            "bonus": 0
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": 503,
+            "createdAt": 1798730000000,
+            "lastActivityAt": 1798733600000,
+            "finishedAt": 1798733600000,
+            "finishedManually": true,
+            "sourceGameId": null,
+            "seats": [
+                11,
+                12,
+                13,
+                14
+            ],
+            "firstDealer": 14,
+            "roundCount": 10,
+            "variants": {
+                "keptBonus": true,
+                "kraken": true,
+                "whiteWhale": true,
+                "loot": true
+            },
+            "rounds": [
+                {
+                    "cards": 1,
+                    "inherited": false,
+                    "krakenTrick": true,
+                    "whaleTrick": false,
+                    "scores": [
+                        {
+                            "player": 11,
+                            "bid": 1,
+                            "tricks": 0,
+                            "bonus": 0
+                        },
+                        {
+                            "player": 12,
+                            "bid": 0,
+                            "tricks": 0,
+                            "bonus": 0
+                        },
+                        {
+                            "player": 13,
+                            "bid": 0,
+                            "tricks": 0,
+                            "bonus": 0
+                        },
+                        {
+                            "player": 14,
+                            "bid": 1,
+                            "tricks": 0,
+                            "bonus": 0
+                        }
+                    ]
+                },
+                {
+                    "cards": 2,
+                    "inherited": false,
+                    "krakenTrick": false,
+                    "whaleTrick": true,
+                    "scores": [
+                        {
+                            "player": 11,
+                            "bid": 1,
+                            "tricks": 1,
+                            "bonus": 40
+                        },
+                        {
+                            "player": 12,
+                            "bid": 1,
+                            "tricks": 0,
+                            "bonus": 0
+                        },
+                        {
+                            "player": 13,
+                            "bid": 0,
+                            "tricks": 0,
+                            "bonus": 20
+                        },
+                        {
+                            "player": 14,
+                            "bid": 0,
+                            "tricks": 0,
+                            "bonus": 0
+                        }
+                    ]
+                },
+                {
+                    "cards": 3,
+                    "inherited": false,
+                    "krakenTrick": false,
+                    "whaleTrick": false,
+                    "scores": [
+                        {
+                            "player": 11,
+                            "bid": 2,
+                            "tricks": 1,
+                            "bonus": 20
+                        },
+                        {
+                            "player": 12,
+                            "bid": 1,
+                            "tricks": 1,
+                            "bonus": 0
+                        },
+                        {
+                            "player": 13,
+                            "bid": 0,
+                            "tricks": 1,
+                            "bonus": 20
+                        },
+                        {
+                            "player": 14,
+                            "bid": 1,
+                            "tricks": 0,
+                            "bonus": 0
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": 504,
+            "createdAt": 1798740000000,
+            "lastActivityAt": 1798743600000,
+            "finishedAt": null,
+            "finishedManually": false,
+            "sourceGameId": null,
+            "seats": [
+                15,
+                14
+            ],
+            "firstDealer": 15,
+            "roundCount": 10,
+            "variants": {
+                "keptBonus": false,
+                "kraken": true,
+                "whiteWhale": false,
+                "loot": false
+            },
+            "rounds": [
+                {
+                    "cards": 1,
+                    "inherited": false,
+                    "krakenTrick": false,
+                    "whaleTrick": false,
+                    "scores": [
+                        {
+                            "player": 15,
+                            "bid": 1,
+                            "tricks": 0,
+                            "bonus": 0
+                        },
+                        {
+                            "player": 14,
+                            "bid": 0,
+                            "tricks": 0,
+                            "bonus": 0
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

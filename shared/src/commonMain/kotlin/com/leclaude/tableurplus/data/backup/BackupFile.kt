@@ -21,13 +21,14 @@ data class BackupFile(
     val counters: List<CounterBackup> = emptyList(),
     val counterGames: List<CounterBackupGame> = emptyList(),
     val series: List<BackupSeries> = emptyList(),
+    val skullKing: List<SkullKingBackupGame> = emptyList(),
 ) {
     companion object {
         /** Propre à cette appli : le fichier d'une autre est refusé, même s'il lui ressemble. */
         const val FORMAT = "tableur-plus"
 
-        /** Version 2 : variante « Vengeance » du Papayoo. Version 3 : compteurs. */
-        const val CURRENT_VERSION = 3
+        /** Version 2 : variante « Vengeance » du Papayoo. Version 3 : compteurs. Version 4 : Skull King. */
+        const val CURRENT_VERSION = 4
     }
 }
 

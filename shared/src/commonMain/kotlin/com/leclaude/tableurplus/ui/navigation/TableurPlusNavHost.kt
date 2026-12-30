@@ -54,6 +54,7 @@ private fun gameDestination(game: PlayableGame, gameId: Long): Any = when (game)
     PlayableGame.PAPAYOO -> PapayooGameDestination(gameId)
     PlayableGame.SKYJO -> SkyjoGameDestination(gameId)
     PlayableGame.COUNTER -> CounterGameDestination(gameId)
+    PlayableGame.SKULL_KING -> SkullKingGameDestination(gameId)
 }
 
 /** Onglets de la barre du bas, affichée sur ces seuls écrans. */
@@ -73,6 +74,7 @@ private val entryScreens = listOf(
     SkyjoEditGameDestination::class,
     CounterRoundEntryDestination::class,
     CounterEditGameDestination::class,
+    SkullKingRoundEntryDestination::class,
 )
 
 /** Largeur maximale du contenu : sur grand écran (navigateur, tablette), les écrans restent lisibles et centrés. */
@@ -111,6 +113,7 @@ fun TableurPlusNavHost(modifier: Modifier = Modifier, onNavHostReady: suspend (N
                 papayooScreens(navController)
                 skyjoScreens(navController)
                 counterScreens(navController)
+                skullKingScreens(navController)
             }
             LaunchedEffect(navController) { onNavHostReady(navController) }
         }

@@ -185,14 +185,15 @@ class DefaultCounterRepository(private val database: TableurPlusDatabase, privat
     private fun requireIcon(counter: Counter) =
         require(PlayerIcons.find(counter.icon) != null) { "Icône inconnue : ${counter.icon}" }
 
-    /** [renamed] : compteur renommé, qui peut reprendre son propre nom (changer une majuscule). */
+    /** [renamed] : compteur modifié, qui peut garder son propre nom (changer une majuscule), même réservé depuis. */
     private suspend fun nameError(name: String, renamed: Long?): CounterNameError? {
         val cleaned = PlayerNames.clean(name)
         val owner = counterDao.findByKey(PlayerNames.key(cleaned))
         return when {
             cleaned.isEmpty() -> CounterNameError.Blank()
+            owner != null && owner.id == renamed -> null
             CounterNames.isReserved(cleaned) -> CounterNameError.AlreadyUsed(cleaned)
-            owner != null && owner.id != renamed -> CounterNameError.AlreadyUsed(owner.name)
+            owner != null -> CounterNameError.AlreadyUsed(owner.name)
             else -> null
         }
     }

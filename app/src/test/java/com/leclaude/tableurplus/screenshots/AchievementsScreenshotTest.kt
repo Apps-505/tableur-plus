@@ -5,6 +5,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.leclaude.tableurplus.domain.achievements.Achievement
 import com.leclaude.tableurplus.domain.achievements.PlayerAchievements
 import com.leclaude.tableurplus.domain.games.SavedGame
+import com.leclaude.tableurplus.domain.skullking.rules.SkullKingFinishState
 import com.leclaude.tableurplus.feature.achievements.AchievementSheet
 import com.leclaude.tableurplus.feature.achievements.AchievementsScreen
 import com.leclaude.tableurplus.feature.achievements.AchievementsUi
@@ -15,6 +16,10 @@ import com.leclaude.tableurplus.feature.papayoo.game.PapayooGameScreen
 import com.leclaude.tableurplus.feature.papayoo.game.PapayooGameUiMapper
 import com.leclaude.tableurplus.feature.papayoo.game.PapayooGameUiState
 import com.leclaude.tableurplus.feature.players.playerRows
+import com.leclaude.tableurplus.feature.skullking.game.SkullKingGameActions
+import com.leclaude.tableurplus.feature.skullking.game.SkullKingGameScreen
+import com.leclaude.tableurplus.feature.skullking.game.SkullKingGameUiMapper
+import com.leclaude.tableurplus.feature.skullking.game.SkullKingGameUiState
 import com.leclaude.tableurplus.feature.skyjo.game.SkyjoGameActions
 import com.leclaude.tableurplus.feature.skyjo.game.SkyjoGameScreen
 import com.leclaude.tableurplus.feature.skyjo.game.SkyjoGameUiMapper
@@ -24,6 +29,8 @@ import com.leclaude.tableurplus.feature.stats.PlayerStatsScreen
 import com.leclaude.tableurplus.feature.stats.PlayerStatsUiMapper
 import com.leclaude.tableurplus.testing.AchievementSamples
 import com.leclaude.tableurplus.testing.SampleGames
+import com.leclaude.tableurplus.testing.SkullKingSampleGames
+import com.leclaude.tableurplus.testing.savedGames
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
@@ -101,6 +108,22 @@ class AchievementsScreenshotTest : ScreenshotTest() {
             PapayooGameUiState(loading = false, game = game),
             PapayooGameActions(),
             earned = earned(game.gameId),
+        )
+    }
+
+    /** Pactole de Paul et Naufrage de Julie, dans la partie entière de REGLES.md. */
+    @Test
+    fun finishedSkullKing() = capture("skull_king_game_achievements") {
+        val saved = SkullKingSampleGames.game(SkullKingSampleGames.tenRounds)
+            .copy(finish = SkullKingFinishState(at = 1_766_200_000_000, manual = false))
+        SkullKingGameScreen(
+            SkullKingGameUiState(loading = false, SkullKingGameUiMapper.map(saved, SampleGames.players)),
+            SkullKingGameActions(),
+            earned = GameAchievementsViewModel.earned(
+                saved.id,
+                savedGames(skullKing = listOf(saved)),
+                SampleGames.players,
+            ),
         )
     }
 }

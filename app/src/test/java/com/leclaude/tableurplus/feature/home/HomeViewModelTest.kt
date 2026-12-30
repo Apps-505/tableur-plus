@@ -7,6 +7,7 @@ import com.leclaude.tableurplus.testing.FakeCounterRepository
 import com.leclaude.tableurplus.testing.FakePapayooRepository
 import com.leclaude.tableurplus.testing.FakePlayerRepository
 import com.leclaude.tableurplus.testing.FakeSeriesRepository
+import com.leclaude.tableurplus.testing.FakeSkullKingRepository
 import com.leclaude.tableurplus.testing.FakeSkyjoRepository
 import com.leclaude.tableurplus.testing.MainDispatcherRule
 import com.leclaude.tableurplus.testing.SampleGames
@@ -33,6 +34,7 @@ class HomeViewModelTest {
                 FakePapayooRepository(papayoo),
                 FakeSkyjoRepository(skyjo),
                 FakeCounterRepository(),
+                FakeSkullKingRepository(),
             ),
             FakePlayerRepository(SampleGames.players),
             FakeSeriesRepository(),

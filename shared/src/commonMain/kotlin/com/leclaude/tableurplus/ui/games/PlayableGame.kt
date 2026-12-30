@@ -15,6 +15,8 @@ import com.leclaude.tableurplus.resources.game_counter
 import com.leclaude.tableurplus.resources.game_counter_name
 import com.leclaude.tableurplus.resources.game_papayoo
 import com.leclaude.tableurplus.resources.game_papayoo_name
+import com.leclaude.tableurplus.resources.game_skull_king
+import com.leclaude.tableurplus.resources.game_skull_king_name
 import com.leclaude.tableurplus.resources.game_skyjo
 import com.leclaude.tableurplus.resources.game_skyjo_name
 import org.jetbrains.compose.resources.DrawableResource
@@ -27,6 +29,7 @@ import kotlin.Boolean
 enum class PlayableGame(val type: GameType, val label: StringResource, val icon: DrawableResource) : ShownGame {
     PAPAYOO(GameType.PAPAYOO, Res.string.game_papayoo_name, Res.drawable.game_papayoo),
     SKYJO(GameType.SKYJO, Res.string.game_skyjo_name, Res.drawable.game_skyjo),
+    SKULL_KING(GameType.SKULL_KING, Res.string.game_skull_king_name, Res.drawable.game_skull_king),
 
     /** Écrans communs à tous les compteurs ; une partie montre le sien ([ShownCounter]). */
     COUNTER(GameType.COUNTER, Res.string.game_counter_name, Res.drawable.game_counter),
@@ -45,6 +48,7 @@ enum class PlayableGame(val type: GameType, val label: StringResource, val icon:
             GameType.PAPAYOO -> PAPAYOO
             GameType.SKYJO -> SKYJO
             GameType.COUNTER -> COUNTER
+            GameType.SKULL_KING -> SKULL_KING
         }
     }
 }

@@ -7,6 +7,8 @@ import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.model.ScoreOrder
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooRanking
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSavedGame
+import com.leclaude.tableurplus.domain.skullking.rules.SkullKingRanking
+import com.leclaude.tableurplus.domain.skullking.rules.SkullKingSavedGame
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoRanking
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoSavedGame
 
@@ -81,6 +83,19 @@ sealed interface SavedGame {
         override val sourceGameId get() = game.sourceGameId
         override val firstSeats get() = game.players
         override val allPlayers get() = game.players
+        override val places get() = game.progress.ranking.associate { it.player to it.place }
+    }
+
+    data class SkullKing(val game: SkullKingSavedGame) : SavedGame {
+        override val type get() = GameType.SKULL_KING
+        override val scoreOrder get() = SkullKingRanking.ORDER
+        override val id get() = game.id
+        override val createdAt get() = game.createdAt
+        override val lastActivityAt get() = game.lastActivityAt
+        override val finishedAt get() = game.finish?.at
+        override val sourceGameId get() = game.sourceGameId
+        override val firstSeats get() = game.setup.players
+        override val allPlayers get() = game.setup.players
         override val places get() = game.progress.ranking.associate { it.player to it.place }
     }
 }

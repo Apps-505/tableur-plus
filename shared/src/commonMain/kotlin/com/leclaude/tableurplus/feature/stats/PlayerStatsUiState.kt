@@ -4,6 +4,7 @@ import com.leclaude.tableurplus.domain.counter.stats.CounterPlayerStats
 import com.leclaude.tableurplus.domain.games.SavedGame
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.papayoo.stats.PapayooPlayerStats
+import com.leclaude.tableurplus.domain.skullking.stats.SkullKingPlayerStats
 import com.leclaude.tableurplus.domain.skyjo.stats.SkyjoPlayerStats
 import com.leclaude.tableurplus.domain.stats.GameStats
 import com.leclaude.tableurplus.domain.stats.RoundBins
@@ -89,6 +90,12 @@ sealed interface GameStatsUi {
         override val bins get() = null
     }
 
+    data class SkullKing(val stats: SkullKingPlayerStats) : GameStatsUi {
+        override val game get() = PlayableGame.SKULL_KING
+        override val common get() = stats.common
+        override val bins get() = SkullKingPlayerStats.BINS
+    }
+
     companion object {
         /** Statistiques de [player] à chaque jeu et à chaque compteur, même sans partie de lui. */
         fun ofAll(player: PlayerId, games: List<SavedGame>): List<GameStatsUi> =
@@ -103,6 +110,11 @@ sealed interface GameStatsUi {
             PlayableGame.SKYJO -> {
                 val mine = games.filterIsInstance<SavedGame.Skyjo>().map { it.game }
                 listOf(Skyjo(SkyjoPlayerStats.of(player, mine)))
+            }
+
+            PlayableGame.SKULL_KING -> {
+                val mine = games.filterIsInstance<SavedGame.SkullKing>().map { it.game }
+                listOf(SkullKing(SkullKingPlayerStats.of(player, mine)))
             }
 
             PlayableGame.COUNTER -> ShownGames.counters(games).map { all ->

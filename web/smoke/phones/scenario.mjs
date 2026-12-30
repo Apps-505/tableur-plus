@@ -1,5 +1,5 @@
 // Scénario joué sur chaque téléphone simulé : une partie de Papayoo, leurs statistiques,
-// une partie de Skyjo, une partie d'un compteur créé sur place, puis redémarrage et perte du réseau.
+// une partie de Skyjo, une de Skull King, une partie d'un compteur créé sur place, puis redémarrage et perte du réseau.
 // Les noms de fonctions du téléphone sont décrits dans screen.mjs.
 import { screenOf, sleep } from './screen.mjs'
 
@@ -191,6 +191,53 @@ export async function play(phone, server) {
         await phone.screenshot('7-skyjo-fin')
     })
 
+    await step('Skull King : partie commencée', async () => {
+        await tap('Accueil', { role: 'button' })
+        await tap('Nouvelle partie', { role: 'button' })
+        await tap('Skull King', { notRole: 'heading' })
+        await tap('Choisir les joueurs', { role: 'button' })
+        for (const name of ['Alice', 'Bruno', 'Clara']) {
+            await tap(`Ajouter ${name} à la table`)
+            await gone(`Ajouter ${name} à la table`)
+        }
+        await tap('Terminé', { role: 'button' })
+        await tap('Premier donneur : Alice')
+        await see('Alice distribue, Bruno commence')
+        await phone.screenshot('8-skull-king-pret')
+        await tap('Commencer la partie', { role: 'button' })
+    })
+    await step('Skull King : une manche, des mises aux plis', () => redoAfterReload(async (again) => {
+        const start = 'Lancer la manche 1'
+        const next = 'Lancer la manche 2'
+        const bidsDone = 'Manche jouée : saisir les plis'
+        const shown = again
+            ? (await see(new RegExp(`^(${start}|${bidsDone}|Valider la manche|${next})$`), { role: 'button' })).text
+            : start
+        if (shown === next) return // manche déjà enregistrée
+        if (shown === start) await tap(start, { role: 'button' })
+        if (shown !== 'Valider la manche') {
+            for (const [name, bid] of [['Alice', '0'], ['Bruno', '1'], ['Clara', '1']]) await typePoints(`Mise de ${name}`, bid)
+            await phone.hideKeyboard?.()
+            await phone.screenshot('8-skull-king-mises')
+            await tap(bidsDone, { role: 'button' })
+        }
+        await typePoints('Plis de Alice', '0')
+        await typePoints('Plis de Bruno', '1')
+        // La case du bonus apparaît sous Bruno et décale Clara : l'attendre avant de toucher plus bas.
+        await see('Bonus de Bruno')
+        await typePoints('Bonus de Bruno', '10')
+        await typePoints('Plis de Clara', '0')
+        await phone.hideKeyboard?.()
+        await phone.screenshot('8-skull-king-plis')
+        await tap('Valider la manche', { role: 'button' })
+        await find(next)
+        await see('−10') // mise de Clara, ratée d'un pli
+    }))
+    await step('Skull King : fin de partie', async () => {
+        await finishGame('Terminer la partie', /^Bruno a gagné/)
+        await phone.screenshot('8-skull-king-fin')
+    })
+
     await step('Compteur : créé depuis « Nouvelle partie »', async () => {
         await tap('Accueil', { role: 'button' })
         await tap('Nouvelle partie', { role: 'button' })
@@ -234,9 +281,9 @@ export async function play(phone, server) {
 
     const gamesAreKept = async () => {
         await tap('Historique')
-        for (const game of ['Papayoo', 'Skyjo', 'Belote']) await find(game, { role: 'button' })
+        for (const game of ['Papayoo', 'Skyjo', 'Skull King', 'Belote']) await find(game, { role: 'button' })
     }
-    await step('Les trois parties sont toujours là après un redémarrage', async () => {
+    await step('Les quatre parties sont toujours là après un redémarrage', async () => {
         await phone.open()
         await gamesAreKept()
         await phone.screenshot('9-historique')

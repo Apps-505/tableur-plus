@@ -1,0 +1,145 @@
+BackupFile.format: STRING, facultatif
+BackupFile.version: INT, facultatif
+BackupFile.exportedAt: LONG
+BackupFile.players: liste de BackupPlayer
+BackupFile.papayoo: liste de PapayooBackupGame, facultatif
+BackupFile.skyjo: liste de SkyjoBackupGame, facultatif
+BackupFile.series: liste de BackupSeries, facultatif
+BackupPlayer.id: LONG
+BackupPlayer.name: STRING
+BackupPlayer.icon: STRING ou null, facultatif
+PapayooBackupGame.id: LONG
+PapayooBackupGame.createdAt: LONG
+PapayooBackupGame.lastActivityAt: LONG
+PapayooBackupGame.finishedAt: LONG ou null, facultatif
+PapayooBackupGame.finishedManually: BOOLEAN, facultatif
+PapayooBackupGame.sourceGameId: LONG ou null, facultatif
+PapayooBackupGame.target: INT
+PapayooBackupGame.seats: liste de LONG
+PapayooBackupGame.firstDealer: LONG
+PapayooBackupGame.dealerRotation: STRING
+PapayooBackupGame.variants: PapayooBackupVariants
+PapayooBackupGame.rounds: liste de PapayooBackupRound
+PapayooBackupGame.draft: PapayooBackupDraft ou null, facultatif
+PapayooBackupGame.changes: liste de PapayooBackupChange, facultatif
+PapayooBackupVariants.grandSlam: BOOLEAN, facultatif
+PapayooBackupVariants.payooOneBonus: BOOLEAN, facultatif
+PapayooBackupVariants.betPenalty: STRING ou null, facultatif
+PapayooBackupVariants.betPenaltyPoints: INT ou null, facultatif
+PapayooBackupVariants.passRotation: STRING ou null, facultatif
+PapayooBackupVariants.passNoPassRound: BOOLEAN, facultatif
+PapayooBackupVariants.exactScore: BOOLEAN, facultatif
+PapayooBackupVariants.revengePoints: INT ou null, facultatif
+PapayooBackupRound.target: INT
+PapayooBackupRound.inherited: BOOLEAN, facultatif
+PapayooBackupRound.papayooSuit: STRING ou null, facultatif
+PapayooBackupRound.papayooHolder: LONG ou null, facultatif
+PapayooBackupRound.payooOneHolder: LONG ou null, facultatif
+PapayooBackupRound.papayooGiver: LONG ou null, facultatif
+PapayooBackupRound.scores: liste de PapayooBackupScore
+PapayooBackupScore.player: LONG
+PapayooBackupScore.trickPoints: INT
+PapayooBackupScore.bet: INT ou null, facultatif
+PapayooBackupDraft.papayooSuit: STRING ou null, facultatif
+PapayooBackupDraft.bets: liste de PapayooBackupBet, facultatif
+PapayooBackupBet.player: LONG
+PapayooBackupBet.bet: INT
+PapayooBackupChange.beforeRound: INT
+PapayooBackupChange.seats: liste de LONG
+PapayooBackupChange.nextDealer: LONG
+PapayooBackupChange.dealerRotation: STRING
+PapayooBackupChange.variants: PapayooBackupVariants
+PapayooBackupChange.arrivals: liste de BackupArrival, facultatif
+PapayooBackupChange.previousTarget: INT ou null, facultatif
+PapayooBackupChange.target: INT ou null, facultatif
+BackupArrival.player: LONG
+BackupArrival.score: INT
+SkyjoBackupGame.id: LONG
+SkyjoBackupGame.createdAt: LONG
+SkyjoBackupGame.lastActivityAt: LONG
+SkyjoBackupGame.finishedAt: LONG ou null, facultatif
+SkyjoBackupGame.finishedManually: BOOLEAN, facultatif
+SkyjoBackupGame.sourceGameId: LONG ou null, facultatif
+SkyjoBackupGame.seats: liste de LONG
+SkyjoBackupGame.settings: SkyjoBackupSettings
+SkyjoBackupGame.rounds: liste de SkyjoBackupRound
+SkyjoBackupGame.usedKits: liste de LONG, facultatif
+SkyjoBackupGame.changes: liste de SkyjoBackupChange, facultatif
+SkyjoBackupSettings.pointLimit: INT ou null, facultatif
+SkyjoBackupSettings.maxRounds: INT ou null, facultatif
+SkyjoBackupSettings.closingBonus: BOOLEAN, facultatif
+SkyjoBackupSettings.rescue: BOOLEAN, facultatif
+SkyjoBackupSettings.milestoneBonus: INT ou null, facultatif
+SkyjoBackupSettings.survival: BOOLEAN, facultatif
+SkyjoBackupSettings.rescueKit: BOOLEAN, facultatif
+SkyjoBackupSettings.identicalRow: BOOLEAN, facultatif
+SkyjoBackupSettings.straight: BOOLEAN, facultatif
+SkyjoBackupSettings.gambler: BOOLEAN, facultatif
+SkyjoBackupSettings.gamblerOnLastTurn: BOOLEAN, facultatif
+SkyjoBackupSettings.doubleDiscard: BOOLEAN, facultatif
+SkyjoBackupSettings.meFirst: BOOLEAN, facultatif
+SkyjoBackupRound.closer: LONG
+SkyjoBackupRound.inherited: BOOLEAN, facultatif
+SkyjoBackupRound.scores: liste de SkyjoBackupScore
+SkyjoBackupScore.player: LONG
+SkyjoBackupScore.cards: INT
+SkyjoBackupChange.beforeRound: INT
+SkyjoBackupChange.seats: liste de LONG
+SkyjoBackupChange.settings: SkyjoBackupSettings
+SkyjoBackupChange.arrivals: liste de BackupArrival, facultatif
+BackupSeries.type: STRING
+BackupSeries.name: STRING
+BackupSeries.games: liste de LONG
+BackupFile.counters: liste de CounterBackup, facultatif
+BackupFile.counterGames: liste de CounterBackupGame, facultatif
+CounterBackup.id: LONG
+CounterBackup.createdAt: LONG
+CounterBackup.name: STRING
+CounterBackup.icon: STRING ou null, facultatif
+CounterBackup.order: STRING
+CounterBackup.end: CounterBackupEnd
+CounterBackupEnd.target: INT ou null, facultatif
+CounterBackupEnd.rounds: INT ou null, facultatif
+CounterBackupGame.id: LONG
+CounterBackupGame.counter: LONG
+CounterBackupGame.createdAt: LONG
+CounterBackupGame.lastActivityAt: LONG
+CounterBackupGame.finishedAt: LONG ou null, facultatif
+CounterBackupGame.finishedManually: BOOLEAN, facultatif
+CounterBackupGame.sourceGameId: LONG ou null, facultatif
+CounterBackupGame.seats: liste de LONG
+CounterBackupGame.end: CounterBackupEnd
+CounterBackupGame.rounds: liste de CounterBackupRound
+CounterBackupGame.changes: liste de CounterBackupChange, facultatif
+CounterBackupRound.inherited: BOOLEAN, facultatif
+CounterBackupRound.scores: liste de CounterBackupScore
+CounterBackupScore.player: LONG
+CounterBackupScore.points: INT
+CounterBackupChange.beforeRound: INT
+CounterBackupChange.end: CounterBackupEnd
+BackupSeries.counter: LONG ou null, facultatif
+BackupFile.skullKing: liste de SkullKingBackupGame, facultatif
+SkullKingBackupGame.id: LONG
+SkullKingBackupGame.createdAt: LONG
+SkullKingBackupGame.lastActivityAt: LONG
+SkullKingBackupGame.finishedAt: LONG ou null, facultatif
+SkullKingBackupGame.finishedManually: BOOLEAN, facultatif
+SkullKingBackupGame.sourceGameId: LONG ou null, facultatif
+SkullKingBackupGame.seats: liste de LONG
+SkullKingBackupGame.firstDealer: LONG
+SkullKingBackupGame.roundCount: INT
+SkullKingBackupGame.variants: SkullKingBackupVariants
+SkullKingBackupGame.rounds: liste de SkullKingBackupRound
+SkullKingBackupVariants.keptBonus: BOOLEAN, facultatif
+SkullKingBackupVariants.kraken: BOOLEAN, facultatif
+SkullKingBackupVariants.whiteWhale: BOOLEAN, facultatif
+SkullKingBackupVariants.loot: BOOLEAN, facultatif
+SkullKingBackupRound.cards: INT
+SkullKingBackupRound.inherited: BOOLEAN, facultatif
+SkullKingBackupRound.krakenTrick: BOOLEAN, facultatif
+SkullKingBackupRound.whaleTrick: BOOLEAN, facultatif
+SkullKingBackupRound.scores: liste de SkullKingBackupScore
+SkullKingBackupScore.player: LONG
+SkullKingBackupScore.bid: INT
+SkullKingBackupScore.tricks: INT
+SkullKingBackupScore.bonus: INT, facultatif

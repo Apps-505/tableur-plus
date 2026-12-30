@@ -155,11 +155,11 @@ class AppFlowTest {
     /** Aucune manche jouée : la page explique comment obtenir un succès, et mène à une nouvelle partie. */
     private fun openTheAchievements() {
         tap("Succès")
-        waitFor("Succès : 0 sur 17")
+        waitFor("Succès : 0 sur 21")
         tap("Nouvelle partie")
         waitFor("Dernière partie")
         back()
-        waitFor("Succès : 0 sur 17")
+        waitFor("Succès : 0 sur 21")
         back()
         waitFor("Moyenne par manche")
     }

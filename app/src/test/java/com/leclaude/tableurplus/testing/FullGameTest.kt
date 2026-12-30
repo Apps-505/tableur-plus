@@ -39,6 +39,9 @@ abstract class FullGameTest {
     /** Ce qui doit exister avant « Nouvelle partie », en plus des joueurs. */
     protected open suspend fun prepare() = Unit
 
+    /** Faux si les paramètres d'une partie commencée ne se modifient pas. */
+    protected open val canBeChanged = true
+
     /** Écrans que la partie entière n'ouvre pas, pour chaque jeu : choix de la série et « Modifier la partie ». */
     @Test
     fun theSeriesAreOfferedAndTheGameCanBeChanged() {
@@ -47,6 +50,10 @@ abstract class FullGameTest {
         waitFor("Nouvelle série")
         tap("Terminé")
         startAndPlayFirstRound()
+        if (!canBeChanged) {
+            composeRule.onNode(hasContentDescription("Modifier la partie")).assertDoesNotExist()
+            return
+        }
         tapDescribed("Modifier la partie")
         waitFor("S’applique à partir de la manche 2")
         scrollAndTap("Enregistrer les changements")

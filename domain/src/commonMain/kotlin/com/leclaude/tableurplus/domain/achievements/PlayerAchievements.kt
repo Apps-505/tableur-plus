@@ -64,14 +64,14 @@ private class Career(private val player: PlayerId) {
         if (game.places.getValue(player) != 1) return emptyList()
         return listOfNotNull(
             Achievement.COMEBACK.takeIf { course.wasLastHalfway(player) },
-            Achievement.BUZZER_BEATER.takeIf { isAheadByOne(course.totals, game.scoreOrder) },
+            Achievement.BUZZER_BEATER.takeIf { isBarelyAhead(course, game.scoreOrder) },
             Achievement.GUESS_WHO.takeIf { wasLast },
         )
     }
 
-    private fun isAheadByOne(totals: Map<PlayerId, Int>, order: ScoreOrder): Boolean {
-        val second = (totals - player).values.minWithOrNull(order.bestFirst()) ?: return false
-        return order.lead(totals.getValue(player), second) == 1
+    private fun isBarelyAhead(course: GameCourse, order: ScoreOrder): Boolean {
+        val second = (course.totals - player).values.minWithOrNull(order.bestFirst()) ?: return false
+        return order.lead(course.totals.getValue(player), second) == course.smallestLead
     }
 
     /** Victoires, parties terminées et séries : les copies comptent aussi. */

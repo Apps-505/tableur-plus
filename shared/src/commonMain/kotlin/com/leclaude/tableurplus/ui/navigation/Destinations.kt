@@ -100,3 +100,12 @@ data class CounterRoundEntryDestination(val gameId: Long, val correction: Boolea
 @Serializable
 @SerialName("compteur-modifier")
 data class CounterEditGameDestination(val gameId: Long)
+
+@Serializable
+@SerialName("skull-king")
+data class SkullKingGameDestination(val gameId: Long)
+
+/** [correction] : corriger la dernière manche au lieu d'en saisir une nouvelle. */
+@Serializable
+@SerialName("skull-king-saisie")
+data class SkullKingRoundEntryDestination(val gameId: Long, val correction: Boolean = false)

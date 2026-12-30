@@ -6,9 +6,11 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 
 ### Ajouté
 
+- **Skull King** : mises, plis et bonus saisis à chaque manche, scores calculés, manche de départage à égalité. Quatre variantes : bonus gardés si la mise est ratée, Kraken, Baleine blanche et Butin. Statistiques, séries et quatre succès. Un compteur déjà nommé « Skull King » est gardé, mais un nouveau ne peut plus prendre ce nom. Une sauvegarde faite avec cette version n'est pas lue par les versions précédentes.
+- « À propos » : l'app est indépendante des éditeurs des jeux.
 - **Compteurs** : pour tout jeu qui n'a pas ses écrans, un compteur à créer depuis « Nouvelle partie » : nom, icône, plus grand ou plus petit total, fin au score, au nombre de manches ou à la main. Scores négatifs permis. Statistiques, séries et classement propres à chacun. Une sauvegarde faite avec cette version n'est pas lue par les versions précédentes.
 - Papayoo : le Score exact est expliqué à la fin de la manche, avant de la valider, et dans le tableau : « Score exact : 350 → 175 ».
-- Succès : 17 à obtenir, communs à tous les jeux ou propres au Papayoo et au Skyjo. Affichés dans les statistiques d'un joueur, sur leur page et dans la partie qui les a fait obtenir. Les parties déjà jouées comptent.
+- Succès : 21 à obtenir, communs à tous les jeux ou propres au Papayoo, au Skyjo et au Skull King. Affichés dans les statistiques d'un joueur, sur leur page et dans la partie qui les a fait obtenir. Les parties déjà jouées comptent.
 - Papayoo : variante « Vengeance ». Rendre le Papayoo à qui l'a donné, à une manche suivante, lui coûte 20 points de plus (réglable). Vengeances possibles affichées dans la partie, et deux statistiques de plus. Une sauvegarde faite avec cette version n'est pas lue par les versions précédentes.
 - Classement des joueurs, depuis l'onglet Joueurs : podium et tableau, par jeu, sur toutes les années ou la seule année en cours, au pourcentage ou au nombre de victoires.
 - « Rejouer » : nouvelle partie avec les joueurs, les réglages et les séries d'une partie terminée, depuis la partie, l'accueil ou l'historique.
@@ -23,6 +25,7 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 
 ### Modifié
 
+- Historique : la recherche affiche « Nom », pour laisser la place à quatre icônes de jeux.
 - « Nouvelle partie » : l'icône de chaque jeu est au-dessus de son nom.
 - Historique : le texte de la recherche n'est plus coupé sur un téléphone étroit.
 - Fenêtres à une seule case (cible libre, nouveau joueur, nouvelle série) : le clavier s'ouvre tout de suite et Entrée valide.

@@ -9,6 +9,8 @@ import com.leclaude.tableurplus.domain.model.ScoreOrder
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariant
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooRanking
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSavedGame
+import com.leclaude.tableurplus.domain.skullking.rules.SkullKingRanking
+import com.leclaude.tableurplus.domain.skullking.rules.SkullKingSavedGame
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoRanking
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoSavedGame
 import com.leclaude.tableurplus.feature.skyjo.game.skyjoLimitProgress
@@ -72,6 +74,7 @@ object GameSummaries {
         is SavedGame.Papayoo -> summary(saved.game)
         is SavedGame.Skyjo -> summary(saved.game)
         is SavedGame.Counter -> summary(saved.game)
+        is SavedGame.SkullKing -> summary(saved.game)
     }
 
     private fun summary(game: PapayooSavedGame) = GameSummary(
@@ -136,4 +139,20 @@ object GameSummaries {
             settings = GameSettingsUi.Counter(end, game.counter.order),
         )
     }
+
+    private fun summary(game: SkullKingSavedGame) = GameSummary(
+        game = PlayableGame.SKULL_KING,
+        id = game.id,
+        createdAt = game.createdAt,
+        lastActivityAt = game.lastActivityAt,
+        finished = game.isFinished,
+        everyone = game.setup.players,
+        playerCount = game.setup.players.size,
+        roundsPlayed = game.progress.rounds.size,
+        // Aucun score à atteindre : pas de barre de progression.
+        ranking = game.progress.ranking.map { RankedPlayer(it.player, it.total, it.place, progress = null) },
+        winners = game.progress.winners,
+        scoreOrder = SkullKingRanking.ORDER,
+        settings = GameSettingsUi.SkullKing(game.roundCount, game.setup.variants),
+    )
 }

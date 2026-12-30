@@ -6,11 +6,9 @@ Idées tirées en partie d'Ardoise, de Qui mène ? et de Mauvais joueurs. Leurs 
 
 ## Retenu, dans l'ordre
 
-La complexité est relative. Les points encore ouverts sont à trancher avec le propriétaire au début de l'étape, puis les listes d'[AJOUTER.md](AJOUTER.md) sont à suivre.
+Les points encore ouverts sont à trancher avec le propriétaire au début de l'étape, puis les listes d'[AJOUTER.md](AJOUTER.md) sont à suivre.
 
-| Étape | Fonctionnalité | Complexité |
-|---|---|---|
-| 10 | Skull King | Grande |
+Aucune étape en attente pour l'instant.
 
 ### Travaux préalables
 
@@ -23,35 +21,13 @@ Avant la première étape. Chacun dans sa PR, sans changement visible.
 | C. Cadre écrit | [Listes à suivre](AJOUTER.md) pour ajouter un jeu, une variante, un succès ou une donnée. Réorganisation et nouveauté jamais dans la même PR | Fait |
 | D. Outils de compilation | Environnement « tableur-plus » des sessions cloud | Fait |
 
-### 10. Skull King
-
-En cours : règles et variantes écrites et calculées ([REGLES.md](REGLES.md#12-skull-king)). Le jeu sera proposé dans l'app à la dernière PR.
-
-| PR | Contenu | État |
-|---|---|---|
-| 1 | Règles et calcul de base | Fait |
-| 2 | Variantes | Fait |
-| 3 | Base et dépôt | Fait |
-| 4 | Mises, fin de manche, choix des variantes | Fait |
-| 5 | Écran d'une partie, rappel des règles | Fait |
-| 6 | Mise en service : nouvelle partie, choix du jeu, historique, sauvegarde, statistiques, séries, succès, « À propos », guide, téléphones simulés | À faire |
-
-Décidé avec le propriétaire le 2026-12-30, à écrire dans `REGLES.md` avec chaque PR :
-
-- **Statistiques** : mises réussies, mises à zéro réussies sur tentées, bonus moyen par manche ; répartition −50 et moins, −40 à −10, 0 à 30, 40 à 60, 70 à 100, 110 et plus.
-- **Succès** : Passager clandestin / Stowaway (mise à zéro réussie avec 8 cartes ou plus), Métronome / Metronome (5 mises réussies de suite dans une partie), Pactole / Jackpot (60 points de bonus ou plus en une manche), Naufrage / Shipwreck (80 points perdus ou plus en une manche). « Au buzzer » : 10 points d'avance, puisque tous les scores sont des multiples de 10.
-- **Contrôle du découpage** : ajouter `skullking` à la liste des jeux avec `GameType` (`GameFilesTest`) ; d'ici là, le lancer à la main avec ce nom.
-- **Icône** : une carte noire avec une ancre, devant une carte jaune avec une pièce d'or au centre.
-- **Historique** : quatre icônes à côté de la recherche, dont le texte devient « Nom ».
-- **Nom** : gardé, avec une phrase dans « À propos » disant que l'app est indépendante des éditeurs des trois jeux. Un compteur déjà nommé « Skull King » est gardé, et les anciennes sauvegardes restent lisibles.
-- **Plus tard** : variantes ou joueurs changés en cours de partie, score Rascal, autres nombres de cartes, pouvoirs des pirates.
-
 ## Idées gardées
 
 Non retenues pour l'instant. Les plus utiles d'abord.
 
 | Idée | Complexité | Intérêt | Ce que ça touche | Risques | Avis |
 |---|---|---|---|---|---|
+| Skull King : variantes ou joueurs changés en cours de partie, score Rascal, autres nombres de cartes, pouvoirs des pirates | Moyenne, chacun | Variable | Règles, tables, sauvegarde et écrans du Skull King | Règles à relire dans les livrets | Remis à plus tard par le propriétaire le 2026-12-30 |
 | Compteurs : équipes, donneur, modèles prêts, plusieurs conditions de fin, joueurs modifiés en cours de partie, répartition des scores | Moyenne, chacun | Variable | Règles, tables, sauvegarde et écrans des compteurs | Un réglage de plus à chaque création | Remis à plus tard par le propriétaire le 2026-12-30 |
 | Écran gardé allumé pendant une partie | Petite | Fort : le téléphone reste sur la table | Écrans de partie et de saisie, code propre à Android et au web | Batterie ; un navigateur peut refuser | À reprendre en premier |
 | Partager le résultat en image | Moyenne | Fort | Carte de résultat commune, création de l'image propre à chaque plateforme | Partage depuis Safari à essayer | Après les succès, pour les y inclure |

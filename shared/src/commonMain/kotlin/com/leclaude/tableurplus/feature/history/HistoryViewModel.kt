@@ -12,6 +12,7 @@ import com.leclaude.tableurplus.domain.repository.CounterRepository
 import com.leclaude.tableurplus.domain.repository.PapayooRepository
 import com.leclaude.tableurplus.domain.repository.PlayerRepository
 import com.leclaude.tableurplus.domain.repository.SeriesRepository
+import com.leclaude.tableurplus.domain.repository.SkullKingRepository
 import com.leclaude.tableurplus.domain.repository.SkyjoRepository
 import com.leclaude.tableurplus.domain.series.SeriesChoice
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameEnd
@@ -45,6 +46,7 @@ class HistoryViewModel(
     private val papayooRepository: PapayooRepository,
     private val skyjoRepository: SkyjoRepository,
     private val counterRepository: CounterRepository,
+    private val skullKingRepository: SkullKingRepository,
     playerRepository: PlayerRepository,
     private val seriesRepository: SeriesRepository,
     private val errors: ActionErrors,
@@ -92,7 +94,7 @@ class HistoryViewModel(
 
     /**
      * Papayoo : la cible de la copie est toujours demandée. Skyjo et compteurs : seulement si la fin est
-     * déjà atteinte.
+     * déjà atteinte. Skull King : rien à demander, une manche s'ajoute au besoin.
      */
     fun duplicate(game: PlayableGame, gameId: Long) {
         launchAction(errors) {
@@ -122,6 +124,9 @@ class HistoryViewModel(
                         copyRequest.value = CopyRequest(counterEnd = gameId to request)
                     }
                 }
+
+                PlayableGame.SKULL_KING ->
+                    _openCopy.value = PlayableGame.SKULL_KING to skullKingRepository.duplicateGame(gameId)
             }
         }
     }

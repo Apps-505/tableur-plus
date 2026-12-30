@@ -11,6 +11,7 @@ import com.leclaude.tableurplus.testing.CounterGames
 import com.leclaude.tableurplus.testing.FakeCounterRepository
 import com.leclaude.tableurplus.testing.FakePapayooRepository
 import com.leclaude.tableurplus.testing.FakePlayerRepository
+import com.leclaude.tableurplus.testing.FakeSkullKingRepository
 import com.leclaude.tableurplus.testing.FakeSkyjoRepository
 import com.leclaude.tableurplus.testing.MainDispatcherRule
 import com.leclaude.tableurplus.testing.SampleGames
@@ -63,7 +64,7 @@ class RankingViewModelTest {
     private val counters = FakeCounterRepository()
 
     private fun TestScope.viewModel(): RankingViewModel {
-        val games = DefaultAllGamesRepository(papayoo, skyjo, counters)
+        val games = DefaultAllGamesRepository(papayoo, skyjo, counters, FakeSkullKingRepository())
         val viewModel = RankingViewModel(FakePlayerRepository(SampleGames.players), games) { now }
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
         return viewModel
@@ -108,7 +109,7 @@ class RankingViewModelTest {
         val viewModel = viewModel()
         val (belote, golf) = listOf(CounterGames.belote, CounterGames.golf).map(ShownCounter::of)
         assertEquals(
-            setOf(PlayableGame.PAPAYOO, PlayableGame.SKYJO, belote, golf),
+            setOf(PlayableGame.PAPAYOO, PlayableGame.SKYJO, PlayableGame.SKULL_KING, belote, golf),
             viewModel.uiState.value.games.toSet(),
         )
         // Belote : le plus grand gagne ; Golf : le plus petit.

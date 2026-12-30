@@ -33,6 +33,7 @@ import com.leclaude.tableurplus.feature.backup.BackupUiState
 import com.leclaude.tableurplus.feature.platform.InstallLine
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.about
+import com.leclaude.tableurplus.resources.about_independent
 import com.leclaude.tableurplus.resources.about_licenses
 import com.leclaude.tableurplus.resources.about_licenses_title
 import com.leclaude.tableurplus.resources.about_privacy
@@ -188,6 +189,7 @@ fun AboutDialog(version: String, onDismiss: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Text(stringResource(Res.string.about_version, version))
+                Text(stringResource(Res.string.about_independent), style = MaterialTheme.typography.bodyMedium)
                 Text(stringResource(Res.string.about_licenses_title), style = MaterialTheme.typography.titleSmall)
                 Text(stringResource(Res.string.about_licenses), style = MaterialTheme.typography.bodyMedium)
             }
