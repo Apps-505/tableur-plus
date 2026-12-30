@@ -2,10 +2,13 @@ package com.leclaude.tableurplus.feature.stats
 
 import androidx.lifecycle.SavedStateHandle
 import com.leclaude.tableurplus.data.repository.DefaultAllGamesRepository
+import com.leclaude.tableurplus.domain.counter.rules.CounterFinishState
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooFinishState
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoFinishState
+import com.leclaude.tableurplus.testing.CounterGames
+import com.leclaude.tableurplus.testing.FakeCounterRepository
 import com.leclaude.tableurplus.testing.FakePapayooRepository
 import com.leclaude.tableurplus.testing.FakePlayerRepository
 import com.leclaude.tableurplus.testing.FakeSkyjoRepository
@@ -13,6 +16,8 @@ import com.leclaude.tableurplus.testing.MainDispatcherRule
 import com.leclaude.tableurplus.testing.SampleGames
 import com.leclaude.tableurplus.testing.SkyjoGames
 import com.leclaude.tableurplus.ui.games.PlayableGame
+import com.leclaude.tableurplus.ui.games.ShownCounter
+import com.leclaude.tableurplus.ui.games.ShownGame
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -50,14 +55,17 @@ class PlayerStatsViewModelTest {
         ),
     )
 
-    private fun TestScope.viewModel(player: PlayerId, game: PlayableGame? = null): PlayerStatsViewModel {
+    private val counters = FakeCounterRepository()
+
+    private fun TestScope.viewModel(player: PlayerId, game: ShownGame? = null): PlayerStatsViewModel {
         val handle = SavedStateHandle(
             mapOf(
                 PlayerStatsViewModel.PLAYER_ID to player.value,
                 StatsArguments.SELECTED_GAME to StatsArguments.of(game),
             ),
         )
-        val viewModel = PlayerStatsViewModel(handle, players, DefaultAllGamesRepository(papayoo, skyjo)) { NOW }
+        val games = DefaultAllGamesRepository(papayoo, skyjo, counters)
+        val viewModel = PlayerStatsViewModel(handle, players, games) { NOW }
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
         return viewModel
     }
@@ -70,7 +78,7 @@ class PlayerStatsViewModelTest {
         assertEquals(listOf(PlaceUi(1, PlayableGame.PAPAYOO), PlaceUi(2, PlayableGame.SKYJO)), state.summary.places)
         assertEquals(1, state.summary.wins)
         assertEquals(1.5, state.summary.average)
-        assertEquals(PlayableGame.entries, state.games.map { it.game })
+        assertEquals(listOf(PlayableGame.PAPAYOO, PlayableGame.SKYJO), state.games.map { it.game })
         assertEquals(1, state.achievements.earned)
     }
 
@@ -103,6 +111,31 @@ class PlayerStatsViewModelTest {
         viewModel.select(PlayableGame.SKYJO)
         assertTrue(viewModel.uiState.value.games.isEmpty())
         assertNull(viewModel.uiState.value.summary.average)
+    }
+
+    /** Deux compteurs de sens contraire : mélangés, ni la moyenne ni la meilleure manche n'auraient de sens. */
+    @Test
+    fun `each counter has its own statistics, offered only to those who played it`() = runTest {
+        val finish = CounterFinishState(at = 5, manual = true)
+        counters.games.value = listOf(
+            CounterGames.game(CounterGames.round(100, 50, -30), CounterGames.round(20, 90, 0))
+                .copy(lastActivityAt = 8, finish = finish),
+            CounterGames.game(CounterGames.round(3, 9), counter = CounterGames.golf, playerCount = 2)
+                .copy(id = 2, lastActivityAt = 9, finish = finish),
+        )
+        val belote = ShownCounter.of(CounterGames.belote)
+        val golf = ShownCounter.of(CounterGames.golf)
+        val camille = viewModel(SampleGames.ids[0], belote).uiState.value
+        assertEquals(listOf(PlayableGame.PAPAYOO, PlayableGame.SKYJO, golf, belote), camille.choices)
+        assertEquals(belote, camille.selected)
+        val stats = camille.games.single().common
+        assertEquals(60.0, stats.roundScores?.mean)
+        assertEquals(100 to 20, stats.bestRound?.score to stats.worstRound?.score)
+        assertEquals(PlacesUi(listOf(PlaceUi(2, belote))), camille.summary)
+        // Julie n'a pas joué au Golf.
+        val julie = viewModel(SampleGames.ids[2], golf).uiState.value
+        assertEquals(listOf(PlayableGame.PAPAYOO, PlayableGame.SKYJO, belote), julie.choices)
+        assertNull(julie.selected)
     }
 
     @Test

@@ -7,6 +7,7 @@ import com.leclaude.tableurplus.domain.papayoo.rules.PapayooFinishState
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoFinishState
 import com.leclaude.tableurplus.testing.FakeBackupFileStore
 import com.leclaude.tableurplus.testing.FakeBackupRepository
+import com.leclaude.tableurplus.testing.FakeCounterRepository
 import com.leclaude.tableurplus.testing.FakePapayooRepository
 import com.leclaude.tableurplus.testing.FakeSettingsRepository
 import com.leclaude.tableurplus.testing.FakeSkyjoRepository
@@ -32,7 +33,7 @@ class EndOfGameBackupViewModelTest {
     private val files = FakeBackupFileStore()
 
     private fun viewModel(settings: FakeSettingsRepository) = EndOfGameBackupViewModel(
-        DefaultAllGamesRepository(papayoo, skyjo),
+        DefaultAllGamesRepository(papayoo, skyjo, FakeCounterRepository()),
         settings,
         BackupExporter(FakeBackupRepository(), settings, files) { 42L },
         ActionErrors(),
@@ -109,7 +110,7 @@ class EndOfGameBackupViewModelTest {
         val manual = FakeBackupFileStore(canAutoSave = false)
         val exporter = BackupExporter(FakeBackupRepository(), settings, manual) { 42L }
         val vm = EndOfGameBackupViewModel(
-            DefaultAllGamesRepository(papayoo, skyjo),
+            DefaultAllGamesRepository(papayoo, skyjo, FakeCounterRepository()),
             settings,
             exporter,
             ActionErrors(),

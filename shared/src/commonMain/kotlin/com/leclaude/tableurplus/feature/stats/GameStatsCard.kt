@@ -67,9 +67,10 @@ internal fun GameStatsCard(stats: GameStatsUi, now: Long, alone: Boolean, open: 
                 if (alone) StatLine(stringResource(Res.string.stats_mean), average(stats.common.roundScores?.mean))
                 GameDetails(stats, now)
             }
-            if (stats.common.roundsPlayed > 0) {
+            val bins = stats.bins
+            if (bins != null && stats.common.roundsPlayed > 0) {
                 HorizontalDivider()
-                Distribution(stats.bins.ranges, stats.common.distribution)
+                Distribution(bins.ranges, stats.common.distribution)
             }
         }
     }

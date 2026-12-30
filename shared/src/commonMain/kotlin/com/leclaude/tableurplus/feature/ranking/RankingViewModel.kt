@@ -10,6 +10,7 @@ import com.leclaude.tableurplus.domain.stats.RankingSort
 import com.leclaude.tableurplus.feature.players.playerRows
 import com.leclaude.tableurplus.ui.format.Dates
 import com.leclaude.tableurplus.ui.games.ShownGame
+import com.leclaude.tableurplus.ui.games.ShownGames
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -30,7 +31,10 @@ class RankingViewModel(
         playerRepository.observePlayers(),
         allGamesRepository.observeGames(),
         choice,
-    ) { players, games, choice ->
+    ) { players, games, asked ->
+        val shown = ShownGames.of(games)
+        // Compteur sans partie, ou renommé depuis : tous les jeux, ou son nouveau nom.
+        val choice = asked.copy(game = shown.firstOrNull { it.played == asked.game?.played })
         val since = when (choice.period) {
             RankingPeriod.ALWAYS -> null
             RankingPeriod.THIS_YEAR -> Dates.startOfYear(timeSource.now())
@@ -39,6 +43,7 @@ class RankingViewModel(
             ranking = PlayerRanking.of(games, choice.sort, choice.game?.played, since),
             players = playerRows(players, gameCounts = emptyMap()),
             choice = choice,
+            games = shown,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), RankingUiState())
 

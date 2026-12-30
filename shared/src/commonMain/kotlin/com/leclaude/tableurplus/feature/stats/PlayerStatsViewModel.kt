@@ -29,7 +29,7 @@ class PlayerStatsViewModel(
 
     private val playerId = PlayerId(requireNotNull(savedStateHandle.get<Long>(PLAYER_ID)) { "playerId manquant" })
 
-    private val selected = MutableStateFlow<ShownGame?>(StatsArguments.selected(savedStateHandle))
+    private val selected = MutableStateFlow<String?>(StatsArguments.selected(savedStateHandle))
 
     private val stats = allGamesRepository.observeGames().map { games ->
         GameStatsUi.ofAll(playerId, games) to AchievementsUi.of(PlayerAchievements.of(playerId, games))
@@ -51,7 +51,7 @@ class PlayerStatsViewModel(
 
     /** Null : tous les jeux. */
     fun select(game: ShownGame?) {
-        selected.value = game
+        selected.value = game?.key
     }
 
     companion object {

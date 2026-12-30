@@ -1,5 +1,5 @@
-// Scénario joué sur chaque téléphone simulé : une partie de Papayoo, une partie de Skyjo, leurs statistiques,
-// puis redémarrage et perte du réseau. Les noms de fonctions du téléphone sont décrits dans screen.mjs.
+// Scénario joué sur chaque téléphone simulé : une partie de Papayoo, leurs statistiques,
+// une partie de Skyjo, une partie d'un compteur créé sur place, puis redémarrage et perte du réseau. Les noms de fonctions du téléphone sont décrits dans screen.mjs.
 import { screenOf, sleep } from './screen.mjs'
 
 const DATABASE_EXISTS = `
@@ -190,14 +190,55 @@ export async function play(phone, server) {
         await phone.screenshot('7-skyjo-fin')
     })
 
+    await step('Compteur : créé depuis « Nouvelle partie »', async () => {
+        await tap('Accueil', { role: 'button' })
+        await tap('Nouvelle partie', { role: 'button' })
+        await tap('Compteurs', { notRole: 'heading' })
+        await tap('Créer un compteur', { role: 'button' })
+        await tap('Nom', { role: 'textbox' })
+        await phone.type('Belote')
+        await phone.hideKeyboard?.()
+        await phone.screenshot('8-compteur-nouveau')
+        await tap('Créer', { role: 'button' })
+        await gone('Créer')
+        await see('Belote')
+        await tap('Choisir les joueurs', { role: 'button' })
+        for (const name of ['Alice', 'Bruno', 'Clara']) {
+            await tap(`Ajouter ${name} à la table`)
+            await gone(`Ajouter ${name} à la table`)
+        }
+        await tap('Terminé', { role: 'button' })
+        await phone.screenshot('8-compteur-pret')
+        await tap('Commencer la partie', { role: 'button' })
+    })
+    await step('Compteur : une manche avec un score négatif', () => redoAfterReload(async (again) => {
+        const start = 'Saisir la manche 1'
+        const next = 'Saisir la manche 2'
+        const shown = again ? (await see(new RegExp(`^(${start}|Valider la manche|${next})$`), { role: 'button' })).text : start
+        if (shown === next) return // manche déjà enregistrée
+        if (shown === start) await tap(start, { role: 'button' })
+        // Beaucoup de claviers de téléphone n'ont pas de signe moins : la touche « − » l'écrit dans une case vide.
+        if (!again) await tap('Retirer 1 au score de Alice', { role: 'button' })
+        for (const [name, points] of [['Alice', '20'], ['Bruno', '162'], ['Clara', '90']]) await typePoints(name, points)
+        await phone.hideKeyboard?.()
+        await phone.screenshot('8-compteur-saisie')
+        await tap('Valider la manche', { role: 'button' })
+        await find(next)
+        await see('−20')
+    }))
+    await step('Compteur : fin de partie', async () => {
+        await finishGame('Terminer la partie', /^Bruno a gagné/)
+        await phone.screenshot('8-compteur-fin')
+    })
+
     const gamesAreKept = async () => {
         await tap('Historique')
-        for (const game of ['Papayoo', 'Skyjo']) await find(game, { role: 'button' })
+        for (const game of ['Papayoo', 'Skyjo', 'Compteurs']) await find(game, { role: 'button' })
     }
-    await step('Les deux parties sont toujours là après un redémarrage', async () => {
+    await step('Les trois parties sont toujours là après un redémarrage', async () => {
         await phone.open()
         await gamesAreKept()
-        await phone.screenshot('8-historique')
+        await phone.screenshot('9-historique')
     })
 
     if (!phone.evaluate) return
@@ -205,6 +246,6 @@ export async function play(phone, server) {
         await server.stop()
         await phone.open()
         await gamesAreKept()
-        await phone.screenshot('9-hors-ligne')
+        await phone.screenshot('10-hors-ligne')
     })
 }

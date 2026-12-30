@@ -77,9 +77,9 @@ class GameCourseTest {
     }
 
     @Test
-    fun everyGameHasItsOwnAchievements() {
+    fun everyGameButTheCountersHasItsOwnAchievements() {
         val byGame = Achievement.entries.groupingBy { it.game }.eachCount()
-        assertEquals(GameType.entries.toSet(), byGame.keys.filterNotNull().toSet())
+        assertEquals(GameType.entries.toSet() - GameType.COUNTER, byGame.keys.filterNotNull().toSet())
         Achievement.entries.forEach { assertEquals(it.steps.sorted(), it.steps) }
     }
 }

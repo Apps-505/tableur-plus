@@ -9,6 +9,7 @@ import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoFinishState
 import com.leclaude.tableurplus.domain.skyjo.stats.SkyjoPlayerStats
 import com.leclaude.tableurplus.feature.players.PlayerRowUi
+import com.leclaude.tableurplus.testing.FakeCounterRepository
 import com.leclaude.tableurplus.testing.FakePapayooRepository
 import com.leclaude.tableurplus.testing.FakePlayerRepository
 import com.leclaude.tableurplus.testing.FakeSkyjoRepository
@@ -61,7 +62,7 @@ class CompareStatsViewModelTest {
         val viewModel = CompareStatsViewModel(
             handle,
             FakePlayerRepository(SampleGames.players),
-            DefaultAllGamesRepository(papayoo, skyjo),
+            DefaultAllGamesRepository(papayoo, skyjo, FakeCounterRepository()),
         )
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
         return viewModel
@@ -94,7 +95,7 @@ class CompareStatsViewModelTest {
         val state = state(viewModel)
         assertEquals("Paul", state.names.first())
         assertEquals(3, state.players.first().summary.places.size)
-        assertEquals(PlayableGame.entries, state.means.map { it.game })
+        assertEquals(listOf(PlayableGame.PAPAYOO, PlayableGame.SKYJO), state.means.map { it.game })
         // Léa n'a pas joué au Skyjo.
         assertEquals(4, state.means.last().means.size)
     }
@@ -105,7 +106,7 @@ class CompareStatsViewModelTest {
             val stats = SkyjoPlayerStats.of(PlayerId(id), skyjo.games.value)
             val row = PlayerRowUi(PlayerId(id), "J$id", icon = "", colorIndex = 0, gamesPlayed = 1)
             row to listOf(GameStatsUi.Skyjo(stats.copy(common = stats.common.copy(order = order))))
-        }.let { CompareStatsUiMapper.map(it, PlayableGame.SKYJO) }.means.single().means.map { it.player.name }
+        }.let { CompareStatsUiMapper.map(it, PlayableGame.SKYJO.key) }.means.single().means.map { it.player.name }
         assertEquals(listOf("J2", "J1", "J3"), names(ScoreOrder.LOWEST_WINS))
         assertEquals(listOf("J3", "J1", "J2"), names(ScoreOrder.HIGHEST_WINS))
     }

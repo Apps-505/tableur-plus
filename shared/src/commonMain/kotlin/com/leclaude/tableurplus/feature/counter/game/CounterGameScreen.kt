@@ -23,7 +23,6 @@ import com.leclaude.tableurplus.feature.achievements.EarnedAchievementUi
 import com.leclaude.tableurplus.feature.achievements.GameAchievementsCard
 import com.leclaude.tableurplus.feature.achievements.GameAchievementsViewModel
 import com.leclaude.tableurplus.feature.backup.GameBackup
-import com.leclaude.tableurplus.feature.counter.form.CounterIcon
 import com.leclaude.tableurplus.feature.counter.setup.counterEndLabel
 import com.leclaude.tableurplus.feature.game.ChartLimitTexts
 import com.leclaude.tableurplus.feature.game.CloseWhenDeleted
@@ -47,6 +46,7 @@ import com.leclaude.tableurplus.resources.game_finish
 import com.leclaude.tableurplus.resources.history_duplicate
 import com.leclaude.tableurplus.resources.ic_duplicate
 import com.leclaude.tableurplus.ui.components.SecondaryButton
+import com.leclaude.tableurplus.ui.games.ShownCounter
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.Long
@@ -185,7 +185,7 @@ fun CounterGameScreen(
 @Composable
 private fun Header(game: CounterGameUi, actions: CounterGameActions, onDialog: (OpenDialog) -> Unit) {
     GameHeader(
-        icon = { modifier, size -> CounterIcon(game.counter.icon, modifier, size, name = game.counter.name) },
+        game = ShownCounter.of(game.counter),
         createdAt = game.createdAt,
         rounds = game.rounds.size,
         end = counterEndLabel(game.end, game.counter.order),

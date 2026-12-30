@@ -2,8 +2,10 @@ package com.leclaude.tableurplus.data.backup
 
 import com.leclaude.tableurplus.domain.backup.BackupError
 import com.leclaude.tableurplus.domain.backup.BackupException
+import com.leclaude.tableurplus.domain.counter.model.Counter
 import com.leclaude.tableurplus.domain.games.SavedGame
 import com.leclaude.tableurplus.domain.model.GameType
+import com.leclaude.tableurplus.domain.model.PlayedGame
 import com.leclaude.tableurplus.domain.model.Player
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.model.PlayerNames
@@ -24,13 +26,15 @@ object BackupMapper {
         games: List<SavedGame>,
         exportedAt: Long,
         series: List<Series> = emptyList(),
+        counters: List<CounterBackup> = emptyList(),
     ): String = json.encodeToString(
         BackupFile.serializer(),
         games.fold(
             BackupFile(
                 exportedAt = exportedAt,
                 players = players.map { BackupPlayer(it.id.value, it.name, it.icon) },
-                series = series.map { BackupSeries(it.game.type.code, it.name, it.gameIds.sorted()) },
+                series = series.map { BackupSeries(it.game.type.code, it.name, it.gameIds.sorted(), it.game.counter) },
+                counters = counters,
             ),
             ::add,
         ),
@@ -39,16 +43,36 @@ object BackupMapper {
     private fun add(file: BackupFile, saved: SavedGame): BackupFile = when (saved) {
         is SavedGame.Papayoo -> file.copy(papayoo = file.papayoo + PapayooBackupMapper.toBackup(saved.game))
         is SavedGame.Skyjo -> file.copy(skyjo = file.skyjo + SkyjoBackupMapper.toBackup(saved.game))
+        is SavedGame.Counter -> file.copy(counterGames = file.counterGames + CounterBackupMapper.toBackup(saved.game))
     }
 
-    /** Les parties de tous les jeux du fichier ; [player] : joueur d'après son identifiant dans le fichier. */
-    fun games(file: BackupFile, player: (Long) -> PlayerId): List<SavedGame> =
-        GameType.entries.flatMap { gamesOf(it, file, player) }
+    /**
+     * Les parties de tous les jeux du fichier. [player] : joueur d'après son identifiant dans le fichier ; [counters] :
+     * compteur de chaque identifiant du fichier.
+     */
+    fun games(
+        file: BackupFile,
+        counters: Map<Long, Counter> = counters(file),
+        player: (Long) -> PlayerId,
+    ): List<SavedGame> = GameType.entries.flatMap { gamesOf(it, file, counters, player) }
+
+    /** Compteurs du fichier, par identifiant. */
+    fun counters(file: BackupFile): Map<Long, Counter> =
+        file.counters.associate { it.id to CounterBackupMapper.toDomain(it) }
 
     /** Sans `else` : un jeu oublié ne compile pas. */
-    private fun gamesOf(type: GameType, file: BackupFile, player: (Long) -> PlayerId): List<SavedGame> = when (type) {
+    private fun gamesOf(
+        type: GameType,
+        file: BackupFile,
+        counters: Map<Long, Counter>,
+        player: (Long) -> PlayerId,
+    ): List<SavedGame> = when (type) {
         GameType.PAPAYOO -> file.papayoo.map { SavedGame.Papayoo(PapayooBackupMapper.toDomain(it, player)) }
+
         GameType.SKYJO -> file.skyjo.map { SavedGame.Skyjo(SkyjoBackupMapper.toDomain(it, player)) }
+
+        GameType.COUNTER ->
+            file.counterGames.map { SavedGame.Counter(CounterBackupMapper.toDomain(it, counters, player)) }
     }
 
     /** Lit un fichier et vérifie tout son contenu ; lève une [BackupException] s'il ne peut pas être importé. */
@@ -69,6 +93,8 @@ object BackupMapper {
         require(file.players.none { PlayerNames.clean(it.name).isEmpty() }) { "Nom de joueur vide" }
         requireDistinct(file.players.map { PlayerNames.key(it.name) }) { "Noms de joueurs en double" }
         requireDistinct(file.players.map { it.id }) { "Identifiants de joueurs en double" }
+        requireDistinct(file.counters.map { it.id }) { "Identifiants de compteurs en double" }
+        requireDistinct(file.counters.map { PlayerNames.key(it.name) }) { "Noms de compteurs en double" }
         val known = file.players.associate { it.id to PlayerId(it.id) }
         val games = games(file) { id -> requireNotNull(known[id]) { "Joueur $id inconnu" } }
         requireDistinct(games.map { it.id }) { "Identifiants de parties en double" }
@@ -76,10 +102,12 @@ object BackupMapper {
     }
 
     private fun checkSeries(file: BackupFile, games: List<SavedGame>) {
-        requireDistinct(file.series.map { it.type to PlayerNames.key(it.name) }) { "Noms de séries en double" }
+        requireDistinct(file.series.map { Triple(it.type, it.counter, PlayerNames.key(it.name)) }) {
+            "Noms de séries en double"
+        }
         file.series.forEach { series ->
             val type = requireNotNull(GameType.fromCode(series.type)) { "Jeu ${series.type} inconnu" }
-            val known = games.filter { it.type == type }.map { it.id }
+            val known = games.filter { it.played == PlayedGame(type, series.counter) }.map { it.id }
             require(PlayerNames.clean(series.name).isNotEmpty()) { "Nom de série vide" }
             require(known.containsAll(series.games)) { "Série « ${series.name} » : partie inconnue" }
         }

@@ -53,6 +53,7 @@ import kotlin.reflect.KClass
 private fun gameDestination(game: PlayableGame, gameId: Long): Any = when (game) {
     PlayableGame.PAPAYOO -> PapayooGameDestination(gameId)
     PlayableGame.SKYJO -> SkyjoGameDestination(gameId)
+    PlayableGame.COUNTER -> CounterGameDestination(gameId)
 }
 
 /** Onglets de la barre du bas, affichée sur ces seuls écrans. */
@@ -70,6 +71,8 @@ private val entryScreens = listOf(
     PapayooEditGameDestination::class,
     SkyjoRoundEntryDestination::class,
     SkyjoEditGameDestination::class,
+    CounterRoundEntryDestination::class,
+    CounterEditGameDestination::class,
 )
 
 /** Largeur maximale du contenu : sur grand écran (navigateur, tablette), les écrans restent lisibles et centrés. */
@@ -107,6 +110,7 @@ fun TableurPlusNavHost(modifier: Modifier = Modifier, onNavHostReady: suspend (N
                 playerScreens(navController)
                 papayooScreens(navController)
                 skyjoScreens(navController)
+                counterScreens(navController)
             }
             LaunchedEffect(navController) { onNavHostReady(navController) }
         }
@@ -215,17 +219,17 @@ private fun NavGraphBuilder.skyjoScreens(navController: NavHostController) {
 }
 
 /** Ouvre une série ; venu de cette même série, y retourne au lieu de l'empiler encore. */
-private fun NavHostController.openSeries(seriesId: Long) {
+internal fun NavHostController.openSeries(seriesId: Long) {
     val series = SeriesDestination(seriesId)
     if (!popBackStack(series, inclusive = false)) navigate(series)
 }
 
 /** « Rejouer » : « Nouvelle partie » avec les joueurs, les réglages et les séries d'une partie terminée. */
-private fun NavHostController.replay(game: PlayableGame, gameId: Long) =
+internal fun NavHostController.replay(game: PlayableGame, gameId: Long) =
     navigate(NewGameDestination(game = game.name, gameId = gameId))
 
 /** « Accueil » d'une partie terminée : ferme tous les écrans ouverts depuis l'accueil. */
-private fun NavHostController.backToHome() {
+internal fun NavHostController.backToHome() {
     // Page rechargée sur la partie (version web) : l'accueil peut manquer dans la pile.
     if (!popBackStack(HomeDestination, inclusive = false)) {
         navigate(HomeDestination) { popUpTo(graph.id) { inclusive = true } }
@@ -233,7 +237,7 @@ private fun NavHostController.backToHome() {
 }
 
 /** Revient à la partie après la validation d'une manche. */
-private fun NavHostController.backToGame(game: Any) {
+internal fun NavHostController.backToGame(game: Any) {
     // Page rechargée sur cet écran (version web) : la partie n'est pas dans la pile, il faut l'ouvrir.
     if (!popBackStack(game, inclusive = false)) navigate(game) { popUpTo(HomeDestination) }
 }

@@ -7,9 +7,7 @@ import com.leclaude.tableurplus.data.db.TableurPlusDatabase
 import com.leclaude.tableurplus.domain.counter.rules.CounterEndChange
 import com.leclaude.tableurplus.domain.counter.rules.CounterRoundRecord
 import com.leclaude.tableurplus.domain.counter.rules.CounterSavedGame
-
-/** Jeu des parties d'un compteur, dans la colonne `type` : ne change jamais. */
-const val COUNTER_TYPE = "counter"
+import com.leclaude.tableurplus.domain.model.GameType
 
 /** Écrit une partie d'un compteur dans les tables communes et dans les siennes ; à appeler dans une transaction. */
 class CounterGameWriter(database: TableurPlusDatabase) {
@@ -20,7 +18,7 @@ class CounterGameWriter(database: TableurPlusDatabase) {
     suspend fun insert(game: CounterSavedGame): Long {
         val gameId = gameDao.createGame(
             GameEntity(
-                type = COUNTER_TYPE,
+                type = GameType.COUNTER.code,
                 createdAt = game.createdAt,
                 lastActivityAt = game.lastActivityAt,
                 finishedAt = game.finish?.at,

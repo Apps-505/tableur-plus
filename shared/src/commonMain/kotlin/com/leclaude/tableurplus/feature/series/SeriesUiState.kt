@@ -82,14 +82,17 @@ object SeriesUiMapper {
     fun map(series: Series, games: List<GameSummary>, players: List<Player>): SeriesUi {
         val names = players.associate { it.id to it.name }
         val inSeries = SeriesPlaces.ordered(series, games)
-        val game = PlayableGame.of(series.game.type)
+        // Toujours au moins une partie dans une série : elle connaît le nom et l'icône du compteur.
+        val game = inSeries.firstOrNull()?.game ?: PlayableGame.of(series.game.type)
         return SeriesUi(
             id = series.id,
             name = series.name,
             game = game,
             table = table(inSeries, names),
             games = inSeries.mapIndexed { index, one -> SeriesGameUi(index + 1, GameRowUi.of(one, names)) }.reversed(),
-            others = games.filter { it.game == game && it.id !in series.gameIds }.map { it.toListItem(names) },
+            others = games.filter { it.game.played == series.game && it.id !in series.gameIds }.map {
+                it.toListItem(names)
+            },
         )
     }
 

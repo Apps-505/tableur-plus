@@ -12,6 +12,8 @@ import com.leclaude.tableurplus.testing.SampleGames.ids
 object CounterGames {
     val belote = Counter(1, "Belote", "four_leaf_clover", ScoreOrder.HIGHEST_WINS, CounterEnd.Target(1000))
 
+    val golf = Counter(2, "Golf", "fox", ScoreOrder.LOWEST_WINS, CounterEnd.RoundCount(3))
+
     /** Scores dans l'ordre des joueurs. */
     fun round(vararg scores: Int): Map<PlayerId, Int> = ids.zip(scores.toList()).toMap()
 

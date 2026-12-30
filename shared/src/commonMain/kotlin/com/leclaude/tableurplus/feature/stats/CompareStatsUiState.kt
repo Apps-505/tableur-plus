@@ -11,6 +11,7 @@ import kotlin.collections.List
  * Statistiques comparées des joueurs d'une partie.
  *
  * @property found faux si la partie n'existe plus.
+ * @property choices jeux à proposer : ceux qui ont leurs écrans, et les compteurs auxquels l'un d'eux a joué.
  * @property selected jeu choisi, null pour tous les jeux.
  * @property players une ligne par joueur, le meilleur d'abord.
  * @property means moyenne par manche de chacun, une liste par jeu affiché.
@@ -18,6 +19,7 @@ import kotlin.collections.List
 data class CompareStatsUiState(
     val loading: Boolean = true,
     val found: Boolean = true,
+    val choices: List<ShownGame> = emptyList(),
     val selected: ShownGame? = null,
     val players: List<ComparedPlayerUi> = emptyList(),
     val means: List<RoundMeansUi> = emptyList(),
@@ -41,11 +43,14 @@ object CompareStatsUiMapper {
         .thenByDescending { it.winShare }
         .thenBy { it.summary.average }
 
-    fun map(stats: List<Pair<PlayerRowUi, List<GameStatsUi>>>, selected: ShownGame?): CompareStatsUiState {
-        val games =
-            stats.flatMap { (_, all) -> all.map { it.game } }.distinct().filter { selected == null || it == selected }
+    /** [selectedKey] : [ShownGame.key] du jeu choisi, null pour tous. */
+    fun map(stats: List<Pair<PlayerRowUi, List<GameStatsUi>>>, selectedKey: String?): CompareStatsUiState {
+        val choices = GameStatsUi.choices(stats.flatMap { (_, all) -> all })
+        val selected = choices.firstOrNull { it.key == selectedKey }
+        val games = choices.filter { selected == null || it == selected }
         return CompareStatsUiState(
             loading = false,
+            choices = choices,
             selected = selected,
             players = stats
                 .map { (player, all) -> ComparedPlayerUi(player, PlacesUi.of(all.filter { it.game in games })) }

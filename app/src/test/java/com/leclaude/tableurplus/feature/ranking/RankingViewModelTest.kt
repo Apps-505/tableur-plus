@@ -1,10 +1,14 @@
 package com.leclaude.tableurplus.feature.ranking
 
 import com.leclaude.tableurplus.data.repository.DefaultAllGamesRepository
+import com.leclaude.tableurplus.domain.counter.model.Counter
+import com.leclaude.tableurplus.domain.counter.rules.CounterFinishState
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooFinishState
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoFinishState
 import com.leclaude.tableurplus.domain.stats.RankingSort
+import com.leclaude.tableurplus.testing.CounterGames
+import com.leclaude.tableurplus.testing.FakeCounterRepository
 import com.leclaude.tableurplus.testing.FakePapayooRepository
 import com.leclaude.tableurplus.testing.FakePlayerRepository
 import com.leclaude.tableurplus.testing.FakeSkyjoRepository
@@ -13,6 +17,7 @@ import com.leclaude.tableurplus.testing.SampleGames
 import com.leclaude.tableurplus.testing.SkyjoGames
 import com.leclaude.tableurplus.ui.format.Dates
 import com.leclaude.tableurplus.ui.games.PlayableGame
+import com.leclaude.tableurplus.ui.games.ShownCounter
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -22,6 +27,7 @@ import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -54,8 +60,10 @@ class RankingViewModelTest {
         },
     )
 
+    private val counters = FakeCounterRepository()
+
     private fun TestScope.viewModel(): RankingViewModel {
-        val games = DefaultAllGamesRepository(papayoo, skyjo)
+        val games = DefaultAllGamesRepository(papayoo, skyjo, counters)
         val viewModel = RankingViewModel(FakePlayerRepository(SampleGames.players), games) { now }
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
         return viewModel
@@ -88,6 +96,32 @@ class RankingViewModelTest {
             listOf("Camille" to 2, "Paul" to 2, "Julie" to 2, "Sam" to 2),
             state.unranked.map { it.player.name to it.games },
         )
+    }
+
+    @Test
+    fun `each counter has its own ranking and keeps it once renamed`() = runTest {
+        fun games(counter: Counter, count: Int, firstId: Long) = List(count) {
+            CounterGames.game(CounterGames.round(5, 9), counter = counter, playerCount = 2)
+                .copy(id = firstId + it, finish = CounterFinishState(now, manual = true))
+        }
+        counters.games.value = games(CounterGames.belote, 5, 1) + games(CounterGames.golf, 6, 10)
+        val viewModel = viewModel()
+        val (belote, golf) = listOf(CounterGames.belote, CounterGames.golf).map(ShownCounter::of)
+        assertEquals(
+            setOf(PlayableGame.PAPAYOO, PlayableGame.SKYJO, belote, golf),
+            viewModel.uiState.value.games.toSet(),
+        )
+        // Belote : le plus grand gagne ; Golf : le plus petit.
+        viewModel.selectGame(belote)
+        assertEquals(listOf("Paul" to 1, "Camille" to 2), viewModel.uiState.value.places())
+        viewModel.selectGame(golf)
+        assertEquals(listOf("Camille" to 1, "Paul" to 2), viewModel.uiState.value.places())
+        assertEquals(6, viewModel.uiState.value.ranked.first().record.games)
+
+        counters.games.value = games(CounterGames.golf.copy(name = "Mini-golf"), 6, 10)
+        assertEquals("Mini-golf", (viewModel.uiState.value.choice.game as ShownCounter).name)
+        counters.games.value = emptyList()
+        assertNull(viewModel.uiState.value.choice.game)
     }
 
     @Test

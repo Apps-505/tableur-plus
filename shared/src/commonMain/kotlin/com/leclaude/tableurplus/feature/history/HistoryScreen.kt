@@ -19,6 +19,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.leclaude.tableurplus.feature.counter.game.CounterEndDialog
 import com.leclaude.tableurplus.feature.newgame.PanelFrame
 import com.leclaude.tableurplus.feature.newgame.ScrollingPanel
 import com.leclaude.tableurplus.feature.papayoo.game.PapayooTargetDialog
@@ -71,6 +72,7 @@ fun HistoryRoute(
             onCloseSeries = viewModel::closeSeries,
             onConfirmTarget = viewModel::confirmTarget,
             onConfirmEnd = viewModel::confirmEnd,
+            onConfirmCounterEnd = viewModel::confirmCounterEnd,
             onDismissCopy = viewModel::dismissCopy,
         ),
         modifier = modifier,
@@ -129,6 +131,9 @@ fun HistoryScreen(
         }
     }
     state.endRequest?.let { SkyjoEndDialog(it, onConfirm = actions.onConfirmEnd, onDismiss = actions.onDismissCopy) }
+    state.counterEndRequest?.let {
+        CounterEndDialog(it, onConfirm = actions.onConfirmCounterEnd, onDismiss = actions.onDismissCopy)
+    }
 }
 
 /** Désigne une partie de la liste : la même peut être dans plusieurs séries, une seule est dépliée. */

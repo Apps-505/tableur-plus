@@ -43,7 +43,7 @@ import kotlin.Unit
 internal fun HistoryFilters(filter: HistoryFilter, actions: HistoryActions) {
     val colors = MaterialTheme.colorScheme
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(
                 value = filter.query,
                 onValueChange = actions.onQuery,
@@ -87,7 +87,7 @@ internal fun HistoryFilters(filter: HistoryFilter, actions: HistoryActions) {
 private fun GameToggle(game: PlayableGame, selected: Boolean, onClick: () -> Unit) {
     Box(
         modifier = Modifier
-            .size(56.dp)
+            .size(width = 48.dp, height = 56.dp)
             .filterOutline(selected, RoundedCornerShape(14.dp))
             .toggleable(value = selected, role = Role.Checkbox, onValueChange = { onClick() }),
         contentAlignment = Alignment.Center,

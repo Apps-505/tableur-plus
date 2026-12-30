@@ -1,7 +1,7 @@
 {
   "name": "Sans rancune",
   "short_name": "Sans rancune",
-  "description": "Scores sans animosité. Compteur de points pour le Papayoo et le Skyjo",
+  "description": "Scores sans animosité. Compteur de points pour le Papayoo, le Skyjo et tous les autres jeux",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",

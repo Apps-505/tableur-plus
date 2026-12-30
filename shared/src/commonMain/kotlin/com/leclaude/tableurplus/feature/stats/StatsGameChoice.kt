@@ -10,21 +10,20 @@ import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.stats_all_games
 import com.leclaude.tableurplus.ui.components.FilterButton
 import com.leclaude.tableurplus.ui.games.GameIcon
-import com.leclaude.tableurplus.ui.games.PlayableGame
 import com.leclaude.tableurplus.ui.games.ShownGame
 import org.jetbrains.compose.resources.stringResource
 import kotlin.Unit
 
-/** Tous les jeux, ou un seul. */
+/** Tous les jeux, ou un seul de [games]. */
 @Composable
-internal fun StatsGameChoice(selected: ShownGame?, onSelect: (ShownGame?) -> Unit) {
+internal fun StatsGameChoice(games: List<ShownGame>, selected: ShownGame?, onSelect: (ShownGame?) -> Unit) {
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.selectableGroup(),
     ) {
         FilterButton(stringResource(Res.string.stats_all_games), selected == null, onClick = { onSelect(null) })
-        PlayableGame.entries.forEach { game ->
+        games.forEach { game ->
             FilterButton(
                 label = game.title(),
                 selected = selected == game,

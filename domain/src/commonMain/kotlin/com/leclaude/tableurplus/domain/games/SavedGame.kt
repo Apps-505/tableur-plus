@@ -1,5 +1,6 @@
 package com.leclaude.tableurplus.domain.games
 
+import com.leclaude.tableurplus.domain.counter.rules.CounterSavedGame
 import com.leclaude.tableurplus.domain.model.GameType
 import com.leclaude.tableurplus.domain.model.PlayedGame
 import com.leclaude.tableurplus.domain.model.PlayerId
@@ -66,6 +67,20 @@ sealed interface SavedGame {
         override val sourceGameId get() = game.sourceGameId
         override val firstSeats get() = game.setup.players
         override val allPlayers get() = game.progress.allPlayers
+        override val places get() = game.progress.ranking.associate { it.player to it.place }
+    }
+
+    data class Counter(val game: CounterSavedGame) : SavedGame {
+        override val type get() = GameType.COUNTER
+        override val played get() = PlayedGame(type, game.counter.id)
+        override val scoreOrder get() = game.counter.order
+        override val id get() = game.id
+        override val createdAt get() = game.createdAt
+        override val lastActivityAt get() = game.lastActivityAt
+        override val finishedAt get() = game.finish?.at
+        override val sourceGameId get() = game.sourceGameId
+        override val firstSeats get() = game.players
+        override val allPlayers get() = game.players
         override val places get() = game.progress.ranking.associate { it.player to it.place }
     }
 }

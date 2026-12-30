@@ -1,5 +1,6 @@
 package com.leclaude.tableurplus.domain.achievements
 
+import com.leclaude.tableurplus.domain.counter.achievements.CounterAchievements
 import com.leclaude.tableurplus.domain.games.SavedGame
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.papayoo.achievements.PapayooAchievements
@@ -56,12 +57,14 @@ data class GameCourse(val rounds: List<RoundStanding>, val totals: Map<PlayerId,
         fun of(saved: SavedGame): GameCourse = when (saved) {
             is SavedGame.Papayoo -> PapayooAchievements.course(saved.game)
             is SavedGame.Skyjo -> SkyjoAchievements.course(saved.game)
+            is SavedGame.Counter -> CounterAchievements.course(saved.game)
         }
 
         /** Succès propres au jeu que [player] a mérités aux manches jouées dans cette partie. */
         fun ownAchievements(player: PlayerId, saved: SavedGame): Set<Achievement> = when (saved) {
             is SavedGame.Papayoo -> PapayooAchievements.of(player, saved.game)
             is SavedGame.Skyjo -> SkyjoAchievements.of(player, saved.game)
+            is SavedGame.Counter -> emptySet()
         }
     }
 }

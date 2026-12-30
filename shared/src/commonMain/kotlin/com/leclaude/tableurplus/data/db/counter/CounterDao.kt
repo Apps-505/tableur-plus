@@ -63,6 +63,13 @@ abstract class CounterDao {
     @Query("SELECT * FROM counters WHERE id = :counterId")
     abstract suspend fun getCounter(counterId: Long): CounterEntity?
 
+    @Query("SELECT * FROM counters ORDER BY id")
+    abstract suspend fun getAllCounters(): List<CounterEntity>
+
+    /** Leurs parties doivent être supprimées avant. */
+    @Query("DELETE FROM counters")
+    abstract suspend fun deleteAllCounters()
+
     @Query("SELECT * FROM counters WHERE name_key = :nameKey")
     abstract suspend fun findByKey(nameKey: String): CounterEntity?
 
@@ -94,6 +101,11 @@ abstract class CounterDao {
     @Transaction
     @Query("SELECT * FROM games WHERE type = 'counter' AND id = :gameId")
     abstract suspend fun get(gameId: Long): CounterGameWithDetails?
+
+    /** Parties de tous les compteurs, pour la sauvegarde. */
+    @Transaction
+    @Query("SELECT * FROM games WHERE type = 'counter' ORDER BY id")
+    abstract suspend fun getAll(): List<CounterGameWithDetails>
 
     /** Compteur d'une partie ; null pour une partie d'un autre jeu. */
     @Query("SELECT counter_id FROM counter_games WHERE game_id = :gameId")

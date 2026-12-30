@@ -9,6 +9,8 @@ import com.leclaude.tableurplus.data.db.SeriesEntity
 import com.leclaude.tableurplus.data.db.SeriesGameEntity
 import com.leclaude.tableurplus.data.db.SeriesWithGames
 import com.leclaude.tableurplus.data.db.TableurPlusDatabase
+import com.leclaude.tableurplus.data.db.counter.CounterGameWriter
+import com.leclaude.tableurplus.data.db.counter.CounterMapper
 import com.leclaude.tableurplus.data.db.papayoo.PapayooGameWriter
 import com.leclaude.tableurplus.data.db.papayoo.PapayooMapper
 import com.leclaude.tableurplus.data.db.skyjo.SkyjoGameWriter
@@ -32,12 +34,17 @@ class DefaultBackupRepository(private val database: TableurPlusDatabase, private
     private val seriesDao = database.seriesDao()
     private val papayooWriter = PapayooGameWriter(database)
     private val skyjoWriter = SkyjoGameWriter(database)
+    private val counterDao = database.counterDao()
+    private val counterWriter = CounterGameWriter(database)
 
     override suspend fun export(): String = database.withWriteTransaction {
         BackupMapper.encode(
             players = playerDao.getAll().map { Player(PlayerId(it.id), it.name, it.icon) },
             games = GameType.entries.flatMap { gamesOf(it) },
             series = seriesDao.getAll().mapNotNull(SeriesWithGames::toDomain),
+            counters = counterDao.getAllCounters().map {
+                CounterBackupMapper.toBackup(CounterMapper.toDomain(it), it.createdAt)
+            },
             exportedAt = timeSource.now(),
         )
     }
@@ -49,14 +56,16 @@ class DefaultBackupRepository(private val database: TableurPlusDatabase, private
     private suspend fun gamesOf(type: GameType): List<SavedGame> = when (type) {
         GameType.PAPAYOO -> database.papayooDao().getAll().map { SavedGame.Papayoo(PapayooMapper.toDomain(it)) }
         GameType.SKYJO -> database.skyjoDao().getAll().map { SavedGame.Skyjo(SkyjoMapper.toDomain(it)) }
+        GameType.COUNTER -> counterDao.getAll().map { SavedGame.Counter(CounterMapper.toDomain(it)) }
     }
 
-    // Une partie a toujours des joueurs : il suffit de regarder les joueurs.
-    override suspend fun hasData(): Boolean = playerDao.getAll().isNotEmpty()
+    // Une partie a toujours des joueurs ; un compteur peut exister sans partie ni joueur.
+    override suspend fun hasData(): Boolean =
+        playerDao.getAll().isNotEmpty() || counterDao.getAllCounters().isNotEmpty()
 
     override fun check(text: String): CheckedBackup {
         val file = BackupMapper.decode(text)
-        return CheckedBackup(text, gameCount = BackupMapper.games(file, ::PlayerId).size)
+        return CheckedBackup(text, gameCount = BackupMapper.games(file, player = ::PlayerId).size)
     }
 
     override suspend fun import(backup: CheckedBackup, mode: ImportMode): ImportResult = database.withWriteTransaction {
@@ -64,13 +73,15 @@ class DefaultBackupRepository(private val database: TableurPlusDatabase, private
         if (mode == ImportMode.REPLACE) {
             seriesDao.deleteAll()
             gameDao.deleteAll()
+            counterDao.deleteAllCounters()
             playerDao.deleteAll()
         }
         val playersBefore = playerDao.getAll().size
         val players = file.players.associate { it.id to playerId(it) }
+        val counters = CounterImport(counterDao).counters(file)
         val games = GameImport(existingGames())
         // Jeu par jeu, de la plus ancienne à la plus récente : une partie est ajoutée avant ses copies.
-        BackupMapper.games(file, players::getValue)
+        BackupMapper.games(file, counters, players::getValue)
             .sortedWith(compareBy<SavedGame> { it.type }.thenBy { it.createdAt })
             .forEach { saved -> games.add(saved) { ids -> insert(saved, ids) } }
         file.series.forEach { importSeries(it, games) }
@@ -80,16 +91,23 @@ class DefaultBackupRepository(private val database: TableurPlusDatabase, private
     private suspend fun insert(saved: SavedGame, ids: Map<Long?, Long>): Long = when (saved) {
         is SavedGame.Papayoo -> papayooWriter.insert(saved.game.copy(sourceGameId = ids[saved.game.sourceGameId]))
         is SavedGame.Skyjo -> skyjoWriter.insert(saved.game.copy(sourceGameId = ids[saved.game.sourceGameId]))
+        is SavedGame.Counter -> counterWriter.insert(saved.game.copy(sourceGameId = ids[saved.game.sourceGameId]))
     }
 
-    /** Ajoute les parties à la série de même nom, ou à une nouvelle. */
+    /**
+     * Ajoute les parties à la série de même nom, ou à une nouvelle. Une partie déjà dans la base peut y être à un autre
+     * compteur, renommé depuis : elle va dans une série de ce compteur-là.
+     */
     private suspend fun importSeries(series: BackupSeries, games: GameImport) {
-        if (series.games.isEmpty()) return
         val name = PlayerNames.clean(series.name)
         val key = PlayerNames.key(name)
-        val id = seriesDao.findByKey(series.type, NO_COUNTER, key)?.id
-            ?: seriesDao.insert(SeriesEntity(type = series.type, name = name, nameKey = key))
-        seriesDao.addGames(series.games.map { SeriesGameEntity(id, games.idOf(it)) })
+        series.games.map(games::idOf).groupBy { counterDao.counterOf(it) ?: NO_COUNTER }.forEach { (counter, ids) ->
+            val id = seriesDao.findByKey(series.type, counter, key)?.id
+                ?: seriesDao.insert(
+                    SeriesEntity(type = series.type, counterId = counter, name = name, nameKey = key),
+                )
+            seriesDao.addGames(ids.map { SeriesGameEntity(id, it) })
+        }
     }
 
     /** Joueur de même nom, avec son icône actuelle, ou nouveau joueur avec l'icône du fichier. */

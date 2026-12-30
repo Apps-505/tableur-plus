@@ -4,6 +4,7 @@ import com.leclaude.tableurplus.domain.model.Player
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.model.PlayerNames
 import com.leclaude.tableurplus.domain.series.Series
+import com.leclaude.tableurplus.feature.counter.game.CounterEndRequest
 import com.leclaude.tableurplus.feature.gamelist.GameRowUi
 import com.leclaude.tableurplus.feature.gamelist.GameSummary
 import com.leclaude.tableurplus.feature.papayoo.game.PapayooTargetRequest
@@ -12,6 +13,7 @@ import com.leclaude.tableurplus.feature.series.SeriesUiMapper
 import com.leclaude.tableurplus.feature.skyjo.game.SkyjoEndRequest
 import com.leclaude.tableurplus.ui.format.Dates
 import com.leclaude.tableurplus.ui.games.PlayableGame
+import com.leclaude.tableurplus.ui.games.ShownCounter
 import com.leclaude.tableurplus.ui.games.ShownGame
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.TimeZone
@@ -61,6 +63,7 @@ data class HistoryMonthUi(val year: Int, val month: Int, val showYear: Boolean, 
  * @property hasGames au moins une partie existe, même si le filtre n'en montre aucune.
  * @property targetRequest choix de la cible de la copie d'une partie de Papayoo.
  * @property endRequest fin à repousser avant de copier une partie de Skyjo.
+ * @property counterEndRequest fin à remplacer avant de copier une partie d'un compteur.
  * @property seriesPicker choix des séries d'une partie.
  */
 data class HistoryUiState(
@@ -71,6 +74,7 @@ data class HistoryUiState(
     val months: List<HistoryMonthUi> = emptyList(),
     val targetRequest: PapayooTargetRequest? = null,
     val endRequest: SkyjoEndRequest? = null,
+    val counterEndRequest: CounterEndRequest? = null,
     val seriesPicker: HistorySeriesPickerUi? = null,
 )
 
@@ -122,7 +126,7 @@ object HistoryUiMapper {
     }
 
     /**
-     * Chaque mot cherché doit figurer dans le nom d'un joueur ou dans celui de la série, sans tenir compte des
+     * Chaque mot cherché doit figurer dans le nom d'un joueur, de la série ou du compteur, sans tenir compte des
      * majuscules ni des accents.
      */
     private fun matches(
@@ -137,7 +141,8 @@ object HistoryUiMapper {
             HistoryStatus.FINISHED -> game.finished
         }
         val words = PlayerNames.sortKey(filter.query).split(" ").filter { it.isNotEmpty() }
-        val searched = (game.everyone.map { names[it].orEmpty() } + series).map(PlayerNames::sortKey)
+        val counter = (game.game as? ShownCounter)?.name.orEmpty()
+        val searched = (game.everyone.map { names[it].orEmpty() } + series + counter).map(PlayerNames::sortKey)
         return status &&
             (filter.game == null || filter.game == game.game.playable) &&
             words.all { word -> searched.any { word in it } }

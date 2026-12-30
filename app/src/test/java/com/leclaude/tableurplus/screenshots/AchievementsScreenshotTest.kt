@@ -76,7 +76,7 @@ class AchievementsScreenshotTest : ScreenshotTest() {
     @Test
     fun statsCard() = capture("achievements_stats") {
         val stats = GameStatsUi.ofAll(camille.id, AchievementSamples.all)
-        val state = PlayerStatsUiMapper.map(camille.copy(gamesPlayed = 13), stats, selected = null, now = now)
+        val state = PlayerStatsUiMapper.map(camille.copy(gamesPlayed = 13), stats, selectedKey = null, now = now)
         PlayerStatsScreen(state.copy(achievements = achievements()), {}, {}, {}, {}, {})
     }
 

@@ -54,7 +54,7 @@ jobs:
       # Nom du jeu dans le code propre à un jeu, taille des fichiers : regles/code.md du repo standards, § 4.
       - uses: Apps-505/standards/.github/actions/verifier-decoupage@main
         with:
-          jeux: papayoo skyjo
+          jeux: papayoo skyjo counter
 
       # Échecs signalés, ViewModels testés, couches étanches : regles/code.md du repo standards, § 5.
       - uses: Apps-505/standards/.github/actions/verifier-robustesse@main

@@ -2,7 +2,7 @@
 
 *Scores sans animosité.*
 
-Application pour **compter les points au Papayoo et au Skyjo**, avec les mêmes joueurs et un seul historique. Elle regroupe [papayo-reloaded](https://github.com/Apps-505/papayo-reloaded) et [skyjobar](https://github.com/Apps-505/skyjobar). Android d'abord, puis version web installable, utilisable hors ligne.
+Application pour **compter les points au Papayoo, au Skyjo et, avec un compteur à régler soi-même, à tout autre jeu**, avec les mêmes joueurs et un seul historique. Elle regroupe [papayo-reloaded](https://github.com/Apps-505/papayo-reloaded) et [skyjobar](https://github.com/Apps-505/skyjobar). Android d'abord, puis version web installable, utilisable hors ligne.
 
 > Nom et logo officiels depuis le 2026-12-27 ([ADR 0008](docs/adr/0008-nom-et-identifiant.md)). Le dépôt et le code gardent le nom de travail `tableur-plus`.
 
@@ -15,6 +15,7 @@ Application pour **compter les points au Papayoo et au Skyjo**, avec les mêmes 
 | 3. Skyjo | Règles, saisie et parties | Fait |
 | 4. Commun | Historique, statistiques, réglages et sauvegarde | Fait |
 | 5. Web | Version web, essais sur téléphones simulés, arrêt des anciennes applis | En cours |
+| 6. Compteurs | Compteur à régler soi-même, pour tout autre jeu | Fait |
 
 ## Prérequis
 

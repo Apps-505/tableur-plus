@@ -1,5 +1,6 @@
 package com.leclaude.tableurplus.feature.history
 
+import com.leclaude.tableurplus.domain.counter.model.CounterEnd
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameEnd
 import com.leclaude.tableurplus.feature.series.SeriesPanelActions
 import com.leclaude.tableurplus.ui.games.PlayableGame
@@ -20,5 +21,6 @@ data class HistoryActions(
     val onCloseSeries: () -> Unit = {},
     val onConfirmTarget: (Int) -> Unit = {},
     val onConfirmEnd: (SkyjoGameEnd) -> Unit = {},
+    val onConfirmCounterEnd: (CounterEnd) -> Unit = {},
     val onDismissCopy: () -> Unit = {},
 )

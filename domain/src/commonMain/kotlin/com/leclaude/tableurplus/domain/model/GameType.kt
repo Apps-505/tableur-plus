@@ -8,6 +8,9 @@ package com.leclaude.tableurplus.domain.model
 enum class GameType(val code: String) {
     PAPAYOO("papayoo"),
     SKYJO("skyjo"),
+
+    /** Tous les compteurs créés par l'utilisateur ; chacun est un [PlayedGame] différent. */
+    COUNTER("counter"),
     ;
 
     companion object {

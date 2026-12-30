@@ -733,4 +733,10 @@
         <item quantity="one">Can’t change: %1$d game uses it.</item>
         <item quantity="other">Can’t change: %1$d games use it.</item>
     </plurals>
+    <string name="game_counter_name">Counters</string>
+    <string name="counter_add">New</string>
+    <string name="counter_missing">Create a counter</string>
+    <string name="counter_intro">A counter works for any game without its own tile: Belote, Tarot…</string>
+    <string name="counter_edit">Edit the counter</string>
+    <string name="counter_setting">Counter</string>
 </resources>

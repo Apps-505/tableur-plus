@@ -2,6 +2,8 @@ package com.leclaude.tableurplus.screenshots
 
 import androidx.compose.runtime.Composable
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.leclaude.tableurplus.domain.counter.rules.CounterFinishState
+import com.leclaude.tableurplus.domain.counter.stats.CounterPlayerStats
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooFinishState
 import com.leclaude.tableurplus.domain.papayoo.stats.PapayooPlayerStats
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
@@ -15,9 +17,11 @@ import com.leclaude.tableurplus.feature.stats.GameStatsUi
 import com.leclaude.tableurplus.feature.stats.PlayerStatsScreen
 import com.leclaude.tableurplus.feature.stats.PlayerStatsUiMapper
 import com.leclaude.tableurplus.feature.stats.PlayerStatsUiState
+import com.leclaude.tableurplus.testing.CounterGames
 import com.leclaude.tableurplus.testing.SampleGames
 import com.leclaude.tableurplus.testing.SkyjoGames
 import com.leclaude.tableurplus.ui.games.PlayableGame
+import com.leclaude.tableurplus.ui.games.ShownCounter
 import kotlinx.coroutines.flow.map
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -74,7 +78,7 @@ class PlayerStatsScreenshotTest : ScreenshotTest() {
             GameStatsUi.Papayoo(PapayooPlayerStats.of(camille.id, papayoo)),
             GameStatsUi.Skyjo(SkyjoPlayerStats.of(camille.id, skyjo)),
         ),
-        selected = selected,
+        selectedKey = selected?.key,
         now = now,
     )
 
@@ -110,7 +114,31 @@ class PlayerStatsScreenshotTest : ScreenshotTest() {
     fun revenges() = capture("stats_papayoo_revenge") {
         val revenge = SampleGames.revengeGame(3 to 0, 0 to 3, 1 to 0, 0 to 2).copy(id = 9, lastActivityAt = now)
         val stats = GameStatsUi.Papayoo(PapayooPlayerStats.of(camille.id, papayoo + revenge))
-        Stats(PlayerStatsUiMapper.map(camille, listOf(stats), selected = PlayableGame.PAPAYOO, now = now))
+        val skyjoStats = GameStatsUi.Skyjo(SkyjoPlayerStats.of(camille.id, skyjo))
+        Stats(
+            PlayerStatsUiMapper.map(
+                camille,
+                listOf(stats, skyjoStats),
+                selectedKey = PlayableGame.PAPAYOO.key,
+                now = now,
+            ),
+        )
+    }
+
+    /** Un compteur joué parmi les jeux, sans répartition des manches. */
+    @Test
+    @Config(sdk = [35], qualifiers = "fr-w360dp-h1300dp-xhdpi")
+    fun oneCounterSmallPhone() = capture("stats_counter_small") {
+        val belote = CounterGames
+            .game(CounterGames.round(162, 90, 0), CounterGames.round(-20, 80, 250), CounterGames.round(300, 0, 10))
+            .copy(lastActivityAt = now, finish = CounterFinishState(now, manual = true))
+        val counter = ShownCounter.of(CounterGames.belote)
+        val stats = listOf(
+            GameStatsUi.Papayoo(PapayooPlayerStats.of(camille.id, papayoo)),
+            GameStatsUi.Skyjo(SkyjoPlayerStats.of(camille.id, skyjo)),
+            GameStatsUi.Counter(counter, CounterPlayerStats.of(camille.id, listOf(belote), belote.counter.order)),
+        )
+        Stats(PlayerStatsUiMapper.map(camille, stats, selectedKey = counter.key, now = now))
     }
 
     private fun compared(selected: PlayableGame?, playerCount: Int): CompareStatsUiState {
@@ -121,7 +149,7 @@ class PlayerStatsScreenshotTest : ScreenshotTest() {
                 GameStatsUi.Skyjo(SkyjoPlayerStats.of(it.id, skyjo)),
             )
         }
-        return CompareStatsUiMapper.map(stats, selected)
+        return CompareStatsUiMapper.map(stats, selected?.key)
     }
 
     @Composable
@@ -140,13 +168,22 @@ class PlayerStatsScreenshotTest : ScreenshotTest() {
 
     @Test
     fun noGame() = capture("stats_empty") {
-        Stats(PlayerStatsUiState(loading = false, player = camille.copy(gamesPlayed = 0)))
+        val games = listOf(PlayableGame.PAPAYOO, PlayableGame.SKYJO)
+        Stats(PlayerStatsUiState(loading = false, player = camille.copy(gamesPlayed = 0), choices = games))
     }
 
     /** Une seule partie, en cours : pas encore de victoire ni de place. */
     @Test
     fun noFinishedGame() = capture("stats_no_finished_game") {
+        val papayooStats = GameStatsUi.Papayoo(PapayooPlayerStats.of(camille.id, emptyList()))
         val stats = GameStatsUi.Skyjo(SkyjoPlayerStats.of(camille.id, skyjo.takeLast(1)))
-        Stats(PlayerStatsUiMapper.map(camille.copy(gamesPlayed = 1), listOf(stats), selected = null, now = now))
+        Stats(
+            PlayerStatsUiMapper.map(
+                camille.copy(gamesPlayed = 1),
+                listOf(papayooStats, stats),
+                selectedKey = null,
+                now = now,
+            ),
+        )
     }
 }

@@ -1,8 +1,14 @@
 package com.leclaude.tableurplus.domain.achievements
 
+import com.leclaude.tableurplus.domain.counter.model.Counter
+import com.leclaude.tableurplus.domain.counter.model.CounterEnd
+import com.leclaude.tableurplus.domain.counter.rules.CounterFinishState
+import com.leclaude.tableurplus.domain.counter.rules.CounterRoundRecord
+import com.leclaude.tableurplus.domain.counter.rules.CounterSavedGame
 import com.leclaude.tableurplus.domain.games.SavedGame
 import com.leclaude.tableurplus.domain.model.GameType
 import com.leclaude.tableurplus.domain.model.PlayerId
+import com.leclaude.tableurplus.domain.model.ScoreOrder
 import com.leclaude.tableurplus.domain.papayoo.fixtures.CAMILLE
 import com.leclaude.tableurplus.domain.papayoo.fixtures.FIVE_PLAYERS
 import com.leclaude.tableurplus.domain.papayoo.fixtures.PAUL
@@ -62,6 +68,18 @@ class EveryAchievementTest {
         ),
     )
 
+    private fun counter(vararg rounds: Map<PlayerId, Int>, at: Long = 1) = SavedGame.Counter(
+        CounterSavedGame(
+            id = at,
+            createdAt = at,
+            counter = Counter(1, "Belote", "fox", ScoreOrder.HIGHEST_WINS, CounterEnd.Manual),
+            players = listOf(me, B, C),
+            end = CounterEnd.Manual,
+            records = rounds.map { CounterRoundRecord(it) },
+            finish = CounterFinishState(at, manual = true),
+        ),
+    )
+
     /** Parties où Camille obtient tous les succès propres au jeu. Sans `else`, pour ne pas en oublier un. */
     private fun examples(type: GameType): List<SavedGame> = when (type) {
         GameType.PAPAYOO -> {
@@ -88,6 +106,9 @@ class EveryAchievementTest {
                 skyjo(round(B to 4, me to 100, C to 30), variants = SkyjoVariants(rescue = true)),
             )
         }
+
+        // Aucun succès propre, mais une partie pour le sens du score.
+        GameType.COUNTER -> listOf(counter(mapOf(me to 10, B to 30, C to 20)))
     }
 
     @Test

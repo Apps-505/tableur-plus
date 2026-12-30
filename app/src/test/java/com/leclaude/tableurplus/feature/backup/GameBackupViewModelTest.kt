@@ -7,6 +7,7 @@ import com.leclaude.tableurplus.domain.papayoo.rules.PapayooFinishState
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoFinishState
 import com.leclaude.tableurplus.testing.FakeBackupFileStore
 import com.leclaude.tableurplus.testing.FakeBackupRepository
+import com.leclaude.tableurplus.testing.FakeCounterRepository
 import com.leclaude.tableurplus.testing.FakePapayooRepository
 import com.leclaude.tableurplus.testing.FakeSettingsRepository
 import com.leclaude.tableurplus.testing.FakeSkyjoRepository
@@ -43,6 +44,7 @@ class GameBackupViewModelTest {
             DefaultAllGamesRepository(
                 FakePapayooRepository(initialGames = listOf(papayoo)),
                 FakeSkyjoRepository(listOf(skyjo, finished)),
+                FakeCounterRepository(),
             ),
             settings,
             BackupExporter(FakeBackupRepository(), settings, files) { NOW },

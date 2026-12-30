@@ -4,7 +4,7 @@ import com.leclaude.tableurplus.ui.games.PlayableGame
 import kotlin.Boolean
 
 /** Ce qui empêche de commencer la partie : le bouton du bas le dit et ouvre le choix. */
-enum class MissingChoice { PLAYERS, DEALER }
+enum class MissingChoice { COUNTER, PLAYERS, DEALER }
 
 /**
  * Ce qui est commun aux jeux sur l'écran « Nouvelle partie ».

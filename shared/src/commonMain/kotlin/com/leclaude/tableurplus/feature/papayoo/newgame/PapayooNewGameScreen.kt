@@ -102,7 +102,7 @@ fun PapayooNewGameScreen(state: PapayooNewGameUiState, actions: PapayooNewGameAc
         onMissing = {
             actions.onOpenPanel(
                 when (it) {
-                    MissingChoice.PLAYERS -> PapayooNewGamePanel.PLAYERS
+                    MissingChoice.COUNTER, MissingChoice.PLAYERS -> PapayooNewGamePanel.PLAYERS
                     MissingChoice.DEALER -> PapayooNewGamePanel.DEALING
                 },
             )

@@ -9,7 +9,7 @@ class CounterNamesTest {
 
     @Test
     fun theOtherGamesKeepTheirNames() {
-        GameType.entries.forEach { assertTrue(CounterNames.isReserved(it.code), it.code) }
+        (GameType.entries - GameType.COUNTER).forEach { assertTrue(CounterNames.isReserved(it.code), it.code) }
         assertTrue(CounterNames.isReserved("  SKYJO "))
         assertFalse(CounterNames.isReserved("Skyjo à deux"))
         assertFalse(CounterNames.isReserved("Belote"))

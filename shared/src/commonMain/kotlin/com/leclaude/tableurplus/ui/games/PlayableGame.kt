@@ -11,6 +11,8 @@ import androidx.compose.ui.unit.dp
 import com.leclaude.tableurplus.domain.model.GameType
 import com.leclaude.tableurplus.domain.model.PlayedGame
 import com.leclaude.tableurplus.resources.Res
+import com.leclaude.tableurplus.resources.game_counter
+import com.leclaude.tableurplus.resources.game_counter_name
 import com.leclaude.tableurplus.resources.game_papayoo
 import com.leclaude.tableurplus.resources.game_papayoo_name
 import com.leclaude.tableurplus.resources.game_skyjo
@@ -25,6 +27,9 @@ import kotlin.Boolean
 enum class PlayableGame(val type: GameType, val label: StringResource, val icon: DrawableResource) : ShownGame {
     PAPAYOO(GameType.PAPAYOO, Res.string.game_papayoo_name, Res.drawable.game_papayoo),
     SKYJO(GameType.SKYJO, Res.string.game_skyjo_name, Res.drawable.game_skyjo),
+
+    /** Écrans communs à tous les compteurs ; une partie montre le sien ([ShownCounter]). */
+    COUNTER(GameType.COUNTER, Res.string.game_counter_name, Res.drawable.game_counter),
     ;
 
     override val playable get() = this
@@ -39,6 +44,7 @@ enum class PlayableGame(val type: GameType, val label: StringResource, val icon:
         fun of(type: GameType): PlayableGame = when (type) {
             GameType.PAPAYOO -> PAPAYOO
             GameType.SKYJO -> SKYJO
+            GameType.COUNTER -> COUNTER
         }
     }
 }
@@ -46,18 +52,19 @@ enum class PlayableGame(val type: GameType, val label: StringResource, val icon:
 /** Icône du jeu. [described] : lire son nom à voix haute, quand il n'est pas écrit à côté. */
 @Composable
 fun GameIcon(game: ShownGame, modifier: Modifier = Modifier, size: Dp = 44.dp, described: Boolean = true) {
-    Image(
-        painter = painterResource(iconOf(game)),
-        contentDescription = if (described) game.title() else null,
-        modifier = modifier
-            .size(size)
-            .clip(RoundedCornerShape(size * CORNER_RATIO)),
-    )
-}
+    val description = if (described) game.title() else null
+    // Sans `else` : un cas ajouté à ShownGame sans icône ne compile pas.
+    when (game) {
+        is PlayableGame -> Image(
+            painter = painterResource(game.icon),
+            contentDescription = description,
+            modifier = modifier
+                .size(size)
+                .clip(RoundedCornerShape(size * CORNER_RATIO)),
+        )
 
-/** Sans `else` : un cas ajouté à [ShownGame] sans icône ne compile pas. */
-private fun iconOf(game: ShownGame): DrawableResource = when (game) {
-    is PlayableGame -> game.icon
+        is ShownCounter -> CounterIcon(game.icon, modifier, size, name = description)
+    }
 }
 
 private const val CORNER_RATIO = 0.27f

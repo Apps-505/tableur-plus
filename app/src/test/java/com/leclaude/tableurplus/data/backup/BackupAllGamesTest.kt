@@ -4,15 +4,18 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.leclaude.tableurplus.domain.backup.BackupRepository
 import com.leclaude.tableurplus.domain.backup.ImportMode
 import com.leclaude.tableurplus.domain.backup.ImportResult
+import com.leclaude.tableurplus.domain.counter.model.CounterEnd
 import com.leclaude.tableurplus.domain.model.GameType
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameSetup
 import com.leclaude.tableurplus.domain.repository.AllGamesRepository
+import com.leclaude.tableurplus.domain.repository.CounterRepository
 import com.leclaude.tableurplus.domain.repository.PapayooRepository
 import com.leclaude.tableurplus.domain.repository.PlayerRepository
 import com.leclaude.tableurplus.domain.repository.SkyjoRepository
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoGameSetup
+import com.leclaude.tableurplus.testing.CounterGames
 import com.leclaude.tableurplus.testing.FreshAppRule
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -38,6 +41,9 @@ class BackupAllGamesTest {
         val seats = listOf("Camille", "Paul", "Julie").map { players.addPlayer(it, "fox").getOrThrow().id }
         koin.get<PapayooRepository>().createGame(PapayooGameSetup(seats, PapayooVariants.NONE), target = 350)
         koin.get<SkyjoRepository>().createGame(SkyjoGameSetup(seats, SkyjoGameMode.CLASSIC.settings))
+        val counters = koin.get<CounterRepository>()
+        val counterId = counters.createCounter(CounterGames.belote.copy(id = 0)).getOrThrow()
+        counters.createGame(counterId, seats, CounterEnd.Target(1000))
         val games = koin.get<AllGamesRepository>()
         assertEquals(GameType.entries, games.observeGames().first().map { it.type })
 

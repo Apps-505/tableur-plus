@@ -53,6 +53,7 @@ internal fun GameDetails(stats: GameStatsUi, now: Long) {
     when (stats) {
         is GameStatsUi.Papayoo -> PapayooDetails(stats.stats)
         is GameStatsUi.Skyjo -> SkyjoDetails(stats.stats)
+        is GameStatsUi.Counter -> Unit
     }
     StatLine(
         label = stringResource(Res.string.stats_final_score),

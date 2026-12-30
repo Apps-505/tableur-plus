@@ -10,7 +10,9 @@ import com.leclaude.tableurplus.feature.ranking.RankingChoice
 import com.leclaude.tableurplus.feature.ranking.RankingPeriod
 import com.leclaude.tableurplus.feature.ranking.RankingScreen
 import com.leclaude.tableurplus.feature.ranking.RankingUiState
+import com.leclaude.tableurplus.testing.CounterGames
 import com.leclaude.tableurplus.testing.RankingSamples
+import com.leclaude.tableurplus.ui.games.ShownCounter
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
@@ -42,6 +44,14 @@ class RankingScreenshotTest : ScreenshotTest() {
             onNodeWithContentDescription("Léa, rang 4", substring = true).performTouchInput { swipeLeft() }
         },
     ) { Ranking(RankingSamples.state(RankingSort.WINS)) }
+
+    /** Classement d'un compteur : son bouton passe sur une deuxième ligne. */
+    @Test
+    fun counter() = capture("ranking_counter") {
+        val counters = listOf(CounterGames.belote, CounterGames.golf).map(ShownCounter::of)
+        val state = RankingSamples.state()
+        Ranking(state.copy(games = state.games + counters, choice = RankingChoice(game = counters.first())))
+    }
 
     @Test
     fun tiedLeaders() = capture("ranking_tied") { Ranking(RankingSamples.tied()) }

@@ -1,6 +1,6 @@
 # Guide utilisateur
 
-**Sans rancune** est en construction : le Papayoo et le Skyjo sont jouables. Ce guide est complété à chaque étape.
+**Sans rancune** est en construction : le Papayoo et le Skyjo sont jouables, et un compteur sert à tous les autres jeux. Ce guide est complété à chaque étape.
 
 ## Accueil
 
@@ -23,7 +23,7 @@ Onglet **Historique** : toutes les parties, mois par mois.
 
 1. Choisir le jeu.
 2. Choisir le point de départ : « Dernière partie » reprend les joueurs et les réglages de la précédente, « Réglages vierges » repart de zéro.
-3. Papayoo : toucher le joueur qui distribue en premier, c'est obligatoire à chaque partie ; le bouton du bas le rappelle. Skyjo : choisir le mode.
+3. Papayoo : toucher le joueur qui distribue en premier, c'est obligatoire à chaque partie ; le bouton du bas le rappelle. Skyjo : choisir le mode. Compteurs : choisir le sien, ou « Nouveau ».
 4. Pour changer les joueurs ou un réglage, toucher le stylo de la ligne.
 5. « Commencer la partie ».
 
@@ -67,11 +67,22 @@ La touche Entrée du clavier passe à la case du joueur suivant ; sur la derniè
 - **Modifier la partie** : le stylo en haut change les joueurs, la fin de partie ou les variantes à partir de la manche suivante.
 - **Partie terminée** : « Rejouer » recommence avec les mêmes joueurs et réglages, « Accueil » revient à l'accueil, « Statistiques » compare les joueurs, « Reprendre » la continue, « Dupliquer » en crée une copie. Les succès obtenus sont sous les noms, et expliqués plus bas. Si la limite est atteinte, il faut d'abord la relever.
 
+## Compteurs
+
+Pour tous les jeux qui n'ont pas leurs écrans : Belote, Tarot, Yams…
+
+- **Créer** : « Nouvelle partie », « Compteurs », puis « Nouveau ». Choisir une icône, un nom, qui gagne (le plus grand ou le plus petit total) et la fin : un score, un nombre de manches, ou à la main.
+- **Jouer** : le compteur reste proposé pour les parties suivantes. Sa fin peut être changée pour une seule partie, sur la ligne « Fin de partie ».
+- **Saisir une manche** : un score pour chacun, même 0. Pour un score négatif, toucher « − » dans la case vide, puis taper le nombre.
+- **Modifier la partie** : le stylo en haut change la fin, à partir de la manche suivante.
+- **Modifier ou supprimer le compteur** : le stylo de la ligne « Compteur », dans « Nouvelle partie ». « Qui gagne » ne change plus dès qu'il a une partie, et il ne se supprime que sans partie.
+- **Retrouver** : chaque compteur a ses statistiques, son classement et ses séries. Dans l'historique, une seule icône les réunit ; taper le nom de l'un d'eux dans la recherche ne montre que lui.
+
 ## Joueurs
 
 Onglet **Joueurs**. Les joueurs sont communs à tous les jeux.
 
-- **Statistiques** : toucher un joueur. Victoires, places aux dernières parties, puis une carte par jeu à déplier. « Papayoo » ou « Skyjo », en haut, n'en montre qu'un. Sans partie jouée, « Nouvelle partie » en commence une.
+- **Statistiques** : toucher un joueur. Victoires, places aux dernières parties, puis une carte par jeu à déplier. « Papayoo », « Skyjo » ou un compteur, en haut, n'en montre qu'un. Sans partie jouée, « Nouvelle partie » en commence une.
 - **Succès** : dans les statistiques d'un joueur, la carte « Succès » ouvre tous les siens. Les gris restent à obtenir ; en toucher un donne sa condition et sa date. Ils sont calculés à partir des parties terminées, y compris les anciennes.
 - **Classement** : la carte couronnée, en haut. Podium et tableau des joueurs ayant au moins 5 parties terminées, par jeu, sur toutes les années ou depuis le 1er janvier, au pourcentage ou au nombre de victoires. Glisser le tableau vers la gauche montre la place moyenne.
 - **Ajouter** : « Ajouter un joueur », saisir le nom, puis « Ajouter ». Une icône est proposée au hasard ; la toucher pour en choisir une autre.

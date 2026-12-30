@@ -36,6 +36,9 @@ abstract class FullGameTest {
     /** Depuis « Nouvelle partie », joueurs déjà à table : commence la partie et joue sa première manche. */
     protected abstract fun startAndPlayFirstRound()
 
+    /** Ce qui doit exister avant « Nouvelle partie », en plus des joueurs. */
+    protected open suspend fun prepare() = Unit
+
     /** Écrans que la partie entière n'ouvre pas, pour chaque jeu : choix de la série et « Modifier la partie ». */
     @Test
     fun theSeriesAreOfferedAndTheGameCanBeChanged() {
@@ -106,7 +109,10 @@ abstract class FullGameTest {
         waitFor("Prêts à jouer ?")
         // Ajoutés sans passer par la fenêtre, qui bloque Robolectric (testée sur l'émulateur).
         val repository = GlobalContext.get().get<PlayerRepository>()
-        runBlocking { players.map { repository.addPlayer(it, "fox").getOrThrow() } }
+        runBlocking {
+            players.map { repository.addPlayer(it, "fox").getOrThrow() }
+            prepare()
+        }
         tap("Nouvelle partie")
         tap(game)
         tap("Choisir les joueurs")

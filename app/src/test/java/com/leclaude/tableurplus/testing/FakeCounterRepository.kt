@@ -61,7 +61,13 @@ class FakeCounterRepository(
     override fun observeGame(gameId: Long): Flow<CounterSavedGame?> =
         games.map { list -> list.firstOrNull { it.id == gameId } }
 
-    override suspend fun createGame(counterId: Long, players: List<PlayerId>, end: CounterEnd): Long = unused()
+    override suspend fun createGame(counterId: Long, players: List<PlayerId>, end: CounterEnd): Long {
+        checkWorking()
+        val id = (games.value.maxOfOrNull { it.id } ?: 0) + 1
+        val counter = counters.value.first { it.counter.id == counterId }.counter
+        games.value += CounterSavedGame(id, createdAt = id, counter, players, end, records = emptyList(), finish = null)
+        return id
+    }
 
     override suspend fun saveDraft(gameId: Long, draft: CounterRoundDraft) {
         beforeDraft()

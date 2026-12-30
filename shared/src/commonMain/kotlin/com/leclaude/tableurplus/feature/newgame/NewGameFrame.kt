@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -26,10 +27,12 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.feature.setup.SeatAvatars
 import com.leclaude.tableurplus.feature.setup.SeatedPlayer
 import com.leclaude.tableurplus.resources.Res
+import com.leclaude.tableurplus.resources.counter_missing
 import com.leclaude.tableurplus.resources.home_new_game
 import com.leclaude.tableurplus.resources.new_game_blank
 import com.leclaude.tableurplus.resources.new_game_choose_dealer
@@ -53,7 +56,10 @@ import kotlin.String
 import kotlin.Unit
 import kotlin.collections.List
 
-/** Nouvelle partie : jeu, point de départ, puis [content] (joueurs et réglages du jeu) et le bouton. */
+/**
+ * Nouvelle partie : jeu, [underGame] (compteur à choisir), point de départ, puis [content] (joueurs et réglages du jeu)
+ * et le bouton.
+ */
 @Composable
 internal fun NewGameFrame(
     state: NewGameFrameState,
@@ -63,6 +69,7 @@ internal fun NewGameFrame(
     onMissing: (MissingChoice) -> Unit,
     onStart: () -> Unit,
     modifier: Modifier = Modifier,
+    underGame: (@Composable () -> Unit)? = null,
     content: LazyListScope.() -> Unit,
 ) {
     Column(modifier = modifier.fillMaxSize()) {
@@ -74,6 +81,7 @@ internal fun NewGameFrame(
             item(key = "header") { ScreenHeader(stringResource(Res.string.home_new_game), onBack) }
             item(key = "games") { GameChoice(state.game, onGame) }
             if (state.loading) return@LazyColumn
+            underGame?.let { item(key = "underGame") { it() } }
             state.source?.let { source -> item(key = "source") { SourceChoice(source, state.previous, onSource) } }
             content()
         }
@@ -97,6 +105,7 @@ internal fun NewGameFrame(
 private fun MissingButton(missing: MissingChoice, onClick: () -> Unit, modifier: Modifier) = ActionButton(
     label = stringResource(
         when (missing) {
+            MissingChoice.COUNTER -> Res.string.counter_missing
             MissingChoice.PLAYERS -> Res.string.new_game_choose_players
             MissingChoice.DEALER -> Res.string.new_game_choose_dealer
         },
@@ -110,7 +119,7 @@ private fun MissingButton(missing: MissingChoice, onClick: () -> Unit, modifier:
 @Composable
 private fun GameChoice(selected: PlayableGame, onGame: (PlayableGame) -> Unit) {
     val colors = MaterialTheme.colorScheme
-    Row(modifier = Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(modifier = Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         PlayableGame.entries.forEach { game ->
             val isSelected = game == selected
             Surface(
@@ -121,13 +130,23 @@ private fun GameChoice(selected: PlayableGame, onGame: (PlayableGame) -> Unit) {
                 color = if (isSelected) colors.primaryContainer else colors.surfaceContainerHighest,
                 border = BorderStroke(2.dp, if (isSelected) colors.primary else Color.Transparent),
             ) {
-                Row(
-                    modifier = Modifier.padding(12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                Column(
+                    modifier = Modifier.padding(vertical = 10.dp, horizontal = 4.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     GameIcon(game, described = false)
-                    Text(stringResource(game.label), style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        text = stringResource(game.label),
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1,
+                        // Petit téléphone ou grands caractères : le nom rétrécit au lieu d'être coupé.
+                        autoSize = TextAutoSize.StepBased(
+                            minFontSize = 10.sp,
+                            maxFontSize = MaterialTheme.typography.titleMedium.fontSize,
+                            stepSize = 0.5.sp,
+                        ),
+                    )
                 }
             }
         }
