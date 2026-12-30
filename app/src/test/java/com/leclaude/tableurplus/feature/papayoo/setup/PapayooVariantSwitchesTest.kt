@@ -13,6 +13,7 @@ import com.leclaude.tableurplus.domain.papayoo.model.PapayooBetPenalty
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooBetVariant
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooPassRotation
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooRevengeVariant
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariant
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariantChoice
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
 import com.leclaude.tableurplus.ui.components.WrongFields
@@ -71,6 +72,13 @@ class PapayooVariantSwitchesTest {
             composeRule.waitForIdle()
             assertEquals(from.change(to), chosen, name)
         }
+    }
+
+    /** Une variante du catalogue ou un réglage sans interrupteur échoue ici. */
+    @Test
+    fun `every variant has its switch`() {
+        assertEquals(PapayooVariant.entries, PapayooVariant.active(all))
+        assertEquals(all, switches.values.fold(PapayooVariants.NONE) { variants, change -> variants.change(all) })
     }
 
     @Test

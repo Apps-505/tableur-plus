@@ -73,7 +73,7 @@ Le compilateur donne une partie de la liste ([ADR 0009](adr/0009-lecture-commune
 
 **D'abord** : règles communes, [§ 13](https://github.com/Apps-505/standards/blob/main/regles/variantes.md). Avant de coder : doublons, effets avec chaque autre variante, ordre de comptage, vie d'une partie, puis tests vus en échec. La liste ci-dessous dit où intervenir dans l'appli.
 
-**Piège** : une variante ajoutée avec une valeur par défaut compile partout, même si elle n'est ni enregistrée ni affichée. Premier essai du 2026-12-27 sur `PapayooVariants` : les tests des règles, de la base et de la sauvegarde passaient tous. Depuis, `BackupAllVariantsTest` signale une variante absente de la base ou de la sauvegarde, et le catalogue, un nom ou une description oubliés ; un interrupteur ou une explication du score peut toujours passer inaperçu. Chercher donc tous les endroits d'une variante existante, et traiter chacun :
+**Piège** : une variante ajoutée avec une valeur par défaut compile partout, même si elle n'est ni enregistrée ni affichée. Premier essai du 2026-12-27 sur `PapayooVariants` : les tests des règles, de la base et de la sauvegarde passaient tous. Depuis, `BackupAllVariantsTest` signale une variante absente de la base ou de la sauvegarde, et le catalogue, un nom ou une description oubliés. Une variante du catalogue absente du contrôle d'impact, de l'aperçu ou des interrupteurs fait aussi échouer leurs tests. Une explication du score à l'écran peut toujours passer inaperçue. Chercher donc tous les endroits d'une variante existante, et traiter chacun :
 
 ```bash
 git grep -lE "payooOneBonus|PAYOO_ONE|variant_payoo_one"   # Papayoo
@@ -94,7 +94,7 @@ git grep -lE "meFirst|ME_FIRST|me_first"                   # Skyjo, simple rappe
 - [ ] **Saisie** : écrans `<jeu>/round` ; au Papayoo, saisie rapide **et** détaillée. Information demandée en plus : « Une donnée enregistrée ». Information aujourd'hui facultative dont la variante a besoin (qui a ramassé le Papayoo) : obligatoire seulement quand la variante est active, comme le Payoo 1.
 - [ ] **Enregistrement du réglage** : colonne dans les réglages de départ **et** dans ceux des changements en cours de partie, `PapayooVariantsMapper` ou `SkyjoSettingsMapper`, sauvegarde.
 - [ ] **Catalogue** : une entrée dans `<Jeu>Variant` (`domain`, [ADR 0014](adr/0014-catalogue-des-variantes.md)). La compilation montre alors où ajouter son nom et sa description ; jamais de `else` dans un `when` sur le catalogue. Réglage sans entrée : `<Jeu>VariantCatalogTest` échoue.
-- [ ] **Choix et libellés** : `<Jeu>VariantsSection`, en français et en anglais. Un interrupteur oublié compile.
+- [ ] **Choix et libellés** : `<Jeu>VariantsSection`, en français et en anglais. Un interrupteur oublié compile, mais `<Jeu>VariantSwitchesTest` échoue.
 - [ ] **Affichage du résultat** : ce qui explique le score dans la saisie, le tableau des manches et le détail d'une manche.
 - [ ] **Rappel des règles** du jeu : `PapayooRulesDialog` ou `SkyjoRulesDialog`, avec un test qui la montre active et absente si elle ne l'est pas.
 - [ ] **Statistiques** : décider si la variante compte dans le score d'une manche (`REGLES.md`, § 7), puis `<Jeu>PlayerStats`.
@@ -102,7 +102,7 @@ git grep -lE "meFirst|ME_FIRST|me_first"                   # Skyjo, simple rappe
 - [ ] **Contrôle d'impact**, avant le calcul :
   1. écrire la règle dans `<Jeu>ReferenceScores`, d'après `REGLES.md`, sans copier ni appeler le moteur ;
   2. ajouter la variante aux parties au hasard, `<Jeu>RandomGames`, avec des manches qui la déclenchent souvent, et vérifier leur nombre dans `<Jeu>VariantImpactTest` ;
-  3. l'ajouter dans ce test à la liste des variantes (`alone` au Papayoo ; `counted` ou `reminded` au Skyjo) ;
+  3. l'ajouter dans ce test à la liste des variantes (`alone` au Papayoo ; `counted` ou `reminded` au Skyjo) : il échoue tant qu'elle y manque, ou si les parties au hasard ne la déclenchent jamais ;
   4. paire signalée par le test : effet voulu, avec sa règle dans `REGLES.md` et un exemple chiffré dans les tests, la déclarer dans `linked` ; sinon, corriger le calcul. Règle absente ou pas claire : demander au propriétaire.
 - [ ] **Tests** : ceux du § 13, étape 6, écrits avant le code ; l'interrupteur dans `<Jeu>VariantSwitchesTest` ; `PapayooVariantsMapperTest` ou `SkyjoSettingsMapperTest` ; réglage autre que oui ou non : ses valeurs à essayer dans `BackupAllVariantsTest` ; capture du choix.
 

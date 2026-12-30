@@ -8,6 +8,7 @@ import com.leclaude.tableurplus.domain.skyjo.fixtures.randomSkyjoRound
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoAdjustment
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoClosing
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoVariant
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoVariants
 import kotlin.random.Random
 import kotlin.test.Test
@@ -17,7 +18,7 @@ import kotlin.test.assertTrue
 /**
  * Contrôle d'impact entre variantes, sur des parties tirées au hasard, toujours les mêmes (docs/AJOUTER.md, « Une
  * variante »). Une nouvelle variante comptée s'ajoute à [COUNTED_SKYJO_VARIANTS], à [SkyjoReferenceScores] et à
- * [counted] ; une variante seulement rappelée, à [reminded].
+ * [counted] ; une variante seulement rappelée, à [reminded]. Oubliée, elle fait échouer [everyVariantIsChecked].
  */
 class SkyjoVariantImpactTest {
 
@@ -120,12 +121,12 @@ class SkyjoVariantImpactTest {
     }
 
     /** Chaque variante comptée par l'appli, activée seule ou ajoutée à d'autres. */
-    private val counted: Map<String, (SkyjoVariants) -> SkyjoVariants> = mapOf(
-        "Coup double" to { it.copy(closingBonus = true) },
-        "Sauvetage" to { it.copy(rescue = true) },
-        "Paliers" to { it.copy(milestoneBonus = -10) },
-        "Survie" to { it.copy(survival = true) },
-        "Kit de secours" to { it.copy(rescueKit = true) },
+    private val counted: Map<SkyjoVariant, (SkyjoVariants) -> SkyjoVariants> = mapOf(
+        SkyjoVariant.CLOSING_BONUS to { it.copy(closingBonus = true) },
+        SkyjoVariant.RESCUE to { it.copy(rescue = true) },
+        SkyjoVariant.MILESTONES to { it.copy(milestoneBonus = -10) },
+        SkyjoVariant.SURVIVAL to { it.copy(survival = true) },
+        SkyjoVariant.RESCUE_KIT to { it.copy(rescueKit = true) },
     )
 
     /**
@@ -133,10 +134,10 @@ class SkyjoVariantImpactTest {
      * docs/REGLES.md et un exemple chiffré dans [SkyjoVariantCombinationsTest] ou [SkyjoRoundScorerTest].
      */
     private val linked = setOf(
-        "Coup double" to "Sauvetage",
-        "Coup double" to "Paliers",
-        "Coup double" to "Survie",
-        "Survie" to "Kit de secours",
+        SkyjoVariant.CLOSING_BONUS to SkyjoVariant.RESCUE,
+        SkyjoVariant.CLOSING_BONUS to SkyjoVariant.MILESTONES,
+        SkyjoVariant.CLOSING_BONUS to SkyjoVariant.SURVIVAL,
+        SkyjoVariant.SURVIVAL to SkyjoVariant.RESCUE_KIT,
     )
 
     /** Résultat d'une manche : score, total, élimination et kit de chaque joueur. */
@@ -153,8 +154,8 @@ class SkyjoVariantImpactTest {
 
     @Test
     fun onlyTheDeclaredPairsOfVariantsChangeEachOther() {
-        val names = counted.keys.toList()
-        val pairs = names.flatMapIndexed { index, first -> names.drop(index + 1).map { first to it } }
+        val variants = counted.keys.toList()
+        val pairs = variants.flatMapIndexed { index, first -> variants.drop(index + 1).map { first to it } }
         val found = pairs.filter { (first, second) ->
             val withFirst = counted.getValue(first)(SkyjoVariants())
             val withSecond = counted.getValue(second)(SkyjoVariants())
@@ -171,18 +172,37 @@ class SkyjoVariantImpactTest {
     }
 
     /** Chaque variante seulement rappelée aux joueurs. */
-    private val reminded: List<(SkyjoVariants) -> SkyjoVariants> = listOf(
-        { it.copy(identicalRow = true) },
-        { it.copy(straight = true) },
-        { it.copy(gambler = true) },
-        { it.copy(gambler = true, gamblerOnLastTurn = true) },
-        { it.copy(doubleDiscard = true) },
-        { it.copy(meFirst = true) },
+    private val reminded: Map<SkyjoVariant, (SkyjoVariants) -> SkyjoVariants> = mapOf(
+        SkyjoVariant.IDENTICAL_ROW to { it.copy(identicalRow = true) },
+        SkyjoVariant.STRAIGHT to { it.copy(straight = true) },
+        SkyjoVariant.GAMBLER to { it.copy(gambler = true) },
+        SkyjoVariant.DOUBLE_DISCARD to { it.copy(doubleDiscard = true) },
+        SkyjoVariant.ME_FIRST to { it.copy(meFirst = true) },
     )
+
+    private fun active(variants: SkyjoVariants) = SkyjoVariant.active(SkyjoGameSettings(variants = variants))
+
+    @Test
+    fun everyVariantIsChecked() {
+        val checked = counted.toList() + reminded.toList()
+        assertEquals(SkyjoVariant.entries, checked.map { it.first }.sorted(), "Variantes comptées ou rappelées")
+        checked.forEach { (variant, change) ->
+            assertEquals(listOf(variant), active(change(SkyjoVariants())), "Réglage de $variant")
+        }
+        assertEquals(counted.keys, COUNTED_SKYJO_VARIANTS.flatMap(::active).toSet(), "COUNTED_SKYJO_VARIANTS")
+        // Les manches au hasard la déclenchent : sinon, une règle absente du calcul de référence ne se verrait pas.
+        counted.forEach { (variant, change) ->
+            val changesScores = (0 until PAIR_TRIES).any { seed ->
+                outcome(Random(seed), SkyjoVariants()) != outcome(Random(seed), change(SkyjoVariants()))
+            }
+            assertTrue(changesScores, "$variant sans effet : la déclencher dans randomSkyjoRound")
+        }
+    }
 
     @Test
     fun aReminderNeverChangesTheScores() = COUNTED_SKYJO_VARIANTS.forEachIndexed { index, variants ->
-        reminded.forEach { remind ->
+        val lastTurn: (SkyjoVariants) -> SkyjoVariants = { it.copy(gambler = true, gamblerOnLastTurn = true) }
+        (reminded.values + lastTurn).forEach { remind ->
             val game = randomGame(Random(index), SkyjoGameSettings(variants = variants))
             val setup = game.setup.copy(settings = SkyjoGameSettings(variants = remind(variants)))
             val same = SkyjoGameEngine.progress(setup, game.records, game.changes)

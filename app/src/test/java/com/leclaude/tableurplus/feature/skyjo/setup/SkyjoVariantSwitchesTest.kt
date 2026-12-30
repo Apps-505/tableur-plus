@@ -10,6 +10,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoVariant
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoVariants
 import com.leclaude.tableurplus.ui.theme.TableurPlusTheme
 import org.junit.Rule
@@ -73,6 +74,16 @@ class SkyjoVariantSwitchesTest {
             composeRule.waitForIdle()
             assertEquals(from.change(to), chosen, name)
         }
+    }
+
+    /** Une variante du catalogue ou un réglage sans interrupteur échoue ici. */
+    @Test
+    fun `every variant has its switch`() {
+        assertEquals(SkyjoVariant.entries, SkyjoVariant.active(SkyjoGameSettings(variants = all)))
+        assertEquals(
+            all,
+            (switches + lastTurn).values.fold(SkyjoVariants()) { variants, change -> variants.change(all) },
+        )
     }
 
     @Test
