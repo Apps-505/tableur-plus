@@ -12,6 +12,7 @@ import com.leclaude.tableurplus.feature.papayoo.game.PapayooGameActions
 import com.leclaude.tableurplus.feature.papayoo.game.PapayooGameScreen
 import com.leclaude.tableurplus.feature.papayoo.game.PapayooGameUiMapper
 import com.leclaude.tableurplus.feature.papayoo.game.PapayooGameUiState
+import com.leclaude.tableurplus.feature.papayoo.round.PapayooEntryMode
 import com.leclaude.tableurplus.feature.papayoo.round.PapayooRoundEntryActions
 import com.leclaude.tableurplus.feature.papayoo.round.PapayooRoundEntryForm
 import com.leclaude.tableurplus.feature.papayoo.round.PapayooRoundEntryLogic
@@ -22,6 +23,7 @@ import com.leclaude.tableurplus.feature.papayoo.round.PapayooSeatUi
 import com.leclaude.tableurplus.testing.SampleGames
 import com.leclaude.tableurplus.testing.SampleGames.ids
 import com.leclaude.tableurplus.testing.SampleGames.round
+import com.leclaude.tableurplus.ui.theme.TableurPlusTheme
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
@@ -41,15 +43,30 @@ class PapayooExactScoreScreenshotTest : ScreenshotTest() {
     private fun game(vararg rounds: PapayooRoundInput): PapayooSavedGame =
         SampleGames.game(rounds.toList(), target = 200).let { it.copy(setup = it.setup.copy(variants = variants)) }
 
+    private val totals = PapayooRoundEntryForm(
+        totals = second.trickPoints.mapValues { it.value.toString() },
+        papayooHolder = second.papayooHolder,
+        papayooGiver = second.papayooGiver,
+    )
+
+    /** Les mêmes points, carte par carte. */
+    private val cards = PapayooRoundEntryForm(
+        mode = PapayooEntryMode.DETAIL,
+        payoos = mapOf(
+            ids[0] to setOf(1, 19, 20),
+            ids[1] to setOf(2, 18),
+            ids[2] to setOf(3, 10, 12, 13, 14, 15, 16, 17),
+            ids[3] to setOf(4, 5, 6, 7, 8, 9, 11),
+        ),
+        detailPapayooHolder = second.papayooHolder,
+        detailPlayer = ids[0],
+        papayooGiver = second.papayooGiver,
+    )
+
     @Composable
-    private fun Entry() {
+    private fun Entry(form: PapayooRoundEntryForm = totals) {
         val game = game(first)
         val rules = game.progress.nextRound
-        val form = PapayooRoundEntryForm(
-            totals = second.trickPoints.mapValues { it.value.toString() },
-            papayooHolder = second.papayooHolder,
-            papayooGiver = second.papayooGiver,
-        )
         val entry = PapayooRoundEntryUi(
             roundNumber = 2,
             editing = false,
@@ -74,6 +91,13 @@ class PapayooExactScoreScreenshotTest : ScreenshotTest() {
     @Test
     fun entry() {
         capture("papayoo_round_entry_exact_score") { Entry() }
+        assertEquals(2, count("Score exact\u00A0: 200\u00A0→\u00A0100"))
+    }
+
+    @Test
+    @Config(sdk = [35], qualifiers = "fr-w360dp-h2000dp-xhdpi")
+    fun detailEntry() {
+        composeRule.setContent { TableurPlusTheme { Entry(cards) } }
         assertEquals(2, count("Score exact\u00A0: 200\u00A0→\u00A0100"))
     }
 
