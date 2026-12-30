@@ -30,6 +30,8 @@ export function parseTree(xml) {
         if (text) {
             const parent = stack.findLast((p) => p.role && !p.text)
             if (parent && !role) parent.text = text
+            // Case déjà remplie : elle montre son contenu, et son nom est décrit par un enfant.
+            else if (!role && a['content-desc'] && stack.at(-1)?.role === 'textbox') stack.at(-1).text = text
         }
         elements.push(e)
         if (!empty) stack.push(e)
