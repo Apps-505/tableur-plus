@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Card
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -58,7 +59,19 @@ internal fun RoundsTable(
             SectionTitle(stringResource(Res.string.game_rounds))
             TableHint(stringResource(Res.string.game_last_round_hint))
             TableRow(label = "", columns = players.size) { index ->
-                Text(players[index].take(NAME_ABBREVIATION), style = MaterialTheme.typography.labelMedium)
+                val style = MaterialTheme.typography.labelMedium
+                // À huit joueurs, un nom rétrécit au lieu de passer à la ligne.
+                Text(
+                    text = players[index].take(NAME_ABBREVIATION),
+                    style = style,
+                    maxLines = 1,
+                    autoSize = TextAutoSize.StepBased(
+                        minFontSize = 9.sp,
+                        maxFontSize = style.fontSize,
+                        stepSize = 0.5.sp,
+                    ),
+                    modifier = Modifier.padding(start = 3.dp),
+                )
             }
             for (round in 1..rounds) {
                 before(round)

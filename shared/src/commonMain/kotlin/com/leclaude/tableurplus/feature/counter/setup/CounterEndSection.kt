@@ -25,6 +25,7 @@ import com.leclaude.tableurplus.ui.components.ChoiceRow
 import com.leclaude.tableurplus.ui.components.NumberDialogTexts
 import com.leclaude.tableurplus.ui.components.NumberOptions
 import com.leclaude.tableurplus.ui.components.SectionTitle
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 private enum class CounterEndKind { SCORE, ROUNDS, MANUAL }
@@ -89,16 +90,15 @@ fun CounterEndSection(end: CounterEnd, onEnd: (CounterEnd) -> Unit, modifier: Mo
 
             CounterEnd.Manual -> Unit
         }
-        CounterHint(
-            stringResource(
-                when (end) {
-                    is CounterEnd.Target -> Res.string.counter_end_score_hint
-                    is CounterEnd.RoundCount -> Res.string.counter_end_rounds_hint
-                    CounterEnd.Manual -> Res.string.counter_end_manual_hint
-                },
-            ),
-        )
+        CounterHint(stringResource(counterEndHint(end)))
     }
+}
+
+/** Ce qui arrête la partie, en une phrase. */
+internal fun counterEndHint(end: CounterEnd): StringResource = when (end) {
+    is CounterEnd.Target -> Res.string.counter_end_score_hint
+    is CounterEnd.RoundCount -> Res.string.counter_end_rounds_hint
+    CounterEnd.Manual -> Res.string.counter_end_manual_hint
 }
 
 /** Explication en petit, sous un réglage. */

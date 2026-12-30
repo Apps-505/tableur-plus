@@ -718,6 +718,8 @@
     <string name="counter_order_lowest">Lowest total</string>
     <string name="counter_end_score">Score</string>
     <string name="counter_end_manual">By hand</string>
+    <string name="counter_end_manual_label">ended by hand</string>
+    <string name="counter_highest_wins">The highest total wins.</string>
     <string name="counter_end_score_title">Final score</string>
     <string name="counter_end_score_label">Points</string>
     <string name="counter_end_score_error">A number from 1 to 99999</string>

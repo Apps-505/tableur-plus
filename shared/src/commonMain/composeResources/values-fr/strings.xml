@@ -747,6 +747,8 @@
     <string name="counter_order_lowest">Plus petit total</string>
     <string name="counter_end_score">Score</string>
     <string name="counter_end_manual">À la main</string>
+    <string name="counter_end_manual_label">fin à la main</string>
+    <string name="counter_highest_wins">Le plus grand total gagne.</string>
     <string name="counter_end_score_title">Score de fin</string>
     <string name="counter_end_score_label">Points</string>
     <string name="counter_end_score_error">Un nombre de 1 à 99999</string>
