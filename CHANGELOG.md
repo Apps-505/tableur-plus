@@ -45,6 +45,7 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 
 ### Corrigé
 
+- Tableau des manches à huit joueurs, sur un petit téléphone : un nom comme « Hugo » n'est plus coupé sur deux lignes.
 - Papayoo : un joueur à 40 points ne peut plus être désigné à la fois pour le Papayoo et le Payoo 1, qui font 41 points ensemble. Les parties et les sauvegardes d'avant ne changent pas.
 - Skyjo : « Moi d'abord », sans effet à deux joueurs, n'y est plus rappelé.
 - Skyjo : un score impossible, comme 150, est signalé comme tel. Avant, le message disait qu'il manquait un score.

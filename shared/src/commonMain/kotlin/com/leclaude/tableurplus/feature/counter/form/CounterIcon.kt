@@ -33,9 +33,12 @@ import com.leclaude.tableurplus.ui.icons.PlayerIcons
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-/** Icône d'un compteur : celle choisie dans l'app, sur un fond qui la distingue de la pastille d'un joueur. */
+/**
+ * Icône d'un compteur : celle choisie dans l'app, sur un fond qui la distingue de la pastille d'un joueur.
+ * [name] : lu à voix haute, quand il n'est pas écrit à côté.
+ */
 @Composable
-fun CounterIcon(icon: String, modifier: Modifier = Modifier, size: Dp = 44.dp) {
+fun CounterIcon(icon: String, modifier: Modifier = Modifier, size: Dp = 44.dp, name: String? = null) {
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
@@ -43,7 +46,7 @@ fun CounterIcon(icon: String, modifier: Modifier = Modifier, size: Dp = 44.dp) {
             .background(CounterIconBackground, RoundedCornerShape(size * CORNER_RATIO)),
     ) {
         PlayerIcons.find(icon)?.let {
-            Image(painterResource(it.drawable), contentDescription = null, modifier = Modifier.size(size * ICON_RATIO))
+            Image(painterResource(it.drawable), contentDescription = name, modifier = Modifier.size(size * ICON_RATIO))
         }
     }
 }

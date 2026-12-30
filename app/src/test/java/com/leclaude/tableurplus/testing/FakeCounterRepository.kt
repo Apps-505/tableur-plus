@@ -4,6 +4,8 @@ import com.leclaude.tableurplus.domain.counter.model.Counter
 import com.leclaude.tableurplus.domain.counter.model.CounterEnd
 import com.leclaude.tableurplus.domain.counter.model.CounterNames
 import com.leclaude.tableurplus.domain.counter.model.CounterRoundDraft
+import com.leclaude.tableurplus.domain.counter.rules.CounterFinishState
+import com.leclaude.tableurplus.domain.counter.rules.CounterGameEditing
 import com.leclaude.tableurplus.domain.counter.rules.CounterGameEngine
 import com.leclaude.tableurplus.domain.counter.rules.CounterRoundRecord
 import com.leclaude.tableurplus.domain.counter.rules.CounterSavedGame
@@ -78,15 +80,29 @@ class FakeCounterRepository(
 
     override suspend fun deleteLastRound(gameId: Long) = update(gameId) { it.copy(records = it.records.dropLast(1)) }
 
-    override suspend fun changeEnd(gameId: Long, end: CounterEnd): Unit = unused()
+    override suspend fun changeEnd(gameId: Long, end: CounterEnd) = update(gameId) { it.withEnd(end) }
 
-    override suspend fun finishGame(gameId: Long): Unit = unused()
+    override suspend fun finishGame(gameId: Long) =
+        update(gameId) { it.copy(finish = CounterFinishState(at = 1, manual = true)) }
 
-    override suspend fun resumeGame(gameId: Long, newEnd: CounterEnd?): Unit = unused()
+    override suspend fun resumeGame(gameId: Long, newEnd: CounterEnd?) = update(gameId) { it.reopened(newEnd) }
 
     override suspend fun touchGame(gameId: Long): Unit = unused()
 
-    override suspend fun duplicateGame(gameId: Long, newEnd: CounterEnd?): Long = unused()
+    override suspend fun duplicateGame(gameId: Long, newEnd: CounterEnd?): Long {
+        checkWorking()
+        val copyId = games.value.maxOf { it.id } + 1
+        games.value += games.value.first { it.id == gameId }.reopened(newEnd).copy(id = copyId, sourceGameId = gameId)
+        return copyId
+    }
+
+    private fun CounterSavedGame.reopened(newEnd: CounterEnd?) =
+        withEnd(newEnd ?: progress.setup.end).copy(finish = null)
+
+    private fun CounterSavedGame.withEnd(end: CounterEnd) = copy(
+        changes = changes.filter { it.beforeRound <= records.size } +
+            listOfNotNull(CounterGameEditing.change(this, end)),
+    )
 
     private fun nameError(counter: Counter): CounterNameError? = when {
         counter.name.isBlank() -> CounterNameError.Blank()

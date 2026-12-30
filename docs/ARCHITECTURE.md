@@ -35,7 +35,7 @@ Un `when` sur `GameType`, `PlayableGame`, `ShownGame`, `SavedGame` ou un type pa
 - `feature/achievements` : succès d'un joueur (carte, page, volet) et succès obtenus à une partie. `domain/achievements` les calcule à partir des `SavedGame` ([ADR 0012](adr/0012-succes.md)) : `GameCourse` donne le déroulement d'une partie quel que soit le jeu, `PapayooAchievements` et `SkyjoAchievements` les succès propres à leur jeu. Un nouveau jeu y ajoute les siens, exigés par le compilateur.
 - `feature/game`, `feature/setup` et `feature/editgame` : morceaux d'écran communs, sans règle de jeu (en-tête, correction et suppression de la dernière manche, cadre du rappel des règles, classement, graphe, tableau des manches, joueurs à table, cadre de « Modifier la partie »).
 - `feature/papayoo` et `feature/skyjo` : un paquet par jeu, avec `newgame`, `setup` (réglages), `game`, `round` et `editgame`. Un jeu n'utilise jamais le paquet de l'autre.
-- `feature/counter` : compteurs, pas encore proposés par l'appli : `form` (créer, modifier, supprimer un compteur), `setup` (fin de partie), `round` (saisie d'une manche).
+- `feature/counter` : compteurs, pas encore proposés par l'appli : `form` (créer, modifier, supprimer un compteur), `setup` (fin de partie), `round` (saisie d'une manche), `game` (partie et nouvelle fin), `editgame` (changer la fin).
 - Code propre à un jeu, dans tous les modules : il porte le nom du jeu (`PapayooGameScreen`, `skyjoChangeText`), selon la règle commune « Découpage et noms » (`regles/code.md`, § 4), contrôlée par la CI.
 - Le contenu de chaque volet est séparé de sa fenêtre, pour être capturé par les tests d'écran.
 - Boutons : toujours ceux de `ui/components/Buttons.kt` (ADR [0003](adr/0003-boutons-communs.md) et [0011](adr/0011-rejouer.md)).
