@@ -31,7 +31,7 @@ En cours : règles et variantes écrites et calculées ([REGLES.md](REGLES.md#12
 |---|---|---|
 | 1 | Règles et calcul de base | Fait |
 | 2 | Variantes | Fait |
-| 3 | Base et dépôt | À faire |
+| 3 | Base et dépôt | Fait |
 | 4 | Nouvelle partie, mises, fin de manche | À faire |
 | 5 | Écran d'une partie, rappel des règles | À faire |
 | 6 | Mise en service : choix du jeu, historique, sauvegarde, statistiques, séries, succès, « À propos », guide, téléphones simulés | À faire |
