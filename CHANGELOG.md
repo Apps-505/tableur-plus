@@ -4,6 +4,8 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 
 ## [Non publié]
 
+## [0.6.0] - 2026-12-30
+
 ### Ajouté
 
 - **Skull King** : mises, plis et bonus saisis à chaque manche, scores calculés, manche de départage à égalité. Quatre variantes : bonus gardés si la mise est ratée, Kraken, Baleine blanche et Butin. Statistiques, séries et quatre succès. Un compteur déjà nommé « Skull King » est gardé, mais un nouveau ne peut plus prendre ce nom. Une sauvegarde faite avec cette version n'est pas lue par les versions précédentes.
@@ -36,7 +38,7 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 - Fin de manche : le joueur se choisit partout par une case avec son icône (« Qui a fermé ? », « Qui a ramassé… », mode « Détail »). Les choix sélectionnés sont en bleu canard, dont la couleur du Papayoo ; l'orange reste à l'action principale.
 - En haut d'une partie, moins d'icônes : toucher l'icône du jeu, avec son « ? », ouvre les règles, et le stylo modifie la partie. La dernière manche se corrige avec « Manche … Corriger », à gauche du bouton de la manche suivante, et se supprime depuis la page de correction. La flèche d'annulation disparaît.
 - Toutes les pages : flèche de retour alignée sur le bord des cartes, et titres de même taille.
-- Fin de manche : tant que la manche ne peut pas être validée, un message nomme les joueurs sans score ou dit ce qui est à corriger, dans les deux jeux.
+- Fin de manche : tant que la manche ne peut pas être validée, un message nomme les joueurs sans score ou dit ce qui est à corriger, dans tous les jeux.
 - Skyjo, rappel des règles : un trait et le titre « Variantes » séparent les règles de base des variantes, comme au Papayoo.
 - Partie en cours : « Lancer la manche » (Papayoo) et « Saisir la manche » (Skyjo) sont en haut, sous le titre.
 - Graphe de progression : toute la largeur de la carte, et un tiers plus haut.
@@ -72,11 +74,11 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 
 ### Projet
 
-- Compteur libre : règles, calcul des scores et enregistrement (base au schéma 8), pas encore utilisés par l'app.
-- Nom, icône et statistiques d'une partie séparés des écrans de son jeu, pour le futur compteur libre ([ADR 0016](docs/adr/0016-jeu-affiche.md)). Aucun changement visible.
+- Base au schéma 9 : tables des compteurs (8), puis du Skull King (9).
+- Nom, icône et statistiques d'une partie séparés des écrans de son jeu, pour les compteurs ([ADR 0016](docs/adr/0016-jeu-affiche.md)). Aucun changement visible.
 - Liste à suivre pour ajouter un succès, et liste « Un jeu » complétée après l'essai d'un jeu, d'une variante et d'un succès fictifs ([AJOUTER.md](docs/AJOUTER.md)).
 - Succès : la liste des succès comptés d'une partie à l'autre se remplit toute seule, au lieu d'être tenue à la main. Aucun changement visible.
-- Sens du score lu dans chaque partie, et non plus supposé par les séries, les statistiques et les succès communs, pour les prochains jeux où le plus grand score gagne ([ADR 0015](docs/adr/0015-sens-du-score.md)). Aucun changement visible.
+- Sens du score lu dans chaque partie, et non plus supposé par les séries, les statistiques et les succès communs, pour les jeux où le plus grand score gagne ([ADR 0015](docs/adr/0015-sens-du-score.md)). Aucun changement visible.
 - Tests : une variante ajoutée au catalogue, puis oubliée dans le contrôle d'impact, l'aperçu de la saisie ou les interrupteurs, fait échouer un test.
 - Tests : un jeu ajouté dont un écran, une adresse web, un ViewModel, la ligne « Série », la copie d'une partie finie ou un contrôle du projet est oublié fait échouer un test. Même chose pour un écran de saisie où la bannière « Nouvelle version disponible » s'afficherait.
 - Tests : un succès impossible à obtenir, ou rattaché au mauvais jeu, fait échouer un test.
@@ -165,6 +167,7 @@ Première version d'essai, Android seulement.
 - Publication par une Release GitHub (APK joints).
 - Fonctions Compose limitées à moins de 100 lignes, vérifié par detekt (`detektCompose`).
 
-[Non publié]: https://github.com/Apps-505/tableur-plus/compare/v0.5.0...HEAD
+[Non publié]: https://github.com/Apps-505/tableur-plus/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/Apps-505/tableur-plus/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/Apps-505/tableur-plus/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/Apps-505/tableur-plus/releases/tag/v0.4.0
