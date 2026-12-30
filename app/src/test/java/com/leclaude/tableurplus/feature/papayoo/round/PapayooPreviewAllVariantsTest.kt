@@ -8,6 +8,7 @@ import com.leclaude.tableurplus.domain.papayoo.model.PapayooBetVariant
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooRevengeVariant
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooRoundDraft
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooRoundInput
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariant
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
 import com.leclaude.tableurplus.testing.FakePapayooRepository
 import com.leclaude.tableurplus.testing.FakePlayerRepository
@@ -50,6 +51,13 @@ class PapayooPreviewAllVariantsTest {
                 }
             }
         }
+    }
+
+    /** L'Écart tournant change les cartes données, jamais les scores. */
+    @Test
+    fun `every variant is tried or has no effect`() {
+        val tried = allVariants.flatMap(PapayooVariant::active).toSet()
+        assertEquals(PapayooVariant.entries - PapayooVariant.ROTATION, tried.sorted())
     }
 
     /** Camille a donné le Papayoo à Paul, qui peut le lui rendre. */

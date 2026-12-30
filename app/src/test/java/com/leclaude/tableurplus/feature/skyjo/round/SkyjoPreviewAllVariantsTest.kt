@@ -3,6 +3,7 @@ package com.leclaude.tableurplus.feature.skyjo.round
 import androidx.lifecycle.SavedStateHandle
 import com.leclaude.tableurplus.core.ActionErrors
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
+import com.leclaude.tableurplus.domain.skyjo.model.SkyjoVariant
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoVariants
 import com.leclaude.tableurplus.testing.FakePlayerRepository
 import com.leclaude.tableurplus.testing.FakeSkyjoRepository
@@ -43,6 +44,21 @@ class SkyjoPreviewAllVariantsTest {
                 }
             }
         }
+    }
+
+    /** Seulement rappelées aux joueurs : sans effet sur le résultat d'une manche. */
+    private val withoutEffect = setOf(
+        SkyjoVariant.IDENTICAL_ROW,
+        SkyjoVariant.STRAIGHT,
+        SkyjoVariant.GAMBLER,
+        SkyjoVariant.DOUBLE_DISCARD,
+        SkyjoVariant.ME_FIRST,
+    )
+
+    @Test
+    fun `every variant is tried or has no effect`() {
+        val tried = allVariants.flatMap { SkyjoVariant.active(SkyjoGameSettings(variants = it)) }.toSet()
+        assertEquals(SkyjoVariant.entries - withoutEffect, tried.sorted())
     }
 
     private fun assertPreviewIsSaved(games: FakeSkyjoRepository, correction: Boolean, scores: List<Int>, closer: Int) {

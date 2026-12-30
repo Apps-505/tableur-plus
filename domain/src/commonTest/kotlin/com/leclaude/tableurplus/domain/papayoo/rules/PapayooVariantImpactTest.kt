@@ -10,6 +10,8 @@ import com.leclaude.tableurplus.domain.papayoo.model.PapayooBetPenalty
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooBetVariant
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooPassRotation
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooRevengeVariant
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooRoundInput
+import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariant
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
 import kotlin.random.Random
 import kotlin.test.Test
@@ -19,6 +21,7 @@ import kotlin.test.assertTrue
 /**
  * Contrôle d'impact entre variantes, sur des parties tirées au hasard, toujours les mêmes (docs/AJOUTER.md, « Une
  * variante »). Une nouvelle variante s'ajoute à [ALL_PAPAYOO_VARIANTS], à [PapayooReferenceScores] et à [alone].
+ * Oubliée, elle fait échouer [every_variant_is_checked].
  */
 class PapayooVariantImpactTest {
 
@@ -79,13 +82,13 @@ class PapayooVariantImpactTest {
     }
 
     /** Chaque variante, activée seule ou ajoutée à d'autres. */
-    private val alone: Map<String, (PapayooVariants) -> PapayooVariants> = mapOf(
-        "Grand Chelem" to { it.copy(grandSlam = true) },
-        "Payoo 1 bonus" to { it.copy(payooOneBonus = true) },
-        "Pari" to { it.copy(bet = PapayooBetVariant(PapayooBetPenalty.Fixed(20))) },
-        "Écart tournant" to { it.copy(passRotation = PapayooPassRotation.Progressive) },
-        "Score exact" to { it.copy(exactScore = true) },
-        "Vengeance" to { it.copy(revenge = PapayooRevengeVariant()) },
+    private val alone: Map<PapayooVariant, (PapayooVariants) -> PapayooVariants> = mapOf(
+        PapayooVariant.GRAND_SLAM to { it.copy(grandSlam = true) },
+        PapayooVariant.PAYOO_ONE to { it.copy(payooOneBonus = true) },
+        PapayooVariant.BET to { it.copy(bet = PapayooBetVariant(PapayooBetPenalty.Fixed(20))) },
+        PapayooVariant.ROTATION to { it.copy(passRotation = PapayooPassRotation.Progressive) },
+        PapayooVariant.EXACT_SCORE to { it.copy(exactScore = true) },
+        PapayooVariant.REVENGE to { it.copy(revenge = PapayooRevengeVariant()) },
     )
 
     /**
@@ -93,11 +96,42 @@ class PapayooVariantImpactTest {
      * docs/REGLES.md et un exemple chiffré dans [PapayooVariantCombinationsTest] ou [PapayooRevengeTest].
      */
     private val linked = setOf(
-        "Grand Chelem" to "Score exact",
-        "Payoo 1 bonus" to "Score exact",
-        "Pari" to "Score exact",
-        "Score exact" to "Vengeance",
+        PapayooVariant.GRAND_SLAM to PapayooVariant.EXACT_SCORE,
+        PapayooVariant.PAYOO_ONE to PapayooVariant.EXACT_SCORE,
+        PapayooVariant.BET to PapayooVariant.EXACT_SCORE,
+        PapayooVariant.EXACT_SCORE to PapayooVariant.REVENGE,
     )
+
+    private fun totals(rounds: List<PapayooRoundInput>, variants: PapayooVariants, target: Int): Map<PlayerId, Int> =
+        PapayooGameEngine.progress(
+            PapayooGameSetup(FOUR_PLAYERS, variants),
+            rounds.map { PapayooRoundRecord(it.askedBy(variants), target) },
+            currentTarget = target,
+        ).totals
+
+    private fun changesTheTotals(random: Random, change: (PapayooVariants) -> PapayooVariants): Boolean {
+        val rounds = List(2) { randomPapayooRound(random, FOUR_PLAYERS) }
+        val none = PapayooVariants.NONE
+        val target = totals(rounds, none, OUT_OF_REACH).values.filter { it > 0 }.randomOrNull(random) ?: TARGET
+        return totals(rounds, none, target) != totals(rounds, change(none), target)
+    }
+
+    @Test
+    fun every_variant_is_checked() {
+        assertEquals(PapayooVariant.entries, alone.keys.sorted(), "Variantes activées seules")
+        alone.forEach { (variant, change) ->
+            val active = PapayooVariant.active(change(PapayooVariants.NONE))
+            assertEquals(listOf(variant), active, "Réglage de $variant")
+        }
+        val combined = ALL_PAPAYOO_VARIANTS.flatMap(PapayooVariant::active).toSet()
+        assertEquals(PapayooVariant.entries.toSet(), combined, "ALL_PAPAYOO_VARIANTS")
+        // Les manches au hasard la déclenchent : sinon, une règle absente du calcul de référence ne se verrait pas.
+        // L'Écart tournant change les cartes données, jamais les scores.
+        (alone - PapayooVariant.ROTATION).forEach { (variant, change) ->
+            val changesScores = (0 until PAIR_TRIES).any { changesTheTotals(Random(it), change) }
+            assertTrue(changesScores, "$variant sans effet : la déclencher dans randomPapayooRound")
+        }
+    }
 
     /** Vrai si, sur ces deux manches, [first] et [second] ensemble ne font pas la somme de leurs effets. */
     private fun changeEachOther(
@@ -107,11 +141,7 @@ class PapayooVariantImpactTest {
     ): Boolean {
         val rounds = List(2) { randomPapayooRound(random, FOUR_PLAYERS) }
 
-        fun totals(variants: PapayooVariants, target: Int): Map<PlayerId, Int> = PapayooGameEngine.progress(
-            PapayooGameSetup(FOUR_PLAYERS, variants),
-            rounds.map { PapayooRoundRecord(it.askedBy(variants), target) },
-            currentTarget = target,
-        ).totals
+        fun totals(variants: PapayooVariants, target: Int) = totals(rounds, variants, target)
         val none = PapayooVariants.NONE
         val both = second(first(none))
         val aimed = listOf(none, first(none), second(none), both).random(random)
@@ -128,8 +158,8 @@ class PapayooVariantImpactTest {
 
     @Test
     fun only_the_declared_pairs_of_variants_change_each_other() {
-        val names = alone.keys.toList()
-        val pairs = names.flatMapIndexed { index, first -> names.drop(index + 1).map { first to it } }
+        val variants = alone.keys.toList()
+        val pairs = variants.flatMapIndexed { index, first -> variants.drop(index + 1).map { first to it } }
         val found = pairs.filter { (first, second) ->
             (0 until PAIR_TRIES).any { seed ->
                 changeEachOther(Random(seed), alone.getValue(first), alone.getValue(second))
