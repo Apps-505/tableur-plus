@@ -11,7 +11,7 @@ import com.leclaude.tableurplus.feature.gamelist.GameSummaries
 import com.leclaude.tableurplus.feature.gamelist.GameSummary
 import com.leclaude.tableurplus.feature.series.SeriesPlaceUi
 import com.leclaude.tableurplus.feature.series.SeriesPlaces
-import com.leclaude.tableurplus.ui.games.PlayableGame
+import com.leclaude.tableurplus.ui.games.ShownGame
 import kotlinx.coroutines.flow.map
 
 /**
@@ -43,7 +43,7 @@ data class HomeUiState(
 
 /** Partie en cours ; [players] : par ordre alphabétique, [series] : ses séries. */
 data class CurrentGameUi(
-    val game: PlayableGame,
+    val game: ShownGame,
     val gameId: Long,
     val players: List<HomePlayerUi>,
     val savedAt: Long,

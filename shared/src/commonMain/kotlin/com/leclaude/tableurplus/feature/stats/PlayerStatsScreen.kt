@@ -32,7 +32,7 @@ import com.leclaude.tableurplus.ui.components.HeaderInfo
 import com.leclaude.tableurplus.ui.components.HeaderPenButton
 import com.leclaude.tableurplus.ui.components.PlayerAvatar
 import com.leclaude.tableurplus.ui.components.ScreenHeader
-import com.leclaude.tableurplus.ui.games.PlayableGame
+import com.leclaude.tableurplus.ui.games.ShownGame
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -70,13 +70,13 @@ fun PlayerStatsScreen(
     state: PlayerStatsUiState,
     onBack: () -> Unit,
     onEdit: () -> Unit,
-    onSelect: (PlayableGame?) -> Unit,
+    onSelect: (ShownGame?) -> Unit,
     onOpenAchievements: () -> Unit,
     onNewGame: () -> Unit,
     modifier: Modifier = Modifier,
-    initiallyOpen: PlayableGame? = null,
+    initiallyOpen: ShownGame? = null,
 ) {
-    var open by rememberSaveable { mutableStateOf(initiallyOpen) }
+    var open by rememberSaveable { mutableStateOf(initiallyOpen?.key) }
     val player = state.player ?: return
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -103,14 +103,14 @@ fun PlayerStatsScreen(
             item(key = "places") { RecentPlacesCard(state.summary.recent, showGames = state.selected == null) }
         }
         item(key = "achievements") { AchievementsCard(state.achievements, onOpenAchievements) }
-        items(state.games, key = { it.game }) { stats ->
+        items(state.games, key = { it.game.key }) { stats ->
             GameStatsCard(
                 stats = stats,
                 now = state.now,
                 // Un seul jeu : ses victoires et sa place moyenne sont déjà au-dessus, et son détail est toujours là.
                 alone = state.selected != null,
-                open = open == stats.game,
-                onToggle = { open = stats.game.takeIf { open != stats.game } },
+                open = open == stats.game.key,
+                onToggle = { open = stats.game.key.takeIf { open != it } },
             )
         }
     }

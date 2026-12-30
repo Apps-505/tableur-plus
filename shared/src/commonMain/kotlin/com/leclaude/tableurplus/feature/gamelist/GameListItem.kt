@@ -1,6 +1,6 @@
 package com.leclaude.tableurplus.feature.gamelist
 
-import com.leclaude.tableurplus.ui.games.PlayableGame
+import com.leclaude.tableurplus.ui.games.ShownGame
 import kotlin.Boolean
 import kotlin.Int
 import kotlin.Long
@@ -9,7 +9,7 @@ import kotlin.collections.List
 
 /** Partie d'une liste ; [leaders] : en tête ou gagnants, vide si aucune manche n'est jouée. */
 data class GameListItem(
-    val game: PlayableGame,
+    val game: ShownGame,
     val gameId: Long,
     val leaders: List<LeaderUi>,
     val finished: Boolean,

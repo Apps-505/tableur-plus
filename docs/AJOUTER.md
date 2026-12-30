@@ -42,7 +42,7 @@ Le compilateur donne une partie de la liste ([ADR 0009](adr/0009-lecture-commune
 
 - [ ] `GameType` : ajouter le jeu **à la fin**, avec un `code` définitif. Puis `SavedGame` et `PlayableGame` (nom, icône `game_<jeu>.xml`), et compléter chaque `when` signalé.
 - [ ] Succès : `<Jeu>Achievements` donne le déroulement de la partie (`course`) et les succès propres au jeu (`of`), au moins un aujourd'hui (`GameCourseTest`). Puis « Un succès » pour chacun.
-- [ ] Aucun `else` ajouté dans un `when` sur `GameType`, `SavedGame`, `PlayableGame`, `Achievement`, `GameSettingsUi` ou `GameStatsUi` : il ferait taire le compilateur pour le jeu suivant. À relire dans le diff.
+- [ ] Aucun `else` ajouté dans un `when` sur `GameType`, `SavedGame`, `PlayableGame`, `ShownGame`, `Achievement`, `GameSettingsUi` ou `GameStatsUi` : il ferait taire le compilateur pour le jeu suivant. À relire dans le diff.
 
 ### Ce que le compilateur ne voit pas
 
@@ -56,7 +56,7 @@ Le compilateur donne une partie de la liste ([ADR 0009](adr/0009-lecture-commune
 - [ ] Scores négatifs ou plus longs que ceux des autres jeux : clavier de saisie, classement, tableau des manches et graphe.
 - [ ] « Nouvelle partie » : ligne « Série » (`SeriesPanel`), et réglages repris de la dernière partie (`<Jeu>NewGameSettings`).
 - [ ] Statistiques : tranches de la répartition des manches (`<Jeu>PlayerStats.BINS`), fixes pour tout le jeu, à décider avec le propriétaire.
-- [ ] Jeu qui en réunit plusieurs, comme un compteur au choix : les séries (`DefaultSeriesRepository`, `BackupMapper.checkSeries`, `importSeries`) et les statistiques ne distinguent que le type de jeu. Elles mélangeraient sans erreur des parties sans rapport, ou de sens de score contraire.
+- [ ] Jeu qui en réunit plusieurs, comme un compteur au choix : un cas de `ShownGame` pour chacun ([ADR 0016](adr/0016-jeu-affiche.md)), et séparer leurs parties. Les séries (`DefaultSeriesRepository`, `BackupMapper.checkSeries`, `importSeries`) et les statistiques ne distinguent que le type de jeu. Elles mélangeraient sans erreur des parties sans rapport, ou de sens de score contraire.
 - [ ] Nom du jeu ajouté au contrôle du découpage : `AGENTS.md` **et** `.github/workflows/android.yml` (`jeux:`).
 - [ ] Textes qui citent les jeux : `README.md`, `GUIDE.md`, `REGLES.md` (§ 1, 7 et 9), `ARCHITECTURE.md` (tables), `web/src/wasmJsMain/resources/index.html` et `manifest.webmanifest`.
 - [ ] Signe nouveau à l'écran (couleur de carte, symbole) : l'ajouter à `symbols.ttf` ([ARCHITECTURE.md](ARCHITECTURE.md#version-web)).

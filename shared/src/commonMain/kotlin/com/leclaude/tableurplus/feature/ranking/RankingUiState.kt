@@ -6,7 +6,7 @@ import com.leclaude.tableurplus.domain.stats.PlayerRecord
 import com.leclaude.tableurplus.domain.stats.RankedRecord
 import com.leclaude.tableurplus.domain.stats.RankingSort
 import com.leclaude.tableurplus.feature.players.PlayerRowUi
-import com.leclaude.tableurplus.ui.games.PlayableGame
+import com.leclaude.tableurplus.ui.games.ShownGame
 import kotlin.Boolean
 import kotlin.Int
 import kotlin.collections.List
@@ -17,7 +17,7 @@ enum class RankingPeriod { ALWAYS, THIS_YEAR }
 
 /** Choix en haut de l'écran. [game] null : tous les jeux. */
 data class RankingChoice(
-    val game: PlayableGame? = null,
+    val game: ShownGame? = null,
     val period: RankingPeriod = RankingPeriod.ALWAYS,
     val sort: RankingSort = RankingSort.SHARE,
 )

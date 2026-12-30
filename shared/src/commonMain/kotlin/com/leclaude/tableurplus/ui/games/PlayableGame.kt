@@ -21,10 +21,16 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.Boolean
 
 /** Jeux qui ont leurs écrans, dans l'ordre proposé à « Nouvelle partie », avec leur nom et leur icône. */
-enum class PlayableGame(val type: GameType, val label: StringResource, val icon: DrawableResource) {
+enum class PlayableGame(val type: GameType, val label: StringResource, val icon: DrawableResource) : ShownGame {
     PAPAYOO(GameType.PAPAYOO, Res.string.game_papayoo_name, Res.drawable.game_papayoo),
     SKYJO(GameType.SKYJO, Res.string.game_skyjo_name, Res.drawable.game_skyjo),
     ;
+
+    override val playable get() = this
+    override val key get() = name
+
+    @Composable
+    override fun title(): String = stringResource(label)
 
     companion object {
         /** Sans `else` : un jeu enregistré sans écrans ne compile pas. */
@@ -37,14 +43,19 @@ enum class PlayableGame(val type: GameType, val label: StringResource, val icon:
 
 /** Icône du jeu. [described] : lire son nom à voix haute, quand il n'est pas écrit à côté. */
 @Composable
-fun GameIcon(game: PlayableGame, modifier: Modifier = Modifier, size: Dp = 44.dp, described: Boolean = true) {
+fun GameIcon(game: ShownGame, modifier: Modifier = Modifier, size: Dp = 44.dp, described: Boolean = true) {
     Image(
-        painter = painterResource(game.icon),
-        contentDescription = if (described) stringResource(game.label) else null,
+        painter = painterResource(iconOf(game)),
+        contentDescription = if (described) game.title() else null,
         modifier = modifier
             .size(size)
             .clip(RoundedCornerShape(size * CORNER_RATIO)),
     )
+}
+
+/** Sans `else` : un cas ajouté à [ShownGame] sans icône ne compile pas. */
+private fun iconOf(game: ShownGame): DrawableResource = when (game) {
+    is PlayableGame -> game.icon
 }
 
 private const val CORNER_RATIO = 0.27f

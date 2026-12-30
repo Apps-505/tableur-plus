@@ -11,6 +11,7 @@ import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoRanking
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoSavedGame
 import com.leclaude.tableurplus.feature.skyjo.game.skyjoLimitProgress
 import com.leclaude.tableurplus.ui.games.PlayableGame
+import com.leclaude.tableurplus.ui.games.ShownGame
 import kotlinx.coroutines.flow.map
 import kotlin.Boolean
 import kotlin.Int
@@ -27,7 +28,7 @@ import kotlin.collections.Map
  * @property winners gagnants, ou joueurs en tête si la partie n'est pas terminée.
  */
 data class GameSummary(
-    val game: PlayableGame,
+    val game: ShownGame,
     val id: Long,
     val createdAt: Long,
     val lastActivityAt: Long,

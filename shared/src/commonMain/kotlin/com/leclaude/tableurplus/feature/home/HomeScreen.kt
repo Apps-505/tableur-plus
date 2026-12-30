@@ -82,7 +82,11 @@ fun HomeScreen(
                 )
             },
             lines = { count ->
-                RecentGames(state.recentGames(count), state.now, onOpen = { actions.onOpenGame(it.game, it.gameId) })
+                RecentGames(
+                    state.recentGames(count),
+                    state.now,
+                    onOpen = { actions.onOpenGame(it.game.playable, it.gameId) },
+                )
             },
         )
     }
@@ -111,13 +115,15 @@ private fun MainPart(
             above?.invoke()
             FirstGame(actions.onNewGame, compact = above != null)
         } else {
-            current?.let { CurrentGameCard(it, state.now, onOpen = { actions.onOpenGame(it.game, it.gameId) }) }
+            current?.let {
+                CurrentGameCard(it, state.now, onOpen = { actions.onOpenGame(it.game.playable, it.gameId) })
+            }
             finished?.let {
                 FinishedGameCard(
                     game = it,
                     now = state.now,
-                    onReplay = { actions.onReplay(it.item.game, it.item.gameId) },
-                    onDetails = { actions.onOpenGame(it.item.game, it.item.gameId) },
+                    onReplay = { actions.onReplay(it.item.game.playable, it.item.gameId) },
+                    onDetails = { actions.onOpenGame(it.item.game.playable, it.item.gameId) },
                 )
             }
             above?.invoke()

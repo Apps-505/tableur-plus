@@ -19,3 +19,4 @@ Chaque décision structurante est notée dans un fichier numéroté. Une décisi
 | [0013](0013-pages-homogenes.md) | Pages homogènes | Acceptée |
 | [0014](0014-catalogue-des-variantes.md) | Un catalogue de variantes par jeu, et leur contrôle d'impact | Acceptée |
 | [0015](0015-sens-du-score.md) | Le sens du score vient de la partie | Acceptée |
+| [0016](0016-jeu-affiche.md) | Le jeu affiché n'est pas toujours un jeu qui a ses écrans | Acceptée |
