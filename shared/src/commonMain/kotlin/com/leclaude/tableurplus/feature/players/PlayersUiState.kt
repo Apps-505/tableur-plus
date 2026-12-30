@@ -3,6 +3,7 @@ package com.leclaude.tableurplus.feature.players
 import com.leclaude.tableurplus.core.trySave
 import com.leclaude.tableurplus.domain.model.Player
 import com.leclaude.tableurplus.domain.model.PlayerId
+import com.leclaude.tableurplus.domain.repository.CounterNameError
 import com.leclaude.tableurplus.domain.repository.PlayerNameError
 import com.leclaude.tableurplus.domain.repository.SeriesNameError
 import kotlinx.coroutines.flow.map
@@ -42,11 +43,12 @@ sealed interface NameError {
     data object NotSaved : NameError
 }
 
-/** Message à afficher pour un nom de joueur ou de série refusé ; toute autre erreur est relancée. */
+/** Message à afficher pour un nom de joueur, de série ou de compteur refusé ; toute autre erreur est relancée. */
 private fun nameErrorOf(error: Throwable): NameError = when (error) {
-    is PlayerNameError.Blank, is SeriesNameError.Blank -> NameError.Blank
+    is PlayerNameError.Blank, is SeriesNameError.Blank, is CounterNameError.Blank -> NameError.Blank
     is PlayerNameError.AlreadyUsed -> NameError.Taken(error.name)
     is SeriesNameError.AlreadyUsed -> NameError.Taken(error.name)
+    is CounterNameError.AlreadyUsed -> NameError.Taken(error.name)
     else -> throw error
 }
 

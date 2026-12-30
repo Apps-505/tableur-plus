@@ -738,4 +738,26 @@
     <string name="achievement_analyst_rule">Rater une fermeture et marquer 40 points ou plus</string>
     <string name="achievement_sniper">Sniper</string>
     <string name="achievement_sniper_rule">Tomber pile sur la limite (variante Sauvetage)</string>
+    <string name="counter_round_points">Points de la manche</string>
+    <string name="counter_total">Total : %1$s</string>
+    <string name="counter_new">Nouveau compteur</string>
+    <string name="counter_create">Créer</string>
+    <string name="counter_order">Qui gagne ?</string>
+    <string name="counter_order_highest">Plus grand total</string>
+    <string name="counter_order_lowest">Plus petit total</string>
+    <string name="counter_end_score">Score</string>
+    <string name="counter_end_manual">À la main</string>
+    <string name="counter_end_score_title">Score de fin</string>
+    <string name="counter_end_score_label">Points</string>
+    <string name="counter_end_score_error">Un nombre de 1 à 99999</string>
+    <string name="counter_end_score_hint">La partie s’arrête dès qu’un joueur atteint ou dépasse ce score.</string>
+    <string name="counter_end_rounds_hint">La partie s’arrête après la dernière manche.</string>
+    <string name="counter_end_manual_hint">La partie s’arrête avec « Terminer la partie ».</string>
+    <string name="counter_delete">Supprimer le compteur</string>
+    <string name="counter_delete_text">Ce compteur n’a aucune partie. La suppression est définitive.</string>
+    <string name="counter_delete_games_first">Pour supprimer ce compteur, supprimer d’abord ses parties.</string>
+    <plurals name="counter_order_locked">
+        <item quantity="one">Ne change plus : %1$d partie l’utilise.</item>
+        <item quantity="other">Ne change plus : %1$d parties l’utilisent.</item>
+    </plurals>
 </resources>

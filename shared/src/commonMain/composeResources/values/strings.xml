@@ -709,4 +709,26 @@
     <string name="achievement_analyst_rule">Miss a closing and score 40 points or more</string>
     <string name="achievement_sniper">Sniper</string>
     <string name="achievement_sniper_rule">Land exactly on the limit (Rescue variant)</string>
+    <string name="counter_round_points">Points of the round</string>
+    <string name="counter_total">Total: %1$s</string>
+    <string name="counter_new">New counter</string>
+    <string name="counter_create">Create</string>
+    <string name="counter_order">Who wins?</string>
+    <string name="counter_order_highest">Highest total</string>
+    <string name="counter_order_lowest">Lowest total</string>
+    <string name="counter_end_score">Score</string>
+    <string name="counter_end_manual">By hand</string>
+    <string name="counter_end_score_title">Final score</string>
+    <string name="counter_end_score_label">Points</string>
+    <string name="counter_end_score_error">A number from 1 to 99999</string>
+    <string name="counter_end_score_hint">The game ends as soon as a player reaches or passes this score.</string>
+    <string name="counter_end_rounds_hint">The game ends after the last round.</string>
+    <string name="counter_end_manual_hint">The game ends with “Finish the game”.</string>
+    <string name="counter_delete">Delete the counter</string>
+    <string name="counter_delete_text">This counter has no games. Deleting cannot be undone.</string>
+    <string name="counter_delete_games_first">To delete this counter, delete its games first.</string>
+    <plurals name="counter_order_locked">
+        <item quantity="one">Can’t change: %1$d game uses it.</item>
+        <item quantity="other">Can’t change: %1$d games use it.</item>
+    </plurals>
 </resources>
