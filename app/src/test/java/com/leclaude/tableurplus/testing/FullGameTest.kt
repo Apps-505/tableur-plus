@@ -17,6 +17,7 @@ import com.leclaude.tableurplus.MainActivity
 import com.leclaude.tableurplus.domain.repository.PlayerRepository
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
+import org.junit.Test
 import org.koin.core.context.GlobalContext
 
 /** Gestes communs aux parties jouées en entier dans la vraie application, de la création à la fin. */
@@ -28,7 +29,30 @@ abstract class FullGameTest {
     @get:Rule(order = 1)
     val composeRule = createAndroidComposeRule<MainActivity>()
 
+    /** Nom du jeu à l'écran, et joueurs de ses parties. */
+    protected abstract val game: String
+    protected val players = listOf("Camille", "Paul", "Léa")
+
+    /** Depuis « Nouvelle partie », joueurs déjà à table : commence la partie et joue sa première manche. */
+    protected abstract fun startAndPlayFirstRound()
+
+    /** Écrans que la partie entière n'ouvre pas, pour chaque jeu : choix de la série et « Modifier la partie ». */
+    @Test
+    fun theSeriesAreOfferedAndTheGameCanBeChanged() {
+        startNewGame()
+        tapDescribed("Modifier les séries")
+        waitFor("Nouvelle série")
+        tap("Terminé")
+        startAndPlayFirstRound()
+        tapDescribed("Modifier la partie")
+        waitFor("S’applique à partir de la manche 2")
+        scrollAndTap("Enregistrer les changements")
+        waitForDescribed("Modifier la partie")
+    }
+
     protected fun waitFor(text: String) = waitFor(hasText(text))
+
+    protected fun waitForDescribed(description: String) = waitFor(hasContentDescription(description))
 
     protected fun tap(text: String) = tap(hasText(text))
 
@@ -77,7 +101,7 @@ abstract class FullGameTest {
     }
 
     /** Premier lancement, joueurs ajoutés, puis « Nouvelle partie » avec ces joueurs à table. */
-    protected fun startNewGame(game: String, players: List<String>) {
+    protected fun startNewGame() {
         tap("Commencer sans")
         waitFor("Prêts à jouer ?")
         // Ajoutés sans passer par la fenêtre, qui bloque Robolectric (testée sur l'émulateur).
@@ -91,7 +115,7 @@ abstract class FullGameTest {
     }
 
     /** Classement affiché : « 1. Paul 110 ». */
-    protected fun ranking(players: List<String>): List<String> {
+    protected fun ranking(): List<String> {
         val texts = composeRule.onAllNodes(hasText("", substring = true)).fetchSemanticsNodes()
             .mapNotNull { it.config.getOrNull(SemanticsProperties.Text)?.joinToString("") }
         return players.indices.map { index ->

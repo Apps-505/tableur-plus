@@ -66,6 +66,7 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 ### Projet
 
 - Tests : une variante ajoutée au catalogue, puis oubliée dans le contrôle d'impact, l'aperçu de la saisie ou les interrupteurs, fait échouer un test.
+- Tests : un jeu ajouté dont un écran, une adresse web, un ViewModel, la ligne « Série », la copie d'une partie finie ou un contrôle du projet est oublié fait échouer un test. Même chose pour un écran de saisie où la bannière « Nouvelle version disponible » s'afficherait.
 - Tests : `./gradlew :domain:pitest`, à la demande, introduit des erreurs dans les règles et liste celles qu'aucun test ne voit (Pitest, licence Apache 2.0).
 - Tests des règles : chaque côté d'une condition compte dans la couverture minimale (90 % des branches, en plus des lignes). Cas ajoutés : changements déjà joués, joueurs partis, cible modifiée deux fois, saisies incomplètes.
 - Test de chaque variante dans la base et la sauvegarde : une variante ajoutée puis oubliée le fait échouer.
