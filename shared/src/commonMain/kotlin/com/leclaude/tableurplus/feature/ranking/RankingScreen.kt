@@ -35,7 +35,7 @@ import com.leclaude.tableurplus.resources.ranking_year
 import com.leclaude.tableurplus.resources.stats_column_share
 import com.leclaude.tableurplus.ui.components.ChoiceRow
 import com.leclaude.tableurplus.ui.components.ScreenHeader
-import com.leclaude.tableurplus.ui.games.PlayableGame
+import com.leclaude.tableurplus.ui.games.ShownGame
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -44,7 +44,7 @@ import kotlin.Unit
 @Composable
 fun RankingRoute(
     onBack: () -> Unit,
-    onOpenPlayer: (PlayerId, PlayableGame?) -> Unit,
+    onOpenPlayer: (PlayerId, ShownGame?) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: RankingViewModel = koinViewModel(),
 ) {
@@ -65,7 +65,7 @@ fun RankingRoute(
 fun RankingScreen(
     state: RankingUiState,
     onBack: () -> Unit,
-    onSelectGame: (PlayableGame?) -> Unit,
+    onSelectGame: (ShownGame?) -> Unit,
     onSelectPeriod: (RankingPeriod) -> Unit,
     onSelectSort: (RankingSort) -> Unit,
     onOpenPlayer: (PlayerId) -> Unit,

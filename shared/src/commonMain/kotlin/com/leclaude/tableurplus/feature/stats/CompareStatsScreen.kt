@@ -55,7 +55,7 @@ import com.leclaude.tableurplus.ui.components.playerColor
 import com.leclaude.tableurplus.ui.format.decimal
 import com.leclaude.tableurplus.ui.format.percent
 import com.leclaude.tableurplus.ui.games.GameIcon
-import com.leclaude.tableurplus.ui.games.PlayableGame
+import com.leclaude.tableurplus.ui.games.ShownGame
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -67,7 +67,7 @@ import kotlin.collections.List
 @Composable
 fun CompareStatsRoute(
     onBack: () -> Unit,
-    onOpenPlayer: (PlayerId, PlayableGame?) -> Unit,
+    onOpenPlayer: (PlayerId, ShownGame?) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: CompareStatsViewModel = koinViewModel(),
 ) {
@@ -87,7 +87,7 @@ fun CompareStatsRoute(
 fun CompareStatsScreen(
     state: CompareStatsUiState,
     onBack: () -> Unit,
-    onSelect: (PlayableGame?) -> Unit,
+    onSelect: (ShownGame?) -> Unit,
     onOpenPlayer: (PlayerId) -> Unit,
     modifier: Modifier = Modifier,
 ) {

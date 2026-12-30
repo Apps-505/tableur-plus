@@ -138,7 +138,7 @@ object HistoryUiMapper {
         val words = PlayerNames.sortKey(filter.query).split(" ").filter { it.isNotEmpty() }
         val searched = (game.everyone.map { names[it].orEmpty() } + series).map(PlayerNames::sortKey)
         return status &&
-            (filter.game == null || filter.game == game.game) &&
+            (filter.game == null || filter.game == game.game.playable) &&
             words.all { word -> searched.any { word in it } }
     }
 }

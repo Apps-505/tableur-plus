@@ -26,7 +26,7 @@ import com.leclaude.tableurplus.ui.components.HeaderPenButton
 import com.leclaude.tableurplus.ui.components.ScreenHeader
 import com.leclaude.tableurplus.ui.format.shortDate
 import com.leclaude.tableurplus.ui.games.GameIcon
-import com.leclaude.tableurplus.ui.games.PlayableGame
+import com.leclaude.tableurplus.ui.games.ShownGame
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -39,7 +39,7 @@ import kotlin.Unit
 /** En-tête d'une partie : jeu et ses règles, date, manches jouées et [end] (fin de partie), puis modification. */
 @Composable
 internal fun GameHeader(
-    game: PlayableGame,
+    game: ShownGame,
     createdAt: Long,
     rounds: Int,
     end: String,
@@ -66,7 +66,7 @@ internal fun GameHeader(
 
 /** Icône du jeu avec un « ? » au coin : la toucher, n'importe où, ouvre le rappel des règles. */
 @Composable
-private fun RulesIcon(game: PlayableGame, onRules: () -> Unit) {
+private fun RulesIcon(game: ShownGame, onRules: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Box(
         modifier = Modifier

@@ -11,7 +11,7 @@ import com.leclaude.tableurplus.domain.repository.AllGamesRepository
 import com.leclaude.tableurplus.domain.repository.PlayerRepository
 import com.leclaude.tableurplus.feature.achievements.AchievementsUi
 import com.leclaude.tableurplus.feature.players.playerRows
-import com.leclaude.tableurplus.ui.games.PlayableGame
+import com.leclaude.tableurplus.ui.games.ShownGame
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -29,7 +29,7 @@ class PlayerStatsViewModel(
 
     private val playerId = PlayerId(requireNotNull(savedStateHandle.get<Long>(PLAYER_ID)) { "playerId manquant" })
 
-    private val selected = MutableStateFlow(StatsArguments.selected(savedStateHandle))
+    private val selected = MutableStateFlow<ShownGame?>(StatsArguments.selected(savedStateHandle))
 
     private val stats = allGamesRepository.observeGames().map { games ->
         GameStatsUi.ofAll(playerId, games) to AchievementsUi.of(PlayerAchievements.of(playerId, games))
@@ -50,7 +50,7 @@ class PlayerStatsViewModel(
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), PlayerStatsUiState())
 
     /** Null : tous les jeux. */
-    fun select(game: PlayableGame?) {
+    fun select(game: ShownGame?) {
         selected.value = game
     }
 

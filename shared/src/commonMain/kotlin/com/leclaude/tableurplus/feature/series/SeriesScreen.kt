@@ -163,7 +163,7 @@ private fun Header(series: SeriesUi, actions: SeriesActions) {
         subtitle = {
             val count = series.games.size
             HeaderInfo(
-                stringResource(Res.string.series_of, stringResource(series.game.label)) + " · " +
+                stringResource(Res.string.series_of, series.game.title()) + " · " +
                     pluralStringResource(Res.plurals.games_count, count, count),
             )
         },
@@ -180,7 +180,7 @@ private fun GameButtons(series: SeriesUi, item: GameListItem, actions: SeriesAct
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         ActionButton(
             label = stringResource(if (item.finished) Res.string.game_details else Res.string.history_open),
-            onClick = { actions.onOpenGame(series.game, item.gameId) },
+            onClick = { actions.onOpenGame(series.game.playable, item.gameId) },
             modifier = Modifier.weight(1f),
             icon = Res.drawable.ic_details.takeIf { item.finished },
         )

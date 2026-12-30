@@ -124,13 +124,13 @@ private fun GameButtons(item: GameListItem, seriesLabel: StringResource, actions
             ButtonRow { half ->
                 ActionButton(
                     label = stringResource(Res.string.game_replay),
-                    onClick = { actions.onReplay(item.game, item.gameId) },
+                    onClick = { actions.onReplay(item.game.playable, item.gameId) },
                     modifier = half,
                     icon = Res.drawable.ic_replay,
                 )
                 SecondaryButton(
                     label = stringResource(Res.string.game_details),
-                    onClick = { actions.onOpen(item.game, item.gameId) },
+                    onClick = { actions.onOpen(item.game.playable, item.gameId) },
                     modifier = half,
                     icon = Res.drawable.ic_details,
                 )
@@ -143,7 +143,7 @@ private fun GameButtons(item: GameListItem, seriesLabel: StringResource, actions
             ButtonRow { half ->
                 ActionButton(
                     label = stringResource(Res.string.history_open),
-                    onClick = { actions.onOpen(item.game, item.gameId) },
+                    onClick = { actions.onOpen(item.game.playable, item.gameId) },
                     modifier = half,
                 )
                 DuplicateButton(item, actions, half)
@@ -169,7 +169,7 @@ private fun ButtonRow(buttons: @Composable (half: Modifier) -> Unit) {
 private fun DuplicateButton(item: GameListItem, actions: HistoryActions, modifier: Modifier) {
     SecondaryButton(
         label = stringResource(Res.string.history_duplicate),
-        onClick = { actions.onDuplicate(item.game, item.gameId) },
+        onClick = { actions.onDuplicate(item.game.playable, item.gameId) },
         modifier = modifier,
         icon = Res.drawable.ic_duplicate,
     )
@@ -179,7 +179,7 @@ private fun DuplicateButton(item: GameListItem, actions: HistoryActions, modifie
 private fun SeriesButton(item: GameListItem, label: StringResource, actions: HistoryActions, modifier: Modifier) {
     SecondaryButton(
         label = stringResource(label),
-        onClick = { actions.onEditSeries(item.game, item.gameId) },
+        onClick = { actions.onEditSeries(item.game.playable, item.gameId) },
         modifier = modifier,
         icon = Res.drawable.ic_series_add,
     )

@@ -40,18 +40,18 @@ import com.leclaude.tableurplus.resources.series_title
 import com.leclaude.tableurplus.ui.components.SecondaryButton
 import com.leclaude.tableurplus.ui.components.SectionTitle
 import com.leclaude.tableurplus.ui.components.rememberOpeningFocus
-import com.leclaude.tableurplus.ui.games.PlayableGame
+import com.leclaude.tableurplus.ui.games.ShownGame
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** Séries d'une partie, à cocher, et « Nouvelle série ». */
 @Composable
-fun SeriesPanel(game: PlayableGame, options: List<SeriesOptionUi>, actions: SeriesPanelActions) {
+fun SeriesPanel(game: ShownGame, options: List<SeriesOptionUi>, actions: SeriesPanelActions) {
     var creating by rememberSaveable { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         SectionTitle(stringResource(Res.string.series_title))
         Text(
-            text = stringResource(Res.string.series_hint, stringResource(game.label)),
+            text = stringResource(Res.string.series_hint, game.title()),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

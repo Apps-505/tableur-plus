@@ -10,6 +10,7 @@ import com.leclaude.tableurplus.domain.stats.averageOrNull
 import com.leclaude.tableurplus.feature.achievements.AchievementsUi
 import com.leclaude.tableurplus.feature.players.PlayerRowUi
 import com.leclaude.tableurplus.ui.games.PlayableGame
+import com.leclaude.tableurplus.ui.games.ShownGame
 import kotlinx.coroutines.flow.map
 import kotlin.Boolean
 import kotlin.Int
@@ -30,14 +31,14 @@ data class PlayerStatsUiState(
     val now: Long = 0,
     val player: PlayerRowUi? = null,
     val roundsPlayed: Int = 0,
-    val selected: PlayableGame? = null,
+    val selected: ShownGame? = null,
     val summary: PlacesUi = PlacesUi(),
     val games: List<GameStatsUi> = emptyList(),
     val achievements: AchievementsUi = AchievementsUi.NONE,
 )
 
 /** Place obtenue à une partie terminée. */
-data class PlaceUi(val place: Int, val game: PlayableGame)
+data class PlaceUi(val place: Int, val game: ShownGame)
 
 /** Parties terminées, un ou plusieurs jeux ; [places] : de la plus ancienne à la plus récente. */
 data class PlacesUi(val places: List<PlaceUi> = emptyList()) {
@@ -61,7 +62,7 @@ data class PlacesUi(val places: List<PlaceUi> = emptyList()) {
 
 /** Statistiques d'un joueur à un jeu. */
 sealed interface GameStatsUi {
-    val game: PlayableGame
+    val game: ShownGame
     val common: GameStats
     val bins: RoundBins
 
@@ -95,7 +96,7 @@ sealed interface GameStatsUi {
 /** Construit l'état de l'écran à partir des statistiques de chaque jeu (docs/REGLES.md, § 7). */
 object PlayerStatsUiMapper {
 
-    fun map(player: PlayerRowUi, stats: List<GameStatsUi>, selected: PlayableGame?, now: Long): PlayerStatsUiState {
+    fun map(player: PlayerRowUi, stats: List<GameStatsUi>, selected: ShownGame?, now: Long): PlayerStatsUiState {
         val played = stats.filter { it.common.gamesPlayed > 0 }
         val shown = played.filter { selected == null || it.game == selected }
         return PlayerStatsUiState(

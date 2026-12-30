@@ -88,7 +88,7 @@ private fun Title(stats: GameStatsUi, showArrow: Boolean, open: Boolean) {
         GameIcon(stats.game, size = 40.dp, described = false)
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = stringResource(stats.game.label),
+                text = stats.game.title(),
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.semantics { heading() },
             )

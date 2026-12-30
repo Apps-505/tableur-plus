@@ -11,6 +11,7 @@ import com.leclaude.tableurplus.feature.gamelist.GameRowUi
 import com.leclaude.tableurplus.feature.gamelist.GameSummary
 import com.leclaude.tableurplus.feature.players.NameError
 import com.leclaude.tableurplus.ui.games.PlayableGame
+import com.leclaude.tableurplus.ui.games.ShownGame
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
@@ -53,7 +54,7 @@ data class SeriesGameUi(val number: Int, val row: GameRowUi)
 data class SeriesUi(
     val id: Long,
     val name: String,
-    val game: PlayableGame,
+    val game: ShownGame,
     val table: SeriesTableUi,
     val games: List<SeriesGameUi>,
     val others: List<GameListItem>,

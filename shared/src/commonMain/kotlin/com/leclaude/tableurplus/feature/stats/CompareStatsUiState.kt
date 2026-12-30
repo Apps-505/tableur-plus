@@ -1,7 +1,7 @@
 package com.leclaude.tableurplus.feature.stats
 
 import com.leclaude.tableurplus.feature.players.PlayerRowUi
-import com.leclaude.tableurplus.ui.games.PlayableGame
+import com.leclaude.tableurplus.ui.games.ShownGame
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlin.Boolean
@@ -18,7 +18,7 @@ import kotlin.collections.List
 data class CompareStatsUiState(
     val loading: Boolean = true,
     val found: Boolean = true,
-    val selected: PlayableGame? = null,
+    val selected: ShownGame? = null,
     val players: List<ComparedPlayerUi> = emptyList(),
     val means: List<RoundMeansUi> = emptyList(),
 )
@@ -29,7 +29,7 @@ data class ComparedPlayerUi(val player: PlayerRowUi, val summary: PlacesUi) {
 }
 
 /** Moyennes par manche à un jeu, la meilleure d'abord ; un joueur sans manche n'y est pas. */
-data class RoundMeansUi(val game: PlayableGame, val means: List<PlayerMeanUi>)
+data class RoundMeansUi(val game: ShownGame, val means: List<PlayerMeanUi>)
 
 data class PlayerMeanUi(val player: PlayerRowUi, val mean: Double)
 
@@ -41,8 +41,9 @@ object CompareStatsUiMapper {
         .thenByDescending { it.winShare }
         .thenBy { it.summary.average }
 
-    fun map(stats: List<Pair<PlayerRowUi, List<GameStatsUi>>>, selected: PlayableGame?): CompareStatsUiState {
-        val games = PlayableGame.entries.filter { selected == null || it == selected }
+    fun map(stats: List<Pair<PlayerRowUi, List<GameStatsUi>>>, selected: ShownGame?): CompareStatsUiState {
+        val games =
+            stats.flatMap { (_, all) -> all.map { it.game } }.distinct().filter { selected == null || it == selected }
         return CompareStatsUiState(
             loading = false,
             selected = selected,
@@ -53,7 +54,7 @@ object CompareStatsUiMapper {
         )
     }
 
-    private fun means(stats: List<Pair<PlayerRowUi, List<GameStatsUi>>>, game: PlayableGame): List<PlayerMeanUi> {
+    private fun means(stats: List<Pair<PlayerRowUi, List<GameStatsUi>>>, game: ShownGame): List<PlayerMeanUi> {
         val ofGame = stats.map { (player, all) -> player to all.first { it.game == game }.common }
         val order = ofGame.firstOrNull()?.second?.order ?: return emptyList()
         return ofGame

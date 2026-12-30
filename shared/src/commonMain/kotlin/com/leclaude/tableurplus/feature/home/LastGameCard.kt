@@ -23,13 +23,12 @@ import com.leclaude.tableurplus.feature.series.SeriesPlaceUi
 import com.leclaude.tableurplus.feature.series.seriesPlaceText
 import com.leclaude.tableurplus.ui.format.relativeDate
 import com.leclaude.tableurplus.ui.games.GameIcon
-import com.leclaude.tableurplus.ui.games.PlayableGame
-import org.jetbrains.compose.resources.stringResource
+import com.leclaude.tableurplus.ui.games.ShownGame
 
 /** Dernière partie utilisée : jeu et séries, [content], date et fin de partie, puis [buttons]. */
 @Composable
 internal fun LastGameCard(
-    game: PlayableGame,
+    game: ShownGame,
     series: List<SeriesPlaceUi>,
     savedAt: Long,
     settings: GameSettingsUi,
@@ -50,7 +49,7 @@ internal fun LastGameCard(
                 GameIcon(game, described = false)
                 Column {
                     Text(
-                        text = stringResource(game.label),
+                        text = game.title(),
                         style = MaterialTheme.typography.headlineMedium,
                         color = colors.primary,
                         modifier = Modifier.semantics { heading() },

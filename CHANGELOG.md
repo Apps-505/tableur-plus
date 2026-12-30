@@ -65,6 +65,7 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 
 ### Projet
 
+- Nom, icône et statistiques d'une partie séparés des écrans de son jeu, pour le futur compteur libre ([ADR 0016](docs/adr/0016-jeu-affiche.md)). Aucun changement visible.
 - Liste à suivre pour ajouter un succès, et liste « Un jeu » complétée après l'essai d'un jeu, d'une variante et d'un succès fictifs ([AJOUTER.md](docs/AJOUTER.md)).
 - Succès : la liste des succès comptés d'une partie à l'autre se remplit toute seule, au lieu d'être tenue à la main. Aucun changement visible.
 - Sens du score lu dans chaque partie, et non plus supposé par les séries, les statistiques et les succès communs, pour les prochains jeux où le plus grand score gagne ([ADR 0015](docs/adr/0015-sens-du-score.md)). Aucun changement visible.

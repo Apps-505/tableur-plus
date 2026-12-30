@@ -9,7 +9,7 @@ import com.leclaude.tableurplus.domain.stats.PlayerRanking
 import com.leclaude.tableurplus.domain.stats.RankingSort
 import com.leclaude.tableurplus.feature.players.playerRows
 import com.leclaude.tableurplus.ui.format.Dates
-import com.leclaude.tableurplus.ui.games.PlayableGame
+import com.leclaude.tableurplus.ui.games.ShownGame
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -36,14 +36,14 @@ class RankingViewModel(
             RankingPeriod.THIS_YEAR -> Dates.startOfYear(timeSource.now())
         }
         RankingUiMapper.map(
-            ranking = PlayerRanking.of(games, choice.sort, choice.game?.type, since),
+            ranking = PlayerRanking.of(games, choice.sort, choice.game?.playable?.type, since),
             players = playerRows(players, gameCounts = emptyMap()),
             choice = choice,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), RankingUiState())
 
     /** Null : tous les jeux. */
-    fun selectGame(game: PlayableGame?) = choice.update { it.copy(game = game) }
+    fun selectGame(game: ShownGame?) = choice.update { it.copy(game = game) }
 
     fun selectPeriod(period: RankingPeriod) = choice.update { it.copy(period = period) }
 

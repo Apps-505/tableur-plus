@@ -19,7 +19,7 @@ Kotlin Multiplatform et Compose Multiplatform, comme papayo-reloaded et skyjobar
 
 Décision : [ADR 0009](adr/0009-lecture-commune.md). `AllGamesRepository` réunit les parties de tous les jeux ; les écrans communs (accueil, historique, séries, joueurs, statistiques, sauvegarde, choix du jeu) ne les lisent que là. Chaque partie y est un `SavedGame` (`domain/games`) : ce que tous les jeux ont en commun, et la partie du jeu. Les écrans d'un jeu gardent le dépôt de leur jeu ; l'historique aussi, seulement pour copier une partie.
 
-Un `when` sur `GameType`, `PlayableGame`, `SavedGame` ou un type par jeu (`GameSettingsUi`, `GameStatsUi`) n'a jamais de `else` : c'est ce qui empêche de compiler avec un jeu oublié.
+Un `when` sur `GameType`, `PlayableGame`, `ShownGame`, `SavedGame` ou un type par jeu (`GameSettingsUi`, `GameStatsUi`) n'a jamais de `else` : c'est ce qui empêche de compiler avec un jeu oublié.
 
 ## Navigation
 
@@ -27,7 +27,7 @@ Un `when` sur `GameType`, `PlayableGame`, `SavedGame` ou un type par jeu (`GameS
 
 ## Écrans des jeux
 
-- `feature/home` et `feature/newgame` : communs à tous les jeux. `PlayableGame` liste les jeux jouables.
+- `feature/home` et `feature/newgame` : communs à tous les jeux. `PlayableGame` liste les jeux qui ont leurs écrans ; `ShownGame` est le jeu qu'une partie affiche (nom, icône, statistiques), le même pour le Papayoo et le Skyjo ([ADR 0016](adr/0016-jeu-affiche.md)).
 - `feature/history` : l'historique de tous les jeux. `feature/gamelist` : ce que l'accueil et l'historique ont en commun. `GameSummary` résume une partie quel que soit le jeu ; un nouveau jeu y ajoute sa conversion et ses réglages (`GameSettingsUi`), exigés par le compilateur.
 - Variantes ([ADR 0014](adr/0014-catalogue-des-variantes.md)) : un catalogue par jeu dans `domain` (`PapayooVariant`, `SkyjoVariant`) dit lesquelles sont actives et dans quel ordre les afficher ; `shared` leur donne un nom et une description. L'ordre du calcul est dans le moteur du jeu.
 - `feature/stats` : statistiques d'un joueur, et comparaison des joueurs d'une partie. Les calculs sont dans `domain` : `PapayooPlayerStats` et `SkyjoPlayerStats` choisissent ce qui compte dans leur jeu, `domain/stats` fait les moyennes et les décomptes communs.

@@ -11,12 +11,12 @@ import com.leclaude.tableurplus.feature.ranking.RankingRoute
 import com.leclaude.tableurplus.feature.stats.CompareStatsRoute
 import com.leclaude.tableurplus.feature.stats.PlayerStatsRoute
 import com.leclaude.tableurplus.feature.stats.StatsArguments
-import com.leclaude.tableurplus.ui.games.PlayableGame
+import com.leclaude.tableurplus.ui.games.ShownGame
 
 /** Écrans des joueurs : liste, classement, statistiques et succès. */
 internal fun NavGraphBuilder.playerScreens(navController: NavHostController) {
     // Statistiques d'un joueur, ouvertes sur un jeu ; null : tous les jeux.
-    val openPlayer = { player: PlayerId, game: PlayableGame? ->
+    val openPlayer = { player: PlayerId, game: ShownGame? ->
         navController.navigate(PlayerStatsDestination(player.value, StatsArguments.of(game)))
     }
     composable<PlayersDestination> {
