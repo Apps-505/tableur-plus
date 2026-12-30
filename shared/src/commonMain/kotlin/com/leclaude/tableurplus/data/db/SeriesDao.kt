@@ -8,6 +8,7 @@ import androidx.room3.Query
 import androidx.room3.Relation
 import androidx.room3.Transaction
 import com.leclaude.tableurplus.domain.model.GameType
+import com.leclaude.tableurplus.domain.model.PlayedGame
 import com.leclaude.tableurplus.domain.series.Series
 import kotlinx.coroutines.flow.Flow
 
@@ -18,7 +19,12 @@ data class SeriesWithGames(
 ) {
     /** Null si le jeu est inconnu (ajouté par une version plus récente). */
     fun toDomain(): Series? = GameType.fromCode(series.type)?.let { type ->
-        Series(series.id, type, series.name, games.map { it.gameId }.toSet())
+        Series(
+            id = series.id,
+            game = PlayedGame(type, counter = series.counterId.takeIf { it != NO_COUNTER }),
+            name = series.name,
+            gameIds = games.map { it.gameId }.toSet(),
+        )
     }
 }
 

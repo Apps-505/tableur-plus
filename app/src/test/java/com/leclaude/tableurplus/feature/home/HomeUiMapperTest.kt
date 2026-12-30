@@ -1,6 +1,7 @@
 package com.leclaude.tableurplus.feature.home
 
 import com.leclaude.tableurplus.domain.model.GameType
+import com.leclaude.tableurplus.domain.model.PlayedGame
 import com.leclaude.tableurplus.domain.model.Player
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooRoundInput
@@ -93,7 +94,7 @@ class HomeUiMapperTest {
 
     @Test
     fun `the game used last is on top once finished, an older one in progress is listed`() {
-        val series = listOf(Series(1, GameType.PAPAYOO, "Réveillon", setOf(1, 3)))
+        val series = listOf(Series(1, PlayedGame(GameType.PAPAYOO), "Réveillon", setOf(1, 3)))
         val games = listOf(
             game(50, 100, 100, id = 1).copy(lastActivityAt = 50),
             game(50, 50, 150, id = 3, finished = true).copy(lastActivityAt = 80),
@@ -139,9 +140,9 @@ class HomeUiMapperTest {
     fun `the current game gives its place in its series`() {
         val games = listOf(3L, 1L, 2L).map { game(50, 100, 100, id = it, finished = it != 3L) }
         val series = listOf(
-            Series(1, GameType.PAPAYOO, "Vacances", setOf(3)),
-            Series(2, GameType.PAPAYOO, "Réveillon", setOf(1, 3)),
-            Series(3, GameType.PAPAYOO, "Autre", setOf(2)),
+            Series(1, PlayedGame(GameType.PAPAYOO), "Vacances", setOf(3)),
+            Series(2, PlayedGame(GameType.PAPAYOO), "Réveillon", setOf(1, 3)),
+            Series(3, PlayedGame(GameType.PAPAYOO), "Autre", setOf(2)),
         )
         val current = HomeUiMapper.map(savedGames(papayoo = games), players, now = 99, series).currentGame!!
         assertEquals(listOf("Réveillon" to 2, "Vacances" to 1), current.series.map { it.name to it.number })

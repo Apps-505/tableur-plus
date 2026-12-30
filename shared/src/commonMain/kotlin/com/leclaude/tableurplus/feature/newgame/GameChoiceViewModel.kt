@@ -33,7 +33,7 @@ class GameChoiceViewModel(
             val last = lastPlayed?.let { PlayableGame.of(it.type) } ?: PlayableGame.entries.first()
             val nextOf = savedStateHandle.get<Long>(NewGameSeries.SERIES_ID)
             val series = seriesRepository.observeSeries().first().firstOrNull { it.id == nextOf }
-            val ofSeries = series?.let { PlayableGame.of(it.game) }
+            val ofSeries = series?.let { PlayableGame.of(it.game.type) }
             _game.compareAndSet(null, NewGameStart(savedStateHandle).game ?: ofSeries ?: last)
         }
     }

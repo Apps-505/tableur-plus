@@ -4,7 +4,6 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.leclaude.tableurplus.core.ActionErrors
-import com.leclaude.tableurplus.domain.model.GameType
 import com.leclaude.tableurplus.domain.model.Player
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooDealerRotation
@@ -76,7 +75,7 @@ class PapayooNewGameViewModel(
             val source = start.sourceFor(PlayableGame.PAPAYOO)
             val series = NewGameSeries(
                 all = seriesRepository.observeSeries().first(),
-                game = GameType.PAPAYOO,
+                game = PlayableGame.PAPAYOO.played,
                 nextOf = savedStateHandle.get<Long>(NewGameSeries.SERIES_ID),
             )
             val games = papayooRepository.observeGames().first().filter {
@@ -111,7 +110,7 @@ class PapayooNewGameViewModel(
                 byId[id]?.let { SeatedPlayer(it, index, colorIndex = index, isDealer = id == form.firstDealer) }
             },
             available = players.filter { it.id !in form.players },
-            series = SeriesPicker.options(allSeries, GameType.PAPAYOO, form.series),
+            series = SeriesPicker.options(allSeries, PlayableGame.PAPAYOO.played, form.series),
             panel = panel,
             newPlayerDialog = newPlayerDialog,
             nameError = nameError,
@@ -160,7 +159,7 @@ class PapayooNewGameViewModel(
     fun createSeries(name: String) {
         viewModelScope.launch {
             val all = seriesRepository.observeSeries().first()
-            updateForm { it.copy(series = SeriesPicker.create(it.series, name, all, GameType.PAPAYOO)) }
+            updateForm { it.copy(series = SeriesPicker.create(it.series, name, all, PlayableGame.PAPAYOO.played)) }
         }
     }
 

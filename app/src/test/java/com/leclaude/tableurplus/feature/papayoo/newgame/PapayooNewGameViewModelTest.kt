@@ -3,6 +3,7 @@ package com.leclaude.tableurplus.feature.papayoo.newgame
 import androidx.lifecycle.SavedStateHandle
 import com.leclaude.tableurplus.core.ActionErrors
 import com.leclaude.tableurplus.domain.model.GameType
+import com.leclaude.tableurplus.domain.model.PlayedGame
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooDealerRotation
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariantChoice
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
@@ -42,7 +43,7 @@ class PapayooNewGameViewModelTest {
     private val noGame = FakePapayooRepository()
     private val oneGame = FakePapayooRepository(listOf(SampleGames.game(emptyList(), target = 500)))
 
-    private val series = FakeSeriesRepository(game = GameType.PAPAYOO)
+    private val series = FakeSeriesRepository(game = PlayedGame(GameType.PAPAYOO))
 
     private fun viewModel(games: FakePapayooRepository = noGame) =
         PapayooNewGameViewModel(SavedStateHandle(), players, games, series, errors)

@@ -1,7 +1,7 @@
 package com.leclaude.tableurplus.domain.achievements
 
 import com.leclaude.tableurplus.domain.games.SavedGame
-import com.leclaude.tableurplus.domain.model.GameType
+import com.leclaude.tableurplus.domain.model.PlayedGame
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.model.ScoreOrder
 
@@ -42,7 +42,7 @@ private class Career(private val player: PlayerId) {
 
     /** Succès comptés d'une partie à l'autre, notés par [addUp]. */
     private val addedUp = mutableSetOf<Achievement>()
-    private val gamesWon = mutableSetOf<GameType>()
+    private val gamesWon = mutableSetOf<PlayedGame>()
     private var streak = 0
     private var wasLast = false
 
@@ -78,7 +78,7 @@ private class Career(private val player: PlayerId) {
     private fun count(game: SavedGame) {
         val won = game.places.getValue(player) == 1
         streak = if (won) streak + 1 else 0
-        if (won) gamesWon += game.type
+        if (won) gamesWon += game.played
         wasLast = GameCourse.isLast(player, game.places)
         addUp(Achievement.REGULAR, counted(Achievement.REGULAR) + 1)
         addUp(Achievement.CROWNS, counted(Achievement.CROWNS) + if (won) 1 else 0)

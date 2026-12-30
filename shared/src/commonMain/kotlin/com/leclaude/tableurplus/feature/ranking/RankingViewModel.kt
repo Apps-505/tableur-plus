@@ -36,7 +36,7 @@ class RankingViewModel(
             RankingPeriod.THIS_YEAR -> Dates.startOfYear(timeSource.now())
         }
         RankingUiMapper.map(
-            ranking = PlayerRanking.of(games, choice.sort, choice.game?.playable?.type, since),
+            ranking = PlayerRanking.of(games, choice.sort, choice.game?.played, since),
             players = playerRows(players, gameCounts = emptyMap()),
             choice = choice,
         )

@@ -3,6 +3,7 @@ package com.leclaude.tableurplus.feature.skyjo.newgame
 import androidx.lifecycle.SavedStateHandle
 import com.leclaude.tableurplus.core.ActionErrors
 import com.leclaude.tableurplus.domain.model.GameType
+import com.leclaude.tableurplus.domain.model.PlayedGame
 import com.leclaude.tableurplus.domain.series.Series
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoGameSetup
@@ -146,9 +147,9 @@ class SkyjoNewGameViewModelTest {
     @Test
     fun `the series of the last game are checked, none with blank settings`() {
         series.series.value = listOf(
-            Series(1, GameType.SKYJO, "Réveillon", setOf(1)),
-            Series(2, GameType.SKYJO, "Vacances", setOf(9)),
-            Series(3, GameType.PAPAYOO, "Autre jeu", setOf(8)),
+            Series(1, PlayedGame(GameType.SKYJO), "Réveillon", setOf(1)),
+            Series(2, PlayedGame(GameType.SKYJO), "Vacances", setOf(9)),
+            Series(3, PlayedGame(GameType.PAPAYOO), "Autre jeu", setOf(8)),
         )
         val viewModel = viewModel(oneGame)
         assertEquals(listOf("Vacances", "Réveillon"), viewModel.state.series.map { it.name })
@@ -170,8 +171,8 @@ class SkyjoNewGameViewModelTest {
         val inSeries = SkyjoGames.game(SkyjoGameMode.SURVIVAL.settings).copy(id = 4, lastActivityAt = 10)
         val later = SkyjoGames.game(SkyjoGameMode.CLASSIC.settings).copy(id = 5, lastActivityAt = 20)
         series.series.value = listOf(
-            Series(1, GameType.SKYJO, "Réveillon", setOf(4)),
-            Series(2, GameType.SKYJO, "Vacances", setOf(4, 5)),
+            Series(1, PlayedGame(GameType.SKYJO), "Réveillon", setOf(4)),
+            Series(2, PlayedGame(GameType.SKYJO), "Vacances", setOf(4, 5)),
         )
         val viewModel = viewModel(FakeSkyjoRepository(listOf(inSeries, later)), nextOf = 1)
         assertEquals(SkyjoGameMode.SURVIVAL.settings, viewModel.state.form.settings)

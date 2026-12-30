@@ -1,7 +1,7 @@
 package com.leclaude.tableurplus.feature.series
 
 import androidx.compose.runtime.key
-import com.leclaude.tableurplus.domain.model.GameType
+import com.leclaude.tableurplus.domain.model.PlayedGame
 import com.leclaude.tableurplus.domain.model.PlayerNames
 import com.leclaude.tableurplus.domain.series.Series
 import com.leclaude.tableurplus.domain.series.SeriesChoice
@@ -16,7 +16,7 @@ data class SeriesPanelActions(val onToggle: (SeriesOptionUi) -> Unit = {}, val o
 /** Choix des séries d'une partie : plusieurs séries, ou aucune (docs/REGLES.md, § 9). */
 object SeriesPicker {
     /** Les séries du jeu, la dernière jouée en premier, puis les nouvelles. */
-    fun options(series: List<Series>, game: GameType, choice: SeriesChoice): List<SeriesOptionUi> = series
+    fun options(series: List<Series>, game: PlayedGame, choice: SeriesChoice): List<SeriesOptionUi> = series
         .filter { it.game == game }
         .sortedByDescending { it.gameIds.maxOrNull() ?: 0 }
         .map { SeriesOptionUi(it.id, it.name, it.gameIds.size, checked = it.id in choice.existing) } +
@@ -33,7 +33,7 @@ object SeriesPicker {
     }
 
     /** Ajoute une nouvelle série ; un nom déjà pris coche la série qui le porte. */
-    fun create(choice: SeriesChoice, name: String, series: List<Series>, game: GameType): SeriesChoice {
+    fun create(choice: SeriesChoice, name: String, series: List<Series>, game: PlayedGame): SeriesChoice {
         val cleaned = PlayerNames.clean(name)
         val key = PlayerNames.key(cleaned)
         val known = series.firstOrNull { it.game == game && PlayerNames.key(it.name) == key }

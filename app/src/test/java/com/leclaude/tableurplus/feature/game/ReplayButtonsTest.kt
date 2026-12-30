@@ -24,6 +24,7 @@ import com.leclaude.tableurplus.feature.series.SeriesTableUi
 import com.leclaude.tableurplus.feature.series.SeriesUi
 import com.leclaude.tableurplus.feature.series.SeriesUiState
 import com.leclaude.tableurplus.ui.games.PlayableGame
+import com.leclaude.tableurplus.ui.games.ShownGame
 import com.leclaude.tableurplus.ui.theme.TableurPlusTheme
 import org.junit.Rule
 import org.junit.Test
@@ -45,7 +46,7 @@ class ReplayButtonsTest {
     private fun game(finished: Boolean) =
         GameListItem(PlayableGame.SKYJO, 7, listOf(LeaderUi("Paul", 1)), finished, 3, 5, savedAt = 1)
 
-    private fun log(action: String): (PlayableGame, Long) -> Unit = { game, id -> done += "$action $game $id" }
+    private fun log(action: String): (ShownGame, Long) -> Unit = { game, id -> done += "$action $game $id" }
 
     private fun show(content: @Composable () -> Unit) =
         composeRule.setContent { TableurPlusTheme(darkTheme = false, content = content) }

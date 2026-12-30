@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.leclaude.tableurplus.domain.model.GameType
+import com.leclaude.tableurplus.domain.model.PlayedGame
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooFinishState
 import com.leclaude.tableurplus.domain.series.Series
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
@@ -112,7 +113,7 @@ class HistoryScreenshotTest : ScreenshotTest() {
     @Test
     @Config(sdk = [35], qualifiers = SMALL_PHONE)
     fun series() = capture("history_series") {
-        History(state(series = listOf(Series(1, GameType.PAPAYOO, "Réveillon", setOf(1, 3)))))
+        History(state(series = listOf(Series(1, PlayedGame(GameType.PAPAYOO), "Réveillon", setOf(1, 3)))))
     }
 
     @Test

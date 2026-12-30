@@ -1,6 +1,7 @@
 package com.leclaude.tableurplus.data.backup
 
 import com.leclaude.tableurplus.domain.model.GameType
+import com.leclaude.tableurplus.domain.model.PlayedGame
 import com.leclaude.tableurplus.domain.model.Player
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.papayoo.model.PapayooRoundDraft
@@ -213,7 +214,12 @@ class BackupSamplesTest {
                 ),
                 exportedAt = file.exportedAt,
                 series = file.series.mapIndexed { index, series ->
-                    Series(index + 1L, assertNotNull(GameType.fromCode(series.type)), series.name, series.games.toSet())
+                    Series(
+                        index + 1L,
+                        PlayedGame(assertNotNull(GameType.fromCode(series.type))),
+                        series.name,
+                        series.games.toSet(),
+                    )
                 },
             )
             // Un ancien fichier est réécrit dans le format actuel, avec le même contenu.

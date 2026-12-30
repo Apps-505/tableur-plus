@@ -21,6 +21,7 @@ import com.leclaude.tableurplus.feature.series.SeriesPicker
 import com.leclaude.tableurplus.feature.skyjo.game.SkyjoEndAction
 import com.leclaude.tableurplus.feature.skyjo.game.SkyjoEndRequest
 import com.leclaude.tableurplus.ui.games.PlayableGame
+import com.leclaude.tableurplus.ui.games.ShownGame
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -71,7 +72,7 @@ class HistoryViewModel(
                 targetRequest = request.target,
                 endRequest = request.end,
                 seriesPicker = picking?.let {
-                    HistorySeriesPickerUi(it.game, SeriesPicker.options(series, it.game.type, it.choice))
+                    HistorySeriesPickerUi(it.game, SeriesPicker.options(series, it.game.played, it.choice))
                 },
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), HistoryUiState())
@@ -126,7 +127,7 @@ class HistoryViewModel(
     }
 
     /** Ouvre le choix des séries d'une partie, avec les siennes cochées. */
-    fun editSeries(game: PlayableGame, gameId: Long) {
+    fun editSeries(game: ShownGame, gameId: Long) {
         launchAction(errors) {
             val current = SeriesPicker.current(seriesRepository.observeSeries().first(), gameId)
             seriesRequest.value = SeriesRequest(game, gameId, current)
@@ -139,7 +140,7 @@ class HistoryViewModel(
     fun createSeries(name: String) {
         launchAction(errors) {
             val series = seriesRepository.observeSeries().first()
-            seriesRequest.update { it?.copy(choice = SeriesPicker.create(it.choice, name, series, it.game.type)) }
+            seriesRequest.update { it?.copy(choice = SeriesPicker.create(it.choice, name, series, it.game.played)) }
         }
     }
 
@@ -161,7 +162,7 @@ class HistoryViewModel(
     /** Question à poser avant de copier une partie, selon le jeu. */
     private data class CopyRequest(val target: PapayooTargetRequest? = null, val end: SkyjoEndRequest? = null)
 
-    private data class SeriesRequest(val game: PlayableGame, val gameId: Long, val choice: SeriesChoice)
+    private data class SeriesRequest(val game: ShownGame, val gameId: Long, val choice: SeriesChoice)
 
     private companion object {
         const val STOP_TIMEOUT_MS = 5_000L

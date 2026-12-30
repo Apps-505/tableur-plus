@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import com.leclaude.tableurplus.core.ActionErrors
 import com.leclaude.tableurplus.data.repository.DefaultAllGamesRepository
 import com.leclaude.tableurplus.domain.model.GameType
+import com.leclaude.tableurplus.domain.model.PlayedGame
 import com.leclaude.tableurplus.domain.series.Series
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoRoundInput
@@ -47,8 +48,8 @@ class SeriesViewModelTest {
     )
     private val repository = FakeSeriesRepository(
         listOf(
-            Series(1, GameType.SKYJO, "Réveillon", setOf(1, 2, 3)),
-            Series(2, GameType.SKYJO, "Vacances", setOf(4)),
+            Series(1, PlayedGame(GameType.SKYJO), "Réveillon", setOf(1, 2, 3)),
+            Series(2, PlayedGame(GameType.SKYJO), "Vacances", setOf(4)),
         ),
     )
 

@@ -1,6 +1,7 @@
 package com.leclaude.tableurplus.feature.history
 
 import com.leclaude.tableurplus.domain.model.GameType
+import com.leclaude.tableurplus.domain.model.PlayedGame
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooFinishState
 import com.leclaude.tableurplus.domain.series.Series
 import com.leclaude.tableurplus.feature.gamelist.GameSummaries
@@ -80,8 +81,8 @@ class HistoryUiMapperTest {
     @Test
     fun `a series gathers its games at the date of the last one, and is found by its name`() {
         val series = listOf(
-            Series(7, GameType.PAPAYOO, "Réveillon", setOf(1, 3)),
-            Series(8, GameType.PAPAYOO, "Vacances", setOf(3)),
+            Series(7, PlayedGame(GameType.PAPAYOO), "Réveillon", setOf(1, 3)),
+            Series(8, PlayedGame(GameType.PAPAYOO), "Vacances", setOf(3)),
         )
         val months = map(series = series)
         assertEquals(listOf(12, 11, 12), months.map { it.month })
