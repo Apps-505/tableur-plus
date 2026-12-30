@@ -768,4 +768,56 @@
     <string name="counter_intro">Un compteur sert à tous les jeux qui n’ont pas leur case : Belote, Tarot…</string>
     <string name="counter_edit">Modifier le compteur</string>
     <string name="counter_setting">Compteur</string>
+    <string name="skull_king_starts">%1$s commence</string>
+    <string name="skull_king_bids">Mises</string>
+    <string name="skull_king_bid_field">Mise de %1$s</string>
+    <string name="skull_king_step_down">%1$s : retirer %2$d</string>
+    <string name="skull_king_step_up">%1$s : ajouter %2$d</string>
+    <plurals name="skull_king_bids_total">
+        <item quantity="one">Mises : %1$d pour %2$d pli</item>
+        <item quantity="many">Mises : %1$d pour %2$d plis</item>
+        <item quantity="other">Mises : %1$d pour %2$d plis</item>
+    </plurals>
+    <string name="skull_king_bids_continue">Manche jouée : saisir les plis</string>
+    <string name="skull_king_bids_corrected">Passer aux plis</string>
+    <string name="skull_king_missing_bid">Il manque la mise de %1$s.</string>
+    <string name="skull_king_impossible_bid">La mise de %1$s doit être entre 0 et %2$d.</string>
+    <string name="skull_king_tricks">Plis remportés</string>
+    <string name="skull_king_tricks_field">Plis de %1$s</string>
+    <plurals name="skull_king_tricks_total">
+        <item quantity="one">%1$d pli sur %2$d</item>
+        <item quantity="many">%1$d plis sur %2$d</item>
+        <item quantity="other">%1$d plis sur %2$d</item>
+    </plurals>
+    <string name="skull_king_bid_short">· mise %1$d</string>
+    <string name="skull_king_bid_missed">Mise ratée, écart de %1$d</string>
+    <string name="skull_king_zero_missed">Mise à zéro ratée</string>
+    <string name="skull_king_bonus">Bonus</string>
+    <string name="skull_king_bonus_field">Bonus de %1$s</string>
+    <string name="skull_king_loot_hint">Butin : +%1$d de bonus à chacun des deux alliés, si leurs deux mises sont réussies.</string>
+    <plurals name="skull_king_ghost">
+        <item quantity="one">%1$d pli pour le fantôme</item>
+        <item quantity="many">%1$d plis pour le fantôme</item>
+        <item quantity="other">%1$d plis pour le fantôme</item>
+    </plurals>
+    <string name="skull_king_kraken_trick">1 pli détruit par le Kraken</string>
+    <string name="skull_king_whale_trick">1 pli défaussé par la Baleine blanche</string>
+    <string name="skull_king_edit_bids">Modifier les mises</string>
+    <string name="skull_king_missing_tricks">Il manque les plis de %1$s.</string>
+    <string name="skull_king_impossible_tricks">Les plis de %1$s doivent être entre 0 et %2$d.</string>
+    <plurals name="skull_king_wrong_total">
+        <item quantity="one">%1$d pli saisi : il en faut %2$d.</item>
+        <item quantity="many">%1$d plis saisis : il en faut %2$d.</item>
+        <item quantity="other">%1$d plis saisis : il en faut %2$d.</item>
+    </plurals>
+    <string name="skull_king_wrong_bonus">Le bonus de %1$s doit être un multiple de %2$d, %3$d au plus.</string>
+    <string name="variant_kept_bonus">Bonus même si la mise est ratée</string>
+    <string name="variant_kept_bonus_desc">Les bonus s’ajoutent aussi à une mise ratée</string>
+    <string name="variant_kraken">Kraken</string>
+    <string name="variant_kraken_desc">Il peut détruire un pli</string>
+    <string name="variant_white_whale">Baleine blanche</string>
+    <string name="variant_white_whale_desc">Elle peut faire défausser un pli</string>
+    <string name="variant_loot">Butin</string>
+    <string name="variant_loot_desc">+20 pour deux alliés qui réussissent leur mise</string>
+    <string name="variant_loot_two_players">Pas à 2 joueurs</string>
 </resources>
