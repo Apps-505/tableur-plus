@@ -11,7 +11,9 @@ data class CounterFinishState(val at: Long, val manual: Boolean)
 /**
  * Une partie enregistrée, telle que la couche données la fournit.
  *
- * @property end fin de cette partie, qui peut différer de celle proposée par [counter].
+ * @property end fin choisie à la création, qui peut différer de celle proposée par [counter] ; celle en vigueur est
+ * dans [progress] (`progress.setup`).
+ * @property changes changements de fin en cours de partie (voir [CounterGameEditing]).
  * @property sourceGameId partie d'origine si celle-ci est une copie (partie dupliquée).
  * @property lastActivityAt dernière utilisation (création, reprise, manche ajoutée, corrigée ou supprimée).
  * @property draft saisie de la manche en cours, pas encore validée.
@@ -26,16 +28,17 @@ data class CounterSavedGame(
     val finish: CounterFinishState?,
     val sourceGameId: Long? = null,
     val lastActivityAt: Long = createdAt,
+    val changes: List<CounterEndChange> = emptyList(),
     val draft: CounterRoundDraft = CounterRoundDraft.EMPTY,
 ) {
     val progress: CounterGameProgress by lazy {
-        CounterGameEngine.progress(CounterGameSetup(players, counter.order, end), records)
+        CounterGameEngine.progress(CounterGameSetup(players, counter.order, end), records, changes)
     }
 
     val isFinished: Boolean get() = finish != null
 }
 
-/** Fin et reprise d'une partie. */
+/** Fin d'une partie. */
 object CounterGameLifecycle {
 
     /**
@@ -50,15 +53,5 @@ object CounterGameLifecycle {
         current?.manual == true -> current
         progress.isOver -> current ?: CounterFinishState(at = now, manual = false)
         else -> null
-    }
-
-    /**
-     * Fin d'une partie reprise ou copiée : [newEnd], ou celle d'avant si elle est null. Refusée si elle ne
-     * laisse aucune manche à jouer.
-     */
-    fun endToContinue(progress: CounterGameProgress, newEnd: CounterEnd?): CounterEnd {
-        val end = newEnd ?: progress.setup.end
-        require(progress.canContinue(end)) { "Fin déjà atteinte : $end" }
-        return end
     }
 }

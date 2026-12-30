@@ -8,7 +8,7 @@ Chaque décision structurante est notée dans un fichier numéroté. Une décisi
 | [0002](0002-base-commune.md) | Base commune à tous les jeux | Acceptée |
 | [0003](0003-boutons-communs.md) | Boutons communs à tous les écrans | Acceptée, complétée par 0011 |
 | [0004](0004-sauvegarde-json.md) | Sauvegarde dans un seul fichier JSON | Acceptée |
-| [0005](0005-series.md) | Séries de parties | Acceptée |
+| [0005](0005-series.md) | Séries de parties | Acceptée, complétée par 0017 |
 | [0006](0006-version-web.md) | Version web sur Cloudflare Pages | Acceptée |
 | [0007](0007-telephones-simules.md) | Essais sur téléphones simulés | Acceptée |
 | [0008](0008-nom-et-identifiant.md) | Nom « Sans rancune », logo et identifiant Android | Acceptée |
@@ -20,3 +20,4 @@ Chaque décision structurante est notée dans un fichier numéroté. Une décisi
 | [0014](0014-catalogue-des-variantes.md) | Un catalogue de variantes par jeu, et leur contrôle d'impact | Acceptée |
 | [0015](0015-sens-du-score.md) | Le sens du score vient de la partie | Acceptée |
 | [0016](0016-jeu-affiche.md) | Le jeu affiché n'est pas toujours un jeu qui a ses écrans | Acceptée |
+| [0017](0017-base-des-compteurs.md) | Base des compteurs | Acceptée |

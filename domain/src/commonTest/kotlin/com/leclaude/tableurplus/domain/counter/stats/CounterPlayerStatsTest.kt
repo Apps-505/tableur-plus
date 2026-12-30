@@ -17,7 +17,7 @@ class CounterPlayerStatsTest {
     private val paul = PlayerId(2)
     private val absent = PlayerId(3)
     private val order = ScoreOrder.HIGHEST_WINS
-    private val belote = Counter(1, "Belote", "clover", order, CounterEnd.Manual)
+    private val belote = Counter(1, "Belote", "four_leaf_clover", order, CounterEnd.Manual)
 
     private fun round(camille: Int, paul: Int, inherited: Boolean = false) =
         CounterRoundRecord(mapOf(this.camille to camille, this.paul to paul), inherited)

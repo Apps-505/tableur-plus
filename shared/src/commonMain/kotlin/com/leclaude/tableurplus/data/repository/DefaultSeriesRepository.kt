@@ -1,6 +1,7 @@
 package com.leclaude.tableurplus.data.repository
 
 import androidx.room3.withWriteTransaction
+import com.leclaude.tableurplus.data.db.NO_COUNTER
 import com.leclaude.tableurplus.data.db.SeriesEntity
 import com.leclaude.tableurplus.data.db.SeriesGameEntity
 import com.leclaude.tableurplus.data.db.SeriesWithGames
@@ -22,16 +23,16 @@ class DefaultSeriesRepository(private val database: TableurPlusDatabase) : Serie
         seriesDao.observeAll().map { it.mapNotNull(SeriesWithGames::toDomain) }
 
     override suspend fun setSeries(gameId: Long, choice: SeriesChoice) = database.withWriteTransaction {
-        val type = typeOf(gameId)
-        val created = choice.created.map { idOf(type, it) }
-        choice.existing.forEach { requireType(it, type) }
+        val game = playedGame(gameId)
+        val created = choice.created.map { idOf(game, it) }
+        choice.existing.forEach { requireSameGame(it, game) }
         seriesDao.removeFromAll(gameId)
         seriesDao.addGames((choice.existing + created).map { SeriesGameEntity(it, gameId) })
         seriesDao.deleteEmpty()
     }
 
     override suspend fun addGames(seriesId: Long, gameIds: Set<Long>) = database.withWriteTransaction {
-        gameIds.forEach { requireType(seriesId, typeOf(it)) }
+        gameIds.forEach { requireSameGame(seriesId, playedGame(it)) }
         seriesDao.addGames(gameIds.map { SeriesGameEntity(seriesId, it) })
     }
 
@@ -43,7 +44,7 @@ class DefaultSeriesRepository(private val database: TableurPlusDatabase) : Serie
     override suspend fun rename(seriesId: Long, name: String): Result<Unit> = database.withWriteTransaction {
         val series = requireNotNull(seriesDao.get(seriesId)) { "Série $seriesId introuvable" }
         val cleaned = PlayerNames.clean(name)
-        val owner = seriesDao.findByKey(series.type, PlayerNames.key(cleaned))
+        val owner = seriesDao.findByKey(series.type, series.counterId, PlayerNames.key(cleaned))
         when {
             cleaned.isEmpty() -> Result.failure(SeriesNameError.Blank())
 
@@ -58,20 +59,29 @@ class DefaultSeriesRepository(private val database: TableurPlusDatabase) : Serie
 
     override suspend fun delete(seriesId: Long) = seriesDao.delete(seriesId)
 
-    private suspend fun typeOf(gameId: Long): String =
-        requireNotNull(gameDao.get(gameId)) { "Partie $gameId introuvable" }.type
+    /** Jeu d'une série ou d'une partie : son type et, pour un compteur, lequel. */
+    private data class PlayedGame(val type: String, val counterId: Long)
 
-    private suspend fun requireType(seriesId: Long, type: String) {
+    private suspend fun playedGame(gameId: Long) = PlayedGame(
+        type = requireNotNull(gameDao.get(gameId)) { "Partie $gameId introuvable" }.type,
+        counterId = database.counterDao().counterOf(gameId) ?: NO_COUNTER,
+    )
+
+    private suspend fun requireSameGame(seriesId: Long, game: PlayedGame) {
         val series = requireNotNull(seriesDao.get(seriesId)) { "Série $seriesId introuvable" }
-        require(series.type == type) { "La série « ${series.name} » est celle d'un autre jeu" }
+        require(PlayedGame(series.type, series.counterId) == game) {
+            "La série « ${series.name} » est celle d'un autre jeu"
+        }
     }
 
     /** Série de ce nom, créée si elle n'existe pas. */
-    private suspend fun idOf(type: String, name: String): Long {
+    private suspend fun idOf(game: PlayedGame, name: String): Long {
         val cleaned = PlayerNames.clean(name)
         require(cleaned.isNotEmpty()) { "Nom de série vide" }
         val key = PlayerNames.key(cleaned)
-        return seriesDao.findByKey(type, key)?.id
-            ?: seriesDao.insert(SeriesEntity(type = type, name = cleaned, nameKey = key))
+        return seriesDao.findByKey(game.type, game.counterId, key)?.id
+            ?: seriesDao.insert(
+                SeriesEntity(type = game.type, counterId = game.counterId, name = cleaned, nameKey = key),
+            )
     }
 }

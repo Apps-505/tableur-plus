@@ -70,7 +70,7 @@ Une seule base, `tableur-plus.db`.
 | `game_players` | Places autour de la table |
 | `rounds` | Manches : numéro, reprise ou non d'une partie d'origine |
 | `setup_changes`, `setup_change_players` | Changements en cours de partie et joueurs présents ensuite |
-| `series`, `series_games` | Séries de parties d'un jeu et leurs parties ([ADR 0005](adr/0005-series.md)) |
+| `series`, `series_games` | Séries de parties d'un jeu, ou d'un compteur, et leurs parties ([ADR 0005](adr/0005-series.md)) |
 | `app_settings` | Réglages de l'appli, une seule ligne : thème, fichier et dates de sauvegarde |
 
 Ce qui est propre à un jeu est dans des tables à son nom, qui complètent `games`, `rounds` et `setup_changes`. Papayoo :
@@ -92,7 +92,17 @@ Skyjo :
 | `skyjo_used_kits` | Kits de secours utilisés pendant la manche en cours |
 | `skyjo_draft_scores` | Scores de la manche en cours, pas encore validés |
 
-Le dépôt d'un jeu (`PapayooRepository`, `SkyjoRepository`) écrit les deux familles de tables en une seule transaction. Les réglages proposés à « Nouvelle partie » se déduisent des parties enregistrées (`PapayooNewGameSettings`, `SkyjoNewGameSettings`) : aucune table ne les garde.
+Compteurs ([ADR 0017](adr/0017-base-des-compteurs.md)), pas encore proposés par l'appli :
+
+| Table | Contenu |
+|---|---|
+| `counters` | Compteurs créés par l'utilisateur : nom unique (`name_key`), icône, sens du score, fin proposée |
+| `counter_games` | Compteur d'une partie, et sa fin à la création |
+| `counter_scores` | Points de chacun à une manche |
+| `counter_setup_changes` | Fin après un changement en cours de partie |
+| `counter_draft_scores` | Points de la manche en cours, pas encore validés |
+
+Le dépôt d'un jeu (`PapayooRepository`, `SkyjoRepository`, `CounterRepository`) écrit les deux familles de tables en une seule transaction. Les réglages proposés à « Nouvelle partie » se déduisent des parties enregistrées (`PapayooNewGameSettings`, `SkyjoNewGameSettings`) : aucune table ne les garde.
 
 - Supprimer une partie supprime ses manches et ses changements, jamais ses joueurs ; ses copies restent. `GameRepository.deleteGame`, commun aux jeux, donne d'abord les manches de la partie à sa plus ancienne copie (`inherited` passe à faux), pour les garder dans les statistiques.
 - Un joueur assis à une table, au départ ou après un changement, ne peut pas être supprimé de la base.
@@ -108,6 +118,7 @@ Le dépôt d'un jeu (`PapayooRepository`, `SkyjoRepository`) écrit les deux fam
 | 5 | Variante « Moi d'abord » du Skyjo (`me_first`), désactivée dans les parties déjà enregistrées |
 | 6 | Tables des séries |
 | 7 | Variante « Vengeance » du Papayoo : ses points et qui a joué le Papayoo ; désactivée dans les parties déjà enregistrées |
+| 8 | Tables des compteurs ; compteur d'une série (`counter_id`), 0 pour les séries déjà enregistrées |
 
 ## Séries
 

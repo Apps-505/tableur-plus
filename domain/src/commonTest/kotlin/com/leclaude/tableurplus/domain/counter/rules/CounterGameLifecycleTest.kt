@@ -3,7 +3,6 @@ package com.leclaude.tableurplus.domain.counter.rules
 import com.leclaude.tableurplus.domain.counter.model.Counter
 import com.leclaude.tableurplus.domain.counter.model.CounterEnd
 import com.leclaude.tableurplus.domain.model.ScoreOrder
-import com.leclaude.tableurplus.domain.testing.assertRefused
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -38,31 +37,8 @@ class CounterGameLifecycleTest {
     }
 
     @Test
-    fun example7AStoppedGameContinuesAsItWas() {
-        val running = play(ScoreOrder.HIGHEST_WINS, target, round(1, 2, 3))
-        assertEquals(target, CounterGameLifecycle.endToContinue(running, newEnd = null))
-    }
-
-    @Test
-    fun example7TheNewTargetIsAboveEveryTotal() {
-        assertRefused("Fin déjà atteinte") { CounterGameLifecycle.endToContinue(finished, newEnd = null) }
-        assertRefused("Fin déjà atteinte") { CounterGameLifecycle.endToContinue(finished, CounterEnd.Target(1040)) }
-        listOf(CounterEnd.Target(1041), CounterEnd.Manual).forEach {
-            assertEquals(it, CounterGameLifecycle.endToContinue(finished, it))
-        }
-    }
-
-    @Test
-    fun example7MoreRoundsAreNeeded() {
-        val game = play(ScoreOrder.LOWEST_WINS, CounterEnd.RoundCount(1), round(1, 2, 3))
-        assertRefused("Fin déjà atteinte") { CounterGameLifecycle.endToContinue(game, CounterEnd.RoundCount(1)) }
-        assertEquals(CounterEnd.RoundCount(2), CounterGameLifecycle.endToContinue(game, CounterEnd.RoundCount(2)))
-        assertEquals(CounterEnd.Manual, CounterGameLifecycle.endToContinue(game, CounterEnd.Manual))
-    }
-
-    @Test
     fun aGameHasTheOrderOfItsCounterAndItsOwnEnd() {
-        val counter = Counter(1, "Belote", "clover", ScoreOrder.LOWEST_WINS, target)
+        val counter = Counter(1, "Belote", "four_leaf_clover", ScoreOrder.LOWEST_WINS, target)
         val game = CounterSavedGame(
             id = 1,
             createdAt = 1,
