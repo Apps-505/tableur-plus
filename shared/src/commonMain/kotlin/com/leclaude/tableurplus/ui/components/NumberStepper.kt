@@ -1,4 +1,4 @@
-package com.leclaude.tableurplus.feature.counter.round
+package com.leclaude.tableurplus.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -47,24 +47,30 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.leclaude.tableurplus.domain.model.PlayerId
-import com.leclaude.tableurplus.resources.Res
-import com.leclaude.tableurplus.resources.entry_step_down
-import com.leclaude.tableurplus.resources.entry_step_up
-import com.leclaude.tableurplus.ui.components.NumberFieldChain
-import com.leclaude.tableurplus.ui.components.numberKeyboard
 import com.leclaude.tableurplus.ui.theme.ScoreTextStyle
-import org.jetbrains.compose.resources.stringResource
+
+/** Ce qu'une case accepte, au clavier et par ses touches. */
+interface NumberStepperRules {
+    /** Texte gardé quand [text] vient d'être tapé dans une case qui contenait [before]. */
+    fun clean(text: String, before: String = ""): String
+
+    /** Texte après un appui sur « − » ([direction] −1) ou « + » (1). */
+    fun step(text: String, direction: Int): String
+}
+
+/** Textes lus à voix haute : la case, puis ses deux touches. */
+data class NumberStepperLabels(val field: String, val down: String, val up: String)
 
 /**
- * Score d'un joueur, en un seul bloc : la case, à remplir au clavier, entre « − » et « + ». Son contenu part de
+ * Nombre d'un joueur, en un seul bloc : la case, à remplir au clavier, entre « − » et « + ». Son contenu part de
  * [value], puis chaque changement est annoncé par [onValue].
  */
 @Composable
-internal fun CounterScoreStepper(
+internal fun NumberStepper(
     chain: NumberFieldChain,
-    player: PlayerId,
-    name: String,
+    fieldKey: Any,
+    labels: NumberStepperLabels,
+    rules: NumberStepperRules,
     value: String,
     onValue: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -72,8 +78,8 @@ internal fun CounterScoreStepper(
     val state = rememberTextFieldState(value)
     val report by rememberUpdatedState(onValue)
     LaunchedEffect(state) { snapshotFlow { state.text.toString() }.collect { report(it) } }
-    val step = { delta: Int ->
-        state.setTextAndPlaceCursorAtEnd(CounterRoundEntryLogic.step(state.text.toString(), delta))
+    val step = { direction: Int ->
+        state.setTextAndPlaceCursorAtEnd(rules.step(state.text.toString(), direction))
     }
     val interactions = remember { MutableInteractionSource() }
     val focused by interactions.collectIsFocusedAsState()
@@ -83,14 +89,14 @@ internal fun CounterScoreStepper(
         Row(modifier = Modifier.fillMaxSize()) {
             StepKey(
                 sign = "−",
-                description = stringResource(Res.string.entry_step_down, name),
+                description = labels.down,
                 shape = RoundedCornerShape(topStart = 12.dp, bottomStart = 12.dp),
                 onStep = { step(-1) },
             )
-            ScoreField(chain, player, name, state, interactions, Modifier.weight(1f))
+            NumberField(chain, fieldKey, labels.field, rules, state, interactions, Modifier.weight(1f))
             StepKey(
                 sign = "+",
-                description = stringResource(Res.string.entry_step_up, name),
+                description = labels.up,
                 shape = RoundedCornerShape(topEnd = 12.dp, bottomEnd = 12.dp),
                 onStep = { step(1) },
             )
@@ -142,40 +148,41 @@ private fun StepKey(sign: String, description: String, shape: Shape, onStep: () 
 
 /** Case plus basse qu'un champ ordinaire ; Entrée passe à la suivante, comme dans les autres saisies. */
 @Composable
-private fun ScoreField(
+private fun NumberField(
     chain: NumberFieldChain,
-    player: PlayerId,
-    name: String,
+    fieldKey: Any,
+    label: String,
+    rules: NumberStepperRules,
     state: TextFieldState,
     interactions: MutableInteractionSource,
     modifier: Modifier = Modifier,
 ) {
     val focusManager = LocalFocusManager.current
     val colors = MaterialTheme.colorScheme
-    val last = chain.isLast(player)
+    val last = chain.isLast(fieldKey)
     BasicTextField(
         state = state,
         lineLimits = TextFieldLineLimits.SingleLine,
-        inputTransformation = ReadableScore,
+        inputTransformation = remember(rules) { cleaning(rules) },
         outputTransformation = RealMinus,
         textStyle = ScoreTextStyle.copy(fontSize = 17.sp, textAlign = TextAlign.Center, color = colors.onSurface),
         cursorBrush = SolidColor(colors.primary),
         interactionSource = interactions,
         keyboardOptions = numberKeyboard.copy(imeAction = if (last) ImeAction.Done else ImeAction.Next),
-        onKeyboardAction = { if (last) focusManager.clearFocus() else chain.goToNext(player) },
+        onKeyboardAction = { if (last) focusManager.clearFocus() else chain.goToNext(fieldKey) },
         decorator = { inner -> Box(contentAlignment = Alignment.Center) { inner() } },
         modifier = modifier
             .fillMaxHeight()
-            .focusRequester(chain.requester(player))
-            .onFocusChanged { if (it.isFocused && chain.isArriving(player)) state.edit { selectAll() } }
-            .semantics { contentDescription = name },
+            .focusRequester(chain.requester(fieldKey))
+            .onFocusChanged { if (it.isFocused && chain.isArriving(fieldKey)) state.edit { selectAll() } }
+            .semantics { contentDescription = label },
     )
 }
 
-/** Refuse ce qui n'est pas un score, au fil de la frappe. */
-private val ReadableScore = InputTransformation {
+/** Refuse ce que [rules] n'accepte pas, au fil de la frappe. */
+private fun cleaning(rules: NumberStepperRules) = InputTransformation {
     val typed = asCharSequence().toString()
-    val cleaned = CounterRoundEntryLogic.clean(typed, before = originalText.toString())
+    val cleaned = rules.clean(typed, before = originalText.toString())
     if (cleaned != typed) replace(0, length, cleaned)
 }
 
