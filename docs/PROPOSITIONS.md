@@ -25,8 +25,28 @@ Avant la première étape. Chacun dans sa PR, sans changement visible.
 
 ### 10. Skull King
 
-- Règles de base, avec un seul total de bonus par joueur et par manche. Extensions plus tard.
-- **À décider** : règles à vérifier dans le livret du propriétaire.
+En cours : règles de base écrites et calculées ([REGLES.md](REGLES.md#12-skull-king)). Le jeu sera proposé dans l'app à la dernière PR.
+
+| PR | Contenu | État |
+|---|---|---|
+| 1 | Règles et calcul de base | Fait |
+| 2 | Variantes | À faire |
+| 3 | Base et dépôt | À faire |
+| 4 | Nouvelle partie, mises, fin de manche | À faire |
+| 5 | Écran d'une partie, rappel des règles | À faire |
+| 6 | Mise en service : choix du jeu, historique, sauvegarde, statistiques, séries, succès, « À propos », guide, téléphones simulés | À faire |
+
+Décidé avec le propriétaire le 2026-12-30, à écrire dans `REGLES.md` avec chaque PR :
+
+- **Variantes**, désactivées au départ et fixées pour toute la partie : bonus gardé si la mise est ratée ; Kraken et Baleine blanche, avec une case à cocher si un pli est détruit ; Butin, 20 points pour chacun des deux alliés si leurs deux mises sont réussies, ajoutés à la main au total des bonus, et non proposé à 2 joueurs.
+- **Saisie** : les mises sur une page, puis les plis et les bonus sur une autre. Donneur et premier joueur affichés.
+- **Statistiques** : mises réussies, mises à zéro réussies sur tentées, bonus moyen par manche ; répartition −50 et moins, −40 à −10, 0 à 30, 40 à 60, 70 à 100, 110 et plus.
+- **Succès** : Passager clandestin / Stowaway (mise à zéro réussie avec 8 cartes ou plus), Métronome / Metronome (5 mises réussies de suite dans une partie), Pactole / Jackpot (60 points de bonus ou plus en une manche), Naufrage / Shipwreck (80 points perdus ou plus en une manche). « Au buzzer » : 10 points d'avance, puisque tous les scores sont des multiples de 10.
+- **Contrôle du découpage** : ajouter `skullking` à la liste des jeux avec `GameType` (`GameFilesTest`) ; d'ici là, le lancer à la main avec ce nom.
+- **Icône** : une carte noire avec une ancre, devant une carte jaune avec une pièce d'or au centre.
+- **Historique** : quatre icônes à côté de la recherche, dont le texte devient « Nom ».
+- **Nom** : gardé, avec une phrase dans « À propos » disant que l'app est indépendante des éditeurs des trois jeux. Un compteur déjà nommé « Skull King » est gardé, et les anciennes sauvegardes restent lisibles.
+- **Plus tard** : variantes ou joueurs changés en cours de partie, score Rascal, autres nombres de cartes, pouvoirs des pirates.
 
 ## Idées gardées
 
