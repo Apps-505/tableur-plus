@@ -60,7 +60,7 @@ Décision et format : ADR [0004](adr/0004-sauvegarde-json.md) et [0010](adr/0010
 
 - Android vide un document avant de l'écrire. `AndroidBackupFiles` garde donc d'abord la nouvelle sauvegarde dans l'appli (`PendingBackup`) : écriture refusée, la précédente est remise ; appli arrêtée au milieu, `MainActivity` termine l'écriture au démarrage suivant. Sur le web, le navigateur ne remplace le fichier qu'une fois l'écriture finie.
 - La fin de partie est détectée en observant les parties, une fois la manche enregistrée. Un import ne la déclenche pas.
-- `PapayooGameWriter`, `SkyjoGameWriter` et `CounterGameWriter` écrivent une partie complète ; la création, la copie et l'import passent par eux.
+- `PapayooGameWriter`, `SkyjoGameWriter`, `CounterGameWriter` et `SkullKingGameWriter` écrivent une partie complète ; la création, la copie et l'import passent par eux.
 - Un nouveau jeu ajoute sa liste au fichier, son convertisseur, et incrémente la version du format. La lecture de la base et du fichier, l'écriture et l'import passent par `SavedGame` : un jeu oublié ne compile pas. La version du format, elle, reste à changer à la main.
 
 ## Base de données
@@ -106,7 +106,17 @@ Compteurs ([ADR 0017](adr/0017-base-des-compteurs.md)) :
 | `counter_setup_changes` | Fin après un changement en cours de partie |
 | `counter_draft_scores` | Points de la manche en cours, pas encore validés |
 
-Le dépôt d'un jeu (`PapayooRepository`, `SkyjoRepository`, `CounterRepository`) écrit les deux familles de tables en une seule transaction. Les réglages proposés à « Nouvelle partie » se déduisent des parties enregistrées (`PapayooNewGameSettings`, `SkyjoNewGameSettings`) : aucune table ne les garde.
+Skull King :
+
+| Table | Contenu |
+|---|---|
+| `skull_king_games` | Premier donneur, manches prévues (départages compris), variantes ; mises faites et plis perdus dans la saisie en cours |
+| `skull_king_rounds`, `skull_king_scores` | Cartes distribuées, plis perdus ; mise, plis et bonus de chacun |
+| `skull_king_draft_scores` | Mise, plis et bonus de la manche en cours, pas encore validés |
+
+Une partie de Skull King ne change pas en cours de route : pas de table de changements.
+
+Le dépôt d'un jeu (`PapayooRepository`, `SkyjoRepository`, `CounterRepository`, `SkullKingRepository`) écrit les deux familles de tables en une seule transaction. Les réglages proposés à « Nouvelle partie » se déduisent des parties enregistrées (`PapayooNewGameSettings`, `SkyjoNewGameSettings`) : aucune table ne les garde.
 
 - Supprimer une partie supprime ses manches et ses changements, jamais ses joueurs ; ses copies restent. `GameRepository.deleteGame`, commun aux jeux, donne d'abord les manches de la partie à sa plus ancienne copie (`inherited` passe à faux), pour les garder dans les statistiques.
 - Un joueur assis à une table, au départ ou après un changement, ne peut pas être supprimé de la base.
@@ -123,6 +133,7 @@ Le dépôt d'un jeu (`PapayooRepository`, `SkyjoRepository`, `CounterRepository`
 | 6 | Tables des séries |
 | 7 | Variante « Vengeance » du Papayoo : ses points et qui a joué le Papayoo ; désactivée dans les parties déjà enregistrées |
 | 8 | Tables des compteurs ; compteur d'une série (`counter_id`), 0 pour les séries déjà enregistrées |
+| 9 | Tables du Skull King |
 
 ## Séries
 

@@ -11,6 +11,7 @@ import com.leclaude.tableurplus.data.repository.DefaultGameRepository
 import com.leclaude.tableurplus.data.repository.DefaultPapayooRepository
 import com.leclaude.tableurplus.data.repository.DefaultPlayerRepository
 import com.leclaude.tableurplus.data.repository.DefaultSeriesRepository
+import com.leclaude.tableurplus.data.repository.DefaultSkullKingRepository
 import com.leclaude.tableurplus.data.repository.DefaultSkyjoRepository
 import com.leclaude.tableurplus.data.settings.DefaultSettingsRepository
 import com.leclaude.tableurplus.domain.backup.BackupRepository
@@ -20,6 +21,7 @@ import com.leclaude.tableurplus.domain.repository.GameRepository
 import com.leclaude.tableurplus.domain.repository.PapayooRepository
 import com.leclaude.tableurplus.domain.repository.PlayerRepository
 import com.leclaude.tableurplus.domain.repository.SeriesRepository
+import com.leclaude.tableurplus.domain.repository.SkullKingRepository
 import com.leclaude.tableurplus.domain.repository.SkyjoRepository
 import com.leclaude.tableurplus.domain.settings.SettingsRepository
 import com.leclaude.tableurplus.feature.backup.BackupExporter
@@ -38,6 +40,7 @@ val repositoryModule = module {
     single { get<TableurPlusDatabase>().papayooDao() }
     single { get<TableurPlusDatabase>().skyjoDao() }
     single { get<TableurPlusDatabase>().counterDao() }
+    single { get<TableurPlusDatabase>().skullKingDao() }
     single { get<TableurPlusDatabase>().settingsDao() }
 
     singleOf(::SystemTimeSource) { bind<TimeSource>() }
@@ -47,6 +50,7 @@ val repositoryModule = module {
     singleOf(::DefaultPapayooRepository) { bind<PapayooRepository>() }
     singleOf(::DefaultSkyjoRepository) { bind<SkyjoRepository>() }
     singleOf(::DefaultCounterRepository) { bind<CounterRepository>() }
+    singleOf(::DefaultSkullKingRepository) { bind<SkullKingRepository>() }
     singleOf(::DefaultAllGamesRepository) { bind<AllGamesRepository>() }
     singleOf(::DefaultSettingsRepository) { bind<SettingsRepository>() }
     singleOf(::DefaultBackupRepository) { bind<BackupRepository>() }

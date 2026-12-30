@@ -18,6 +18,11 @@ import com.leclaude.tableurplus.data.db.papayoo.PapayooGameEntity
 import com.leclaude.tableurplus.data.db.papayoo.PapayooRoundEntity
 import com.leclaude.tableurplus.data.db.papayoo.PapayooScoreEntity
 import com.leclaude.tableurplus.data.db.papayoo.PapayooSetupChangeEntity
+import com.leclaude.tableurplus.data.db.skullking.SkullKingDao
+import com.leclaude.tableurplus.data.db.skullking.SkullKingDraftScoreEntity
+import com.leclaude.tableurplus.data.db.skullking.SkullKingGameEntity
+import com.leclaude.tableurplus.data.db.skullking.SkullKingRoundEntity
+import com.leclaude.tableurplus.data.db.skullking.SkullKingScoreEntity
 import com.leclaude.tableurplus.data.db.skyjo.SkyjoDao
 import com.leclaude.tableurplus.data.db.skyjo.SkyjoDraftScoreEntity
 import com.leclaude.tableurplus.data.db.skyjo.SkyjoGameEntity
@@ -58,11 +63,16 @@ import com.leclaude.tableurplus.data.db.skyjo.SkyjoUsedKitEntity
         CounterScoreEntity::class,
         CounterSetupChangeEntity::class,
         CounterDraftScoreEntity::class,
+        SkullKingGameEntity::class,
+        SkullKingRoundEntity::class,
+        SkullKingScoreEntity::class,
+        SkullKingDraftScoreEntity::class,
     ],
-    version = 8,
+    version = 9,
     // Version 2 : tables du Papayoo ; version 3 : tables du Skyjo ; version 4 : réglages de la sauvegarde ;
     // version 5 : variante « Moi d'abord » du Skyjo ; version 6 : séries ;
-    // version 7 : variante « Vengeance » du Papayoo ; version 8 : tables des compteurs, et compteur d'une série.
+    // version 7 : variante « Vengeance » du Papayoo ; version 8 : tables des compteurs, et compteur d'une série ;
+    // version 9 : tables du Skull King.
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
@@ -71,6 +81,7 @@ import com.leclaude.tableurplus.data.db.skyjo.SkyjoUsedKitEntity
         AutoMigration(from = 5, to = 6),
         AutoMigration(from = 6, to = 7),
         AutoMigration(from = 7, to = 8),
+        AutoMigration(from = 8, to = 9),
     ],
     exportSchema = true,
 )
@@ -87,6 +98,8 @@ abstract class TableurPlusDatabase : RoomDatabase() {
     abstract fun skyjoDao(): SkyjoDao
 
     abstract fun counterDao(): CounterDao
+
+    abstract fun skullKingDao(): SkullKingDao
 
     abstract fun settingsDao(): SettingsDao
 
