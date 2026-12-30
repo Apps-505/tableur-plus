@@ -24,7 +24,7 @@ data class ShownCounter(val id: Long, val name: String, val icon: String) : Show
 object ShownGames {
     fun of(games: List<SavedGame>): List<ShownGame> = PlayableGame.entries.flatMap { game ->
         when (game) {
-            PlayableGame.PAPAYOO, PlayableGame.SKYJO -> listOf(game)
+            PlayableGame.PAPAYOO, PlayableGame.SKYJO, PlayableGame.SKULL_KING -> listOf(game)
             PlayableGame.COUNTER -> counters(games).map { ShownCounter.of(it.first().game.counter) }
         }
     }

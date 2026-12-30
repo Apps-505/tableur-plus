@@ -11,6 +11,7 @@ enum class GameType(val code: String) {
 
     /** Tous les compteurs créés par l'utilisateur ; chacun est un [PlayedGame] différent. */
     COUNTER("counter"),
+    SKULL_KING("skull_king"),
     ;
 
     companion object {

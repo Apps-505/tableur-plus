@@ -4,6 +4,7 @@ import com.leclaude.tableurplus.core.ActionErrors
 import com.leclaude.tableurplus.data.repository.DefaultAllGamesRepository
 import com.leclaude.tableurplus.domain.counter.model.CounterEnd
 import com.leclaude.tableurplus.domain.counter.rules.CounterFinishState
+import com.leclaude.tableurplus.domain.skullking.rules.SkullKingFinishState
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameEnd
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoFinishState
@@ -13,9 +14,11 @@ import com.leclaude.tableurplus.testing.FakeCounterRepository
 import com.leclaude.tableurplus.testing.FakePapayooRepository
 import com.leclaude.tableurplus.testing.FakePlayerRepository
 import com.leclaude.tableurplus.testing.FakeSeriesRepository
+import com.leclaude.tableurplus.testing.FakeSkullKingRepository
 import com.leclaude.tableurplus.testing.FakeSkyjoRepository
 import com.leclaude.tableurplus.testing.MainDispatcherRule
 import com.leclaude.tableurplus.testing.SampleGames
+import com.leclaude.tableurplus.testing.SkullKingSampleGames
 import com.leclaude.tableurplus.testing.SkyjoGames
 import com.leclaude.tableurplus.testing.assertReported
 import com.leclaude.tableurplus.ui.games.PlayableGame
@@ -54,17 +57,22 @@ class HistoryViewModelTest {
         .copy(finish = CounterFinishState(at = 2, manual = false))
     private val yams = CounterGames.game(counter = CounterGames.belote.copy(id = 2, name = "Yams")).copy(id = 2)
 
+    private val tied = SkullKingSampleGames.game(SkullKingSampleGames.tenRounds)
+        .copy(finish = SkullKingFinishState(at = 2, manual = false))
+
     private val series = FakeSeriesRepository()
 
     private fun TestScope.viewModel(
         skyjo: FakeSkyjoRepository = FakeSkyjoRepository(listOf(running)),
         counters: FakeCounterRepository = FakeCounterRepository(),
+        skullKing: FakeSkullKingRepository = FakeSkullKingRepository(),
     ): HistoryViewModel {
         val viewModel = HistoryViewModel(
-            DefaultAllGamesRepository(papayoo, skyjo, counters),
+            DefaultAllGamesRepository(papayoo, skyjo, counters, skullKing),
             papayoo,
             skyjo,
             counters,
+            skullKing,
             FakePlayerRepository(SampleGames.players),
             series,
             errors,
@@ -146,19 +154,24 @@ class HistoryViewModelTest {
         assertEquals(PlayableGame.SKYJO to 2L, second.openCopy.value)
     }
 
-    /** Sans cette question, copier la partie échouerait : elle serait déjà finie. Sans `else`, pour chaque jeu. */
+    /**
+     * Sans cette question, copier la partie échouerait : elle serait déjà finie. Au Skull King, rien à demander : une
+     * manche s'ajoute. Sans `else`, pour chaque jeu.
+     */
     @Test
-    fun `a game of any kind that reached its end asks for a new one before the copy`() = runTest {
+    fun `a game of any kind that reached its end can be copied, once a new one is chosen`() = runTest {
         PlayableGame.entries.forEach { game ->
             val viewModel = when (game) {
                 PlayableGame.PAPAYOO -> viewModel()
                 PlayableGame.SKYJO -> viewModel(FakeSkyjoRepository(listOf(over)))
                 PlayableGame.COUNTER -> viewModel(counters = FakeCounterRepository(initialGames = listOf(beloteOver)))
+                PlayableGame.SKULL_KING -> viewModel(skullKing = FakeSkullKingRepository(listOf(tied)))
             }
             viewModel.duplicate(game, 1)
             val state = viewModel.uiState.value
-            assertEquals(1, listOfNotNull(state.targetRequest, state.endRequest, state.counterEndRequest).size, "$game")
-            assertNull(viewModel.openCopy.value, "$game")
+            val asked = listOfNotNull(state.targetRequest, state.endRequest, state.counterEndRequest).size
+            assertEquals(if (game == PlayableGame.SKULL_KING) 0 else 1, asked, "$game")
+            assertEquals((game to 2L).takeIf { asked == 0 }, viewModel.openCopy.value, "$game")
         }
     }
 
@@ -189,6 +202,23 @@ class HistoryViewModelTest {
         assertNull(second.uiState.value.counterEndRequest)
         assertEquals(PlayableGame.COUNTER to 2L, second.openCopy.value)
         assertEquals(CounterEnd.Target(1500), counters.games.value.last().progress.setup.end)
+    }
+
+    @Test
+    fun `a Skull King game has its own icon, and its copy can go on`() = runTest {
+        val skullKing = FakeSkullKingRepository(listOf(tied))
+        val viewModel = viewModel(skullKing = skullKing)
+        viewModel.toggleGame(PlayableGame.SKULL_KING)
+        assertEquals(listOf(PlayableGame.SKULL_KING), shown(viewModel))
+        viewModel.duplicate(PlayableGame.SKULL_KING, 1)
+        val copy = skullKing.games.value.last()
+        assertEquals(1L, copy.sourceGameId)
+        assertEquals(11, copy.roundCount)
+        viewModel.onNavigated()
+        skullKing.failing = true
+        viewModel.duplicate(PlayableGame.SKULL_KING, 1)
+        errors.assertReported()
+        assertNull(viewModel.openCopy.value)
     }
 
     @Test

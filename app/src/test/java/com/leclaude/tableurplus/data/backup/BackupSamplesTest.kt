@@ -210,12 +210,13 @@ class BackupSamplesTest {
 
     @Test
     fun `saving the samples again loses nothing`() {
-        listOf(papayooFile, revengeFile, skyjoFile).forEach { file ->
+        listOf(papayooFile, revengeFile, skyjoFile, read("skull_king-v4.json")).forEach { file ->
             val again = BackupMapper.encode(
                 players = file.players.map { Player(PlayerId(it.id), it.name, assertNotNull(it.icon)) },
                 games = savedGames(
                     papayoo = file.papayoo.map { PapayooBackupMapper.toDomain(it, ::PlayerId) },
                     skyjo = file.skyjo.map { SkyjoBackupMapper.toDomain(it, ::PlayerId) },
+                    skullKing = file.skullKing.map { SkullKingBackupMapper.toDomain(it, ::PlayerId) },
                 ),
                 exportedAt = file.exportedAt,
                 series = file.series.mapIndexed { index, series ->

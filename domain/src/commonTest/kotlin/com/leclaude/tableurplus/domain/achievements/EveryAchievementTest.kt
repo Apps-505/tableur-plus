@@ -22,6 +22,12 @@ import com.leclaude.tableurplus.domain.papayoo.rules.PapayooFinishState
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameSetup
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooRoundRecord
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSavedGame
+import com.leclaude.tableurplus.domain.skullking.model.SkullKingPlayerRound
+import com.leclaude.tableurplus.domain.skullking.model.SkullKingRoundInput
+import com.leclaude.tableurplus.domain.skullking.rules.SkullKingFinishState
+import com.leclaude.tableurplus.domain.skullking.rules.SkullKingGameSetup
+import com.leclaude.tableurplus.domain.skullking.rules.SkullKingRoundRecord
+import com.leclaude.tableurplus.domain.skullking.rules.SkullKingSavedGame
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoVariants
 import com.leclaude.tableurplus.domain.skyjo.rules.B
@@ -80,6 +86,22 @@ class EveryAchievementTest {
         ),
     )
 
+    /** Camille joue [mine], une ligne par manche ; B remporte les autres plis. */
+    private fun skullKing(vararg mine: SkullKingPlayerRound, at: Long = 1) = SavedGame.SkullKing(
+        SkullKingSavedGame(
+            id = at,
+            createdAt = at,
+            setup = SkullKingGameSetup(listOf(me, B, C), firstDealer = me),
+            records = mine.mapIndexed { index, line ->
+                val cards = index + 1
+                val rest = cards - line.tricks
+                val others = mapOf(B to SkullKingPlayerRound(rest, rest), C to SkullKingPlayerRound(1, 0))
+                SkullKingRoundRecord(cards, SkullKingRoundInput(others + (me to line)))
+            },
+            finish = SkullKingFinishState(at, manual = true),
+        ),
+    )
+
     /** Parties où Camille obtient tous les succès propres au jeu. Sans `else`, pour ne pas en oublier un. */
     private fun examples(type: GameType): List<SavedGame> = when (type) {
         GameType.PAPAYOO -> {
@@ -109,6 +131,12 @@ class EveryAchievementTest {
 
         // Aucun succès propre, mais une partie pour le sens du score.
         GameType.COUNTER -> listOf(counter(mapOf(me to 10, B to 30, C to 20)))
+
+        GameType.SKULL_KING -> {
+            // Huit mises à zéro réussies, un gros bonus, puis 100 points perdus.
+            val zeros = Array(8) { SkullKingPlayerRound(bid = 0, tricks = 0) }
+            listOf(skullKing(*zeros, SkullKingPlayerRound(3, 3, bonus = 60), SkullKingPlayerRound(0, 1)))
+        }
     }
 
     @Test

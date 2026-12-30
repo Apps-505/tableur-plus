@@ -12,7 +12,6 @@ import com.leclaude.tableurplus.domain.skullking.rules.SkullKingSavedGame
 import com.leclaude.tableurplus.feature.game.FinishedGameActions
 import com.leclaude.tableurplus.testing.SampleGames
 import com.leclaude.tableurplus.testing.SkullKingSampleGames
-import com.leclaude.tableurplus.ui.games.PlayableGame
 import com.leclaude.tableurplus.ui.theme.TableurPlusTheme
 import org.junit.Rule
 import org.junit.Test
@@ -37,7 +36,7 @@ class SkullKingGameScreenTest {
             onFinish = { done += "finish" },
             finished = FinishedGameActions(onResume = { done += "resume" }),
         )
-        TableurPlusTheme { SkullKingGameScreen(PlayableGame.COUNTER, state, actions) }
+        TableurPlusTheme { SkullKingGameScreen(state, actions) }
     }
 
     private fun tap(text: String) = composeRule.onNodeWithText(text).performScrollTo().performClick()

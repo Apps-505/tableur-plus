@@ -7,6 +7,7 @@ import com.leclaude.tableurplus.domain.backup.BackupRepository
 import com.leclaude.tableurplus.domain.backup.CheckedBackup
 import com.leclaude.tableurplus.domain.backup.ImportMode
 import com.leclaude.tableurplus.domain.backup.ImportResult
+import com.leclaude.tableurplus.domain.model.PlayerId
 
 /** Exporte toujours [FakeBackupRepository.EXPORT] et note les imports. [data] : l'application contient des données. */
 class FakeBackupRepository(private val data: Boolean = true) : BackupRepository {
@@ -18,7 +19,7 @@ class FakeBackupRepository(private val data: Boolean = true) : BackupRepository 
 
     override fun check(text: String): CheckedBackup {
         val file = BackupMapper.decode(text)
-        return CheckedBackup(text, gameCount = file.papayoo.size + file.skyjo.size)
+        return CheckedBackup(text, gameCount = BackupMapper.games(file, player = ::PlayerId).size)
     }
 
     override suspend fun import(backup: CheckedBackup, mode: ImportMode): ImportResult {

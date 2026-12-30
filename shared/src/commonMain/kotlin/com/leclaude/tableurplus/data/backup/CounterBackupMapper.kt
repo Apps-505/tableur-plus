@@ -51,7 +51,7 @@ object CounterBackupMapper {
     fun toDomain(counter: CounterBackup): Counter {
         val name = PlayerNames.clean(counter.name)
         require(name.isNotEmpty()) { "Nom de compteur vide" }
-        require(!CounterNames.isReserved(name)) { "Compteur « $name » : nom d'un jeu" }
+        require(CounterNames.canExist(name)) { "Compteur « $name » : nom d'un jeu" }
         val order = orders.entries.firstOrNull { it.value == counter.order }?.key
         return Counter(
             id = counter.id,

@@ -10,6 +10,7 @@ import com.leclaude.tableurplus.testing.FakeBackupRepository
 import com.leclaude.tableurplus.testing.FakeCounterRepository
 import com.leclaude.tableurplus.testing.FakePapayooRepository
 import com.leclaude.tableurplus.testing.FakeSettingsRepository
+import com.leclaude.tableurplus.testing.FakeSkullKingRepository
 import com.leclaude.tableurplus.testing.FakeSkyjoRepository
 import com.leclaude.tableurplus.testing.MainDispatcherRule
 import com.leclaude.tableurplus.testing.SampleGames
@@ -33,7 +34,7 @@ class EndOfGameBackupViewModelTest {
     private val files = FakeBackupFileStore()
 
     private fun viewModel(settings: FakeSettingsRepository) = EndOfGameBackupViewModel(
-        DefaultAllGamesRepository(papayoo, skyjo, FakeCounterRepository()),
+        DefaultAllGamesRepository(papayoo, skyjo, FakeCounterRepository(), FakeSkullKingRepository()),
         settings,
         BackupExporter(FakeBackupRepository(), settings, files) { 42L },
         ActionErrors(),
@@ -110,7 +111,7 @@ class EndOfGameBackupViewModelTest {
         val manual = FakeBackupFileStore(canAutoSave = false)
         val exporter = BackupExporter(FakeBackupRepository(), settings, manual) { 42L }
         val vm = EndOfGameBackupViewModel(
-            DefaultAllGamesRepository(papayoo, skyjo, FakeCounterRepository()),
+            DefaultAllGamesRepository(papayoo, skyjo, FakeCounterRepository(), FakeSkullKingRepository()),
             settings,
             exporter,
             ActionErrors(),

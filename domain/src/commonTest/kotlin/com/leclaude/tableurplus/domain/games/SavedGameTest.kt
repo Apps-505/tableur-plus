@@ -12,6 +12,9 @@ import com.leclaude.tableurplus.domain.papayoo.model.PapayooVariants
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooFinishState
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooGameSetup
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooSavedGame
+import com.leclaude.tableurplus.domain.skullking.rules.SkullKingFinishState
+import com.leclaude.tableurplus.domain.skullking.rules.SkullKingGameSetup
+import com.leclaude.tableurplus.domain.skullking.rules.SkullKingSavedGame
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoFinishState
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoGameSetup
@@ -59,6 +62,17 @@ class SavedGameTest {
         ),
     )
 
+    private fun skullKing(finish: SkullKingFinishState?) = SavedGame.SkullKing(
+        SkullKingSavedGame(
+            id = 7,
+            createdAt = 10,
+            setup = SkullKingGameSetup(seats, firstDealer = seats.first()),
+            records = emptyList(),
+            finish = finish,
+            lastActivityAt = 20,
+        ),
+    )
+
     @Test
     fun aCounterGivesItsOwnOrderAndItsOwnGame() {
         val game = counter(finish = null, order = ScoreOrder.HIGHEST_WINS)
@@ -69,7 +83,8 @@ class SavedGameTest {
 
     @Test
     fun everyGameGivesItsCommonData() {
-        val games = listOf(papayoo(finish = null), skyjo(finish = null), counter(finish = null))
+        val games =
+            listOf(papayoo(finish = null), skyjo(finish = null), counter(finish = null), skullKing(finish = null))
         assertEquals(GameType.entries, games.map { it.type })
         games.forEach {
             assertEquals(listOf(7L, 10L, 20L), listOf(it.id, it.createdAt, it.lastActivityAt))
@@ -79,8 +94,11 @@ class SavedGameTest {
             assertNull(it.finishedAt)
             assertNull(it.sourceGameId)
             assertEquals(20, it.changedAt)
-            assertEquals(ScoreOrder.LOWEST_WINS, it.scoreOrder)
         }
+        assertEquals(
+            listOf(ScoreOrder.LOWEST_WINS, ScoreOrder.LOWEST_WINS, ScoreOrder.LOWEST_WINS, ScoreOrder.HIGHEST_WINS),
+            games.map { it.scoreOrder },
+        )
     }
 
     @Test
@@ -90,6 +108,7 @@ class SavedGameTest {
                 papayoo(PapayooFinishState(end, manual = true)),
                 skyjo(SkyjoFinishState(end, manual = true)),
                 counter(CounterFinishState(end, manual = true)),
+                skullKing(SkullKingFinishState(end, manual = true)),
             )
                 .forEach {
                     assertEquals(end, it.finishedAt)

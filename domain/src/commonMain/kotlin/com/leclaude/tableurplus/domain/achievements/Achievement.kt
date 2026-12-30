@@ -25,7 +25,7 @@ enum class Achievement(val game: GameType?, val steps: List<Int> = listOf(1)) {
     /** Gagner après avoir été dernier à la moitié de la partie. */
     COMEBACK(null),
 
-    /** Gagner seul, avec un seul point d'avance. */
+    /** Gagner seul, avec le plus petit écart possible. */
     BUZZER_BEATER(null),
 
     /** Gagner juste après une partie finie à la dernière place. */
@@ -60,4 +60,16 @@ enum class Achievement(val game: GameType?, val steps: List<Int> = listOf(1)) {
 
     /** Tomber pile sur la limite. */
     SNIPER(GameType.SKYJO),
+
+    /** Réussir une mise à zéro avec beaucoup de cartes. */
+    STOWAWAY(GameType.SKULL_KING),
+
+    /** Réussir plusieurs mises de suite dans une partie. */
+    METRONOME(GameType.SKULL_KING),
+
+    /** Prendre un gros bonus en une manche. */
+    JACKPOT(GameType.SKULL_KING),
+
+    /** Perdre beaucoup de points en une manche. */
+    SHIPWRECK(GameType.SKULL_KING),
 }

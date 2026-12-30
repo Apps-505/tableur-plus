@@ -14,6 +14,7 @@ import com.leclaude.tableurplus.testing.FakeCounterRepository
 import com.leclaude.tableurplus.testing.FakePapayooRepository
 import com.leclaude.tableurplus.testing.FakePlayerRepository
 import com.leclaude.tableurplus.testing.FakeSeriesRepository
+import com.leclaude.tableurplus.testing.FakeSkullKingRepository
 import com.leclaude.tableurplus.testing.FakeSkyjoRepository
 import com.leclaude.tableurplus.testing.MainDispatcherRule
 import com.leclaude.tableurplus.testing.SampleGames
@@ -63,7 +64,12 @@ class SeriesViewModelTest {
     private fun TestScope.viewModel(): SeriesViewModel {
         val viewModel = SeriesViewModel(
             SavedStateHandle(mapOf(SeriesViewModel.SERIES_ID to 1L)),
-            DefaultAllGamesRepository(FakePapayooRepository(), FakeSkyjoRepository(games), FakeCounterRepository()),
+            DefaultAllGamesRepository(
+                FakePapayooRepository(),
+                FakeSkyjoRepository(games),
+                FakeCounterRepository(),
+                FakeSkullKingRepository(),
+            ),
             FakePlayerRepository(SampleGames.players),
             repository,
             errors,
@@ -142,7 +148,12 @@ class SeriesViewModelTest {
     fun `an open game shows its place in each series`() = runTest {
         val viewModel = GameSeriesViewModel(
             SavedStateHandle(mapOf(GameSeriesViewModel.GAME_ID to 2L)),
-            DefaultAllGamesRepository(FakePapayooRepository(), FakeSkyjoRepository(games), FakeCounterRepository()),
+            DefaultAllGamesRepository(
+                FakePapayooRepository(),
+                FakeSkyjoRepository(games),
+                FakeCounterRepository(),
+                FakeSkullKingRepository(),
+            ),
             repository,
         )
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.places.collect {} }

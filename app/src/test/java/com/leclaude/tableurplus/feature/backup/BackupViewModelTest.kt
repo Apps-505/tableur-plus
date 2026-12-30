@@ -15,6 +15,7 @@ import com.leclaude.tableurplus.testing.FakeCounterRepository
 import com.leclaude.tableurplus.testing.FakePapayooRepository
 import com.leclaude.tableurplus.testing.FakePlayerRepository
 import com.leclaude.tableurplus.testing.FakeSettingsRepository
+import com.leclaude.tableurplus.testing.FakeSkullKingRepository
 import com.leclaude.tableurplus.testing.FakeSkyjoRepository
 import com.leclaude.tableurplus.testing.MainDispatcherRule
 import com.leclaude.tableurplus.testing.SampleGames
@@ -54,6 +55,7 @@ class BackupViewModelTest {
                 FakePapayooRepository(),
                 FakeSkyjoRepository(if (players.isEmpty()) emptyList() else listOf(game)),
                 FakeCounterRepository(),
+                FakeSkullKingRepository(),
             ),
             playerRepository = FakePlayerRepository(players),
             backupRepository = backups,

@@ -4,6 +4,7 @@ import com.leclaude.tableurplus.domain.counter.achievements.CounterAchievements
 import com.leclaude.tableurplus.domain.games.SavedGame
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.papayoo.achievements.PapayooAchievements
+import com.leclaude.tableurplus.domain.skullking.achievements.SkullKingAchievements
 import com.leclaude.tableurplus.domain.skyjo.achievements.SkyjoAchievements
 
 /**
@@ -20,8 +21,9 @@ data class RoundStanding(val played: Collection<PlayerId>, val places: Map<Playe
  *
  * @property rounds classement après chaque manche.
  * @property totals scores finaux des joueurs encore présents.
+ * @property smallestLead plus petit écart possible entre deux scores différents.
  */
-data class GameCourse(val rounds: List<RoundStanding>, val totals: Map<PlayerId, Int>) {
+data class GameCourse(val rounds: List<RoundStanding>, val totals: Map<PlayerId, Int>, val smallestLead: Int = 1) {
 
     /** Vrai si [player] était dernier à la moitié de la partie, sans que tous soient à égalité. */
     fun wasLastHalfway(player: PlayerId): Boolean =
@@ -58,6 +60,7 @@ data class GameCourse(val rounds: List<RoundStanding>, val totals: Map<PlayerId,
             is SavedGame.Papayoo -> PapayooAchievements.course(saved.game)
             is SavedGame.Skyjo -> SkyjoAchievements.course(saved.game)
             is SavedGame.Counter -> CounterAchievements.course(saved.game)
+            is SavedGame.SkullKing -> SkullKingAchievements.course(saved.game)
         }
 
         /** Succès propres au jeu que [player] a mérités aux manches jouées dans cette partie. */
@@ -65,6 +68,7 @@ data class GameCourse(val rounds: List<RoundStanding>, val totals: Map<PlayerId,
             is SavedGame.Papayoo -> PapayooAchievements.of(player, saved.game)
             is SavedGame.Skyjo -> SkyjoAchievements.of(player, saved.game)
             is SavedGame.Counter -> emptySet()
+            is SavedGame.SkullKing -> SkullKingAchievements.of(player, saved.game)
         }
     }
 }

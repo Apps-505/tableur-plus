@@ -6,6 +6,8 @@ import com.leclaude.tableurplus.domain.counter.rules.CounterFinishState
 import com.leclaude.tableurplus.domain.counter.stats.CounterPlayerStats
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooFinishState
 import com.leclaude.tableurplus.domain.papayoo.stats.PapayooPlayerStats
+import com.leclaude.tableurplus.domain.skullking.rules.SkullKingFinishState
+import com.leclaude.tableurplus.domain.skullking.stats.SkullKingPlayerStats
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoFinishState
 import com.leclaude.tableurplus.domain.skyjo.stats.SkyjoPlayerStats
@@ -19,6 +21,7 @@ import com.leclaude.tableurplus.feature.stats.PlayerStatsUiMapper
 import com.leclaude.tableurplus.feature.stats.PlayerStatsUiState
 import com.leclaude.tableurplus.testing.CounterGames
 import com.leclaude.tableurplus.testing.SampleGames
+import com.leclaude.tableurplus.testing.SkullKingSampleGames
 import com.leclaude.tableurplus.testing.SkyjoGames
 import com.leclaude.tableurplus.ui.games.PlayableGame
 import com.leclaude.tableurplus.ui.games.ShownCounter
@@ -139,6 +142,21 @@ class PlayerStatsScreenshotTest : ScreenshotTest() {
             GameStatsUi.Counter(counter, CounterPlayerStats.of(camille.id, listOf(belote), belote.counter.order)),
         )
         Stats(PlayerStatsUiMapper.map(camille, stats, selectedKey = counter.key, now = now))
+    }
+
+    /** Mises, bonus et tranches sous zéro. */
+    @Test
+    @Config(sdk = [35], qualifiers = "fr-w360dp-h1300dp-xhdpi")
+    fun skullKingSmallPhone() = capture("stats_skull_king_small") {
+        val game = SkullKingSampleGames.game(SkullKingSampleGames.tenRounds)
+            .copy(lastActivityAt = now, finish = SkullKingFinishState(now, manual = false))
+        val julie = playerRows(SampleGames.players.drop(2).take(1), mapOf(SampleGames.ids[2] to 1)).single()
+        val stats = listOf(
+            GameStatsUi.Papayoo(PapayooPlayerStats.of(julie.id, papayoo)),
+            GameStatsUi.Skyjo(SkyjoPlayerStats.of(julie.id, skyjo)),
+            GameStatsUi.SkullKing(SkullKingPlayerStats.of(julie.id, listOf(game))),
+        )
+        Stats(PlayerStatsUiMapper.map(julie, stats, selectedKey = PlayableGame.SKULL_KING.key, now = now))
     }
 
     private fun compared(selected: PlayableGame?, playerCount: Int): CompareStatsUiState {

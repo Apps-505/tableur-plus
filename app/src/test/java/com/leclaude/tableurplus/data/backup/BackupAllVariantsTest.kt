@@ -21,7 +21,10 @@ import com.leclaude.tableurplus.domain.repository.AllGamesRepository
 import com.leclaude.tableurplus.domain.repository.CounterRepository
 import com.leclaude.tableurplus.domain.repository.PapayooRepository
 import com.leclaude.tableurplus.domain.repository.PlayerRepository
+import com.leclaude.tableurplus.domain.repository.SkullKingRepository
 import com.leclaude.tableurplus.domain.repository.SkyjoRepository
+import com.leclaude.tableurplus.domain.skullking.model.SkullKingVariants
+import com.leclaude.tableurplus.domain.skullking.rules.SkullKingGameSetup
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameSettings
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoVariants
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoGameEdit
@@ -107,23 +110,45 @@ class BackupAllVariantsTest {
             }
         }
 
+    private val skullKingVariants = oneSettingAtATime(
+        SkullKingVariants(),
+        mapOf(
+            "keptBonus" to listOf(true),
+            "kraken" to listOf(true),
+            "whiteWhale" to listOf(true),
+            "loot" to listOf(true),
+        ),
+    )
+
+    private suspend fun createSkullKingGames(repository: SkullKingRepository, seats: List<PlayerId>) =
+        skullKingVariants.forEach { repository.createGame(SkullKingGameSetup(seats, seats.first(), it)) }
+
+    /** Variantes qu'une partie en cours peut recevoir : aucune au Skull King, dont les paramètres sont fixes. */
+    private fun changesOf(type: GameType): Set<Any> = when (type) {
+        GameType.PAPAYOO, GameType.SKYJO, GameType.COUNTER -> variantsOf(type)
+        GameType.SKULL_KING -> emptySet()
+    }
+
     /** Sans `else` : un nouveau jeu ne compile qu'avec ses variantes. */
     private fun variantsOf(type: GameType): Set<Any> = when (type) {
         GameType.PAPAYOO -> papayooVariants.toSet()
         GameType.SKYJO -> skyjoVariants.toSet()
         GameType.COUNTER -> counterEnds.toSet()
+        GameType.SKULL_KING -> skullKingVariants.toSet()
     }
 
     private fun atStart(saved: SavedGame): Any = when (saved) {
         is SavedGame.Papayoo -> saved.game.setup.variants
         is SavedGame.Skyjo -> saved.game.setup.settings.variants
         is SavedGame.Counter -> saved.game.counter.order to saved.game.end
+        is SavedGame.SkullKing -> saved.game.setup.variants
     }
 
     private fun changed(saved: SavedGame): Any? = when (saved) {
         is SavedGame.Papayoo -> saved.game.changes.singleOrNull()?.setup?.variants
         is SavedGame.Skyjo -> saved.game.changes.singleOrNull()?.setup?.settings?.variants
         is SavedGame.Counter -> saved.game.changes.singleOrNull()?.let { saved.game.counter.order to it.end }
+        is SavedGame.SkullKing -> null
     }
 
     private fun kept(games: List<SavedGame>): Map<GameType, Kept> = games.groupBy { it.type }.mapValues { (_, all) ->
@@ -139,8 +164,9 @@ class BackupAllVariantsTest {
         createPapayooGames(koin.get(), seats)
         createSkyjoGames(koin.get(), seats)
         createCounterGames(koin.get(), seats)
+        createSkullKingGames(koin.get(), seats)
         val games = koin.get<AllGamesRepository>()
-        val expected = GameType.entries.associateWith { Kept(variantsOf(it), variantsOf(it)) }
+        val expected = GameType.entries.associateWith { Kept(variantsOf(it), changesOf(it)) }
         assertEquals(expected, kept(games.observeGames().first()), "Base")
 
         val backups = koin.get<BackupRepository>()

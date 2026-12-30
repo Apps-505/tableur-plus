@@ -12,6 +12,7 @@ import com.leclaude.tableurplus.feature.players.PlayerRowUi
 import com.leclaude.tableurplus.testing.FakeCounterRepository
 import com.leclaude.tableurplus.testing.FakePapayooRepository
 import com.leclaude.tableurplus.testing.FakePlayerRepository
+import com.leclaude.tableurplus.testing.FakeSkullKingRepository
 import com.leclaude.tableurplus.testing.FakeSkyjoRepository
 import com.leclaude.tableurplus.testing.MainDispatcherRule
 import com.leclaude.tableurplus.testing.SampleGames
@@ -62,7 +63,7 @@ class CompareStatsViewModelTest {
         val viewModel = CompareStatsViewModel(
             handle,
             FakePlayerRepository(SampleGames.players),
-            DefaultAllGamesRepository(papayoo, skyjo, FakeCounterRepository()),
+            DefaultAllGamesRepository(papayoo, skyjo, FakeCounterRepository(), FakeSkullKingRepository()),
         )
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
         return viewModel

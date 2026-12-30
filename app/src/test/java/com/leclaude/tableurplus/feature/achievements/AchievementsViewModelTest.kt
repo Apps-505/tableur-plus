@@ -7,6 +7,7 @@ import com.leclaude.tableurplus.testing.AchievementSamples
 import com.leclaude.tableurplus.testing.FakeCounterRepository
 import com.leclaude.tableurplus.testing.FakePapayooRepository
 import com.leclaude.tableurplus.testing.FakePlayerRepository
+import com.leclaude.tableurplus.testing.FakeSkullKingRepository
 import com.leclaude.tableurplus.testing.FakeSkyjoRepository
 import com.leclaude.tableurplus.testing.MainDispatcherRule
 import com.leclaude.tableurplus.testing.SampleGames
@@ -35,6 +36,7 @@ class AchievementsViewModelTest {
             FakePapayooRepository(initialGames = listOf(AchievementSamples.papayoo)),
             FakeSkyjoRepository(listOf(AchievementSamples.lost, AchievementSamples.won) + AchievementSamples.streak),
             FakeCounterRepository(),
+            FakeSkullKingRepository(),
         )
         val handle = SavedStateHandle(mapOf(AchievementsViewModel.PLAYER_ID to SampleGames.ids[player].value))
         val viewModel = AchievementsViewModel(handle, players, games) { NOW }
@@ -48,7 +50,10 @@ class AchievementsViewModelTest {
         assertEquals("Camille", state.player?.name)
         assertEquals(NOW, state.now)
         // Aucun groupe « Compteurs » : ils n'ont pas de succès propre.
-        assertEquals(listOf(null, PlayableGame.PAPAYOO, PlayableGame.SKYJO), state.achievements.groups.map { it.game })
+        assertEquals(
+            listOf(null, PlayableGame.PAPAYOO, PlayableGame.SKYJO, PlayableGame.SKULL_KING),
+            state.achievements.groups.map { it.game },
+        )
         state.achievements.groups.forEach { group ->
             assertEquals(setOf(group.game?.type), group.achievements.map { it.achievement.game }.toSet())
         }
@@ -63,7 +68,7 @@ class AchievementsViewModelTest {
         assertEquals(listOf(2, 11).map(AchievementSamples::end), crowns.dates)
         assertEquals(2, crowns.step)
         assertEquals(12, crowns.count)
-        assertEquals(listOf(6, 1, 2), achievements.groups.map { it.earned })
+        assertEquals(listOf(6, 1, 2, 0), achievements.groups.map { it.earned })
         assertEquals(9, achievements.earned)
     }
 

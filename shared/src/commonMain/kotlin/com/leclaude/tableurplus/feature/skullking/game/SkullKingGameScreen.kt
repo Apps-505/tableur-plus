@@ -11,6 +11,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -18,17 +19,23 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.leclaude.tableurplus.feature.achievements.EarnedAchievementUi
 import com.leclaude.tableurplus.feature.achievements.GameAchievementsCard
+import com.leclaude.tableurplus.feature.achievements.GameAchievementsViewModel
+import com.leclaude.tableurplus.feature.backup.GameBackup
 import com.leclaude.tableurplus.feature.game.ChartLimitTexts
+import com.leclaude.tableurplus.feature.game.CloseWhenDeleted
 import com.leclaude.tableurplus.feature.game.DeleteGameButton
 import com.leclaude.tableurplus.feature.game.FinishDialog
 import com.leclaude.tableurplus.feature.game.FinishedBanner
+import com.leclaude.tableurplus.feature.game.FinishedGameActions
 import com.leclaude.tableurplus.feature.game.FinishedGameButtons
 import com.leclaude.tableurplus.feature.game.GameHeader
 import com.leclaude.tableurplus.feature.game.RoundButtons
 import com.leclaude.tableurplus.feature.game.ScoreProgressCard
 import com.leclaude.tableurplus.feature.game.ShowWinnerOnFinish
+import com.leclaude.tableurplus.feature.series.GameSeriesLinks
 import com.leclaude.tableurplus.resources.Res
 import com.leclaude.tableurplus.resources.game_finish
 import com.leclaude.tableurplus.resources.game_next_round
@@ -39,19 +46,67 @@ import com.leclaude.tableurplus.resources.skull_king_next_deal
 import com.leclaude.tableurplus.resources.skull_king_rounds_out_of
 import com.leclaude.tableurplus.resources.skull_king_tie_break
 import com.leclaude.tableurplus.ui.components.SecondaryButton
-import com.leclaude.tableurplus.ui.games.ShownGame
+import com.leclaude.tableurplus.ui.games.PlayableGame
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
+
+@Composable
+fun SkullKingGameRoute(
+    onBack: () -> Unit,
+    onEnterRound: () -> Unit,
+    onCorrectLastRound: () -> Unit,
+    onOpenCopy: (Long) -> Unit,
+    onOpenSeries: (Long) -> Unit,
+    modifier: Modifier = Modifier,
+    onHome: () -> Unit = {},
+    onReplay: () -> Unit = {},
+    onOpenStats: () -> Unit = {},
+    viewModel: SkullKingGameViewModel = koinViewModel(),
+    achievementsViewModel: GameAchievementsViewModel = koinViewModel(),
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val earned by achievementsViewModel.earned.collectAsStateWithLifecycle()
+    val openCopy by viewModel.openCopy.collectAsStateWithLifecycle()
+    CloseWhenDeleted(state.closed, onBack)
+    LaunchedEffect(openCopy) {
+        openCopy?.let {
+            viewModel.onNavigated()
+            onOpenCopy(it)
+        }
+    }
+    SkullKingGameScreen(
+        state = state,
+        actions = SkullKingGameActions(
+            onBack = onBack,
+            onEnterRound = onEnterRound,
+            onCorrectLastRound = onCorrectLastRound,
+            onFinish = viewModel::finishGame,
+            onDuplicate = viewModel::duplicate,
+            onDelete = viewModel::deleteGame,
+            finished = FinishedGameActions(
+                onHome = onHome,
+                onReplay = onReplay,
+                onStats = onOpenStats,
+                onResume = viewModel::resume,
+                onDuplicate = viewModel::duplicate,
+            ),
+        ),
+        modifier = modifier,
+        earned = earned,
+        series = { GameSeriesLinks(onOpenSeries) },
+        backup = { GameBackup() },
+    )
+}
 
 private enum class OpenDialog { RULES, FINISH }
 
 /**
- * Partie de [shown] : [series] sous le titre, [backup] sous le gagnant, succès [earned] dans le classement et sous les
+ * Partie : [series] sous le titre, [backup] sous le gagnant, succès [earned] dans le classement et sous les
  * boutons, manche suivante, classement, progression, manches et fin de partie.
  */
 @Composable
 fun SkullKingGameScreen(
-    shown: ShownGame,
     state: SkullKingGameUiState,
     actions: SkullKingGameActions,
     modifier: Modifier = Modifier,
@@ -77,7 +132,13 @@ fun SkullKingGameScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             item(key = "header") {
-                GameHeader(shown, game.createdAt, progressText(game), actions.onBack, { dialog = OpenDialog.RULES })
+                GameHeader(
+                    game = PlayableGame.SKULL_KING,
+                    createdAt = game.createdAt,
+                    info = progressText(game),
+                    onBack = actions.onBack,
+                    onRules = { dialog = OpenDialog.RULES },
+                )
                 series()
             }
             if (game.finished) {

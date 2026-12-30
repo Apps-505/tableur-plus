@@ -5,15 +5,18 @@ import com.leclaude.tableurplus.data.repository.DefaultAllGamesRepository
 import com.leclaude.tableurplus.domain.counter.rules.CounterFinishState
 import com.leclaude.tableurplus.domain.model.PlayerId
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooFinishState
+import com.leclaude.tableurplus.domain.skullking.rules.SkullKingFinishState
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoFinishState
 import com.leclaude.tableurplus.testing.CounterGames
 import com.leclaude.tableurplus.testing.FakeCounterRepository
 import com.leclaude.tableurplus.testing.FakePapayooRepository
 import com.leclaude.tableurplus.testing.FakePlayerRepository
+import com.leclaude.tableurplus.testing.FakeSkullKingRepository
 import com.leclaude.tableurplus.testing.FakeSkyjoRepository
 import com.leclaude.tableurplus.testing.MainDispatcherRule
 import com.leclaude.tableurplus.testing.SampleGames
+import com.leclaude.tableurplus.testing.SkullKingSampleGames
 import com.leclaude.tableurplus.testing.SkyjoGames
 import com.leclaude.tableurplus.ui.games.PlayableGame
 import com.leclaude.tableurplus.ui.games.ShownCounter
@@ -56,6 +59,7 @@ class PlayerStatsViewModelTest {
     )
 
     private val counters = FakeCounterRepository()
+    private val skullKing = FakeSkullKingRepository()
 
     private fun TestScope.viewModel(player: PlayerId, game: ShownGame? = null): PlayerStatsViewModel {
         val handle = SavedStateHandle(
@@ -64,7 +68,7 @@ class PlayerStatsViewModelTest {
                 StatsArguments.SELECTED_GAME to StatsArguments.of(game),
             ),
         )
-        val games = DefaultAllGamesRepository(papayoo, skyjo, counters)
+        val games = DefaultAllGamesRepository(papayoo, skyjo, counters, skullKing)
         val viewModel = PlayerStatsViewModel(handle, players, games) { NOW }
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
         return viewModel
@@ -126,7 +130,10 @@ class PlayerStatsViewModelTest {
         val belote = ShownCounter.of(CounterGames.belote)
         val golf = ShownCounter.of(CounterGames.golf)
         val camille = viewModel(SampleGames.ids[0], belote).uiState.value
-        assertEquals(listOf(PlayableGame.PAPAYOO, PlayableGame.SKYJO, golf, belote), camille.choices)
+        assertEquals(
+            listOf(PlayableGame.PAPAYOO, PlayableGame.SKYJO, PlayableGame.SKULL_KING, golf, belote),
+            camille.choices,
+        )
         assertEquals(belote, camille.selected)
         val stats = camille.games.single().common
         assertEquals(60.0, stats.roundScores?.mean)
@@ -134,8 +141,23 @@ class PlayerStatsViewModelTest {
         assertEquals(PlacesUi(listOf(PlaceUi(2, belote))), camille.summary)
         // Julie n'a pas joué au Golf.
         val julie = viewModel(SampleGames.ids[2], golf).uiState.value
-        assertEquals(listOf(PlayableGame.PAPAYOO, PlayableGame.SKYJO, belote), julie.choices)
+        assertEquals(listOf(PlayableGame.PAPAYOO, PlayableGame.SKYJO, PlayableGame.SKULL_KING, belote), julie.choices)
         assertNull(julie.selected)
+    }
+
+    @Test
+    fun `a Skull King game has its own card`() = runTest {
+        skullKing.games.value = listOf(
+            SkullKingSampleGames.game(SkullKingSampleGames.tenRounds)
+                .copy(lastActivityAt = 9, finish = SkullKingFinishState(9, manual = false)),
+        )
+        val state = viewModel(SampleGames.ids[0], PlayableGame.SKULL_KING).uiState.value
+        val card = state.games.single() as GameStatsUi.SkullKing
+        // Mises réussies : manches 1, 2, 3, 5, 7 et 9, dont deux mises à zéro. Bonus : 30 + 10 en 10 manches.
+        assertEquals(6, card.stats.bidsMade)
+        assertEquals(2 to 2, card.stats.zeroBidsMade to card.stats.zeroBids)
+        assertEquals(4.0, card.stats.averageBonus)
+        assertEquals(listOf(PlaceUi(1, PlayableGame.SKULL_KING)), state.summary.places)
     }
 
     @Test

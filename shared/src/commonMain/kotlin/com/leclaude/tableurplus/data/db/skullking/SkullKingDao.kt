@@ -38,6 +38,10 @@ abstract class SkullKingDao {
     abstract fun observeAll(): Flow<List<SkullKingGameWithDetails>>
 
     @Transaction
+    @Query("SELECT * FROM games WHERE type = 'skull_king' ORDER BY created_at, id")
+    abstract suspend fun getAll(): List<SkullKingGameWithDetails>
+
+    @Transaction
     @Query("SELECT * FROM games WHERE type = 'skull_king' AND id = :gameId")
     abstract fun observe(gameId: Long): Flow<SkullKingGameWithDetails?>
 

@@ -29,7 +29,7 @@ class BackupInterruptedWriteTest : InterruptedWriteTest() {
         return id
     }
 
-    /** Sauvegardes figées des deux jeux. */
+    /** Sauvegardes figées. */
     private fun sample(name: String) =
         get<BackupRepository>().check(assertNotNull(javaClass.getResource("/backups/$name"), name).readText())
 
@@ -39,6 +39,9 @@ class BackupInterruptedWriteTest : InterruptedWriteTest() {
         val backups = get<BackupRepository>()
         failures.atEveryRow("Fusion, Papayoo") { backups.import(sample("papayoo-v2.json"), ImportMode.MERGE) }
         failures.atEveryRow("Remplacement, Skyjo") { backups.import(sample("skyjo-v1.json"), ImportMode.REPLACE) }
+        failures.atEveryRow("Remplacement, Skull King") {
+            backups.import(sample("skull_king-v4.json"), ImportMode.REPLACE)
+        }
         failures.atEveryRow("Remplacement, Papayoo") { backups.import(sample("papayoo-v1.json"), ImportMode.REPLACE) }
     }
 

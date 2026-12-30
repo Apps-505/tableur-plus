@@ -17,7 +17,6 @@ import com.leclaude.tableurplus.feature.skullking.game.SkullKingGameUiState
 import com.leclaude.tableurplus.feature.skullking.game.SkullKingRulesDialog
 import com.leclaude.tableurplus.testing.SampleGames
 import com.leclaude.tableurplus.testing.SkullKingSampleGames
-import com.leclaude.tableurplus.ui.games.PlayableGame
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
@@ -34,7 +33,7 @@ class SkullKingGameScreenshotTest : ScreenshotTest() {
         players: List<Player> = SampleGames.players,
     ) = capture(name, darkTheme) {
         val state = SkullKingGameUiState(loading = false, SkullKingGameUiMapper.map(game, players))
-        SkullKingGameScreen(PlayableGame.COUNTER, state, SkullKingGameActions())
+        SkullKingGameScreen(state, SkullKingGameActions())
     }
 
     @Test

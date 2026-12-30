@@ -6,7 +6,7 @@ Référence vivante des règles appliquées par l'application ; ce fichier fait 
 
 ## 1. Périmètre
 
-- Application qui **compte les points** du Papayoo, du Skyjo et, avec un [compteur](#11-compteurs), de tout autre jeu.
+- Application qui **compte les points** du Papayoo, du Skyjo, du [Skull King](#12-skull-king) et, avec un [compteur](#11-compteurs), de tout autre jeu.
 - Un seul téléphone pour toute la table. Android 12 minimum, puis version web installable. Fonctionne hors ligne.
 - Une seule liste de joueurs et un seul historique, tous jeux confondus.
 - Les sauvegardes de papayo-reloaded et de skyjobar ne sont pas reprises.
@@ -39,7 +39,7 @@ Référence vivante des règles appliquées par l'application ; ce fichier fait 
 ### Partie en cours
 
 - En-tête : icône et nom du jeu en bleu canard, plus grand que ceux des joueurs et séparé d'eux par un trait fin, sans zone de couleur différente.
-- Joueurs en liste verticale, par ordre alphabétique, avec leur icône, leur nom en gras, une barre de progression vers la cible (Papayoo, compteur) ou la limite (Skyjo) et leur score. Pas de barre dans une partie jouée en nombre de manches ou, avec un compteur, terminée à la main. L'ordre alphabétique ne vaut que pour l'accueil.
+- Joueurs en liste verticale, par ordre alphabétique, avec leur icône, leur nom en gras, une barre de progression vers la cible (Papayoo, compteur) ou la limite (Skyjo) et leur score. Pas de barre au Skull King, dans une partie jouée en nombre de manches ou, avec un compteur, terminée à la main. L'ordre alphabétique ne vaut que pour l'accueil.
 - **Trois premiers** : numéro 1, 2 ou 3 sur l'icône du joueur.
   - Égalité : même numéro, puis on saute le rang suivant (1, 1, 3).
   - Partie à 2 ou 3 joueurs : seul le premier rang est indiqué.
@@ -97,7 +97,7 @@ Historique sans partie, statistiques d'un joueur sans partie (tous jeux ou jeu c
 
 ### Saisie des nombres
 
-Points de fin de manche (Papayoo, mode « Total », et Skyjo) et paris du Papayoo (début de manche et correction) :
+Points de fin de manche (Papayoo, mode « Total », et Skyjo), mises, plis et bonus du Skull King, et paris du Papayoo (début de manche et correction) :
 
 - la touche Entrée (« Suivant ») passe à la case du joueur suivant, dans l'ordre de l'écran, même si elle est déjà remplie ; son contenu est alors sélectionné, et taper le remplace. Pour les paris, seuls les joueurs qui parient ont une case ;
 - sur la dernière case, elle ferme le clavier, sans valider la manche ;
@@ -146,7 +146,7 @@ Toutes les parties, tous jeux confondus, de la dernière utilisée à la plus an
 
 Même disposition pour tous les jeux :
 
-- **Manche suivante** (« Lancer la manche », « Saisir la manche ») : en haut, sous le titre, avant le classement. À sa gauche, dès la première manche jouée, « Manche 4 / Corriger » ouvre la correction de la dernière. Dessous, le donneur (Papayoo) ou qui commence (Skyjo). Le bouton défile avec la page.
+- **Manche suivante** (« Lancer la manche », « Saisir la manche ») : en haut, sous le titre, avant le classement. À sa gauche, dès la première manche jouée, « Manche 4 / Corriger » ouvre la correction de la dernière. Dessous, le donneur (Papayoo), qui commence (Skyjo), ou les cartes, le donneur et qui commence (Skull King). Le bouton défile avec la page.
 - Puis le classement, le graphe et le tableau des manches ; « Terminer la partie » et « Dupliquer » sont en bas, dès la première manche jouée.
 - **Graphe de progression** : il occupe toute la largeur de sa carte. Le score de la cible ou de la limite est écrit au-dessus de sa ligne. Par défaut, le haut du graphe est 10 % au-dessus du plus haut score ; « Voir la cible » ou « Voir la limite » l'étend. À partir de 80 % de la cible ou de la limite, elle est toujours visible.
 
@@ -165,7 +165,7 @@ En haut d'une partie :
 
 - **Icône du jeu, avec un « ? »** : la toucher, n'importe où, ouvre le rappel des règles.
 - **« Partie du 20 déc. »**, sur une ligne, puis les manches jouées et la fin de partie (« 4 manches · limite 100 »).
-- **Stylo** : modifie la partie ; absent si elle est terminée.
+- **Stylo** : modifie la partie ; absent si elle est terminée, et au Skull King.
 
 ### Partie terminée
 
@@ -174,7 +174,7 @@ Mêmes boutons pour tous les jeux, sous le classement :
 - **Accueil** : revient à l'accueil, d'où que la partie ait été ouverte. Retour quitte ensuite l'application, comme depuis l'accueil.
 - **Rejouer** : ouvre « Nouvelle partie » avec ce jeu, les joueurs, les réglages et les séries de cette partie (« Mêmes réglages »), même si une autre a été jouée depuis.
 - **Statistiques** : compare les joueurs de la partie (§ 7).
-- **Reprendre** et **Dupliquer** : selon les règles de chaque jeu.
+- **Reprendre** (ou « Jouer une manche de départage » au Skull King) et **Dupliquer** : selon les règles de chaque jeu.
 
 Les succès obtenus à cette partie (§ 7) sont dans le classement et dans une carte sous les boutons.
 
@@ -476,7 +476,7 @@ Toucher un joueur dans la liste ouvre ses statistiques. Le stylo modifie son nom
 
 ### Écran
 
-- **Tous / Papayoo / Skyjo**, puis chaque compteur auquel il a joué : tous les jeux, ou un seul.
+- **Tous / Papayoo / Skyjo / Skull King**, puis chaque compteur auquel il a joué : tous les jeux, ou un seul.
 - **Victoires** : part, nombre et place moyenne, sur les parties terminées. Tous jeux confondus, rien d'autre n'est additionné : les scores de deux jeux ne se comparent pas.
 - **Places aux 5 dernières parties** terminées, de la plus ancienne à la plus récente, avec l'icône du jeu quand tous les jeux sont affichés.
 - **Une carte par jeu joué**, à déplier : victoires, place moyenne et moyenne par manche, puis le détail et la répartition des scores (sauf pour un compteur).
@@ -487,7 +487,7 @@ Toucher un joueur dans la liste ouvre ses statistiques. Le stylo modifie son nom
 
 « Statistiques », sur une partie terminée, montre côte à côte tous ceux qui y ont joué, même partis en cours :
 
-- **Tous / Papayoo / Skyjo**, puis les compteurs auxquels l'un d'eux a joué : d'abord le jeu de la partie.
+- **Tous / Papayoo / Skyjo / Skull King**, puis les compteurs auxquels l'un d'eux a joué : d'abord le jeu de la partie.
 - **Tableau** : parties terminées, victoires, part de victoires et place moyenne. La meilleure part de victoires d'abord, puis la meilleure place moyenne ; sans partie terminée, en dernier.
 - **Moyenne par manche** : une carte par jeu, la meilleure d'abord : la plus basse, ou la plus haute si le plus grand total gagne.
 - Toucher un joueur ouvre ses statistiques, sur le même choix de jeu.
@@ -496,7 +496,7 @@ Toucher un joueur dans la liste ouvre ses statistiques. Le stylo modifie son nom
 
 Ouvert par la carte « Classement » de l'onglet Joueurs. Il porte sur tous les joueurs et sur les parties **terminées**.
 
-- **Choix**, qui s'ajoutent : jeu (Tous, Papayoo, Skyjo ou un compteur), période (« Toujours » ou « Année ») et tri (« % » ou « Victoires »). Il s'ouvre toujours sur Tous, Toujours et « % ».
+- **Choix**, qui s'ajoutent : jeu (Tous, Papayoo, Skyjo, Skull King ou un compteur), période (« Toujours » ou « Année ») et tri (« % » ou « Victoires »). Il s'ouvre toujours sur Tous, Toujours et « % ».
 - **Année** : les parties finies depuis le 1er janvier à 0 h, à l'heure du téléphone.
 - **Être classé** : au moins 5 parties terminées, pour le jeu et la période affichés. En dessous, le joueur est à part, sans rang : « 3 parties sur 5 ». Sans aucune partie terminée dans ce choix, il n'est pas affiché.
 - **Ordre** :
@@ -519,7 +519,7 @@ Un succès est acquis à un joueur, sur toutes ses parties. Seules les parties *
 | Passe de trois | Gagner 3 parties de suite | Tous |
 | Touche-à-tout | Gagner à 2 jeux différents | Tous |
 | I didn't hear no bell | Gagner après avoir été dernier à la moitié de la partie, en 4 manches ou plus | Tous |
-| Au buzzer | Gagner avec un seul point d'avance | Tous |
+| Au buzzer | Gagner avec un seul point d'avance ; 10 au Skull King, où tous les scores sont des multiples de 10 | Tous |
 | Guess who's back | Gagner juste après une dernière place | Tous |
 | Je crois que je vole | Perdre plus de 3 places en une manche | Tous |
 | Razzia | Ramasser les 250 points d'une manche | Papayoo |
@@ -531,6 +531,10 @@ Un succès est acquis à un joueur, sur toutes ses parties. Seules les parties *
 | Double tour | Réussir 2 fermetures dans une partie | Skyjo |
 | Analyste | Rater une fermeture, avec un score retenu de 40 ou plus | Skyjo |
 | Sniper | Tomber pile sur la limite, avec « Sauvetage » | Skyjo |
+| Passager clandestin | Réussir une mise à zéro avec 8 cartes ou plus | Skull King |
+| Métronome | Réussir 5 mises de suite dans une partie | Skull King |
+| Pactole | Gagner 60 points de bonus ou plus en une manche | Skull King |
+| Naufrage | Perdre 80 points ou plus en une manche | Skull King |
 
 - **Paliers** : Couronnes et Pilier de table en ont trois, bronze, argent et or, montrés par une médaille en bas à droite de l'icône.
 - **Date** : celle de la fin de la partie. Une correction ultérieure ne la déplace pas.
@@ -550,7 +554,7 @@ Un succès est acquis à un joueur, sur toutes ses parties. Seules les parties *
 
 Affichage :
 
-- **Statistiques d'un joueur** : la carte « Succès » donne leur nombre (« 9 sur 17 ») et les 5 derniers obtenus, à tous les jeux quel que soit le choix. Elle ouvre la page des succès.
+- **Statistiques d'un joueur** : la carte « Succès » donne leur nombre (« 9 sur 21 ») et les 5 derniers obtenus, à tous les jeux quel que soit le choix. Elle ouvre la page des succès.
 - **Page des succès** : ceux de tous les jeux, puis de chaque jeu. Un succès pas encore obtenu est en gris. Aucun succès : un message dit comment en obtenir, avec « Nouvelle partie », au-dessus de la liste.
 - **Toucher un succès** montre sa condition et sa date, ou « Pas encore obtenu ». Avec des paliers : une ligne par palier, avec sa date ou l'avancement (« 5 / 10 »).
 - **Partie terminée** : les succès qu'elle a fait obtenir sont sous le nom du joueur dans le classement (deux icônes, puis « +1 »), et dans une carte sous les boutons, avec leur condition. Si une partie fait passer deux paliers du même succès, seul le plus haut est montré.
@@ -564,11 +568,11 @@ Affichage :
 - Une manche reprise dans une partie dupliquée ne compte qu'une fois.
 - La date d'une manche est celle de la dernière utilisation de sa partie.
 
-| Statistique | Papayoo | Skyjo |
-|---|---|---|
-| Score d'une manche | Résultat final, après Grand Chelem, bonus, paris et vengeance | Score retenu, après Coup double ou doublement, avant Sauvetage et Palier |
-| Moyenne, médiane, écart type, meilleure et pire manche | Oui | Oui |
-| Répartition | ≤ 0, 1–20, 21–40, 41–60, 61–80, 81–120, 121 et plus | ≤ 0, 1–10, 11–20, 21–30, 31–40, 41–60, 61 et plus |
+| Statistique | Papayoo | Skyjo | Skull King |
+|---|---|---|---|
+| Score d'une manche | Résultat final, après Grand Chelem, bonus, paris et vengeance | Score retenu, après Coup double ou doublement, avant Sauvetage et Palier | Points de la mise et bonus |
+| Moyenne, médiane, écart type, meilleure et pire manche | Oui | Oui | Oui |
+| Répartition | ≤ 0, 1–20, 21–40, 41–60, 61–80, 81–120, 121 et plus | ≤ 0, 1–10, 11–20, 21–30, 31–40, 41–60, 61 et plus | −50 et moins, −40 à −10, 0–30, 40–60, 70–100, 110 et plus |
 
 - **Papayoo** :
   - paris réussis, sur les manches où il a parié ;
@@ -582,10 +586,14 @@ Affichage :
   - kits de secours reçus, sauf après la dernière manche ; leur utilisation n'est pas comptée ;
   - paliers et sauvetages ;
   - éliminations, même suivies d'un retour en jeu.
+- **Skull King** :
+  - mises réussies, mises à zéro comprises, en pourcentage des manches jouées ;
+  - mises à zéro réussies, sur celles tentées (« 1 / 3 ») ;
+  - bonus moyen par manche, manches sans bonus comprises.
 
 ## 8. Réglages et sauvegarde
 
-Le menu ⋮ de l'accueil ouvre le volet « Réglages » : thème, sauvegarde, « Signaler un problème », « À propos » (version, licences et politique de confidentialité, [`PRIVACY.md`](../PRIVACY.md), ouverte dans le navigateur).
+Le menu ⋮ de l'accueil ouvre le volet « Réglages » : thème, sauvegarde, « Signaler un problème », « À propos » (version, indépendance des éditeurs des jeux, licences et politique de confidentialité, [`PRIVACY.md`](../PRIVACY.md), ouverte dans le navigateur).
 
 Une fonction qui change les données utilisées, les autorisations ou l'accès à Internet met à jour `PRIVACY.md`, en français et en anglais, avec sa date.
 
@@ -639,7 +647,7 @@ Une série regroupe des parties d'un même jeu sous un nom et cumule leurs score
 
 - Une partie peut être dans plusieurs séries, ou dans aucune. Deux jeux, ou deux compteurs, ne se mélangent pas : leurs points ne se comparent pas.
 - Le nom est unique pour chaque jeu et chaque compteur ; les majuscules ne comptent pas.
-- Le meilleur cumul est en tête : le plus petit au Papayoo et au Skyjo, celui que choisit le compteur sinon. Les ex æquo partagent leur place et la suivante est sautée (1, 1, 3).
+- Le meilleur cumul est en tête : le plus petit au Papayoo et au Skyjo, le plus grand au Skull King, celui que choisit le compteur sinon. Les ex æquo partagent leur place et la suivante est sautée (1, 1, 3).
 - La moyenne est le cumul divisé par le nombre de parties jouées.
 - Une partie en cours ne compte qu'une fois terminée.
 - Un joueur absent d'une partie terminée au moins sort du classement ; il est affiché à part avec son nombre de parties. Un joueur parti en cours de partie est compté comme absent de cette partie.
@@ -680,7 +688,7 @@ Un compteur sert à un jeu qui n'a pas ses propres écrans : Belote, Tarot… Ch
 ### Créer un compteur
 
 - « Nouvelle partie » → « Compteurs », puis un compteur ou « Nouveau ». Les compteurs sont classés du dernier utilisé au plus ancien ; le premier est choisi d'avance. Sans aucun compteur, le bouton du bas en crée un.
-- **Icône**, parmi celles de l'app, et **nom**, unique : les majuscules ne comptent pas ; « Papayoo » et « Skyjo » sont refusés.
+- **Icône**, parmi celles de l'app, et **nom**, unique : les majuscules ne comptent pas ; « Papayoo », « Skyjo » et « Skull King » sont refusés. Un compteur nommé « Skull King » avant l'arrivée du jeu est gardé et se modifie comme les autres ; une ancienne sauvegarde qui en contient un reste lisible.
 - **Qui gagne** : le plus grand ou le plus petit total.
 - **Fin de partie**, une seule : un score, de 1 à 99 999 ; un nombre de manches, de 1 à 99 ; ou à la main. Elle est proposée à chaque partie, où elle peut être changée. « Rejouer » garde celle de la partie.
 - **Valeurs de départ** : le plus grand total gagne, fin à 1000 points (10 manches si l'on choisit « Manches »), icône au hasard parmi celles qu'aucun autre compteur n'a.
@@ -718,8 +726,6 @@ Un compteur sert à un jeu qui n'a pas ses propres écrans : Belote, Tarot… Ch
 - **Import d'une sauvegarde** : même nom et même gagnant, c'est le même compteur, et celui de l'app garde ses réglages. Même nom et gagnant contraire : il est ajouté sous « Belote (2) ».
 
 ## 12. Skull King
-
-En construction : ces règles sont calculées, mais le jeu n'est pas encore proposé dans l'app.
 
 De 2 à 8 joueurs, les mêmes pendant toute la partie.
 
@@ -785,11 +791,16 @@ Effets entre variantes :
 - À égalité en tête, « Jouer une manche de départage » remplace « Reprendre ».
 - Le rappel des règles ne cite que ce qui vaut pour la partie : nombre de joueurs et variantes actives.
 
+### Nouvelle partie
+
+- Joueurs dans le sens horaire, premier donneur, variantes et séries. Le donneur est à choisir à chaque partie : sans lui, elle ne commence pas.
+- « Dernière partie » et « Rejouer » reprennent les joueurs et les variantes. À 2 joueurs, le Butin est retiré ; il revient avec un troisième.
+
 ### Fin de partie
 
 - La partie s'arrête après la 10e manche, ou à la main. Le plus grand total gagne.
 - **Égalité** : la victoire est partagée et la place suivante est sautée (1, 1, 3). Une **manche de départage** est proposée : tous les joueurs la jouent, avec autant de cartes qu'à la dernière manche.
-- **Reprendre ou dupliquer** : une partie arrêtée à la main continue comme prévu ; si toutes les manches sont jouées, une de plus s'ajoute.
+- **Reprendre ou dupliquer** : une partie arrêtée à la main continue comme prévu ; si toutes les manches sont jouées, une de plus s'ajoute, sans rien demander.
 - Seule la **dernière manche** peut être corrigée ou supprimée. Supprimer un départage permet de le rejouer ; supprimer aussi la 10e manche ramène la partie à 10 manches.
 
 ### Exemples de référence

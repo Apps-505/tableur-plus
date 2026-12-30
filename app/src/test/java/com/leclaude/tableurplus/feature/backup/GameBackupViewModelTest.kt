@@ -10,6 +10,7 @@ import com.leclaude.tableurplus.testing.FakeBackupRepository
 import com.leclaude.tableurplus.testing.FakeCounterRepository
 import com.leclaude.tableurplus.testing.FakePapayooRepository
 import com.leclaude.tableurplus.testing.FakeSettingsRepository
+import com.leclaude.tableurplus.testing.FakeSkullKingRepository
 import com.leclaude.tableurplus.testing.FakeSkyjoRepository
 import com.leclaude.tableurplus.testing.MainDispatcherRule
 import com.leclaude.tableurplus.testing.SampleGames
@@ -45,6 +46,7 @@ class GameBackupViewModelTest {
                 FakePapayooRepository(initialGames = listOf(papayoo)),
                 FakeSkyjoRepository(listOf(skyjo, finished)),
                 FakeCounterRepository(),
+                FakeSkullKingRepository(),
             ),
             settings,
             BackupExporter(FakeBackupRepository(), settings, files) { NOW },

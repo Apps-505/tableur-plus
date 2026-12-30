@@ -13,6 +13,8 @@ import com.leclaude.tableurplus.data.db.counter.CounterGameWriter
 import com.leclaude.tableurplus.data.db.counter.CounterMapper
 import com.leclaude.tableurplus.data.db.papayoo.PapayooGameWriter
 import com.leclaude.tableurplus.data.db.papayoo.PapayooMapper
+import com.leclaude.tableurplus.data.db.skullking.SkullKingGameWriter
+import com.leclaude.tableurplus.data.db.skullking.SkullKingMapper
 import com.leclaude.tableurplus.data.db.skyjo.SkyjoGameWriter
 import com.leclaude.tableurplus.data.db.skyjo.SkyjoMapper
 import com.leclaude.tableurplus.domain.backup.BackupRepository
@@ -36,6 +38,7 @@ class DefaultBackupRepository(private val database: TableurPlusDatabase, private
     private val skyjoWriter = SkyjoGameWriter(database)
     private val counterDao = database.counterDao()
     private val counterWriter = CounterGameWriter(database)
+    private val skullKingWriter = SkullKingGameWriter(database)
 
     override suspend fun export(): String = database.withWriteTransaction {
         BackupMapper.encode(
@@ -55,8 +58,13 @@ class DefaultBackupRepository(private val database: TableurPlusDatabase, private
      */
     private suspend fun gamesOf(type: GameType): List<SavedGame> = when (type) {
         GameType.PAPAYOO -> database.papayooDao().getAll().map { SavedGame.Papayoo(PapayooMapper.toDomain(it)) }
+
         GameType.SKYJO -> database.skyjoDao().getAll().map { SavedGame.Skyjo(SkyjoMapper.toDomain(it)) }
+
         GameType.COUNTER -> counterDao.getAll().map { SavedGame.Counter(CounterMapper.toDomain(it)) }
+
+        GameType.SKULL_KING ->
+            database.skullKingDao().getAll().map { SavedGame.SkullKing(SkullKingMapper.toDomain(it)) }
     }
 
     // Une partie a toujours des joueurs ; un compteur peut exister sans partie ni joueur.
@@ -92,6 +100,7 @@ class DefaultBackupRepository(private val database: TableurPlusDatabase, private
         is SavedGame.Papayoo -> papayooWriter.insert(saved.game.copy(sourceGameId = ids[saved.game.sourceGameId]))
         is SavedGame.Skyjo -> skyjoWriter.insert(saved.game.copy(sourceGameId = ids[saved.game.sourceGameId]))
         is SavedGame.Counter -> counterWriter.insert(saved.game.copy(sourceGameId = ids[saved.game.sourceGameId]))
+        is SavedGame.SkullKing -> skullKingWriter.insert(saved.game.copy(sourceGameId = ids[saved.game.sourceGameId]))
     }
 
     /**

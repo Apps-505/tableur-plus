@@ -26,6 +26,7 @@ import com.leclaude.tableurplus.feature.series.GameSeriesViewModel
 import com.leclaude.tableurplus.feature.series.SeriesViewModel
 import com.leclaude.tableurplus.feature.settings.SettingsViewModel
 import com.leclaude.tableurplus.feature.skullking.game.SkullKingGameViewModel
+import com.leclaude.tableurplus.feature.skullking.newgame.SkullKingNewGameViewModel
 import com.leclaude.tableurplus.feature.skullking.round.SkullKingRoundEntryViewModel
 import com.leclaude.tableurplus.feature.skyjo.editgame.SkyjoEditGameViewModel
 import com.leclaude.tableurplus.feature.skyjo.game.SkyjoGameViewModel
@@ -69,6 +70,7 @@ val viewModelModule = module {
     viewModelOf(::CounterGameViewModel)
     viewModelOf(::CounterEditGameViewModel)
     viewModelOf(::CounterRoundEntryViewModel)
+    viewModelOf(::SkullKingNewGameViewModel)
     viewModelOf(::SkullKingGameViewModel)
     viewModelOf(::SkullKingRoundEntryViewModel)
 }

@@ -297,6 +297,7 @@
     <string name="game_chart_zoom_scores">Zoom on scores</string>
     <!-- Skyjo -->
     <string name="game_skyjo_name">Skyjo</string>
+    <string name="game_skull_king_name">Skull King</string>
     <string name="skyjo_players_hint">In order around the table. Drag the handle to change the order.</string>
     <string name="skyjo_players_missing">2 to 8 players to choose</string>
     <string name="new_game_mode">Mode</string>
@@ -450,7 +451,7 @@
     <string name="skyjo_round_started">Round %1$d is started: the scores already entered are kept.</string>
     <string name="skyjo_erases_draft">This change erases the scores already entered for round %1$d.</string>
     <string name="nav_history">History</string>
-    <string name="history_search">Player or series</string>
+    <string name="history_search">Name</string>
     <string name="history_status_all">All</string>
     <string name="history_status_finished">Finished</string>
     <string name="history_open">Open</string>
@@ -507,6 +508,9 @@
     <string name="stats_milestones">Milestones</string>
     <string name="stats_rescues">Rescues</string>
     <string name="stats_eliminations">Times knocked out</string>
+    <string name="stats_bids">Bids made</string>
+    <string name="stats_zero_bids">Zero bids made</string>
+    <string name="stats_average_bonus">Average bonus per round</string>
     <string name="stats_distribution">Round scores</string>
     <plurals name="wins_count">
         <item quantity="one">%1$d win</item>
@@ -575,6 +579,7 @@
     <string name="about">About</string>
     <string name="about_summary">Version %1$s, licences</string>
     <string name="about_version">Version %1$s</string>
+    <string name="about_independent">This app is independent of the publishers of Papayoo, Skyjo and Skull King. These names only say which game the points are counted for.</string>
     <string name="about_privacy">Privacy policy</string>
     <string name="about_licenses_title">Licences</string>
     <string name="about_licenses">Inter and Space Grotesk fonts: SIL Open Font License 1.1\nFluent Emoji icons (Microsoft) and emojibase: MIT licence\nSQLite: public domain\nKotlin, Compose Multiplatform, AndroidX, Koin and Reorderable: Apache 2.0 licence</string>
@@ -686,7 +691,7 @@
     <string name="achievement_comeback">I didn’t hear no bell</string>
     <string name="achievement_comeback_rule">Win after being last halfway through the game, in 4 rounds or more</string>
     <string name="achievement_buzzer_beater">Buzzer beater</string>
-    <string name="achievement_buzzer_beater_rule">Win by a single point</string>
+    <string name="achievement_buzzer_beater_rule">Win by a single point, or by 10 in Skull King</string>
     <string name="achievement_guess_who">Guess who’s back</string>
     <string name="achievement_guess_who_rule">Win right after finishing last</string>
     <string name="achievement_free_fall">I think I’m flying</string>
@@ -709,6 +714,14 @@
     <string name="achievement_analyst_rule">Miss a closing and score 40 points or more</string>
     <string name="achievement_sniper">Sniper</string>
     <string name="achievement_sniper_rule">Land exactly on the limit (Rescue variant)</string>
+    <string name="achievement_stowaway">Stowaway</string>
+    <string name="achievement_stowaway_rule">Make a zero bid with 8 cards or more</string>
+    <string name="achievement_metronome">Metronome</string>
+    <string name="achievement_metronome_rule">Make 5 bids in a row in one game</string>
+    <string name="achievement_jackpot">Jackpot</string>
+    <string name="achievement_jackpot_rule">Get 60 bonus points or more in one round</string>
+    <string name="achievement_shipwreck">Shipwreck</string>
+    <string name="achievement_shipwreck_rule">Lose 80 points or more in one round</string>
     <string name="counter_round_points">Points of the round</string>
     <string name="counter_total">Total: %1$s</string>
     <string name="counter_new">New counter</string>
@@ -812,4 +825,9 @@
     <string name="skull_king_rules_ghost">Ghost</string>
     <string name="skull_king_rules_ghost_desc">With 2 players, the third hand plays too but does not score.</string>
     <string name="skull_king_rules_end">After round %1$d; if the lead is shared, a tie-break is possible.</string>
+    <string name="skull_king_players_hint">Place them clockwise: the deal follows this order.</string>
+    <string name="skull_king_dealing_missing">First dealer to choose</string>
+    <string name="skull_king_deals">%1$s deals</string>
+    <string name="skull_king_dealing_first">%1$s deals, %2$s starts</string>
+    <string name="skull_king_dealing_hint">The player to their left starts, then the deal moves clockwise.</string>
 </resources>

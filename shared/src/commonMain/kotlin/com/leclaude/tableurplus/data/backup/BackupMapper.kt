@@ -44,6 +44,7 @@ object BackupMapper {
         is SavedGame.Papayoo -> file.copy(papayoo = file.papayoo + PapayooBackupMapper.toBackup(saved.game))
         is SavedGame.Skyjo -> file.copy(skyjo = file.skyjo + SkyjoBackupMapper.toBackup(saved.game))
         is SavedGame.Counter -> file.copy(counterGames = file.counterGames + CounterBackupMapper.toBackup(saved.game))
+        is SavedGame.SkullKing -> file.copy(skullKing = file.skullKing + SkullKingBackupMapper.toBackup(saved.game))
     }
 
     /**
@@ -73,6 +74,9 @@ object BackupMapper {
 
         GameType.COUNTER ->
             file.counterGames.map { SavedGame.Counter(CounterBackupMapper.toDomain(it, counters, player)) }
+
+        GameType.SKULL_KING ->
+            file.skullKing.map { SavedGame.SkullKing(SkullKingBackupMapper.toDomain(it, player)) }
     }
 
     /** Lit un fichier et vérifie tout son contenu ; lève une [BackupException] s'il ne peut pas être importé. */

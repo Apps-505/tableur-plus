@@ -141,6 +141,22 @@ class CounterImportTest {
         assertEquals(original.series.map { it.name to it.games.size }, exported.series.map { it.name to it.games.size })
     }
 
+    /** Nom devenu celui d'un jeu depuis : le compteur et ses parties sont gardés, mais aucun nouveau ne le prend. */
+    @Test
+    fun `an old counter named like a newer game is kept`() = runBlocking {
+        val old = sample.replaceFirst("\"name\": \"Golf\"", "\"name\": \"Skull King\"")
+        assertEquals(3, import(old).gamesAdded)
+        val expected = mapOf("Belote" to 2, "Skull King" to 1, "Tarot" to 0)
+        assertEquals(expected, games())
+        import(backups.export(), ImportMode.REPLACE)
+        assertEquals(expected, games())
+        val counter = counter("Skull King")
+        assertTrue(counters.updateCounter(counter.copy(icon = "crown")).isSuccess)
+        assertEquals("crown", counter("Skull King").icon)
+        assertTrue(counters.updateCounter(counter.copy(name = "Tarot")).isFailure)
+        assertTrue(counters.createCounter(counter.copy(id = 0, name = "skull king")).isFailure)
+    }
+
     @Test
     fun `a damaged counter refuses the whole file`() {
         listOf(

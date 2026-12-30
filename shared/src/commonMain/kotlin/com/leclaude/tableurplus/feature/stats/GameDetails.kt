@@ -13,11 +13,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.leclaude.tableurplus.domain.papayoo.stats.PapayooPlayerStats
+import com.leclaude.tableurplus.domain.skullking.stats.SkullKingPlayerStats
 import com.leclaude.tableurplus.domain.skyjo.stats.SkyjoPlayerStats
 import com.leclaude.tableurplus.domain.stats.DatedScore
 import com.leclaude.tableurplus.resources.Res
+import com.leclaude.tableurplus.resources.stats_average_bonus
 import com.leclaude.tableurplus.resources.stats_best
 import com.leclaude.tableurplus.resources.stats_bets
+import com.leclaude.tableurplus.resources.stats_bids
 import com.leclaude.tableurplus.resources.stats_closings
 import com.leclaude.tableurplus.resources.stats_deviation
 import com.leclaude.tableurplus.resources.stats_eliminations
@@ -32,6 +35,7 @@ import com.leclaude.tableurplus.resources.stats_percent
 import com.leclaude.tableurplus.resources.stats_rescues
 import com.leclaude.tableurplus.resources.stats_revenges
 import com.leclaude.tableurplus.resources.stats_worst
+import com.leclaude.tableurplus.resources.stats_zero_bids
 import com.leclaude.tableurplus.resources.stats_zero_rounds
 import com.leclaude.tableurplus.ui.format.decimal
 import com.leclaude.tableurplus.ui.format.percent
@@ -54,6 +58,7 @@ internal fun GameDetails(stats: GameStatsUi, now: Long) {
         is GameStatsUi.Papayoo -> PapayooDetails(stats.stats)
         is GameStatsUi.Skyjo -> SkyjoDetails(stats.stats)
         is GameStatsUi.Counter -> Unit
+        is GameStatsUi.SkullKing -> SkullKingDetails(stats.stats)
     }
     StatLine(
         label = stringResource(Res.string.stats_final_score),
@@ -83,6 +88,13 @@ private fun SkyjoDetails(stats: SkyjoPlayerStats) {
     StatLine(stringResource(Res.string.stats_milestones), stats.milestones.toString())
     StatLine(stringResource(Res.string.stats_rescues), stats.rescues.toString())
     StatLine(stringResource(Res.string.stats_eliminations), stats.eliminations.toString())
+}
+
+@Composable
+private fun SkullKingDetails(stats: SkullKingPlayerStats) {
+    StatLine(stringResource(Res.string.stats_bids), share(stats.bidsMade, stats.common.roundsPlayed))
+    StatLine(stringResource(Res.string.stats_zero_bids), ratio(stats.zeroBidsMade, stats.zeroBids))
+    StatLine(stringResource(Res.string.stats_average_bonus), average(stats.averageBonus))
 }
 
 @Composable

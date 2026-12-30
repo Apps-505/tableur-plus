@@ -12,6 +12,7 @@ import com.leclaude.tableurplus.domain.model.GameType
 import com.leclaude.tableurplus.domain.model.PlayedGame
 import com.leclaude.tableurplus.domain.papayoo.rules.PapayooFinishState
 import com.leclaude.tableurplus.domain.series.Series
+import com.leclaude.tableurplus.domain.skullking.model.SkullKingVariants
 import com.leclaude.tableurplus.domain.skyjo.model.SkyjoGameMode
 import com.leclaude.tableurplus.domain.skyjo.rules.SkyjoFinishState
 import com.leclaude.tableurplus.feature.game.DeleteGameButton
@@ -26,6 +27,7 @@ import com.leclaude.tableurplus.feature.history.HistoryUiState
 import com.leclaude.tableurplus.feature.history.historyKey
 import com.leclaude.tableurplus.testing.CounterGames
 import com.leclaude.tableurplus.testing.SampleGames
+import com.leclaude.tableurplus.testing.SkullKingSampleGames
 import com.leclaude.tableurplus.testing.SkyjoGames
 import com.leclaude.tableurplus.testing.savedGames
 import com.leclaude.tableurplus.ui.games.PlayableGame
@@ -143,6 +145,15 @@ class HistoryScreenshotTest : ScreenshotTest() {
     @Config(sdk = [35], qualifiers = "fr-w360dp-h1000dp-xhdpi")
     fun counters() = capture("history_counters_small") {
         History(state(HistoryFilter(game = PlayableGame.COUNTER), games = games + counterGames), open = 21)
+    }
+
+    @Test
+    @Config(sdk = [35], qualifiers = "fr-w360dp-h1000dp-xhdpi")
+    fun skullKing() = capture("history_skull_king_small") {
+        val game = SkullKingSampleGames.game(SkullKingSampleGames.fiveRounds, SkullKingVariants(kraken = true))
+            .copy(id = 31, lastActivityAt = at("2026-12-26T14:05"))
+        val skullKing = GameSummaries.of(savedGames(skullKing = listOf(game)))
+        History(state(HistoryFilter(game = PlayableGame.SKULL_KING), games = games + skullKing), open = 31)
     }
 
     @Test

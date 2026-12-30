@@ -9,9 +9,18 @@ class CounterNamesTest {
 
     @Test
     fun theOtherGamesKeepTheirNames() {
-        (GameType.entries - GameType.COUNTER).forEach { assertTrue(CounterNames.isReserved(it.code), it.code) }
+        (GameType.entries - GameType.COUNTER).map { it.code.replace('_', ' ') }
+            .forEach { assertTrue(CounterNames.isReserved(it), it) }
         assertTrue(CounterNames.isReserved("  SKYJO "))
         assertFalse(CounterNames.isReserved("Skyjo à deux"))
         assertFalse(CounterNames.isReserved("Belote"))
+    }
+
+    @Test
+    fun aCounterOlderThanAGameMayHaveItsName() {
+        assertTrue(CounterNames.canExist("Skull King"))
+        assertTrue(CounterNames.canExist("Belote"))
+        assertFalse(CounterNames.canExist("skyjo"))
+        assertFalse(CounterNames.canExist("Papayoo"))
     }
 }

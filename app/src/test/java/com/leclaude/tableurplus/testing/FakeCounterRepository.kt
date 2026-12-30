@@ -113,6 +113,8 @@ class FakeCounterRepository(
     private fun nameError(counter: Counter): CounterNameError? = when {
         counter.name.isBlank() -> CounterNameError.Blank()
 
+        counters.value.any { it.counter.id == counter.id && it.counter.name.equals(counter.name, true) } -> null
+
         CounterNames.isReserved(counter.name) ||
             counters.value.any { it.counter.id != counter.id && it.counter.name.equals(counter.name, true) } ->
             CounterNameError.AlreadyUsed(counter.name)
